@@ -476,6 +476,38 @@ details.card2 summary{cursor:pointer}
 @keyframes adPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
 @keyframes adMarquee{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
 @media (prefers-reduced-motion:reduce){.top-ad,.top-ad *,.top-ad::after{animation:none!important}}
+
+/* ---------- بنر + إعدادات متقدمة + استيراد كامل + المظهر ---------- */
+.sec-set{margin-top:12px;border-top:1px dashed #ffffff1f;padding-top:10px}
+.sec-set summary{cursor:pointer;font-weight:800;color:var(--dim)}
+.banner-f{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.banner-prev{width:180px;aspect-ratio:3/2;border-radius:14px;background:#0d0a1d center/cover no-repeat;border:1px dashed #ffffff33;display:grid;place-items:center;text-align:center;color:var(--faint);font-size:26px;flex:none}
+.banner-prev small{font-size:12px}
+.qa-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
+.qa-set label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+.big-prev{margin-top:8px;font-size:14px;background:#0d0a1d;border-radius:12px;padding:10px 12px;line-height:1.8}
+.big-tree{margin-top:6px;max-height:220px;overflow:auto}
+.big-tree code,.card2 code{background:#ffffff14;border-radius:6px;padding:0 5px;font-size:12px}
+.th-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.th-sw{border:3px solid transparent;border-radius:14px;aspect-ratio:16/9;cursor:pointer;color:#fff;font-weight:800;font-size:13px;display:flex;align-items:flex-end;justify-content:center;padding:6px;
+  background:radial-gradient(70% 60% at 90% 0%,var(--ta) 0%,transparent 70%),radial-gradient(60% 60% at 0% 100%,var(--tb) 0%,transparent 70%),linear-gradient(var(--tang),var(--tc1),var(--tc2))}
+.th-sw span{background:#0007;border-radius:999px;padding:2px 8px}
+.th-sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--violet)}
+.th-wrap{display:flex;gap:16px;flex-wrap:wrap;margin-top:14px}
+.th-prev{flex:1 1 340px;max-width:560px;aspect-ratio:16/9;border-radius:16px;position:relative;overflow:hidden;isolation:isolate;
+  background:radial-gradient(70% 70% at 90% 0%,var(--ta) 0%,transparent 60%),radial-gradient(55% 70% at 0% 100%,var(--tb) 0%,transparent 60%),linear-gradient(var(--tang),var(--tc1),var(--tc2))}
+.th-prev.drift::before{content:"";position:absolute;z-index:-1;left:-25%;top:-25%;width:150%;height:150%;opacity:.6;background:radial-gradient(33% 45% at 30% 35%,var(--ta),transparent 70%),radial-gradient(36% 47% at 70% 65%,var(--tb),transparent 70%);animation:thDrift var(--tdrift) ease-in-out infinite alternate}
+@keyframes thDrift{0%{transform:translate(-8%,-6%) rotate(0deg)}50%{transform:translate(6%,4%) rotate(8deg)}100%{transform:translate(-4%,8%) rotate(-6deg)}}
+.th-demo{position:absolute;inset:12% 8%;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;align-content:end}
+.th-demo b{position:absolute;top:-6%;right:0;font-size:20px}
+.th-demo span{aspect-ratio:3/2;border-radius:10px;background:#ffffff1c;border:2px solid #ffffff22}
+.th-ctl{flex:1 1 260px;display:flex;flex-direction:column;gap:10px}
+.th-colors{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.th-colors label{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--dim)}
+.th-colors input{width:100%;height:42px;border:none;border-radius:10px;background:none;cursor:pointer;padding:0}
+.th-row{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--dim)}
+.th-list{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:13px}
+.th-list label{display:flex;gap:4px;align-items:center}
 </style>
 </head>
 <body>
@@ -541,6 +573,7 @@ const Bank = {
       this.ad = v._ad || {};
       this.plan = v._plan || {};
       this.msg = v._msg || {};
+      this.theme = v._theme || {};
       this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: Array.isArray(c.items) ? c.items.filter(Boolean) : Object.values(c.items || {})})).filter(c => c.type);
       this.cats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), "ar"));
       this.emit("remote");
@@ -549,6 +582,7 @@ const Bank = {
   async save(cat) {
     const body = {name: cat.name, emoji: cat.emoji || "⭐", type: cat.type, enabled: !!cat.enabled, order: cat.order ?? Date.now(), items: cat.items || []};
     if (cat.sec) body.sec = cat.sec;
+    CAT_EXTRA.forEach(k => { if (cat[k] != null && cat[k] !== "") body[k] = cat[k]; });
     await fdb.ref("bank/" + cat.id).set(body);
   },
   async remove(id) { await fdb.ref("bank/" + id).remove(); },
@@ -570,7 +604,7 @@ const Bank = {
     const [k, id] = key.split(":");
     if (k === "g" && GAMES[id]) return {key, builtin: true, type: id, name: GAMES[id].name, emoji: GAMES[id].icon, enabled: !(this.games[id] && this.games[id].hidden)};
     const x = this.sections.find(z => z.id === id);
-    return x ? {key, builtin: false, id, type: x.type, name: x.name, emoji: x.emoji || GAMES[x.type].icon, enabled: x.enabled !== false, order: x.order} : null;
+    return x ? {key, builtin: false, id, type: x.type, name: x.name, emoji: x.emoji || GAMES[x.type].icon, enabled: x.enabled !== false, order: x.order, img: x.img || "", desc: x.desc || "", style: x.style || "", pts: x.pts || "", count: x.count || "", secs: x.secs ?? ""} : null;
   },
   catsOf(sec) { return this.cats.filter(c => c.type === sec.type && (sec.builtin ? !c.sec : c.sec === sec.id)); }
 };
@@ -648,9 +682,13 @@ function wirePics() {
     });
   });
 }
-function itemFields(type, it) {
+function itemFields(type, it, st) {
   const v = k => esc(it ? (it[k] ?? "") : ""), w = i => esc(it && it.w && it.w[i] || "");
   const btn = it ? `<button class="btn ok" data-a="addItem">💾 حفظ التعديل</button><button class="btn" data-a="cancelEdit">إلغاء</button>` : `<button class="btn pri" data-a="addItem">إضافة</button>`;
+  if (type === "qa" && st === "multi") return `<div class="form-row"><input class="in" id="nq" placeholder="السؤال (مثال: اذكر دول الخليج)" style="flex:3" value="${v("q")}"></div>
+    <div class="form-row" style="margin-top:8px"><input class="in" id="na" placeholder="الإجابات مفصولة بـ |  (مثال: السعودية | الكويت | قطر | البحرين | عمان | الإمارات)" style="flex:3" value="${v("a")}">${btn}</div>`;
+  if (type === "qa" && st && st !== "mcq") return `<div class="form-row"><input class="in" id="nq" placeholder="السؤال" style="flex:3" value="${v("q")}"></div>
+    <div class="form-row" style="margin-top:8px"><input class="in" id="na" placeholder="✓ الإجابة" style="flex:2" value="${v("a")}">${btn}</div>`;
   if (type === "qa") return `<div class="form-row"><input class="in" id="nq" placeholder="السؤال" style="flex:3" value="${v("q")}"></div>
     <div class="form-row" style="margin-top:8px"><input class="in" id="na" placeholder="✓ الإجابة الصحيحة" value="${v("a")}"><input class="in" id="nw1" placeholder="✗ خطأ 1" value="${w(0)}"><input class="in" id="nw2" placeholder="✗ خطأ 2" value="${w(1)}"><input class="in" id="nw3" placeholder="✗ خطأ 3" value="${w(2)}">${btn}</div>`;
   if (type === "fib") return `<div class="form-row"><input class="in" id="nq" placeholder="المعلومة مع ____ مكان الجواب (مثال: الأخطبوط عنده ____ قلوب)" style="flex:3" value="${v("q")}"><input class="in" id="na" placeholder="✓ الحقيقة" value="${v("a")}">${btn}</div>`;
@@ -674,7 +712,7 @@ function itemFields(type, it) {
 function itemRow(type, it, i) {
   const tools = `<button class="x ed" data-edit="${i}" title="تعديل">✎</button><button class="x" data-del="${i}" title="حذف">✕</button>`;
   const cls = `item ${editIdx === i ? "editing" : ""}`;
-  if (type === "qa") return `<div class="${cls}"><span class="q">${esc(it.q)}<div class="a">✓ ${esc(it.a)} <span style="color:var(--faint)">· ✗ ${(it.w || []).map(esc).join(" · ")}</span></div></span>${tools}</div>`;
+  if (type === "qa") return `<div class="${cls}"><span class="q">${esc(it.q)}<div class="a">✓ ${esc(it.a)}${(it.w || []).length ? ` <span style="color:var(--faint)">· ✗ ${(it.w || []).map(esc).join(" · ")}</span>` : ""}</div></span>${tools}</div>`;
   if (type === "fib") return `<div class="${cls}"><span class="q">${esc(it.q)}<div class="a">✓ ${esc(it.a)}</div></span>${tools}</div>`;
   if (type === "odd") return `<div class="${cls}"><span class="q">${esc(it.q)}<div class="a" style="color:var(--amber)">🎯 ${esc(it.d)}</div></span>${tools}</div>`;
   if (type === "salfa") return `<div class="${cls}"><span class="q">🕵️ ${esc(it.w)}<div class="a" style="color:var(--amber)">🧭 ${esc(it.t || "الموضوع = اسم الفئة")}</div></span>${tools}</div>`;
@@ -697,6 +735,184 @@ function shrinkImage(file) {
     r.onerror = rej; r.readAsDataURL(file);
   });
 }
+const CAT_EXTRA = ["style", "pts", "count", "secs", "img", "desc"];
+const QA_STYLES = [["mcq", "🔤 اختيارات (4 خيارات من الجوال)"], ["single", "💬 سؤال وجواب واحد (المقدم يعطي النقاط)"], ["multi", "📋 عدة إجابات (كشف الخانات واحدة واحدة)"], ["buzz", "🔔 أسرع من يضغط يجاوب"]];
+const QA_STYLE_NAME = {mcq: "اختيارات", single: "جواب واحد", multi: "عدة إجابات", buzz: "أسرع ضغطة"};
+let imgDraft = null;   // {key, img} صورة بنر قبل الحفظ
+function bannerImage(file) {   // بنر القسم/الفئة: 640×427 بالأكثر — خفيف على التلفزيون
+  return new Promise((res, rej) => {
+    const r = new FileReader(); r.onerror = rej;
+    r.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+      const k = Math.min(1, 640 / im.width, 427 / im.height), c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      let u = c.toDataURL("image/webp", 0.8); if (!u.startsWith("data:image/webp")) u = c.toDataURL("image/jpeg", 0.82);
+      res(u); }; im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
+function draftImg(key, cur) { return imgDraft && imgDraft.key === key ? imgDraft.img : (cur || ""); }
+function bannerField(key, cur, hint) {
+  const img = draftImg(key, cur), dirty = imgDraft && imgDraft.key === key;
+  return `<div class="banner-f"><div class="banner-prev" ${img ? `style="background-image:url(${esc(img)})"` : ""}>${img ? "" : "🖼<br><small>بدون بنر</small>"}</div>
+    <div style="flex:1;min-width:200px"><div class="form-row"><label class="btn" style="cursor:pointer">📷 ${img ? "تغيير البنر" : "رفع صورة بنر"}<input type="file" accept="image/*" hidden data-bannerf="${esc(key)}"></label>
+      ${img ? `<button class="btn danger" data-bannerdel="${esc(key)}">حذف البنر</button>` : ""}${dirty ? `<span class="muted">· اضغط «حفظ» لتثبيت الصورة</span>` : ""}</div>
+    <p class="muted" style="margin:6px 0 0">${hint}</p></div></div>`;
+}
+function qaSetFields(p, o, inherit) {
+  const d = inherit ? `<option value="">↩ ${inherit}</option>` : "";
+  const sel = (id, opts, v) => `<select class="in" id="${p}${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(v ?? "") === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  return `<div class="qa-set"><label><span>🎮 طريقة اللعب</span>${sel("Style", (inherit ? [["", "↩ " + inherit]] : []).concat(QA_STYLES), o.style || (inherit ? "" : "mcq"))}</label>
+    <label><span>⭐ نقاط الإجابة الصحيحة</span>${sel("Pts", [["", "↩ الافتراضي (100)"], ...[50, 100, 150, 200, 300, 500].map(x => [x, x + " نقطة"])], o.pts)}</label>
+    <label><span>🔢 عدد الأسئلة في الجولة</span>${sel("Count", [["", "↩ حسب إعداد التلفزيون"], ...[3, 5, 7, 10, 15, 20, 30].map(x => [x, x + " أسئلة"])], o.count)}</label>
+    <label><span>⏱ وقت كل سؤال</span>${sel("Secs", [["", "↩ حسب إعداد التلفزيون"], ...[10, 15, 20, 30, 45, 60, 90].map(x => [x, x + " ثانية"]), [0, "♾ بدون وقت"]], o.secs)}</label></div>`;
+}
+function readQaSet(p) { const g = id => { const el = $("#" + p + id); return el ? el.value : ""; };
+  return {style: g("Style") || null, pts: +g("Pts") || null, count: +g("Count") || null, secs: g("Secs") === "" ? null : +g("Secs")}; }
+function catStyle(c) { const sec = c && c.sec && Bank.sections.find(x => x.id === c.sec); return (c && c.style) || (sec && sec.style) || "mcq"; }
+function splitMulti(a) { return String(a || "").split(/\s*[|،,\n]\s*/).map(x => x.trim()).filter(Boolean); }
+// تحويل سطر واحد لعنصر حسب نوع اللعبة وطريقتها — يستخدمه الاستيراد العادي والكامل
+function parseItem(type, st, p) {
+  if (type === "qa") {
+    if (st === "multi") return p.length >= 3 ? {q: p[0], a: p.slice(1).join(" | ")} : null;
+    if (st === "mcq") return p.length >= 5 ? {q: p[0], a: p[1], w: p.slice(2, 5)} : null;
+    return p.length >= 2 ? Object.assign({q: p[0], a: p[1]}, p.length > 2 ? {w: p.slice(2, 5)} : {}) : null;
+  }
+  if (type === "fib") return p.length >= 2 && /_{2,}/.test(p[0]) ? {q: p[0], a: p[1]} : null;
+  if (type === "odd") return p.length >= 2 ? {q: p[0], d: p[1]} : null;
+  if (type === "salfa") return p.length >= 2 ? {w: p[0], t: p[1]} : p[0] ? {w: p[0]} : null;
+  if (type === "letters") { const l = p[0] === "ه" ? "هـ" : p[0]; return p.length >= 3 && AR_L.includes(l) ? {l, q: p[1], a: p[2]} : null; }
+  if (type === "pics") return p.length >= 5 ? {e: p[0].split(/\s+/).slice(0, 3), a: p[1], w: p.slice(2, 5)} : null;
+  return p[0] ? {w: p[0]} : null;
+}
+function bulkHint(type, st) {
+  if (type === "qa") return {mcq: "كل سطر: <b>السؤال | الإجابة الصحيحة | خطأ | خطأ | خطأ</b>", single: "كل سطر: <b>السؤال | الإجابة</b> (الخيارات الخاطئة اختيارية)", buzz: "كل سطر: <b>السؤال | الإجابة</b> — للجرس: أسرع من يضغط يجاوب", multi: "كل سطر: <b>السؤال | إجابة 1 | إجابة 2 | إجابة 3 …</b> — مثال: اذكر ألوان علم السعودية | أخضر | أبيض"}[st] || BULK_HINT.qa;
+  return BULK_HINT[type];
+}
+// ---------------------------------------------------------- استيراد كامل (أقسام + فئات + أسئلة)
+const BIG_SAMPLE = `# قسم: رمضان | 🌙 | qa | buzz | أسئلة رمضانية للجمعة
+## فئة: عادات رمضان | 🏮
+وش اسم وجبة آخر الليل قبل الفجر؟ | السحور
+وش يسمّون مدفع الإفطار في بعض الدول؟ | مدفع رمضان
+## فئة: اذكر | 📋 | multi
+اذكر 3 أكلات على سفرة رمضان | سمبوسة | شوربة | لقيمات | تمر
+# قسم: دوري روشن | ⚽ | qa | mcq
+## فئة: الأندية | 🏟️
+كم فريق في دوري روشن 2024؟ | 18 | 16 | 20 | 14
+# قسم: مين المختلف — رمضان | 🧐 | odd
+## فئة: عامة | ⭐
+كم ساعة تنام في رمضان؟ | اختر رقم من 1 إلى 12`;
+function bigParse(txt) {
+  txt = String(txt || "").trim(); if (!txt) return {secs: [], bad: 0, items: 0};
+  const TYPES = Object.keys(TYPE_LABEL).filter(k => !GAMES[k].nobank), typeOf = x => { x = String(x || "").trim(); if (GAMES[x] && !GAMES[x].nobank) return x; const f = TYPES.find(k => TYPE_LABEL[k] === x || GAMES[k].name === x); return f || null; };
+  const styleOf = x => { x = String(x || "").trim(); if (QA_STYLE_NAME[x]) return x; const f = Object.entries(QA_STYLE_NAME).find(([, n]) => n === x); return f ? f[0] : null; };
+  const secs = []; let bad = 0, items = 0;
+  if (/^[\[{]/.test(txt)) {
+    let j; try { j = JSON.parse(txt); } catch (e) { return {secs: [], bad: 1, items: 0, err: "JSON غير صحيح: " + e.message}; }
+    (Array.isArray(j) ? j : j.sections || [j]).forEach(x => { const type = typeOf(x.type) || "qa";
+      const sec = {name: String(x.name || x.section || "قسم").slice(0, 40), emoji: x.emoji || GAMES[type].icon, type, style: styleOf(x.style), desc: String(x.desc || "").slice(0, 90), builtin: !!x.builtin, cats: []};
+      (x.cats || x.categories || []).forEach(c => { const its = (c.items || []).map(it => Array.isArray(it) ? parseItem(type, styleOf(c.style) || sec.style || "mcq", it.map(String)) : it).filter(it => it && typeof it === "object");
+        items += its.length; sec.cats.push({name: String(c.name || "فئة").slice(0, 40), emoji: c.emoji || "⭐", style: styleOf(c.style), items: its}); });
+      secs.push(sec); });
+    return {secs, bad, items};
+  }
+  let sec = null, cat = null;
+  for (const raw of txt.split(/\n/)) {
+    const ln = raw.trim(); if (!ln || ln.startsWith("//")) continue;
+    const m1 = ln.match(/^#(?!#)\s*(?:قسم\s*[:：]\s*)?(.+)$/), m2 = ln.match(/^##\s*(?:فئة|تصنيف)?\s*[:：]?\s*(.+)$/);
+    if (m2) { const p = m2[1].split("|").map(z => z.trim());
+      if (!sec) { const type = typeOf(p[2]) || "qa"; sec = {name: GAMES[type].name, emoji: GAMES[type].icon, type, builtin: true, cats: []}; secs.push(sec); }
+      cat = {name: (p[0] || "فئة").slice(0, 40), emoji: p[1] || "⭐", style: styleOf(p[2]) || styleOf(p[3]), items: []}; sec.cats.push(cat); continue; }
+    if (m1) { const p = m1[1].split("|").map(z => z.trim()), type = typeOf(p[2]);
+      const isGame = !p[1] && typeOf(p[0]);   // "# qa" أو "# سؤال وجواب" = القسم الأساسي للعبة
+      sec = isGame ? {name: GAMES[typeOf(p[0])].name, emoji: GAMES[typeOf(p[0])].icon, type: typeOf(p[0]), builtin: true, cats: []}
+        : {name: (p[0] || "قسم").slice(0, 40), emoji: p[1] || GAMES[type || "qa"].icon, type: type || "qa", style: styleOf(p[3]), desc: (p[4] || "").slice(0, 90), cats: []};
+      secs.push(sec); cat = null; continue; }
+    if (!sec) { bad++; continue; }
+    if (!cat) { cat = {name: "عام", emoji: "⭐", items: []}; sec.cats.push(cat); }
+    const it = parseItem(sec.type, cat.style || sec.style || "mcq", ln.split("|").map(z => z.trim()).filter(Boolean));
+    if (it) { cat.items.push(it); items++; } else bad++;
+  }
+  return {secs, bad, items};
+}
+function bigSummary(r) {
+  if (r.err) return `<span style="color:var(--red)">${esc(r.err)}</span>`;
+  if (!r.secs.length) return "اكتب أو الصق المحتوى — تظهر هنا معاينة قبل الاستيراد";
+  return `<b>${r.secs.length}</b> قسم · <b>${r.secs.reduce((t, x) => t + x.cats.length, 0)}</b> فئة · <b>${r.items}</b> عنصر${r.bad ? ` · <span style="color:var(--amber)">⚠️ ${r.bad} سطر ما انفهم</span>` : ""}
+    <div class="big-tree">${r.secs.map(x => `<div>${esc(x.emoji)} <b>${esc(x.name)}</b> <span class="tag">${GAMES[x.type].icon} ${TYPE_LABEL[x.type]}${x.type === "qa" && x.style ? " · " + QA_STYLE_NAME[x.style] : ""}</span>${Bank.sections.some(z => z.name === x.name && z.type === x.type) || x.builtin ? ' <span class="tag">موجود — بيضيف عليه</span>' : ' <span class="tag" style="color:var(--green)">جديد</span>'}
+      <div class="muted" style="padding-inline-start:18px">${x.cats.map(c => `${esc(c.emoji)} ${esc(c.name)} (${c.items.length})`).join(" · ") || "بدون فئات"}</div></div>`).join("")}</div>`;
+}
+async function bigImport(r) {
+  const upd = {}, now = Date.now(); let order = Math.max(0, ...Bank.cats.map(c => c.order || 0)), sorder = Math.max(0, ...Bank.sections.map(x => x.order || 0)), nCat = 0, nIt = 0;
+  const key = it => JSON.stringify([it.l, it.q, it.w, it.a, it.d, it.t]);
+  for (const x of r.secs) {
+    let secId = null;
+    if (!x.builtin) {
+      const ex = Bank.sections.find(z => z.name === x.name && z.type === x.type);
+      if (ex) secId = ex.id;
+      else { secId = uid("s-"); const b = {name: x.name, emoji: x.emoji, type: x.type, enabled: true, order: ++sorder}; if (x.style) b.style = x.style; if (x.desc) b.desc = x.desc; upd["_sections/" + secId] = b; }
+    }
+    for (const c of x.cats) {
+      const ex = Bank.cats.find(z => z.type === x.type && (secId ? z.sec === secId : !z.sec) && z.name === c.name);
+      if (ex) { const have = new Set((ex.items || []).map(key)), add = c.items.filter(it => !have.has(key(it))); nIt += add.length; if (add.length) upd[ex.id + "/items"] = (ex.items || []).concat(add); if (c.style && x.type === "qa") upd[ex.id + "/style"] = c.style; }
+      else { const id = uid("c-"), b = {name: c.name, emoji: c.emoji || "⭐", type: x.type, enabled: true, order: ++order, items: c.items}; if (secId) b.sec = secId; if (c.style && x.type === "qa") b.style = c.style; upd[id] = b; nCat++; nIt += c.items.length; }
+    }
+  }
+  if (!Object.keys(upd).length) return "ما فيه شي جديد — كل العناصر موجودة";
+  await fdb.ref("bank").update(upd);
+  return `✅ تم الاستيراد: ${nCat} فئة جديدة و${nIt} عنصر`;
+}
+function bigCard() {
+  return `<details class="card2" id="bigBox" ${bigOpen ? "open" : ""}><summary><b>📦 استيراد جماعي كامل — أقسام + فئات + أسئلة مرة وحدة</b></summary>
+    <p class="muted" style="margin:8px 0">اكتب أو الصق مجموعة كبيرة بالصيغة: <b># قسم: الاسم | إيموجي | نوع اللعبة | طريقة اللعب | وصف</b> ثم <b>## فئة: الاسم | إيموجي | طريقة اللعب</b> ثم الأسئلة سطر سطر.
+      أنواع اللعب: ${Object.keys(TYPE_LABEL).filter(k => !GAMES[k].nobank).map(k => `<code>${k}</code>=${TYPE_LABEL[k]}`).join(" · ")} — طرق سؤال وجواب: <code>mcq</code> اختيارات · <code>single</code> جواب واحد · <code>multi</code> عدة إجابات · <code>buzz</code> أسرع ضغطة.
+      لو القسم أو الفئة موجودة بنفس الاسم تنضاف الأسئلة الجديدة عليها بدون تكرار. يقبل JSON بعد.</p>
+    <textarea class="in" id="bigImp" style="min-height:200px;direction:rtl" placeholder="${esc(BIG_SAMPLE)}"></textarea>
+    <div class="big-prev" id="bigPrev">${bigSummary(bigParse(""))}</div>
+    <div class="form-row" style="margin-top:8px"><button class="btn pri" data-a="bigImport">📥 استيراد الكل</button><button class="btn" data-a="bigSample">📄 حط مثال</button><button class="btn" data-a="bigExport">📤 نسخ كل البنك بنفس الصيغة</button></div></details>`;
+}
+let bigOpen = false, secSetOpen = false, catSetOpen = false;
+function bigExport() {
+  const line = (type, st, it) => type === "qa" ? (st === "multi" ? [it.q, ...splitMulti(it.a)] : [it.q, it.a, ...(it.w || [])]) : type === "fib" ? [it.q, it.a] : type === "odd" ? [it.q, it.d] : type === "salfa" ? [it.w, it.t].filter(Boolean) : type === "letters" ? [it.l, it.q, it.a] : type === "pics" ? [(it.e || []).join(" ") || "🖼️ 🖼️", it.a, ...(it.w || [])] : [it.w];
+  const out = [];
+  Object.keys(GAMES).filter(t => !GAMES[t].nobank).forEach(t => { const cs = Bank.cats.filter(c => c.type === t && !c.sec); if (!cs.length) return; out.push("# " + t);
+    cs.forEach(c => { out.push(`## فئة: ${c.name} | ${c.emoji || "⭐"}${t === "qa" && c.style ? " | " + c.style : ""}`); (c.items || []).forEach(it => out.push(line(t, catStyle(c), it).join(" | "))); }); });
+  Bank.sections.forEach(x => { out.push(`# قسم: ${x.name} | ${x.emoji || ""} | ${x.type}${x.type === "qa" ? " | " + (x.style || "mcq") : " | "}${x.desc ? " | " + x.desc : ""}`);
+    Bank.cats.filter(c => c.sec === x.id).forEach(c => { out.push(`## فئة: ${c.name} | ${c.emoji || "⭐"}${x.type === "qa" && c.style ? " | " + c.style : ""}`); (c.items || []).forEach(it => out.push(line(x.type, catStyle(c), it).join(" | "))); }); });
+  return out.join("\n");
+}
+// ---------------------------------------------------------- 🎨 خلفية الشاشة
+const THEMES = {
+  night: ["🌌 ليل جمعة", {a: "#3a2a8f", b: "#5a1e5e", c1: "#140f33", c2: "#0c0921"}], ocean: ["🌊 محيط", {a: "#0e6ba8", b: "#0a9396", c1: "#062a3f", c2: "#03141f"}],
+  sunset: ["🌅 غروب", {a: "#c2410c", b: "#9d174d", c1: "#3b0a1f", c2: "#14060d"}], forest: ["🌲 غابة", {a: "#15803d", b: "#3f6212", c1: "#0b2a17", c2: "#04140b"}],
+  desert: ["🏜️ صحراء", {a: "#b45309", b: "#a16207", c1: "#3a230b", c2: "#1a1006"}], royal: ["👑 ملكي", {a: "#6d28d9", b: "#b8860b", c1: "#1e1038", c2: "#0d0720"}],
+  candy: ["🍬 حلاوة", {a: "#db2777", b: "#7c3aed", c1: "#3a0f3a", c2: "#1a0821"}], neon: ["💡 نيون", {a: "#06b6d4", b: "#d946ef", c1: "#0a0f2c", c2: "#05060f"}],
+  ramadan: ["🌙 رمضان", {a: "#b8860b", b: "#0f766e", c1: "#0f1e2e", c2: "#060d16"}], football: ["⚽ ملعب", {a: "#16a34a", b: "#0ea5e9", c1: "#0a2e1a", c2: "#04150c"}],
+  fire: ["🔥 نار", {a: "#dc2626", b: "#f59e0b", c1: "#2b0a05", c2: "#120402"}], ice: ["❄️ ثلج", {a: "#38bdf8", b: "#818cf8", c1: "#0c1f3a", c2: "#060e1c"}],
+  coffee: ["☕ قهوة", {a: "#92400e", b: "#78350f", c1: "#2a1a10", c2: "#130b06"}], mono: ["🖤 رمادي", {a: "#4b5563", b: "#374151", c1: "#16181d", c2: "#0a0b0d"}]
+};
+let themeDraft = null;
+function themeNow() { const t = Bank.theme || {}; return themeDraft || {preset: t.preset || "night", custom: t.custom || Object.assign({}, THEMES.night[1]), ang: t.ang ?? 180, motion: t.motion || "none", speed: t.speed || 30, every: t.every || 45, list: t.list || []}; }
+function themeColors(t) { return t.preset === "custom" ? t.custom : (THEMES[t.preset] || THEMES.night)[1]; }
+function themeVars(c, ang) { return `--ta:${c.a};--tb:${c.b};--tc1:${c.c1};--tc2:${c.c2};--tang:${ang}deg`; }
+function themeCard() {
+  const t = themeNow(), c = themeColors(t), list = t.list && t.list.length ? t.list : Object.keys(THEMES);
+  const sw = (k, name, cc) => `<button class="th-sw ${t.preset === k ? "on" : ""}" data-thp="${k}" style="${themeVars(cc, t.ang)}"><span>${name}</span></button>`;
+  const sel = (id, opts, v) => `<select class="in" id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(v) === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  return `<div class="card2"><h4>🎨 خلفية شاشة التلفزيون</h4>
+    <p class="muted" style="margin:0 0 10px">اختر نموذج جاهز أو لوّنها بنفسك، وتقدر تخليها تتحرك أو تتغير ألوانها تلقائياً. تنطبق على كل التلفزيونات خلال ثواني.</p>
+    <div class="th-grid">${Object.entries(THEMES).map(([k, [n, cc]]) => sw(k, n, cc)).join("")}${sw("custom", "🖌️ ألوانك", t.custom)}</div>
+    <div class="th-wrap"><div class="th-prev ${t.motion === "drift" || t.motion === "both" ? "drift" : ""}" id="thPrev" style="${themeVars(c, t.ang)};--tdrift:${Math.max(8, t.speed / 3)}s"><div class="th-demo"><b>جَمعة</b><span></span><span></span><span></span><span></span></div></div>
+      <div class="th-ctl">
+        <div class="th-colors">${[["a", "لمعة فوق"], ["b", "لمعة تحت"], ["c1", "التدرج 1"], ["c2", "التدرج 2"]].map(([k, l]) => `<label><input type="color" data-thc="${k}" value="${esc(c[k])}"><span>${l}</span></label>`).join("")}</div>
+        <label class="th-row"><span>↗ اتجاه التدرج: <b id="thAngV">${t.ang}°</b></span><input type="range" min="0" max="360" step="15" id="thAng" value="${t.ang}"></label>
+        <label class="th-row"><span>🎞 الحركة</span>${sel("thMotion", [["none", "ثابتة"], ["drift", "🌫️ لمعة تتحرك بهدوء"], ["cycle", "🔄 تغيير الألوان تلقائياً"], ["both", "✨ الاثنين معاً"]], t.motion)}</label>
+        ${t.motion === "drift" || t.motion === "both" ? `<label class="th-row"><span>سرعة الحركة</span>${sel("thSpeed", [[15, "سريعة"], [30, "متوسطة"], [60, "بطيئة"], [120, "بطيئة جداً"]], t.speed)}</label>` : ""}
+        ${t.motion === "cycle" || t.motion === "both" ? `<label class="th-row"><span>تتغير كل</span>${sel("thEvery", [[15, "15 ثانية"], [30, "30 ثانية"], [45, "45 ثانية"], [60, "دقيقة"], [120, "دقيقتين"], [300, "5 دقائق"], [600, "10 دقائق"]], t.every)}</label>
+          <p class="muted" style="margin:4px 0">النماذج اللي تدور بينها:</p><div class="th-list">${Object.entries(THEMES).map(([k, [n]]) => `<label><input type="checkbox" data-thl="${k}" ${list.includes(k) ? "checked" : ""}>${n}</label>`).join("")}<label><input type="checkbox" data-thl="custom" ${list.includes("custom") ? "checked" : ""}>🖌️ ألوانك</label></div>` : ""}
+      </div></div>
+    <div class="form-row" style="margin-top:12px"><button class="btn ok" data-a="thSave">💾 حفظ وتطبيق على التلفزيونات</button><button class="btn" data-a="thReset">↺ الافتراضي</button>${themeDraft ? `<span class="muted">· فيه تعديلات ما انحفظت</span>` : ""}</div></div>`;
+}
 const BULK_HINT = {odd: "كل سطر: <b>سؤال الكل | السؤال المختلف</b> — مثال: كم ساعة تنام في اليوم؟ | اختر رقم من 1 إلى 12", qa: "كل سطر: <b>السؤال | الإجابة الصحيحة | خطأ | خطأ | خطأ</b>", fib: "كل سطر: <b>المعلومة مع ____ | الحقيقة</b>", charades: "كل سطر كلمة أو عبارة", salfa: "كل سطر: <b>الكلمة | الموضوع</b> (الموضوع اختياري — بدونه يكون اسم الفئة)", draw: "كل سطر كلمة", letters: "كل سطر: <b>الحرف | السؤال | الجواب</b> — مثال: ب | عاصمة فرنسا؟ | باريس", pics: "كل سطر: <b>إيموجي بمسافات | الإجابة | خطأ | خطأ | خطأ</b> — مثال: 🌧️ ☂️ ⛈️ | مطر | شمس | ثلج | رياح"};
 let newOpen = false;
 // ---------------------------------------------------------- التبويبات
@@ -704,7 +920,7 @@ function navTabs() {
   const open = Bank.reports.filter(r => r.status !== "closed").length, now = Date.now();
   const online = Object.values(Bank.devices || {}).filter(d => d && now - (d.seen || 0) < 180000).length;
   const tab = (k, label, badge) => `<button class="${view === k ? "on" : ""}" data-nav="${k}">${label}${badge ? `<span class="rep-badge">${badge}</span>` : ""}</button>`;
-  return `<div class="adm-tabs">${tab("home", "🏠 الأقسام والأسئلة")}${tab("ads", "📢 الإعلانات والرسائل")}${tab("devices", "📺 الأجهزة والاشتراكات", online ? "🟢 " + online : "")}${tab("reports", "⚠️ البلاغات", open)}</div>`;
+  return `<div class="adm-tabs">${tab("home", "🏠 الأقسام والأسئلة")}${tab("ads", "📢 الإعلانات والرسائل")}${tab("theme", "🎨 المظهر")}${tab("devices", "📺 الأجهزة والاشتراكات", online ? "🟢 " + online : "")}${tab("reports", "⚠️ البلاغات", open)}</div>`;
 }
 // ---------------------------------------------------------- رسالة لكل التلفزيونات
 function msgCard() {
@@ -887,7 +1103,8 @@ function renderAdmin0() {
   if (!$("#admin").classList.contains("open")) return;
   const ed = $("#editor"), msg = `<div class="status-line" id="adminMsg">${esc(adminMsg)}</div>`;
   let sec = Bank.secOf(selSec);
-  if (!sec && !["reports", "ads", "devices"].includes(view)) { view = "home"; selSec = null; }
+  if (!sec && !["reports", "ads", "devices", "theme"].includes(view)) { view = "home"; selSec = null; }
+  if (view === "theme") { ed.innerHTML = navTabs() + themeCard() + msg; return; }
   if (view === "ads") { ed.innerHTML = navTabs() + adCard() + msgCard() + msg; return; }
   if (view === "devices") { ed.innerHTML = navTabs() + statsCard() + planCard() + devicesCard() + msg; return; }
   // ---------- 1) الأقسام الرئيسية
@@ -909,6 +1126,7 @@ function renderAdmin0() {
           <div class="form-row"><select class="in" id="ncType">${Object.keys(TYPE_LABEL).filter(k => !GAMES[k].nobank).map(k => `<option value="${k}">${GAMES[k].icon} ${TYPE_LABEL[k]}</option>`).join("")}</select></div>
           <div class="form-row" style="margin-top:8px"><button class="btn pri" data-newsec="1">إضافة القسم</button><button class="btn" data-opennew="1">إلغاء</button></div>`
         : `<span class="se">＋</span><div class="sn">قسم رئيسي جديد</div><div class="st">مثال: رمضان، دوري روشن…</div>`}</div></div>
+      <div style="margin-top:16px">${bigCard()}</div>
       <p class="muted" style="margin-top:16px">${esc(storeLabel())}</p>${msg}`;
     if ($("#ncName")) { $("#ncName").value = keepNew.n; $("#ncEmoji").value = keepNew.e; $("#ncType").value = keepNew.t; }
     return;
@@ -920,7 +1138,12 @@ function renderAdmin0() {
       ${sec.builtin ? `<h3 style="margin:0;flex:1">${esc(sec.name)} <span class="muted" style="font-size:14px">· ${esc(GAMES[sec.type].desc)}</span></h3>`
         : `<input class="in" id="seEmoji" value="${esc(sec.emoji)}" style="max-width:60px;flex:0 0 60px;text-align:center;font-size:20px"><input class="in" id="seName" value="${esc(sec.name)}">
            <span class="tag" style="flex:none">${GAMES[sec.type].icon} ${TYPE_LABEL[sec.type]}</span><button class="btn ok" data-a="saveSec">حفظ</button><button class="btn danger" data-a="delSec">حذف القسم</button>`}
-      <label class="vis"><button class="switch ${sec.enabled ? "on" : ""}" data-a="toggleSec"></button>${sec.enabled ? "ظاهر في اللعبة" : "مخفي من اللعبة"}</label></div></div>`;
+      <label class="vis"><button class="switch ${sec.enabled ? "on" : ""}" data-a="toggleSec"></button>${sec.enabled ? "ظاهر في اللعبة" : "مخفي من اللعبة"}</label></div>
+      ${sec.builtin ? "" : `<details class="sec-set" data-open="sec" ${secSetOpen ? "open" : ""}><summary>⚙️ إعدادات القسم: البنر والوصف${sec.type === "qa" ? " وطريقة اللعب" : ""}</summary>
+        ${bannerField("sec:" + sec.id, sec.img, "تظهر كبطاقة القسم في الصفحة الرئيسية للتلفزيون — الأنسب صورة عرضية 3:2 (مثلاً 600×400)، تنضغط تلقائياً. خلّ اسم القسم داخل الصورة.")}
+        <div class="form-row" style="margin-top:10px"><input class="in" id="seDesc" maxlength="90" placeholder="وصف قصير يظهر تحت البطاقة (مثال: أسئلة رمضانية — أسرع واحد يكسب)" value="${esc(sec.desc)}"></div>
+        ${sec.type === "qa" ? qaSetFields("se", sec) + `<p class="muted" style="margin:6px 0 0">كل فئة داخل القسم تاخذ هذي الإعدادات، وتقدر تغيّرها لأي فئة لحالها.</p>` : ""}
+        <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="saveSec">💾 حفظ الإعدادات</button></div></details>`}</div>`;
   // ---------- 2) تصنيفات القسم
   if (view === "sec" && GAMES[sec.type].nobank) { ed.innerHTML = crumbs(sec) + secHead + `<div class="card2"><p class="muted" style="font-size:15px">${esc(GAMES[sec.type].desc)}.<br>هذي اللعبة ما تحتاج أسئلة ولا تصنيفات — الأدوار توزّع تلقائياً. تقدر تخفيها أو تظهرها من الزر فوق.</p></div>` + msg; return; }
   if (view === "sec") {
@@ -945,11 +1168,15 @@ function renderAdmin0() {
         <input class="in" id="ceName" value="${esc(c.name)}">
         <span class="mv" title="الترتيب"><button data-a="catUp" ${ci === 0 ? "disabled" : ""}>▶</button><button data-a="catDown" ${ci === cats.length - 1 ? "disabled" : ""}>◀</button></span>
         <label class="vis"><button class="switch ${c.enabled ? "on" : ""}" data-a="toggleCat"></button>${c.enabled ? "ظاهر" : "مخفي"}</label>
-        <button class="btn ok" data-a="saveMeta">حفظ</button><button class="btn danger" data-a="delCat">حذف التصنيف</button></div></div>
-    <div class="card2 ${editIdx != null ? "edit-card" : ""}" id="formCard"><h4>${editIdx != null ? "✎ تعديل رقم " + (editIdx + 1) : "➕ إضافة " + (GAMES[c.type].unit === "سؤال" ? "سؤال" : GAMES[c.type].unit)}</h4>${itemFields(c.type, editIdx != null ? c.items[editIdx] : null)}</div>
+        <button class="btn ok" data-a="saveMeta">حفظ</button><button class="btn danger" data-a="delCat">حذف التصنيف</button></div>
+      <details class="sec-set" data-open="cat" ${catSetOpen ? "open" : ""}><summary>⚙️ إعدادات متقدمة: بنر الفئة${c.type === "qa" ? " وطريقة اللعب والنقاط والوقت" : ""}</summary>
+        ${bannerField("cat:" + c.id, c.img, "تظهر كخلفية لبطاقة الفئة في شاشة «اختر الفئة» على التلفزيون.")}
+        ${c.type === "qa" ? qaSetFields("ce", c, sec.builtin ? "الافتراضي" : "حسب القسم") + `<p class="muted" style="margin:6px 0 0">الطريقة الحالية: <b>${QA_STYLE_NAME[catStyle(c)]}</b></p>` : ""}
+        <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="saveMeta">💾 حفظ</button></div></details></div>
+    <div class="card2 ${editIdx != null ? "edit-card" : ""}" id="formCard"><h4>${editIdx != null ? "✎ تعديل رقم " + (editIdx + 1) : "➕ إضافة " + (GAMES[c.type].unit === "سؤال" ? "سؤال" : GAMES[c.type].unit)}</h4>${itemFields(c.type, editIdx != null ? c.items[editIdx] : null, catStyle(c))}</div>
     <div class="card2"><h4>العناصر (${(c.items || []).length}) <span class="tag">🔁 التلفزيون ما يكرر أي عنصر انلعب</span>
       ${(c.items || []).length ? `<button class="btn danger" data-a="delAllItems" style="margin-inline-start:auto;padding:6px 12px;font-size:13px">🗑 حذف كل العناصر</button>` : ""}</h4><div class="items">${items || '<p class="muted">فاضي — أضف من الأعلى.</p>'}</div></div>
-    <details class="card2"><summary><b>📋 استيراد جماعي (لصق)</b></summary><p class="muted">${BULK_HINT[c.type]}</p>
+    <details class="card2"><summary><b>📋 استيراد جماعي (لصق)</b></summary><p class="muted">${bulkHint(c.type, catStyle(c))}</p>
       <textarea class="in" id="bulk"></textarea>
       <div class="form-row" style="margin-top:8px"><button class="btn pri" data-a="bulkAdd">استيراد</button><button class="btn" data-a="copyJson">نسخ JSON</button></div></details>
     ${msg}`;
@@ -1028,6 +1255,17 @@ $("#editor").addEventListener("change", async e => {
     catch (err) { setMsg("تعذّر قراءة الصورة"); }
     return;
   }
+  const bf = e.target.dataset && e.target.dataset.bannerf;
+  if (bf && e.target.files && e.target.files[0]) {
+    try { imgDraft = {key: bf, img: await bannerImage(e.target.files[0])}; if (bf.startsWith("sec:")) secSetOpen = true; else catSetOpen = true; renderAdmin(); setMsg("🖼 البنر جاهز — اضغط «حفظ» لتثبيته"); }
+    catch (err) { setMsg("تعذّر قراءة الصورة"); } return;
+  }
+  if (e.target.id === "thMotion" || e.target.id === "thSpeed" || e.target.id === "thEvery" || (e.target.dataset && e.target.dataset.thl)) {
+    const t = themeDraft = Object.assign({}, themeNow());
+    if (e.target.id === "thMotion") t.motion = e.target.value; if (e.target.id === "thSpeed") t.speed = +e.target.value; if (e.target.id === "thEvery") t.every = +e.target.value;
+    if (e.target.dataset.thl) t.list = [...document.querySelectorAll("[data-thl]")].filter(x => x.checked).map(x => x.dataset.thl);
+    renderAdmin(); return;
+  }
   const k = e.target.dataset && e.target.dataset.set;
   if (k) { const v = parseInt(e.target.value, 10); if (v > 0) S.settings[k] = v; }
 });
@@ -1068,12 +1306,37 @@ $("#editor").addEventListener("click", async e => {
     } catch (err) { setMsg("تعذّر حفظ الإعلان: " + (err.message || err.code || "")); }
     renderAdmin(); return;
   }
+  if (a0 === "thSave" || a0 === "thReset") {
+    const t = a0 === "thReset" ? {preset: "night", ang: 180, motion: "none"} : themeNow();
+    const body = {preset: t.preset, ang: +t.ang || 0, motion: t.motion || "none", t: Date.now()};
+    if (t.preset === "custom" || (t.list || []).includes("custom")) body.custom = t.custom;
+    if (body.motion === "drift" || body.motion === "both") body.speed = +t.speed || 30;
+    if (body.motion === "cycle" || body.motion === "both") { body.every = +t.every || 45; if (t.list && t.list.length) body.list = t.list; }
+    try { await fdb.ref("bank/_theme").set(body); themeDraft = null; setMsg("🎨 انحفظت الخلفية — تتغير على التلفزيونات خلال ثواني"); } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
+    renderAdmin(); return;
+  }
+  if (a0 === "bigSample") { $("#bigImp").value = BIG_SAMPLE; $("#bigPrev").innerHTML = bigSummary(bigParse(BIG_SAMPLE)); return; }
+  if (a0 === "bigExport") { try { await navigator.clipboard.writeText(bigExport()); setMsg("📋 انتسخ كل البنك — تقدر تعدّله وتستورده"); } catch (err) { $("#bigImp").value = bigExport(); setMsg("المتصفح منع النسخ — حطيته في الخانة"); } return; }
+  if (a0 === "bigImport") {
+    if (!Bank.canWrite) return setMsg("ما عندك صلاحية.");
+    const r = bigParse($("#bigImp").value);
+    if (r.err || !r.items && !r.secs.length) return setMsg(r.err || "اكتب المحتوى أول — أو اضغط «حط مثال»");
+    if (b0.dataset.confirm !== "1") { b0.dataset.confirm = "1"; b0.textContent = `متأكد؟ ${r.secs.length} قسم و${r.items} عنصر — اضغط مرة ثانية`; return; }
+    try { const m = await bigImport(r); $("#bigImp").value = ""; setMsg(m); } catch (err) { setMsg("تعذّر الاستيراد: " + (err.message || err.code || "")); }
+    renderAdmin(); return;
+  }
   if (a0 === "openNewCat") { newCatOpen = !newCatOpen; renderAdmin(); if (newCatOpen) $("#ncatName").focus(); return; }
   if (!sec) return;
   if (a0 === "newCat") { const name = $("#ncatName").value.trim(); if (!name) { setMsg("اكتب اسم الفئة"); return; }
     newCatOpen = false; view = "cat"; await createCat(sec.type, name, $("#ncatEmoji").value.trim(), sec.builtin ? null : sec.id); return; }
   if (a0 === "toggleSec") return toggleSec(selSec);
-  if (a0 === "saveSec" && sec && !sec.builtin) { try { await fdb.ref("bank/_sections/" + sec.id).update({name: $("#seName").value.trim() || sec.name, emoji: $("#seEmoji").value.trim() || sec.emoji}); setMsg("تم حفظ القسم ✓"); } catch (err) { setMsg("تعذّر الحفظ"); } return; }
+  if (a0 === "saveSec" && sec && !sec.builtin) {
+    const u = {name: $("#seName").value.trim() || sec.name, emoji: $("#seEmoji").value.trim() || sec.emoji};
+    if ($("#seDesc")) u.desc = $("#seDesc").value.trim().slice(0, 90) || null;
+    if (imgDraft && imgDraft.key === "sec:" + sec.id) { u.img = imgDraft.img || null; imgDraft = null; }
+    if (sec.type === "qa" && $("#seStyle")) Object.assign(u, readQaSet("se"));
+    try { await fdb.ref("bank/_sections/" + sec.id).update(u); setMsg("تم حفظ القسم ✓ — يظهر على التلفزيون خلال ثواني"); } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
+    renderAdmin(); return; }
   if (a0 === "delSec" && sec && !sec.builtin) {
     const cs = Bank.catsOf(sec);
     if (b0.dataset.confirm !== "1") { b0.dataset.confirm = "1"; b0.textContent = `متأكد؟ بينحذف القسم و${cs.length} فئة`; return; }
@@ -1105,7 +1368,11 @@ $("#editor").addEventListener("click", async e => {
   if (del) { const i = +del.dataset.del; copy.items.splice(i, 1); if (editIdx === i) { editIdx = null; picImgs = []; } else if (editIdx != null && editIdx > i) editIdx--; return save("تم الحذف"); }
   if (a === "delAllItems") { if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "متأكد؟ بينحذف " + copy.items.length + " عنصر — اضغط مرة ثانية"; return; }
     copy.items = []; editIdx = null; picImgs = []; return save("تم حذف كل العناصر — أضف عناصر جديدة"); }
-  if (a === "saveMeta") { copy.name = $("#ceName").value.trim() || c.name; copy.emoji = $("#ceEmoji").value.trim() || c.emoji; return save("تم حفظ الفئة ✓"); }
+  if (a === "saveMeta") { copy.name = $("#ceName").value.trim() || c.name; copy.emoji = $("#ceEmoji").value.trim() || c.emoji;
+    if (imgDraft && imgDraft.key === "cat:" + c.id) { copy.img = imgDraft.img || null; imgDraft = null; }
+    if (c.type === "qa" && $("#ceStyle")) Object.assign(copy, readQaSet("ce"));
+    CAT_EXTRA.forEach(k => { if (copy[k] == null || copy[k] === "") delete copy[k]; });
+    await save("تم حفظ الفئة ✓"); renderAdmin(); return; }
   if (a === "delCat") { if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "متأكد؟ اضغط مرة ثانية"; return; }
     try { await Bank.remove(c.id); selCat = null; view = "sec"; adminMsg = "تم حذف التصنيف"; renderAdmin(); } catch (err) { setMsg("تعذّر الحذف"); } return; }
   if (a === "addItem") {
@@ -1123,9 +1390,11 @@ $("#editor").addEventListener("click", async e => {
       if (!ans || w.length < 3) return setMsg("اكتب الإجابة الصحيحة وثلاث إجابات خاطئة");
       item = {a: ans, w}; if (q) item.q = q; if (imgs.length) item.imgs = imgs; if (e2.length) item.e = e2;
     } else if (c.type === "qa") {
-      const q = $("#nq").value.trim(), ans = $("#na").value.trim(), w = ["#nw1", "#nw2", "#nw3"].map(s => $(s).value.trim()).filter(Boolean);
-      if (!q || !ans || w.length < 3) return setMsg("اكتب السؤال والإجابة الصحيحة وثلاث إجابات خاطئة");
-      item = {q, a: ans, w};
+      const q = $("#nq").value.trim(), ans = $("#na").value.trim(), w = ["#nw1", "#nw2", "#nw3"].map(s => $(s) ? $(s).value.trim() : "").filter(Boolean);
+      const st = catStyle(c);
+      if (st === "multi") { const l = splitMulti(ans); if (!q || l.length < 2) return setMsg("اكتب السؤال وإجابتين أو أكثر مفصولة بـ |"); item = {q, a: l.join(" | ")}; }
+      else if (st !== "mcq") { if (!q || !ans) return setMsg("اكتب السؤال والإجابة"); item = w.length ? {q, a: ans, w} : {q, a: ans}; }
+      else { if (!q || !ans || w.length < 3) return setMsg("اكتب السؤال والإجابة الصحيحة وثلاث إجابات خاطئة"); item = {q, a: ans, w}; }
     } else if (c.type === "odd") {
       const q = $("#nq").value.trim(), d = $("#nd").value.trim();
       if (!q || !d) return setMsg("اكتب سؤال الكل والسؤال المختلف");
@@ -1146,15 +1415,10 @@ $("#editor").addEventListener("click", async e => {
   }
   if (a === "bulkAdd") {
     const lines = $("#bulk").value.split(/\n+/).map(s => s.trim()).filter(Boolean); let n = 0;
+    const st = catStyle(c);
     for (const ln of lines) {
-      const p = ln.split("|").map(s => s.trim()).filter(Boolean);
-      if (c.type === "qa") { if (p.length >= 5) { copy.items.push({q: p[0], a: p[1], w: p.slice(2, 5)}); n++; } }
-      else if (c.type === "fib") { if (p.length >= 2 && /_{2,}/.test(p[0])) { copy.items.push({q: p[0], a: p[1]}); n++; } }
-      else if (c.type === "odd") { if (p.length >= 2) { copy.items.push({q: p[0], d: p[1]}); n++; } }
-      else if (c.type === "salfa" && p.length >= 2) { copy.items.push({w: p[0], t: p[1]}); n++; }
-      else if (c.type === "letters") { if (p.length >= 3 && AR_L.includes(p[0] === "ه" ? "هـ" : p[0])) { copy.items.push({l: p[0] === "ه" ? "هـ" : p[0], q: p[1], a: p[2]}); n++; } }
-      else if (c.type === "pics") { if (p.length >= 5) { copy.items.push({e: p[0].split(/\s+/).slice(0, 3), a: p[1], w: p.slice(2, 5)}); n++; } }
-      else { copy.items.push({w: p[0] || ln}); n++; }
+      const it = parseItem(c.type, st, ln.split("|").map(s => s.trim()).filter(Boolean));
+      if (it) { copy.items.push(it); n++; }
     }
     if (!n) return setMsg("ما لقيت أسطر بالصيغة الصحيحة");
     $("#bulk").value = "";
@@ -1251,6 +1515,29 @@ async function autoSeed(v) {
   Bank.seeding = false;
 }
 Bank.onChange(() => renderAdmin());
+
+$("#editor").addEventListener("input", e => {
+  if (e.target.id === "bigImp") { const pv = $("#bigPrev"); if (pv) pv.innerHTML = bigSummary(bigParse(e.target.value)); const b = document.querySelector('[data-a="bigImport"]'); if (b && b.dataset.confirm) { delete b.dataset.confirm; b.textContent = "📥 استيراد الكل"; } return; }
+  const ck = e.target.dataset && e.target.dataset.thc;
+  if (ck || e.target.id === "thAng") {
+    const t = themeDraft = Object.assign({}, themeNow());
+    if (ck) { t.custom = Object.assign({}, themeColors(t), t.preset === "custom" ? t.custom : {}, {[ck]: e.target.value}); t.preset = "custom"; }
+    else { t.ang = +e.target.value; const v = $("#thAngV"); if (v) v.textContent = t.ang + "°"; }
+    const pv = $("#thPrev"); if (pv) pv.setAttribute("style", themeVars(themeColors(t), t.ang) + `;--tdrift:${Math.max(8, (t.speed || 30) / 3)}s`);
+    document.querySelectorAll(".th-sw").forEach(x => x.classList.toggle("on", x.dataset.thp === t.preset));
+    const cs = document.querySelector('.th-sw[data-thp="custom"]'); if (cs) cs.setAttribute("style", themeVars(t.custom, t.ang));
+  }
+});
+$("#editor").addEventListener("toggle", e => {
+  const d = e.target; if (!d || d.tagName !== "DETAILS") return;
+  if (d.id === "bigBox") bigOpen = d.open; else if (d.dataset.open === "sec") secSetOpen = d.open; else if (d.dataset.open === "cat") catSetOpen = d.open;
+}, true);
+$("#editor").addEventListener("click", e => {
+  const tp = e.target.closest("[data-thp]");
+  if (tp) { const t = themeDraft = Object.assign({}, themeNow()); if (tp.dataset.thp === "custom" && t.preset !== "custom") t.custom = Object.assign({}, themeColors(t)); t.preset = tp.dataset.thp; e.stopPropagation(); renderAdmin(); return; }
+  const bd = e.target.closest("[data-bannerdel]");
+  if (bd) { e.stopPropagation(); imgDraft = {key: bd.dataset.bannerdel, img: ""}; renderAdmin(); setMsg("اضغط «حفظ» لتثبيت حذف البنر"); }
+}, true);
 </script>
 </body>
 </html>
