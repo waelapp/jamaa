@@ -1065,7 +1065,7 @@ $("#editor").addEventListener("click", async e => {
     if (a0 === "adDelImg") { adDraft = Object.assign({}, d, {img: ""}); renderAdmin(); return; }
     try {
       if (a0 === "adToggle") { await fdb.ref("bank/_ad/on").set(!a.on); setMsg(!a.on ? "📢 الإعلان صار ظاهر على التلفزيون" : "🙈 الإعلان صار مخفي"); }
-      else { await fdb.ref("bank/_ad").update({text: d.text, img: d.img || null, ar: d.img ? (d.ar || a.ar || 5) : null, frame: d.frame || "soft", fx: d.fx || "none", on: a.on !== false && (d.text || d.img) ? true : !!a.on, t: Date.now()}); adDraft = null; setMsg("✅ انحفظ الإعلان — يظهر على التلفزيون خلال ثواني"); }
+      else { await fdb.ref("bank/_ad").update({text: d.text, img: d.img || null, ar: d.img ? (d.ar || a.ar || 5) : null, frame: d.frame || "soft", fx: d.fx || "none", on: !!(d.text || d.img), t: Date.now()}); adDraft = null; setMsg("✅ انحفظ الإعلان — يظهر على التلفزيون خلال ثواني"); }
     } catch (err) { setMsg("تعذّر حفظ الإعلان: " + (err.message || err.code || "")); }
     renderAdmin(); return;
   }
