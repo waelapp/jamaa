@@ -484,6 +484,17 @@ html{touch-action:manipulation}
 .top-ad.img{background:#0d0a1d}
 .top-ad img{width:100%;height:100%;object-fit:cover;display:block}
 .top-ad span{padding:0 18px;font-size:22px;font-weight:800;color:#fff;text-align:center;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* ---------- إعلان: الصورة كاملة دائماً + خلفية من نفس الصورة ---------- */
+.top-ad{height:88px!important}
+.top-ad i{position:absolute;inset:-12px;background-size:cover;background-position:center;filter:blur(14px) brightness(.55);transform:scale(1.1)}
+.top-ad img{position:relative;object-fit:contain!important}
+/* ---------- الفترة التجريبية ---------- */
+.trial-chip{padding:6px 18px;border-radius:999px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff26;color:#fff;font-size:17px;font-weight:700}
+.trial-chip b{color:var(--amber);font-size:20px}
+.trial-chip.end{background:#ff5f6d33;box-shadow:inset 0 0 0 2px #ff5f6d;font-size:18px}
+.trial-chip.sub{color:var(--amber)}
+.home-foot{align-items:center}
+.bmsg-box p{font-size:24px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -563,6 +574,11 @@ const Bank = {
   fromCloud(v) {
     if (!v) { this.emit("init"); return; }
     const first = !this.loaded; this.loaded = true; this.mode = "db";
+    const sig = JSON.stringify(Object.keys(v).filter(k => k[0] !== "_" || k === "_games" || k === "_sections").map(k => [k, v[k]]));
+    const catsChanged = sig !== this._sig; this._sig = sig;
+    License.plan = v._plan || {};
+    this.msg = v._msg && v._msg.on && v._msg.id ? v._msg : null;
+    setTimeout(maybeShowMsg, 300);
     this.games = v._games || {};
     this.ad = v._ad && v._ad.on && (v._ad.img || v._ad.text) ? v._ad : null;
     this.sections = Object.entries(v._sections || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.type && x.name && GAMES[x.type])
@@ -572,7 +588,7 @@ const Bank = {
     this.cats.forEach(c => { if (c.type === "odd" && c.id === "c-odd" && !c.v2) { const have = new Set(c.items.map(i => i && i.q)); STARTER.filter(x => x.id === "c-odd").forEach(x => x.items.forEach(i => { if (!have.has(i.q)) c.items.push(Object.assign({}, i)); })); c.v2 = 1; } });
     if (!this.cats.some(c => c.type === "odd")) STARTER.filter(c => c.type === "odd").forEach(c => this.cats.push(Object.assign({}, c, {items: c.items.slice()})));
     this.cats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), "ar"));
-    this.emit(first ? "init" : "remote");
+    this.emit(first ? "init" : catsChanged ? "remote" : "meta");
   },
   get(id) { return this.cats.find(c => c.id === id); },
   sections: [], games: {}, ad: null,
@@ -593,7 +609,7 @@ const Used = {
 };
 // fresh (never played) items of a category; when all were played, start the category over
 // ---------------------------------------------------------- reported (wrong) items: never shown again
-const DEV = (() => { try { let d = localStorage.getItem("jamaa_dev"); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem("jamaa_dev", d); } return d; } catch (e) { return "nodev"; } })();   // this TV, so admin replies come back to it
+const DEV = (() => { const am = navigator.userAgent.match(/JamaaDev\/([\w-]+)/); if (am) return "a" + am[1].slice(0, 16); try { let d = localStorage.getItem("jamaa_dev"); if (!d) { d = Math.random().toString(36).slice(2, 10); localStorage.setItem("jamaa_dev", d); } return d; } catch (e) { return "nodev"; } })();   // this TV, so admin replies come back to it
 const repKey = it => norm((it.l || "") + (it.q || "") + "|" + (it.w || "") + "|" + (it.a || "") + "|" + (it.e || []).join(""));
 const Reported = {   // reports of this room (pending review in the admin) + this session's reports
   room: new Set(), session: new Set(),
@@ -661,6 +677,70 @@ function reportSend(reason) {
   closeReport(); beep("tick"); showToast("⚠️ وصل البلاغ — ما بيطلع مرة ثانية لين تراجعه");
 }
 function itemText(it) { return it.q ? (it.l ? it.l + " · " : "") + it.q + (it.a ? " ← " + it.a : "") + (it.d ? " ⟷ " + it.d : "") : it.w ? it.w : (it.e || []).join(" ") + (it.a ? " ← " + it.a : ""); }
+// ---------------------------------------------------------- الاشتراكات وعدد مرات اللعب (يتحكم فيها صاحب اللعبة من لوحة التحكم)
+// bank/_plan = الخطة الافتراضية لكل الأجهزة · rooms/LICENSES/<جهاز> = بيانات هذا التلفزيون (عدد اللعب + تخصيص من اللوحة)
+const License = {
+  plan: {}, mine: {}, ref: null,
+  start() {
+    if (!fdb || this.ref) return;
+    this.ref = fdb.ref("rooms/LICENSES/" + DEV);
+    this.ref.on("value", s => { this.mine = s.val() || {}; if (!S.game && (S.screen === "home" || S.modal === "limit")) render(); setTimeout(maybeShowMsg, 300); }, e => console.warn(e));
+    const ping = () => { try { this.ref.update({room: ROOM, seen: Date.now(), app: (navigator.userAgent.match(/JamaaApp\/(\d+)/) || [])[1] || "web", w: screen.width, h: screen.height}); } catch (e) { } };
+    ping(); setInterval(ping, 60000);
+  },
+  mode() {
+    const m = this.mine;
+    if (m.mode === "blocked") return "blocked";
+    if (m.mode === "unlimited") return "unlimited";
+    if (m.subUntil && m.subUntil > Date.now()) return "sub";
+    if (m.mode === "limited") return "limited";
+    return this.plan.mode === "limited" ? "limited" : "unlimited";
+  },
+  limit() { return this.mine.mode === "limited" && +this.mine.plays > 0 ? +this.mine.plays : (+this.plan.plays || 5); },
+  left() { const md = this.mode(); return md === "unlimited" || md === "sub" ? Infinity : md === "blocked" ? 0 : Math.max(0, this.limit() - (+this.mine.used || 0)); },
+  canPlay() { return this.left() > 0; },
+  use() {
+    if (!this.ref) return;
+    try { this.ref.child("total").transaction(x => (x || 0) + 1); if (this.left() !== Infinity) this.ref.child("used").transaction(x => (x || 0) + 1); } catch (e) { }
+  },
+  endMsg() { return this.mode() === "blocked" ? (this.plan.blockMsg || "هذا الجهاز موقوف — تواصل مع صاحب اللعبة") : (this.plan.endMsg || "انتهت الفترة التجريبية للعب — تواصل معنا للاشتراك"); }
+};
+function trialChip() {
+  const md = License.mode(), left = License.left();
+  if (md === "sub") { const d = new Date(License.mine.subUntil); return `<span class="trial-chip sub">⭐ مشترك حتى ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</span>`; }
+  if (left === Infinity) return "";
+  if (left <= 0) return `<span class="trial-chip end">⛔ ${esc(License.endMsg())}</span>`;
+  return `<span class="trial-chip">🎟️ باقي <b>${left}</b> ${left === 1 ? "لعبة" : left <= 10 ? "ألعاب" : "لعبة"} في الفترة التجريبية</span>`;
+}
+function showLimit() { S.modal = "limit"; beep("bad"); render(true); }
+function modalLimit() {
+  const blocked = License.mode() === "blocked";
+  return `<div class="tv-modal confirm"><div class="box" style="text-align:center"><div style="font-size:64px">${blocked ? "⛔" : "🎟️"}</div>
+    <h3>${blocked ? "الجهاز موقوف" : "انتهت الفترة التجريبية"}</h3><p>${esc(License.endMsg())}</p>
+    <div class="tv-row" style="justify-content:center"><button class="tv-btn go f" data-f="lim-ok" data-act="limitOk" data-auto="1">تمام 👍</button></div></div></div>`;
+}
+// رسائل وتنبيهات من لوحة التحكم: رسالة للكل (bank/_msg) أو لهذا الجهاز (rooms/LICENSES/<جهاز>/msg)
+const MsgSeen = { list: (() => { try { return JSON.parse(localStorage.getItem("jamaa-msg-seen") || "[]"); } catch (e) { return []; } })(),
+  has(id) { return this.list.includes(id); },
+  add(id) { this.list = this.list.concat(id).slice(-50); try { localStorage.setItem("jamaa-msg-seen", JSON.stringify(this.list)); } catch (e) { } } };
+function pendingMsg() {
+  const own = License.mine.msg, all = Bank.msg;
+  if (own && own.id && !MsgSeen.has(own.id)) return own;
+  if (all && all.id && !MsgSeen.has(all.id)) return all;
+  return null;
+}
+function maybeShowMsg() {
+  if (S.modal || S.game) return;
+  const m = pendingMsg(); if (!m) return;
+  S.bmsg = m; S.modal = "bmsg"; beep("open"); render(true);
+}
+function bmsgSeen() { if (S.bmsg) MsgSeen.add(S.bmsg.id); S.bmsg = null; S.modal = null; render(true); setTimeout(maybeShowMsg, 400); }
+function modalBmsg() {
+  const m = S.bmsg || {}, icon = {info: "📢", warn: "⚠️", gift: "🎁", party: "🎉"}[m.kind] || "📢";
+  return `<div class="tv-modal confirm"><div class="box bmsg-box" style="text-align:center"><div style="font-size:64px">${icon}</div>
+    <h3>${esc(m.title || "رسالة من جمعة")}</h3>${m.text ? `<p style="white-space:pre-line">${esc(m.text)}</p>` : ""}
+    <div class="tv-row" style="justify-content:center"><button class="tv-btn go f" data-f="bm-ok" data-act="bmsgOk" data-auto="1">${esc(m.btn || "تمام 👍")}</button></div></div></div>`;
+}
 function maybeShowReply() {   // admin replies are shown on this TV when it's not in a game
   if (S.modal || S.game || !Reported.replies.length) return;
   S.repReply = Reported.replies[0]; S.modal = "reply"; beep("open"); render(true);
@@ -741,7 +821,7 @@ function saveRoster() {
 function showToast(text) { S.toast = {text, id: Math.random()}; render(); setTimeout(() => { S.toast = null; render(); }, 1100); }
 function showBanner(text) { S.banner = text; render(); clearTimeout(showBanner.t); showBanner.t = setTimeout(() => { S.banner = null; render(); }, 3500); }
 
-function go(screen) { S.screen = screen; S.modal = null; S.reveal = null; render(true); setTimeout(maybeShowReply, 600); }
+function go(screen) { S.screen = screen; S.modal = null; S.reveal = null; render(true); setTimeout(maybeShowReply, 600); setTimeout(maybeShowMsg, 900); }
 function back() {
   if (S.modal === "quit") { closeQuit(); return; }
   if (S.modal === "report") { closeReport(); return; }
@@ -1501,6 +1581,8 @@ function mfPhone(p, who, center) {
 
 // ---------------------------------------------------------- game start / end
 function startGame(type, cat) {
+  if (!License.canPlay()) { go("home"); showLimit(); return; }
+  License.use();
   cat = {id: cat.id, name: cat.name, emoji: cat.emoji, type: cat.type, items: cat.items.slice()};
   if (!cat.items.length) return;
   ({qa: startQA, charades: startCharades, salfa: startSalfa, fib: startFib, draw: startDraw, pics: startPics, letters: startLetters, mafia: startMafia, odd: startOdd})[type](cat);
@@ -1527,7 +1609,8 @@ function catPill() { const g = S.game; return `${esc(g.cat.emoji || "")} ${esc(g
 // إعلان ثابت في منتصف أعلى الشاشة الرئيسية — يتحكم فيه صاحب اللعبة من لوحة التحكم (bank/_ad)
 function topAd() {
   const a = Bank.ad; if (!a) return "";
-  return `<div class="top-ad${a.img ? " img" : ""}">${a.img ? `<img src="${a.img}" alt="${esc(a.text || "إعلان")}">` : `<span>${esc(a.text)}</span>`}</div>`;
+  const w = a.img ? Math.round(Math.min(520, Math.max(200, 88 * (+a.ar || 5)))) : 440;   // عرض الشريط حسب نسبة الصورة
+  return `<div class="top-ad${a.img ? " img" : ""}" style="width:${w}px">${a.img ? `<i style="background-image:url(${a.img})"></i><img src="${a.img}" alt="${esc(a.text || "إعلان")}">` : `<span>${esc(a.text)}</span>`}</div>`;
 }
 function screenHome() {
   const n = S.players.length;
@@ -1543,7 +1626,7 @@ function screenHome() {
       ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, art(t))).join("")}
       ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), GAMES[x.type].icon + " " + GAMES[x.type].name)).join("")}
     </div>
-    <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span><span>© 2026 WAEL</span></div>
+    <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span>${trialChip()}<span>© 2026 WAEL</span></div>
   </div>`;
 }
 
@@ -1842,7 +1925,7 @@ function render(resetFocus) {
   if (S.game && !map[S.screen]) S.screen = "home";
   const keep = focusKey();
   tv.innerHTML = (map[S.screen] || screenHome)()
-    + (S.modal === "addPlayer" ? modalAddPlayer() : S.modal === "quit" ? modalQuit() : S.modal === "report" ? modalReport() : S.modal === "reply" ? modalReply() : "")
+    + (S.modal === "addPlayer" ? modalAddPlayer() : S.modal === "quit" ? modalQuit() : S.modal === "report" ? modalReport() : S.modal === "reply" ? modalReply() : S.modal === "limit" ? modalLimit() : S.modal === "bmsg" ? modalBmsg() : "")
     + (S.toast ? `<div class="toast">${esc(S.toast.text)}</div>` : "")
     + (S.banner ? `<div class="banner">${esc(S.banner)}</div>` : "");
   const g = S.game;
@@ -1946,7 +2029,9 @@ document.querySelectorAll(".remote [data-key]").forEach(b => b.addEventListener(
 // ---------------------------------------------------------- TV actions
 function act(name, v, el) {
   switch (name) {
-    case "choose": { const [t, sec] = String(v || "").split("|"); chooseGame(t || null, sec); break; }
+    case "choose": { const [t, sec] = String(v || "").split("|"); if (t && !License.canPlay()) { showLimit(); break; } chooseGame(t || null, sec); break; }
+    case "limitOk": S.modal = null; render(true); break;
+    case "bmsgOk": bmsgSeen(); break;
     case "go": go(v); break;
     case "toCats": if (gameReady(S.next).ok) { if (GAMES[S.next].nobank) { S.pendingCat = {id: "_" + S.next, name: GAMES[S.next].name, emoji: GAMES[S.next].icon, type: S.next, items: [{}]}; go("setup"); } else go("cats"); } break;
     case "addRemote": S.modal = "addPlayer"; render(true); break;
@@ -2315,6 +2400,7 @@ async function initOnline() {
       }
     });
     setInterval(() => roomRef.child("meta/alive").set(Date.now()), 30000);
+    License.start();
     // bring back the players (and their points) saved for this room
     const roster = (await roomRef.child("roster").get()).val() || {};
     Object.entries(roster).sort((x, y) => (x[1].i || 0) - (y[1].i || 0)).forEach(([id, r]) => {
