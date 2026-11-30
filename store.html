@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جَمعة — الاشتراكات</title>
+<meta name="description" content="جَمعة: ألعاب جماعية على التلفزيون والجوال — اختر باقتك وابدأ السهرة">
+<meta name="theme-color" content="#0d0a1d">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* جَمعة · المتجر — © 2026 WAEL. All rights reserved. */
+:root{--bg:#0d0a1d;--card:#ffffff0b;--line:#ffffff1a;--text:#f4f1ff;--dim:#a79fd0;--faint:#6d65a0;--coral:#ff6b6b;--amber:#ffc94d;--gold:#fbbf24;--teal:#2ec4b6;--violet:#7b61ff;--pink:#ff5fa2;--green:#3ddc84}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:'Tajawal',system-ui,sans-serif;color:var(--text);background:var(--bg);min-height:100vh;overflow-x:hidden}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(700px 480px at 85% -10%,#3a2a8f 0%,transparent 60%),radial-gradient(600px 460px at -10% 105%,#5a1e5e 0%,transparent 55%),var(--bg)}
+button,input{font-family:inherit;color:inherit}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 18px}
+/* header */
+.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);background:#0d0a1dcc;border-bottom:1px solid #ffffff10}
+.top .wrap{display:flex;align-items:center;gap:10px;height:62px}
+.top img{width:40px;height:40px;border-radius:11px}
+.top .t{font-family:'Lalezar',sans-serif;font-size:26px;line-height:1}
+.chip{margin-inline-start:auto;font-size:13px;color:var(--dim);background:#ffffff10;border:1px solid #ffffff14;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.chip b{color:#fff}
+/* hero */
+.hero{text-align:center;padding:46px 0 26px}
+.hero .tag{display:inline-flex;gap:6px;align-items:center;font-size:14px;font-weight:700;color:#fde68a;background:#fbbf241a;border:1px solid #fbbf2455;border-radius:999px;padding:6px 14px}
+.hero h1{font-family:'Lalezar',sans-serif;font-weight:400;font-size:clamp(38px,8vw,64px);line-height:1.15;margin:16px 0 10px;
+  background:linear-gradient(90deg,#fff,#fde68a 45%,#ff9bc8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--dim);font-size:clamp(16px,3.6vw,19px);line-height:1.8;max-width:620px;margin:0 auto 22px}
+.cta{display:inline-flex;align-items:center;gap:8px;border:none;border-radius:16px;padding:15px 28px;font-size:19px;font-weight:800;color:#2a1200;text-decoration:none;
+  background:linear-gradient(90deg,var(--coral),var(--amber));box-shadow:0 12px 34px #ff6b6b44;cursor:pointer}
+.stats{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:26px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 16px;min-width:110px}
+.stats b{display:block;font-size:22px}
+.stats span{font-size:13px;color:var(--dim)}
+/* balance */
+.bal{display:flex;align-items:center;gap:14px;background:linear-gradient(120deg,#7b61ff26,#ff5fa21a);border:1px solid #7b61ff55;border-radius:20px;padding:14px 18px;margin:8px 0 6px}
+.bal .i{font-size:34px}
+.bal b{font-size:18px}
+.bal small{display:block;color:var(--dim);font-size:14px;margin-top:2px}
+/* sections */
+section{padding:26px 0}
+.h2{font-family:'Lalezar',sans-serif;font-weight:400;font-size:32px;text-align:center;margin:0 0 6px}
+.lead{color:var(--dim);text-align:center;margin:0 0 22px;font-size:16px}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;display:flex;gap:12px;align-items:flex-start}
+.feat i{font-style:normal;font-size:28px;width:48px;height:48px;flex:none;display:grid;place-items:center;border-radius:14px;background:#ffffff10}
+.feat b{display:block;font-size:17px;margin-bottom:3px}
+.feat span{color:var(--dim);font-size:14px;line-height:1.6}
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.plan{position:relative;text-align:right;border:2px solid var(--line);background:var(--card);border-radius:24px;padding:22px 18px 18px;cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s}
+.plan:hover{transform:translateY(-3px)}
+.plan.on{border-color:var(--gold);box-shadow:0 0 0 4px #fbbf2422,0 16px 40px #00000066;background:linear-gradient(160deg,#fbbf2414,#ffffff08)}
+.plan .badge{position:absolute;top:-13px;right:18px;background:linear-gradient(90deg,var(--pink),var(--violet));color:#fff;font-size:13px;font-weight:800;border-radius:999px;padding:4px 12px;box-shadow:0 6px 16px #ff5fa255}
+.plan .nm{font-size:20px;font-weight:800}
+.plan .ds{color:var(--dim);font-size:14px;margin:4px 0 12px;min-height:20px;line-height:1.6}
+.plan .pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.plan .pr b{font-size:36px;font-weight:900;letter-spacing:-.5px}
+.plan .pr small{color:var(--dim);font-size:15px}
+.plan .pr s{color:var(--faint);font-size:16px}
+.plan .val{margin-top:10px;display:inline-block;font-size:13px;font-weight:700;color:#86efac;background:#22c55e1a;border-radius:999px;padding:3px 10px}
+.plan .ck{position:absolute;top:16px;left:16px;width:26px;height:26px;border-radius:50%;border:2px solid #ffffff33;display:grid;place-items:center;font-size:14px}
+.plan.on .ck{background:var(--gold);border-color:var(--gold);color:#1a1203}
+/* checkout */
+.box{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.in{flex:1;min-width:0;border-radius:14px;border:2px solid #ffffff1f;background:#0b0918;color:#fff;padding:13px 14px;font-size:17px}
+.in:focus{outline:none;border-color:var(--amber)}
+.btn{border:none;border-radius:14px;padding:13px 18px;font-size:16px;font-weight:800;background:#ffffff14;color:#fff;cursor:pointer;white-space:nowrap}
+.btn.gold{background:linear-gradient(90deg,var(--coral),var(--amber));color:#2a1200}
+.btn.green{background:linear-gradient(90deg,#16a34a,#3ddc84);color:#052e14}
+.note{font-size:14px;margin-top:8px;min-height:20px;font-weight:700}
+.note.ok{color:#86efac}.note.bad{color:var(--coral)}
+.lbl{font-weight:800;margin:18px 0 10px;font-size:17px}
+.pays{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.pay{display:flex;align-items:center;gap:12px;border:2px solid var(--line);border-radius:18px;padding:12px 14px;background:#ffffff06;cursor:pointer;text-align:right}
+.pay i{font-style:normal;font-size:26px;width:44px;height:44px;flex:none;border-radius:12px;background:#ffffff10;display:grid;place-items:center}
+.pay b{display:block;font-size:16px}
+.pay span{font-size:13px;color:var(--dim)}
+.pay.on{border-color:var(--gold);background:#fbbf2410}
+.sum{margin-top:18px;border-top:1px dashed #ffffff22;padding-top:14px;display:grid;gap:8px;font-size:16px}
+.sum div{display:flex;justify-content:space-between}
+.sum .tot{font-size:22px;font-weight:900}
+.sum .disc{color:#86efac}
+.submit{width:100%;margin-top:16px;border:none;border-radius:18px;padding:17px;font-size:20px;font-weight:900;color:#2a1200;background:linear-gradient(90deg,var(--coral),var(--amber));box-shadow:0 12px 30px #ff6b6b40;cursor:pointer}
+.submit:disabled{opacity:.5;cursor:default}
+/* success */
+.done{text-align:center}
+.done .big{font-size:72px}
+.done .no{display:inline-block;font-size:26px;font-weight:900;letter-spacing:2px;background:#ffffff12;border-radius:14px;padding:6px 18px;margin:8px 0;direction:ltr}
+.steps{text-align:right;margin:16px 0;display:grid;gap:10px}
+.kv{display:flex;align-items:center;gap:10px;background:#0b0918;border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.kv span{color:var(--dim);font-size:14px;min-width:84px}
+.kv b{flex:1;direction:ltr;text-align:left;word-break:break-all}
+.kv .btn{padding:8px 12px;font-size:14px}
+/* faq + footer */
+details.q{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+details.q summary{cursor:pointer;font-weight:800;font-size:16px;list-style:none}
+details.q summary::-webkit-details-marker{display:none}
+details.q summary::before{content:"＋ ";color:var(--amber)}
+details.q[open] summary::before{content:"－ "}
+details.q p{color:var(--dim);margin:8px 0 0;line-height:1.7}
+footer{text-align:center;color:var(--faint);font-size:14px;padding:30px 0 96px}
+.wa{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:28px;background:#25d366;box-shadow:0 10px 26px #0008;text-decoration:none}
+.skel{height:150px;border-radius:24px;background:linear-gradient(90deg,#ffffff08,#ffffff14,#ffffff08);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+.off{text-align:center;padding:60px 0}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1b1540;border:1px solid #ffffff22;border-radius:14px;padding:10px 18px;font-weight:700;z-index:50}
+</style>
+</head>
+<body>
+<div class="top"><div class="wrap"><img src="icon-192.png" alt=""><span class="t">جَمعة</span><span class="chip" id="devChip" hidden></span></div></div>
+<main class="wrap" id="app"><div style="padding:60px 0"><div class="skel"></div></div></main>
+<footer>© 2026 WAEL · جَمعة — ألعاب الجَمعات</footer>
+<script>
+"use strict";
+/* جَمعة · المتجر — © 2026 WAEL. يقرأ الباقات والأكواد وطرق الدفع من لوحة التحكم ويرسل الطلب لها */
+const DB = "https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/";
+const qs = new URLSearchParams(location.search), DEVID = (qs.get("d") || "").replace(/[^\w-]/g, "").slice(0, 40), ROOMC = (qs.get("r") || "").replace(/[^\w]/g, "").slice(0, 8).toUpperCase();
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const get = p => fetch(DB + p + ".json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
+const FEATS = ["🎮|أكثر من 10 ألعاب|سؤال وجواب، الحروف، المافيا، برا السالفة، لوحة التحدي وغيرها", "📱|الجوال يصير يد التحكم|امسح الباركود وادخل — بدون تحميل أي تطبيق", "🔄|أسئلة متجددة|نضيف أسئلة وألعاب جديدة باستمرار وما تتكرر عليكم", "📺|على أي تلفزيون|تطبيق خفيف لأندرويد TV أو من المتصفح مباشرة", "👨‍👩‍👧|للعايلة والشلة|من 2 إلى 15 لاعب، مناسبة لكل الأعمار", "⚡|بدون إعلانات|لعب متواصل بدون أي إزعاج"];
+const FAQ = [["كيف يوصلني الرصيد؟", "بعد ما نتأكد من الدفع يتفعل الرصيد على تلفزيونك تلقائياً — يظهر لك فوراً بدون إعادة تشغيل."], ["هل أحتاج أحمّل تطبيق على الجوال؟", "لا، الجوال يدخل من الباركود مباشرة على المتصفح."], ["وش الفرق بين الباقات؟", "باقات «مرات اللعب» تعطيك عدد ألعاب، وباقات «الاشتراك» تعطيك لعب مفتوح لمدة معينة."]];
+let S = {cfg: {}, plans: [], pays: [], codes: {}, plan: null, pay: null, code: null, lic: null};
+
+const cur = () => S.cfg.cur || "ر.س";
+const money = n => (Math.round(n * 100) / 100).toLocaleString("en-US") + " " + cur();
+function priceOf() {
+  const p = S.plan; if (!p) return {base: 0, disc: 0, total: 0};
+  const base = +p.price || 0; let disc = 0, c = S.code;
+  if (c) disc = c.pct ? base * Math.min(100, +c.pct) / 100 : Math.min(base, +c.amt || 0);
+  return {base, disc, total: Math.max(0, base - disc)};
+}
+function balText() {
+  const m = S.lic; if (!m) return null;
+  if (m.mode === "blocked") return ["⛔", "الجهاز موقوف", "تواصل معنا"];
+  if (m.subUntil && m.subUntil > Date.now()) { const d = new Date(m.subUntil); return ["⭐", "مشترك — لعب مفتوح", "ينتهي " + d.getDate() + "/" + (d.getMonth() + 1) + "/" + d.getFullYear()]; }
+  if (m.mode === "unlimited") return ["♾️", "لعب غير محدود", ""];
+  if (m.mode === "limited" && m.plays) { const left = Math.max(0, m.plays - (m.used || 0)); return ["🎟️", "رصيدك: " + left + " لعبة", left ? "تقدر تزود رصيدك من تحت" : "خلص الرصيد — اختر باقة"]; }
+  return null;
+}
+function render() {
+  const c = S.cfg;
+  if (c.on === false) { $("#app").innerHTML = `<div class="off"><div style="font-size:64px">🛠️</div><h2 class="h2">المتجر مغلق مؤقتاً</h2><p class="lead">${esc(c.offMsg || "نرجع قريب إن شاء الله")}</p></div>`; return; }
+  const feats = (c.feats ? String(c.feats).split("\n") : FEATS).map(l => l.split("|")).filter(x => x[0] && x[1]);
+  const bal = balText(), p = priceOf();
+  const planCard = x => { const on = S.plan && S.plan.id === x.id, per = x.kind === "days" ? (x.value ? (x.price / x.value) : 0) : (x.value ? x.price / x.value : 0);
+    return `<button class="plan ${on ? "on" : ""}" data-plan="${esc(x.id)}">${x.badge ? `<span class="badge">${esc(x.badge)}</span>` : ""}<span class="ck">${on ? "✓" : ""}</span>
+      <div class="nm">${esc(x.name)}</div><div class="ds">${esc(x.desc || (x.kind === "days" ? "لعب مفتوح " + x.value + " يوم" : x.value + " لعبة"))}</div>
+      <div class="pr"><b>${(+x.price).toLocaleString("en-US")}</b><small>${esc(cur())}</small>${+x.old > +x.price ? `<s>${(+x.old).toLocaleString("en-US")}</s>` : ""}</div>
+      ${per ? `<span class="val">${x.kind === "days" ? "≈ " + money(per) + " لليوم" : "≈ " + money(per) + " للعبة"}</span>` : ""}</button>`; };
+  const payCard = x => `<button class="pay ${S.pay && S.pay.id === x.id ? "on" : ""}" data-pay="${esc(x.id)}"><i>${esc(x.icon || {link: "💳", bank: "🏦", wallet: "📱", whatsapp: "💬"}[x.type] || "💳")}</i><span><b>${esc(x.name)}</b><span>${esc(x.hint || {link: "دفع إلكتروني مباشر", bank: "تحويل بنكي", wallet: "محفظة إلكترونية", whatsapp: "الدفع عن طريق واتساب"}[x.type] || "")}</span></span></button>`;
+  $("#app").innerHTML = `
+    <div class="hero"><span class="tag">✨ ${esc(c.tag || "ألعاب الجَمعات على التلفزيون")}</span>
+      <h1>${esc(c.title || "خلّ جَمعتكم أحلى")}</h1>
+      <p>${esc(c.sub || "ألعاب جماعية تجمع العايلة والشلة حول التلفزيون — والجوال هو يد التحكم. اختر باقتك وابدأ السهرة خلال دقيقة.")}</p>
+      <a class="cta" href="#plans">🎟️ اختر باقتك</a>
+      <div class="stats"><div><b>10+</b><span>ألعاب</span></div><div><b>1000+</b><span>سؤال</span></div><div><b>15</b><span>لاعب بنفس الوقت</span></div></div></div>
+    ${bal ? `<div class="bal"><span class="i">${bal[0]}</span><div><b>${esc(bal[1])}</b><small>${esc(bal[2])}${ROOMC ? " · غرفة " + esc(ROOMC) : ""}</small></div></div>` : ""}
+    <section><h2 class="h2">وش يميز جَمعة؟</h2><p class="lead">كل اللي تحتاجه لسهرة حلوة في مكان واحد</p>
+      <div class="feats">${feats.map(f => `<div class="feat"><i>${esc(f[0])}</i><div><b>${esc(f[1])}</b><span>${esc(f[2] || "")}</span></div></div>`).join("")}</div></section>
+    <section id="plans"><h2 class="h2">الباقات</h2><p class="lead">${esc(c.plansNote || "ادفع مرة وحدة — بدون تجديد تلقائي")}</p>
+      ${S.plans.length ? `<div class="plans">${S.plans.map(planCard).join("")}</div>` : `<p class="lead">لا توجد باقات حالياً</p>`}</section>
+    ${S.plans.length ? `<section id="checkout"><div class="box">
+      <div class="lbl" style="margin-top:0">🏷️ كود الخصم</div>
+      <div class="row"><input class="in" id="code" placeholder="عندك كود؟ اكتبه هنا" value="${esc(S.code ? S.code.code : "")}" autocomplete="off" style="text-transform:uppercase;direction:ltr;text-align:center"><button class="btn" id="apply">تطبيق</button></div>
+      <div class="note ${S.code ? "ok" : ""}" id="codeNote">${S.code ? "✅ تم تطبيق الخصم" : ""}</div>
+      ${S.pays.length ? `<div class="lbl">💳 طريقة الدفع</div><div class="pays">${S.pays.map(payCard).join("")}</div>` : ""}
+      <div class="lbl">👤 بياناتك</div>
+      <div class="row"><input class="in" id="nm" placeholder="الاسم" maxlength="40"><input class="in" id="ph" placeholder="رقم الجوال${c.needPhone === false ? " (اختياري)" : ""}" inputmode="tel" maxlength="20" style="direction:ltr;text-align:right"></div>
+      ${DEVID || ROOMC ? "" : `<div class="row" style="margin-top:10px"><input class="in" id="room" placeholder="رمز الغرفة اللي على التلفزيون" maxlength="8" style="direction:ltr;text-align:center;text-transform:uppercase"></div>`}
+      <div class="sum">
+        <div><span>الباقة</span><b>${S.plan ? esc(S.plan.name) : "—"}</b></div>
+        <div><span>السعر</span><span>${money(p.base)}</span></div>
+        ${p.disc ? `<div class="disc"><span>الخصم (${esc(S.code.code)})</span><span>- ${money(p.disc)}</span></div>` : ""}
+        <div class="tot"><span>الإجمالي</span><span>${money(p.total)}</span></div></div>
+      <button class="submit" id="buy" ${S.plan && (S.pay || !S.pays.length) ? "" : "disabled"}>${S.plan ? (S.pay || !S.pays.length ? "✅ أكمل الطلب" : "اختر طريقة الدفع") : "اختر باقة أول"}</button>
+      <div class="note bad" id="buyNote"></div></div></section>` : ""}
+    <section><h2 class="h2">أسئلة شائعة</h2>${FAQ.map(q => `<details class="q"><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("")}</section>`;
+}
+function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
+async function copy(t) { try { await navigator.clipboard.writeText(t); toast("✅ تم النسخ"); } catch (e) { prompt("انسخ:", t); } }
+document.addEventListener("click", async e => {
+  const pl = e.target.closest("[data-plan]"); if (pl) { S.plan = S.plans.find(x => x.id === pl.dataset.plan); keepInputs(render); setTimeout(() => $("#checkout") && $("#checkout").scrollIntoView({behavior: "smooth", block: "start"}), 60); return; }
+  const py = e.target.closest("[data-pay]"); if (py) { S.pay = S.pays.find(x => x.id === py.dataset.pay); keepInputs(render); return; }
+  const cp = e.target.closest("[data-copy]"); if (cp) { copy(cp.dataset.copy); return; }
+  if (e.target.id === "apply") return applyCode();
+  if (e.target.id === "buy") return buy();
+});
+function keepInputs(fn) { const k = {}; ["nm", "ph", "room", "code"].forEach(id => { const el = $("#" + id); if (el) k[id] = el.value; }); fn(); Object.entries(k).forEach(([id, v]) => { const el = $("#" + id); if (el) el.value = v; }); }
+// الأكواد محفوظة كبصمة (hash) — ما أحد يقدر يشوف قائمة الأكواد من المتصفح
+async function codeKey(v) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("jamaa:" + v)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 24); }
+async function applyCode() {
+  const v = ($("#code").value || "").trim().toUpperCase();
+  if (!v) { S.code = null; keepInputs(render); return; }
+  let c = null; try { c = S.codes[await codeKey(v)]; } catch (e) { }
+  const bad = t => { S.code = null; keepInputs(render); const nn = $("#codeNote"); nn.className = "note bad"; nn.textContent = t; };
+  if (!c || c.on === false) return bad("❌ الكود غير صحيح");
+  if (c.until && Date.now() > c.until) return bad("⌛ انتهت صلاحية الكود");
+  if (c.max && (c.used || 0) >= c.max) return bad("😔 الكود وصل الحد الأقصى من الاستخدام");
+  if (c.plans && c.plans.length && S.plan && !c.plans.includes(S.plan.id)) return bad("الكود ما ينطبق على هذي الباقة");
+  S.code = Object.assign({code: v}, c); keepInputs(render);
+  const nn = $("#codeNote"); nn.className = "note ok"; nn.textContent = "✅ تم تطبيق خصم " + (c.pct ? c.pct + "%" : money(+c.amt || 0));
+}
+async function buy() {
+  const nm = $("#nm").value.trim(), ph = $("#ph").value.trim(), room = (($("#room") || {}).value || "").trim().toUpperCase(), note = $("#buyNote");
+  if (!S.plan) return;
+  if (S.cfg.needPhone !== false && !/^[+\d\s-]{7,20}$/.test(ph)) { note.textContent = "اكتب رقم جوال صحيح عشان نتواصل معك"; $("#ph").focus(); return; }
+  if (!DEVID && !ROOMC && !room) { note.textContent = "اكتب رمز الغرفة اللي يظهر أسفل شاشة التلفزيون"; $("#room").focus(); return; }
+  const p = priceOf(), id = "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), no = id.slice(-6).toUpperCase();
+  const order = {no, t: Date.now(), d: DEVID || null, r: ROOMC || room || null, plan: S.plan.id, planName: S.plan.name, kind: S.plan.kind, value: +S.plan.value || 0,
+    price: p.base, disc: Math.round(p.disc * 100) / 100, total: Math.round(p.total * 100) / 100, cur: cur(), code: S.code ? S.code.code : null,
+    pay: S.pay ? S.pay.id : null, payName: S.pay ? S.pay.name : null, name: nm.slice(0, 40), phone: ph.slice(0, 20), status: "pending"};
+  $("#buy").disabled = true; $("#buy").textContent = "⏳ جاري إرسال الطلب…";
+  try {
+    const r = await fetch(DB + "rooms/ORDERS/" + id + ".json", {method: "PUT", body: JSON.stringify(order)});
+    if (!r.ok) throw new Error(r.status);
+    done(order);
+  } catch (e) { $("#buy").disabled = false; $("#buy").textContent = "✅ أكمل الطلب"; note.textContent = "تعذّر إرسال الطلب — تأكد من الاتصال وحاول مرة ثانية"; }
+}
+function done(o) {
+  const x = S.pay || {}, wa = (S.cfg.wa || "").replace(/\D/g, ""), msg = `السلام عليكم، طلب جديد من جَمعة\nرقم الطلب: ${o.no}\nالباقة: ${o.planName}\nالمبلغ: ${money(o.total)}${o.r ? "\nالغرفة: " + o.r : ""}${x.name ? "\nطريقة الدفع: " + x.name : ""}`;
+  const waBtn = num => num ? `<a class="btn green" style="display:block;text-align:center;text-decoration:none;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}">💬 أرسل الإيصال واتساب</a>` : "";
+  const kv = (k, v) => v ? `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b><button class="btn" data-copy="${esc(v)}">نسخ</button></div>` : "";
+  let steps = "";
+  if (x.type === "link") steps = `<a class="submit" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(/^https:\/\//.test(x.url || "") ? x.url : "#")}">💳 ادفع الآن ${money(o.total)}</a><p class="lead" style="margin-top:10px">${esc(x.note || "بعد الدفع يتفعل رصيدك خلال دقائق")}</p>`;
+  else if (x.type === "bank") steps = kv("البنك", x.bank) + kv("اسم الحساب", x.holder) + kv("الآيبان", x.iban) + kv("المبلغ", String(o.total)) + `<p class="lead" style="margin:6px 0 0">${esc(x.note || "حوّل المبلغ واكتب رقم الطلب في ملاحظة التحويل")}</p>` + waBtn(wa);
+  else if (x.type === "wallet") steps = kv(x.name || "المحفظة", x.number) + kv("المبلغ", String(o.total)) + `<p class="lead" style="margin:6px 0 0">${esc(x.note || "حوّل المبلغ على الرقم وأرسل لنا الإيصال")}</p>` + waBtn(wa);
+  else steps = waBtn((x.number || "").replace(/\D/g, "") || wa) || `<p class="lead">بنتواصل معك على رقمك قريباً</p>`;
+  $("#app").innerHTML = `<section class="done"><div class="big">🎉</div><h2 class="h2">تم استلام طلبك</h2>
+    <p class="lead">رقم الطلب</p><div class="no">${o.no}</div><p class="lead">${esc(o.planName)} · <b style="color:#fff">${money(o.total)}</b></p>
+    <div class="box steps">${steps}</div>
+    <p class="lead">أول ما نتأكد من الدفع يتفعل الرصيد على التلفزيون تلقائياً 📺</p></section>`;
+  scrollTo({top: 0, behavior: "smooth"});
+}
+(async () => {
+  const st = await get("bank/_store") || {};
+  S.cfg = st.cfg || {};
+  S.plans = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0));
+  S.pays = Object.entries(st.pays || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0));
+  S.codes = st.codes || {};
+  const best = S.plans.find(x => x.badge); S.plan = best || null;
+  if (DEVID) S.lic = await get("rooms/LICENSES/" + DEVID);
+  if (ROOMC) { const ch = $("#devChip"); ch.hidden = false; ch.innerHTML = "📺 غرفة <b>" + esc(ROOMC) + "</b>"; }
+  const wa = (S.cfg.wa || "").replace(/\D/g, "");
+  if (wa) { const a = document.createElement("a"); a.className = "wa"; a.href = "https://wa.me/" + wa; a.target = "_blank"; a.rel = "noopener"; a.textContent = "💬"; a.title = "تواصل معنا"; document.body.appendChild(a); }
+  render();
+})();
+</script>
+</body>
+</html>
