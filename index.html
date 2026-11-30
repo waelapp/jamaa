@@ -629,6 +629,16 @@ async function reportItem() {
   if (S.game !== g) return;
   S.modal = "report"; render(true);
 }
+async function homeShot() {   // بلاغ من الصفحة الرئيسية: يرسل صورة الشاشة + مواصفات الجهاز
+  if (S.modal || S.game) return;
+  showToast("📸 جاري التصوير…");
+  const shot = await captureTV();
+  const rec = {key: "home-" + Date.now(), item: {q: "الشاشة الرئيسية"}, type: "home", cat: "", catName: "الشاشة الرئيسية", reason: "display", t: Date.now(), room: ROOM, dev: DEV,
+    device: {ua: navigator.userAgent.slice(0, 160), w: screen.width, h: screen.height, dpr: window.devicePixelRatio || 1, iw: innerWidth, ih: innerHeight}};
+  if (shot) rec.shot = shot;
+  if (roomRef) try { roomRef.root.child("rooms/REPORTS/reports").push(rec); } catch (e) { }
+  beep("tick"); showToast(shot ? "✅ وصلت صورة الشاشة" : "⚠️ ما قدرت أصوّر، لكن وصلت مواصفات الشاشة");
+}
 function closeReport() { S.modal = null; S.repItem = null; S.repShot = null; resumeTimer(); render(true); }
 function reportSend(reason) {
   const g = S.game, it = S.repItem; if (!it) return closeReport();
@@ -1513,7 +1523,7 @@ function screenHome() {
   return `<div class="screen">
     <div class="topline"><div class="tv-head"><img src="${LOGO}" alt="جَمعة" style="width:104px;height:104px;border-radius:26px;box-shadow:0 10px 30px #0006">
       <div><p class="tv-sub" style="font-size:24px;color:#fff;font-weight:800;margin:0">ألعاب الجَمعات 🎉</p><p class="tv-sub" style="font-size:18px"><span class="live-dot"></span> ${Bank.mode === "db" ? "الأسئلة متزامنة أونلاين" : ONLINE ? "متصل" : "بدون إنترنت"}</p></div></div>
-      <div class="tv-row"><button class="hbtn f" data-f="h-pl" data-act="choose" data-v="">👥 اللاعبين <b>${n}</b></button><button class="hbtn f" data-f="h-sc" data-act="go" data-v="scores">🏆 النقاط</button></div></div>
+      <div class="tv-row"><button class="hbtn f" data-f="h-pl" data-act="choose" data-v="">👥 اللاعبين <b>${n}</b></button><button class="hbtn f" data-f="h-sc" data-act="go" data-v="scores">🏆 النقاط</button><button class="hbtn f" data-f="h-shot" data-act="homeShot">📸 صورة الشاشة</button></div></div>
     <div class="home-grid ${vis.length + secs.length > 8 ? "c5" : ""}" style="margin-top:22px">
       ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, art(t))).join("")}
       ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), GAMES[x.type].icon + " " + GAMES[x.type].name)).join("")}
@@ -1965,6 +1975,7 @@ function act(name, v, el) {
     }
     case "openQuit": openQuit(); break;
     case "reportItem": reportItem(); break;
+    case "homeShot": homeShot(); break;
     case "reportSend": reportSend(v); break;
     case "replySeen": replySeen(); break;
     case "closeReport": closeReport(); break;
