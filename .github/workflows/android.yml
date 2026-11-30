@@ -40,11 +40,16 @@ jobs:
         run: |
           set -e
           A=android/app/src/main
-          mkdir -p $A/assets/web $A/res/mipmap-xxxhdpi $A/res/drawable-xhdpi
+          mkdir -p $A/assets/web $A/res/mipmap-xxxhdpi $A/res/drawable-xxxhdpi
           cp art.js mark.webp word.webp logo.webp icon-192.png $A/assets/web/
           cp icon-192.png $A/res/mipmap-xxxhdpi/ic_launcher.png
-          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick > /dev/null
-          convert -size 320x180 'xc:#160f38' \( icon-192.png -resize 150x150 \) -gravity center -composite $A/res/drawable-xhdpi/banner.png
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick webp > /dev/null
+          # بانر شاشة التلفزيون الرئيسية: خلفية كاملة + الشعار + كلمة جمعة
+          dwebp -quiet mark.webp -o /tmp/mark.png && dwebp -quiet word.webp -o /tmp/word.png
+          convert -size 640x360 radial-gradient:'#3a2a9c'-'#120d2b' \
+            \( /tmp/mark.png -resize x210 \) -gravity center -geometry -150+0 -composite \
+            \( /tmp/word.png -resize 250x \) -gravity center -geometry +150+0 -composite \
+            $A/res/drawable-xxxhdpi/banner.png
 
       # مفتاح التوقيع: يتولّد أول مرة ويتحفظ في المستودع مشفّراً بكلمة السر (السرّ JAMAA_KS_PASS)
       - name: Signing key
