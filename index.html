@@ -476,6 +476,12 @@ html{touch-action:manipulation}
 .game-card.art .art-img{display:block;width:100%;border-radius:16px 16px 0 0;aspect-ratio:3/2;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#120d2b;flex:none}
 .game-card.art .ico,.game-card.art h3{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0}
 .game-card.art p{display:block;margin:0!important;padding:6px 10px 8px;font-size:13px!important;line-height:1.45;opacity:.92;text-align:right;min-height:2.9em}
+/* ---------- إعلان أعلى الشاشة ---------- */
+.topline{position:relative}
+.top-ad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:440px;height:80px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffffff1f,#ffffff0a);box-shadow:inset 0 0 0 1px #ffffff2e,0 8px 24px #0005;pointer-events:none}
+.top-ad.img{background:#0d0a1d}
+.top-ad img{width:100%;height:100%;object-fit:cover;display:block}
+.top-ad span{padding:0 18px;font-size:22px;font-weight:800;color:#fff;text-align:center;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 </style>
 </head>
 <body>
@@ -556,6 +562,7 @@ const Bank = {
     if (!v) { this.emit("init"); return; }
     const first = !this.loaded; this.loaded = true; this.mode = "db";
     this.games = v._games || {};
+    this.ad = v._ad && v._ad.on && (v._ad.img || v._ad.text) ? v._ad : null;
     this.sections = Object.entries(v._sections || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.type && x.name && GAMES[x.type])
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: Array.isArray(c.items) ? c.items.filter(Boolean) : Object.values(c.items || {})}))
@@ -566,7 +573,7 @@ const Bank = {
     this.emit(first ? "init" : "remote");
   },
   get(id) { return this.cats.find(c => c.id === id); },
-  sections: [], games: {},
+  sections: [], games: {}, ad: null,
   inSec(c, type, sec) { return c.type === type && (sec ? c.sec === sec : !c.sec); },
   usable(type, sec = S.sec) { return this.cats.filter(c => this.inSec(c, type, sec) && c.enabled && (c.items || []).length); }
 };
@@ -1515,6 +1522,11 @@ function head(info, extra = "") {
 }
 function catPill() { const g = S.game; return `${esc(g.cat.emoji || "")} ${esc(g.cat.name)}`; }
 
+// إعلان ثابت في منتصف أعلى الشاشة الرئيسية — يتحكم فيه صاحب اللعبة من لوحة التحكم (bank/_ad)
+function topAd() {
+  const a = Bank.ad; if (!a) return "";
+  return `<div class="top-ad${a.img ? " img" : ""}">${a.img ? `<img src="${a.img}" alt="${esc(a.text || "إعلان")}">` : `<span>${esc(a.text)}</span>`}</div>`;
+}
 function screenHome() {
   const n = S.players.length;
   const art = t => (window.ART_ON && window.ART && window.ART[t]) || "";
@@ -1524,7 +1536,7 @@ function screenHome() {
   return `<div class="screen">
     <div class="topline"><div class="tv-head"><img src="${LOGO}" alt="جَمعة" style="width:104px;height:104px;border-radius:26px;box-shadow:0 10px 30px #0006">
       <div><p class="tv-sub" style="font-size:24px;color:#fff;font-weight:800;margin:0">ألعاب الجَمعات 🎉</p><p class="tv-sub" style="font-size:18px"><span class="live-dot"></span> ${Bank.mode === "db" ? "الأسئلة متزامنة أونلاين" : ONLINE ? "متصل" : "بدون إنترنت"}</p></div></div>
-      <div class="tv-row"><button class="hbtn f" data-f="h-pl" data-act="choose" data-v="">👥 اللاعبين <b>${n}</b></button><button class="hbtn f" data-f="h-sc" data-act="go" data-v="scores">🏆 النقاط</button><button class="hbtn f" data-f="h-shot" data-act="homeShot">📸 صورة الشاشة</button></div></div>
+      <div class="tv-row"><button class="hbtn f" data-f="h-pl" data-act="choose" data-v="">👥 اللاعبين <b>${n}</b></button><button class="hbtn f" data-f="h-sc" data-act="go" data-v="scores">🏆 النقاط</button></div>${topAd()}</div>
     <div class="home-grid ${vis.length + secs.length > 8 ? "c5" : ""}" style="margin-top:22px">
       ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, art(t))).join("")}
       ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), GAMES[x.type].icon + " " + GAMES[x.type].name)).join("")}
