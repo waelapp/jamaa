@@ -515,6 +515,18 @@ details.card2 summary{cursor:pointer}
 .bd-ck{display:inline-flex;gap:6px;align-items:center;font-size:14px;background:#ffffff0a;border-radius:10px;padding:6px 10px}
 
 .upd-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:6px 0}
+
+.stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:#ffffff08;border:1px solid #ffffff14;border-radius:16px;padding:12px 14px}.stat b{display:block;font-size:26px}.stat span{color:var(--dim);font-size:13px}
+.ord{border:1px solid #ffffff14;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:#ffffff05}
+.ord.pending{border-color:#f59e0b66;background:#f59e0b0d}
+.ord-h{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ord-h b{font-size:16px;direction:ltr}
+.ord-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:4px 14px;margin:8px 0;font-size:14px}
+.ord-a{display:flex;gap:8px;flex-wrap:wrap}
+.sp-list{display:grid;gap:6px;margin-top:10px}
+.sp-item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#ffffff06;border:1px solid #ffffff12;border-radius:12px;padding:8px 12px}
+.sp-item.off{opacity:.5}.sp-act{margin-inline-start:auto;display:flex;gap:6px;align-items:center}
+.sp-act .btn{padding:6px 10px}
 </style>
 </head>
 <body>
@@ -583,6 +595,7 @@ const Bank = {
       this.msg = v._msg || {};
       this.theme = v._theme || {};
       this.upd = v._upd || {};
+      this.store = v._store || {};
       this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: Array.isArray(c.items) ? c.items.filter(Boolean) : Object.values(c.items || {})})).filter(c => c.type);
       this.cats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), "ar"));
       this.emit("remote");
@@ -605,9 +618,10 @@ const Bank = {
   watchRooms() {   // all TVs push reports into one shared inbox: rooms/REPORTS/reports
     if (this._repWatch) return; this._repWatch = true;
     fdb.ref("rooms/REPORTS/reports").on("value", snap => { this.roomReports = {REPORTS: snap.val()}; this.collectReports(); this.emit("reports"); }, e => console.warn(e));
+    fdb.ref("rooms/ORDERS").on("value", snap => { this.orders = snap.val() || {}; this.emit("orders"); }, e => console.warn(e));
     fdb.ref("rooms/LICENSES").on("value", snap => { this.devices = snap.val() || {}; if (view === "devices") this.emit("devices"); }, e => console.warn(e));
   },
-  sections: [], games: {}, reports: [], devices: {}, plan: {}, msg: {},
+  sections: [], games: {}, reports: [], devices: {}, plan: {}, msg: {}, store: {}, orders: {},
   secOf(key) {   // "g:qa" = لعبة أساسية · "s:<id>" = قسم رئيسي مضاف
     if (!key) return null;
     const [k, id] = key.split(":");
@@ -782,6 +796,163 @@ function updCard() {
     ${sw("updApkForce", u.apkForce, "تحديث التطبيق إجباري", "نافذة تحديث التطبيق تبقى لين يثبتونه")}
     <div class="form-row" style="margin-top:10px"><button class="btn pri" data-a="updAll">🔄 حدّث كل الشاشات الآن</button>
       <span class="muted">كل تلفزيون مفتوح يتحدث أول ما يرجع للقائمة الرئيسية${u.forceAt ? " · آخر مرة: " + fmtAgo(u.forceAt) : ""}</span></div></div>`;
+}
+
+// ---------------------------------------------------------- 💳 المتجر: الصفحة + الباقات + أكواد الخصم + طرق الدفع + الطلبات
+let spEdit = null;   // {k: "plan"|"pay", id}
+let ordTab = "pending";
+async function codeKey(v) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("jamaa:" + v)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 24); }
+const PAY_TYPES = [["link", "💳 رابط دفع إلكتروني (Apple Pay / مدى / فيزا / PayPal / Stripe / Moyasar / Tap…)"], ["bank", "🏦 تحويل بنكي (آيبان)"], ["wallet", "📱 محفظة (STC Pay / urpay / …)"], ["whatsapp", "💬 الطلب عن طريق واتساب"]];
+function storePage() {
+  const st = Bank.store || {}, c = st.cfg || {}, cur = c.cur || "ر.س";
+  const plans = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const pays = Object.entries(st.pays || {}).map(([id, x]) => Object.assign({id}, x)).sort((a, b) => (a.order || 0) - (b.order || 0));
+  const codes = Object.entries(st.codes || {}).map(([id, x]) => Object.assign({id}, x)).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const orders = Object.entries(Bank.orders || {}).map(([id, x]) => Object.assign({id}, x)).filter(o => o && o.no).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const ol = orders.filter(o => ordTab === "all" || (ordTab === "pending" ? o.status === "pending" : o.status !== "pending"));
+  const pend = orders.filter(o => o.status === "pending").length, paid = orders.filter(o => o.status === "paid"), income = paid.reduce((t, o) => t + (+o.total || 0), 0);
+  const url = "https://waelapp.github.io/jamaa/store.html";
+  const ep = spEdit && spEdit.k === "plan" ? (st.plans || {})[spEdit.id] || {} : {}, ey = spEdit && spEdit.k === "pay" ? (st.pays || {})[spEdit.id] || {} : {};
+  const sel = (id, opts, v) => `<select class="in" id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(v ?? "") === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select>`;
+  const stLbl = {pending: ["🕓 بانتظار الدفع", "warn"], paid: ["✅ مفعّل", "ok"], rejected: ["❌ مرفوض", "bad"]};
+  const ordRow = o => `<div class="ord ${o.status}"><div class="ord-h"><b>#${esc(o.no)}</b><span class="plan ${stLbl[o.status] ? stLbl[o.status][1] : ""}">${stLbl[o.status] ? stLbl[o.status][0] : esc(o.status)}</span><span class="muted">${fmtAgo(o.t)}</span></div>
+      <div class="ord-b"><span>📦 ${esc(o.planName)}</span><span>💰 <b>${(+o.total || 0).toLocaleString("en-US")} ${esc(o.cur || cur)}</b>${o.disc ? ` <s class="muted">${o.price}</s> 🏷️ ${esc(o.code || "")}` : ""}</span>
+        <span>💳 ${esc(o.payName || "—")}</span><span>📺 ${o.r ? "غرفة " + esc(o.r) : ""}${o.d ? ` <span class="muted">(${esc(o.d)})</span>` : ""}</span>
+        <span>👤 ${esc(o.name || "—")}</span><span dir="ltr">${o.phone ? `<a href="https://wa.me/${esc(String(o.phone).replace(/\D/g, "").replace(/^0/, "966"))}" target="_blank" rel="noopener">📞 ${esc(o.phone)}</a>` : ""}</span></div>
+      <div class="ord-a">${o.status === "pending" ? `<button class="btn ok" data-ord="${esc(o.id)}" data-oa="ok">✅ تم الدفع — فعّل الرصيد</button><button class="btn" data-ord="${esc(o.id)}" data-oa="no">❌ رفض</button>` : ""}
+        <button class="btn danger" data-ord="${esc(o.id)}" data-oa="del">🗑</button></div></div>`;
+  return `<div class="page-h"><h2>💳 المتجر والاشتراكات</h2><p class="muted">صفحة الاشتراكات اللي تنفتح من زر «💎 رصيد اللعب» في التلفزيون. كل شي فيها يتحكم من هنا.
+      <a href="${url}" target="_blank" rel="noopener">↗ فتح الصفحة</a></p></div>
+    <div class="stats-row"><div class="stat"><b>${pend}</b><span>طلبات بانتظارك</span></div><div class="stat"><b>${paid.length}</b><span>طلبات مفعّلة</span></div><div class="stat"><b>${income.toLocaleString("en-US")}</b><span>إجمالي الدخل (${esc(cur)})</span></div></div>
+    <div class="card2"><h4>🧾 الطلبات</h4>
+      <div class="rep-tabs"><button class="${ordTab === "pending" ? "on" : ""}" data-ordtab="pending">بانتظار الدفع (${pend})</button><button class="${ordTab === "done" ? "on" : ""}" data-ordtab="done">المنتهية</button><button class="${ordTab === "all" ? "on" : ""}" data-ordtab="all">الكل (${orders.length})</button></div>
+      ${ol.length ? ol.slice(0, 60).map(ordRow).join("") : '<p class="muted">ما فيه طلبات هنا</p>'}
+      <p class="muted" style="margin:8px 0 0">«فعّل الرصيد» يضيف الباقة على التلفزيون تلقائياً (عدد ألعاب أو أيام اشتراك) ويرسل له رسالة تهنئة.</p></div>
+
+    <details class="card2" ${spEdit && spEdit.k === "plan" ? "open" : ""}><summary><b>🎟️ الباقات (${plans.length})</b></summary>
+      <div class="sp-list">${plans.map(x => `<div class="sp-item ${x.on === false ? "off" : ""}"><b>${esc(x.name)}</b>${x.badge ? ` <span class="tag">${esc(x.badge)}</span>` : ""}
+        <span class="muted">${x.kind === "days" ? x.value + " يوم اشتراك" : x.value + " لعبة"} · <b style="color:#fff">${x.price} ${esc(cur)}</b>${+x.old > +x.price ? ` <s>${x.old}</s>` : ""}</span>
+        <span class="sp-act"><button class="switch ${x.on === false ? "" : "on"}" data-sp="plan" data-id="${esc(x.id)}" data-spa="tog"></button><button class="btn" data-sp="plan" data-id="${esc(x.id)}" data-spa="edit">✎</button><button class="btn danger" data-sp="plan" data-id="${esc(x.id)}" data-spa="del">🗑</button></span></div>`).join("") || '<p class="muted">أضف أول باقة</p>'}</div>
+      <h4 style="margin-top:14px">${spEdit && spEdit.k === "plan" ? "✎ تعديل الباقة" : "➕ باقة جديدة"}</h4>
+      <div class="qa-set">
+        <label><span>اسم الباقة</span><input class="in" id="plName" data-keep maxlength="30" value="${esc(ep.name || "")}" placeholder="مثال: باقة السهرة"></label>
+        <label><span>النوع</span>${sel("plKind", [["plays", "🎟️ عدد ألعاب"], ["days", "⭐ اشتراك بالأيام (لعب مفتوح)"]], ep.kind || "plays")}</label>
+        <label><span>العدد / الأيام</span><input class="in" id="plValue" data-keep type="number" min="1" value="${esc(ep.value || "")}" placeholder="مثال: 20"></label>
+        <label><span>السعر (${esc(cur)})</span><input class="in" id="plPrice" data-keep type="number" min="0" step="0.01" value="${esc(ep.price ?? "")}" placeholder="مثال: 19"></label>
+        <label><span>السعر قبل الخصم (اختياري)</span><input class="in" id="plOld" data-keep type="number" min="0" step="0.01" value="${esc(ep.old || "")}" placeholder="يظهر مشطوب"></label>
+        <label><span>شارة مميزة (اختياري)</span><input class="in" id="plBadge" data-keep maxlength="20" value="${esc(ep.badge || "")}" placeholder="مثال: الأكثر طلباً 🔥"></label>
+        <label><span>وصف قصير</span><input class="in" id="plDesc" data-keep maxlength="70" value="${esc(ep.desc || "")}" placeholder="مثال: تكفي سهرة كاملة مع الشلة"></label>
+        <label><span>الترتيب</span><input class="in" id="plOrder" data-keep type="number" value="${esc(ep.order ?? plans.length + 1)}"></label></div>
+      <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="plSave">💾 ${spEdit && spEdit.k === "plan" ? "حفظ التعديل" : "إضافة الباقة"}</button>${spEdit && spEdit.k === "plan" ? `<button class="btn" data-a="spCancel">إلغاء</button>` : ""}</div></details>
+
+    <details class="card2"><summary><b>🏷️ أكواد الخصم (${codes.length})</b></summary>
+      <div class="sp-list">${codes.map(x => { const exp = x.until && Date.now() > x.until, full = x.max && (x.used || 0) >= x.max;
+        return `<div class="sp-item ${x.on === false || exp || full ? "off" : ""}"><b dir="ltr">${esc(x.hint || "••••")}</b>
+          <span class="muted">${x.pct ? x.pct + "%" : (x.amt || 0) + " " + esc(cur)} خصم · استُخدم ${x.used || 0}${x.max ? "/" + x.max : ""}${x.until ? " · " + (exp ? "⌛ انتهى " : "حتى ") + fmtDate(x.until) : ""}</span>
+          <span class="sp-act"><button class="switch ${x.on === false ? "" : "on"}" data-sp="code" data-id="${esc(x.id)}" data-spa="tog"></button><button class="btn danger" data-sp="code" data-id="${esc(x.id)}" data-spa="del">🗑</button></span></div>`; }).join("") || '<p class="muted">ما فيه أكواد</p>'}</div>
+      <h4 style="margin-top:14px">➕ كود جديد</h4>
+      <div class="qa-set">
+        <label><span>الكود</span><input class="in" id="cdCode" data-keep maxlength="20" placeholder="مثال: RAMADAN30" style="direction:ltr;text-transform:uppercase"></label>
+        <label><span>نوع الخصم</span>${sel("cdType", [["pct", "نسبة %"], ["amt", "مبلغ ثابت"]], "pct")}</label>
+        <label><span>القيمة</span><input class="in" id="cdVal" data-keep type="number" min="1" placeholder="مثال: 30"></label>
+        <label><span>ينتهي بتاريخ (اختياري)</span><input class="in" id="cdUntil" data-keep type="date"></label>
+        <label><span>أقصى عدد استخدام (اختياري)</span><input class="in" id="cdMax" data-keep type="number" min="1" placeholder="مثال: 50"></label>
+        <label><span>لباقة معينة (اختياري)</span>${sel("cdPlan", [["", "كل الباقات"]].concat(plans.map(x => [x.id, x.name])), "")}</label></div>
+      <p class="muted" style="margin:8px 0 0">🔒 الكود يتحفظ كبصمة مشفرة، فما أحد يقدر يشوف قائمة الأكواد من الصفحة. يتحسب استخدامه لما تفعّل الطلب.</p>
+      <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="cdSave">💾 إضافة الكود</button></div></details>
+
+    <details class="card2" ${spEdit && spEdit.k === "pay" ? "open" : ""}><summary><b>💳 طرق الدفع (${pays.length})</b></summary>
+      <div class="sp-list">${pays.map(x => `<div class="sp-item ${x.on === false ? "off" : ""}"><b>${esc(x.icon || "")} ${esc(x.name)}</b><span class="muted">${esc((PAY_TYPES.find(t => t[0] === x.type) || ["", ""])[1].split("(")[0])}</span>
+        <span class="sp-act"><button class="switch ${x.on === false ? "" : "on"}" data-sp="pay" data-id="${esc(x.id)}" data-spa="tog"></button><button class="btn" data-sp="pay" data-id="${esc(x.id)}" data-spa="edit">✎</button><button class="btn danger" data-sp="pay" data-id="${esc(x.id)}" data-spa="del">🗑</button></span></div>`).join("") || '<p class="muted">أضف طريقة دفع</p>'}</div>
+      <h4 style="margin-top:14px">${spEdit && spEdit.k === "pay" ? "✎ تعديل طريقة الدفع" : "➕ طريقة دفع جديدة"}</h4>
+      <div class="qa-set">
+        <label><span>النوع</span>${sel("pyType", PAY_TYPES, ey.type || "link")}</label>
+        <label><span>الاسم الظاهر</span><input class="in" id="pyName" data-keep maxlength="30" value="${esc(ey.name || "")}" placeholder="مثال: Apple Pay / مدى"></label>
+        <label><span>أيقونة (إيموجي)</span><input class="in" id="pyIcon" data-keep maxlength="4" value="${esc(ey.icon || "")}" placeholder="💳"></label>
+        <label><span>وصف صغير</span><input class="in" id="pyHint" data-keep maxlength="40" value="${esc(ey.hint || "")}" placeholder="مثال: دفع فوري وآمن"></label>
+        <label><span>🔗 رابط الدفع (للنوع: رابط)</span><input class="in" id="pyUrl" data-keep value="${esc(ey.url || "")}" placeholder="https://..." style="direction:ltr"></label>
+        <label><span>🏦 اسم البنك</span><input class="in" id="pyBank" data-keep value="${esc(ey.bank || "")}"></label>
+        <label><span>👤 اسم صاحب الحساب</span><input class="in" id="pyHolder" data-keep value="${esc(ey.holder || "")}"></label>
+        <label><span>🔢 الآيبان</span><input class="in" id="pyIban" data-keep value="${esc(ey.iban || "")}" style="direction:ltr" placeholder="SA..."></label>
+        <label><span>📱 رقم المحفظة / الواتساب</span><input class="in" id="pyNumber" data-keep value="${esc(ey.number || "")}" style="direction:ltr" placeholder="05xxxxxxxx"></label>
+        <label><span>ملاحظة تظهر بعد الطلب</span><input class="in" id="pyNote" data-keep maxlength="120" value="${esc(ey.note || "")}"></label></div>
+      <p class="muted" style="margin:8px 0 0">💡 للدفع الإلكتروني (مدى، Apple Pay، فيزا): أنشئ «رابط دفع» من مزود مثل Moyasar أو Tap أو Stripe أو PayPal والصقه هنا.</p>
+      <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="pySave">💾 ${spEdit && spEdit.k === "pay" ? "حفظ التعديل" : "إضافة طريقة الدفع"}</button>${spEdit && spEdit.k === "pay" ? `<button class="btn" data-a="spCancel">إلغاء</button>` : ""}</div></details>
+
+    <details class="card2"><summary><b>🎨 محتوى الصفحة</b></summary>
+      <div class="upd-row"><label class="vis"><button class="switch ${c.on === false ? "" : "on"}" data-a="spOn"></button><b>${c.on === false ? "المتجر مغلق" : "المتجر مفتوح"}</b></label><span class="muted">إذا قفلته يختفي زر «💎 رصيد اللعب» من التلفزيون</span></div>
+      <div class="qa-set">
+        <label><span>العنوان الكبير</span><input class="in" id="scTitle" data-keep maxlength="40" value="${esc(c.title || "")}" placeholder="خلّ جَمعتكم أحلى"></label>
+        <label><span>الشارة فوق العنوان</span><input class="in" id="scTag" data-keep maxlength="40" value="${esc(c.tag || "")}" placeholder="ألعاب الجَمعات على التلفزيون"></label>
+        <label><span>العملة</span><input class="in" id="scCur" data-keep maxlength="6" value="${esc(c.cur || "ر.س")}"></label>
+        <label><span>واتساب التواصل</span><input class="in" id="scWa" data-keep value="${esc(c.wa || "")}" style="direction:ltr" placeholder="9665xxxxxxxx"></label>
+        <label><span>ملاحظة تحت الباقات</span><input class="in" id="scNote" data-keep maxlength="80" value="${esc(c.plansNote || "")}" placeholder="ادفع مرة وحدة — بدون تجديد تلقائي"></label>
+        <label><span>رقم الجوال إجباري؟</span>${sel("scPhone", [["1", "نعم"], ["0", "اختياري"]], c.needPhone === false ? "0" : "1")}</label></div>
+      <label class="th-row" style="margin-top:10px"><span>الوصف تحت العنوان</span><textarea class="in" id="scSub" data-keep maxlength="220" style="min-height:60px">${esc(c.sub || "")}</textarea></label>
+      <label class="th-row" style="margin-top:10px"><span>مميزات التطبيق — كل سطر: <b>إيموجي | العنوان | الوصف</b> (اتركه فاضي للمميزات الافتراضية)</span><textarea class="in" id="scFeats" data-keep style="min-height:120px">${esc(c.feats || "")}</textarea></label>
+      <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="scSave">💾 حفظ محتوى الصفحة</button></div></details>`;
+}
+async function orderAction(id, a) {
+  const o = (Bank.orders || {})[id]; if (!o) return;
+  const ref = fdb.ref("rooms/ORDERS/" + id);
+  if (a === "del") { if (!confirm("حذف الطلب #" + o.no + "؟")) return; await ref.remove(); setMsg("🗑 انحذف الطلب"); return; }
+  if (a === "no") { await ref.update({status: "rejected", doneT: Date.now()}); setMsg("❌ انرفض الطلب"); return; }
+  // تفعيل: نلقى التلفزيون (برقم الجهاز أو رمز الغرفة) ونضيف له الرصيد
+  const devs = Bank.devices || {};
+  let dev = o.d && devs[o.d] ? o.d : null;
+  if (!dev && o.r) dev = (Object.entries(devs).filter(([, d]) => d && d.room === o.r).sort((x, y) => (y[1].seen || 0) - (x[1].seen || 0))[0] || [])[0] || null;
+  if (!dev) { setMsg("ما لقيت التلفزيون — تأكد من رمز الغرفة (" + (o.r || "—") + ") أو فعّله يدوياً من تبويب الأجهزة"); return; }
+  const d = devs[dev] || {}, p = Bank.plan || {}, upd = {};
+  if (o.kind === "days") { const base = d.subUntil && d.subUntil > Date.now() ? d.subUntil : Date.now(); upd.subUntil = base + (+o.value || 0) * 86400000; if (d.mode === "blocked" || d.mode === "limited") upd.mode = null; }
+  else {
+    const lim = d.mode === "limited" && d.plays > 0 ? +d.plays : p.mode === "limited" ? (+p.plays || 5) : 0, used = +d.used || 0, left = lim ? Math.max(0, lim - used) : 0;
+    upd.mode = "limited"; upd.plays = used + left + (+o.value || 0);
+  }
+  upd.msg = {id: "o" + Date.now(), kind: "gift", title: "🎉 تم تفعيل " + (o.planName || "الباقة"), text: o.kind === "days" ? "استمتعوا باللعب المفتوح!" : "انضاف لكم " + o.value + " لعبة — استمتعوا!", t: Date.now()};
+  try {
+    await fdb.ref("rooms/LICENSES/" + dev).update(upd);
+    await ref.update({status: "paid", doneT: Date.now(), dev});
+    if (o.code) { const k = await codeKey(String(o.code).toUpperCase()); if ((Bank.store.codes || {})[k]) await fdb.ref("bank/_store/codes/" + k + "/used").transaction(x => (x || 0) + 1); }
+    setMsg("✅ تفعّل الرصيد على التلفزيون (غرفة " + (d.room || o.r || "") + ") ووصلته رسالة");
+  } catch (err) { setMsg("تعذّر التفعيل: " + (err.message || err.code || "")); }
+}
+async function storeAction(a0, b0) {
+  const g = id => { const el = $("#" + id); return el ? el.value.trim() : ""; }, done = () => document.querySelectorAll("#editor [data-keep]").forEach(el => { el.defaultValue = el.value = ""; });
+  try {
+    if (a0 === "spCancel") { spEdit = null; done(); renderAdmin(); return; }
+    if (a0 === "spOn") { const on = (Bank.store.cfg || {}).on === false; await fdb.ref("bank/_store/cfg/on").set(on); setMsg(on ? "🟢 المتجر مفتوح" : "🔴 المتجر مغلق"); return; }
+    if (a0 === "scSave") {
+      await fdb.ref("bank/_store/cfg").update({title: g("scTitle"), tag: g("scTag"), cur: g("scCur") || "ر.س", wa: g("scWa").replace(/[^\d]/g, ""), plansNote: g("scNote"), needPhone: g("scPhone") === "1", sub: g("scSub"), feats: $("#scFeats").value.trim()});
+      document.querySelectorAll("#editor [data-keep]").forEach(el => el.defaultValue = el.value); setMsg("✅ انحفظ محتوى الصفحة"); return;
+    }
+    if (a0 === "plSave") {
+      const name = g("plName"), value = +g("plValue"), price = +g("plPrice");
+      if (!name || !(value > 0) || !(price >= 0) || g("plPrice") === "") return setMsg("اكتب اسم الباقة والعدد والسعر");
+      const id = spEdit && spEdit.k === "plan" ? spEdit.id : uid("p");
+      await fdb.ref("bank/_store/plans/" + id).update({name, kind: g("plKind"), value, price, old: +g("plOld") || null, badge: g("plBadge") || null, desc: g("plDesc") || null, order: +g("plOrder") || 0, on: true});
+      spEdit = null; done(); setMsg("✅ انحفظت الباقة — ظاهرة في الصفحة"); renderAdmin(); return;
+    }
+    if (a0 === "cdSave") {
+      const code = g("cdCode").toUpperCase().replace(/\s+/g, ""), val = +g("cdVal");
+      if (!/^[A-Z0-9_-]{3,20}$/.test(code)) return setMsg("الكود لازم يكون 3 أحرف/أرقام إنجليزية على الأقل");
+      if (!(val > 0) || (g("cdType") === "pct" && val > 100)) return setMsg("اكتب قيمة خصم صحيحة");
+      const until = g("cdUntil") ? new Date(g("cdUntil") + "T23:59:59").getTime() : null, k = await codeKey(code);
+      await fdb.ref("bank/_store/codes/" + k).set({hint: code.length > 4 ? code.slice(0, 3) + "•••" + code.slice(-2) : code[0] + "•••", pct: g("cdType") === "pct" ? val : null, amt: g("cdType") === "amt" ? val : null,
+        until, max: +g("cdMax") || null, plans: g("cdPlan") ? [g("cdPlan")] : null, used: 0, on: true, t: Date.now()});
+      done(); setMsg("✅ انضاف الكود " + code + " — احفظه عندك لأنه ما يظهر كامل مرة ثانية"); renderAdmin(); return;
+    }
+    if (a0 === "pySave") {
+      const type = g("pyType"), name = g("pyName");
+      if (!name) return setMsg("اكتب اسم طريقة الدفع");
+      if (type === "link" && !/^https:\/\//.test(g("pyUrl"))) return setMsg("رابط الدفع لازم يبدأ بـ https://");
+      if (type === "bank" && !g("pyIban")) return setMsg("اكتب الآيبان");
+      if ((type === "wallet" || type === "whatsapp") && !g("pyNumber")) return setMsg("اكتب الرقم");
+      const id = spEdit && spEdit.k === "pay" ? spEdit.id : uid("m"), n = Object.keys(Bank.store.pays || {}).length;
+      await fdb.ref("bank/_store/pays/" + id).update({type, name, icon: g("pyIcon") || null, hint: g("pyHint") || null, url: g("pyUrl") || null, bank: g("pyBank") || null, holder: g("pyHolder") || null,
+        iban: g("pyIban").replace(/\s+/g, "") || null, number: g("pyNumber") || null, note: g("pyNote") || null, on: true, order: spEdit ? (Bank.store.pays[id] || {}).order || n : n + 1});
+      spEdit = null; done(); setMsg("✅ انحفظت طريقة الدفع"); renderAdmin(); return;
+    }
+  } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
 }
 const CAT_EXTRA = ["style", "pts", "count", "secs", "img", "desc"];
 const QA_STYLES = [["mcq", "🔤 اختيارات (4 خيارات من الجوال)"], ["single", "💬 سؤال وجواب واحد (المقدم يعطي النقاط)"], ["multi", "📋 عدة إجابات (كشف الخانات واحدة واحدة)"], ["buzz", "🔔 أسرع من يضغط يجاوب"]];
@@ -970,7 +1141,7 @@ function navTabs() {
   const open = Bank.reports.filter(r => r.status !== "closed").length, now = Date.now();
   const online = Object.values(Bank.devices || {}).filter(d => d && now - (d.seen || 0) < 180000).length;
   const tab = (k, label, badge) => `<button class="${view === k ? "on" : ""}" data-nav="${k}">${label}${badge ? `<span class="rep-badge">${badge}</span>` : ""}</button>`;
-  return `<div class="adm-tabs">${tab("home", "🏠 الأقسام والأسئلة")}${tab("ads", "📢 الإعلانات والرسائل")}${tab("theme", "🎨 المظهر")}${tab("devices", "📺 الأجهزة والاشتراكات", online ? "🟢 " + online : "")}${tab("reports", "⚠️ البلاغات", open)}</div>`;
+  return `<div class="adm-tabs">${tab("home", "🏠 الأقسام والأسئلة")}${tab("ads", "📢 الإعلانات والرسائل")}${tab("theme", "🎨 المظهر")}${tab("store", "💳 المتجر", Object.values(Bank.orders || {}).filter(o => o && o.status === "pending").length || "")}${tab("devices", "📺 الأجهزة والاشتراكات", online ? "🟢 " + online : "")}${tab("reports", "⚠️ البلاغات", open)}</div>`;
 }
 // ---------------------------------------------------------- رسالة لكل التلفزيونات
 function msgCard() {
@@ -1155,7 +1326,8 @@ function renderAdmin0() {
   if (!$("#admin").classList.contains("open")) return;
   const ed = $("#editor"), msg = `<div class="status-line" id="adminMsg">${esc(adminMsg)}</div>`;
   let sec = Bank.secOf(selSec);
-  if (!sec && !["reports", "ads", "devices", "theme"].includes(view)) { view = "home"; selSec = null; }
+  if (!sec && !["reports", "ads", "devices", "theme", "store"].includes(view)) { view = "home"; selSec = null; }
+  if (view === "store") { ed.innerHTML = navTabs() + storePage() + msg; return; }
   if (view === "theme") { ed.innerHTML = navTabs() + themeCard() + msg; return; }
   if (view === "ads") { ed.innerHTML = navTabs() + adCard() + msgCard() + msg; return; }
   if (view === "devices") { ed.innerHTML = navTabs() + updCard() + statsCard() + planCard() + devicesCard() + msg; return; }
@@ -1334,6 +1506,19 @@ $("#editor").addEventListener("click", async e => {
   const b0 = e.target.closest("[data-a]"), a0 = b0 && b0.dataset.a, sec = Bank.secOf(selSec);
   const dv = e.target.closest("[data-dev]");
   if (dv) { await devAction(dv.dataset.dev, dv.dataset.dact); return; }
+  const od = e.target.closest("[data-ord]"); if (od) { await orderAction(od.dataset.ord, od.dataset.oa); return; }
+  const ot = e.target.closest("[data-ordtab]"); if (ot) { ordTab = ot.dataset.ordtab; renderAdmin(); return; }
+  const spb = e.target.closest("[data-spa]");
+  if (spb) {
+    const k = spb.dataset.sp, id = spb.dataset.id, path = "bank/_store/" + {plan: "plans", pay: "pays", code: "codes"}[k] + "/" + id, cur = ((Bank.store || {})[{plan: "plans", pay: "pays", code: "codes"}[k]] || {})[id] || {};
+    try {
+      if (spb.dataset.spa === "tog") await fdb.ref(path + "/on").set(cur.on === false);
+      else if (spb.dataset.spa === "del") { if (!confirm("حذف؟")) return; await fdb.ref(path).remove(); if (spEdit && spEdit.id === id) spEdit = null; }
+      else if (spb.dataset.spa === "edit") { spEdit = {k, id}; document.querySelectorAll("#editor [data-keep]").forEach(el => { el.defaultValue = el.value = ""; }); renderAdmin(); }
+    } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
+    return;
+  }
+  if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
   if (a0 === "updForce" || a0 === "updApkForce" || a0 === "updAll") {
     const u = Bank.upd || {};
     try {
