@@ -715,6 +715,7 @@ const Bank = {
     const sig = JSON.stringify(Object.keys(v).filter(k => k[0] !== "_" || k === "_games" || k === "_sections").map(k => [k, v[k]]));
     const catsChanged = sig !== this._sig; this._sig = sig;
     License.plan = v._plan || {};
+    Upd.setCfg(v._upd);
     Theme.apply(v._theme || {}, true);
     this.msg = v._msg && v._msg.on && v._msg.id ? v._msg : null;
     setTimeout(maybeShowMsg, 300);
@@ -964,8 +965,9 @@ function saveRoster() {
 function showToast(text) { S.toast = {text, id: Math.random()}; render(); setTimeout(() => { S.toast = null; render(); }, 1100); }
 function showBanner(text) { S.banner = text; render(); clearTimeout(showBanner.t); showBanner.t = setTimeout(() => { S.banner = null; render(); }, 3500); }
 
-function go(screen) { S.screen = screen; S.modal = null; S.reveal = null; render(true); setTimeout(maybeShowReply, 600); setTimeout(maybeShowMsg, 900); }
+function go(screen) { S.screen = screen; S.modal = null; S.reveal = null; render(true); setTimeout(maybeShowReply, 600); setTimeout(maybeShowMsg, 900); setTimeout(() => Upd.maybeShow(), 1300); }
 function back() {
+  if (S.modal === "upd") { Upd.later(); return; }
   if (S.modal === "quit") { closeQuit(); return; }
   if (S.modal === "report") { closeReport(); return; }
   if (S.modal === "reply") { replySeen(); return; }
@@ -1870,6 +1872,69 @@ function screenBoardQ() {
 }
 function shuffleOnce(c, arr) { if (!c.ord || c.ord.length !== arr.length || c.ordFor !== c.it) { c.ord = shuffle(arr); c.ordFor = c.it; } return c.ord; }
 
+
+// ---------------------------------------------------------- ⬆️ التحديثات: تظهر مباشرة بدون إعادة فتح التطبيق
+const APP_VER = +((navigator.userAgent.match(/JamaaApp\/(\d+)/) || [])[1] || 0);
+const Upd = {
+  cfg: {}, loadT: Date.now(), sig0: null, web: false, apk: null, snooze: 0, kind: null, timer: null, count: 0, lastApk: 0,
+  async sig() {
+    if (location.protocol === "file:") return null;
+    try { const r = await fetch(location.pathname + "?_u=" + Date.now(), {method: "HEAD", cache: "no-store"}); if (!r.ok) return null; return r.headers.get("etag") || r.headers.get("last-modified") || ""; } catch (e) { return null; }
+  },
+  async check() {
+    if (navigator.onLine === false) return;
+    const s = await this.sig();
+    if (s) { if (this.sig0 === null) this.sig0 = s; else if (s !== this.sig0) this.web = true; }
+    if (window.JamaaApp && APP_VER && Date.now() - this.lastApk > 25 * 60000) {
+      this.lastApk = Date.now();
+      try {
+        const r = await fetch("https://api.github.com/repos/waelapp/jamaa/releases/latest", {cache: "no-store"}); const j = await r.json();
+        const v = +String(j.tag_name || "").replace(/\D/g, ""), a = (j.assets || []).find(x => /\.apk$/.test(x.name || ""));
+        if (v > APP_VER && a) this.apk = {v, url: a.browser_download_url, notes: String(j.body || "").slice(0, 200)};
+      } catch (e) { }
+    }
+    this.maybeShow();
+  },
+  fa0: null, faHit: false,
+  forced(k) { const c = this.cfg || {}; return k === "apk" ? !!c.apkForce : !!c.force || this.faHit; },
+  setCfg(c) {   // «حدّث كل الشاشات الآن»: أي تغيير في forceAt بعد ما فتحت الصفحة = تحديث إجباري
+    this.cfg = c || {}; const fa = +this.cfg.forceAt || 0;
+    if (this.fa0 === null) this.fa0 = fa; else if (fa !== this.fa0) { this.web = true; this.faHit = true; }
+    this.maybeShow();
+  },
+  maybeShow() {
+    const k = this.apk ? "apk" : this.web ? "web" : null; if (!k) return;
+    if (S.game || (S.modal && S.modal !== "upd") || !["home", "scores", "lobby"].includes(S.screen)) return;
+    if (!this.forced(k) && Date.now() < this.snooze) return;
+    if (S.modal === "upd" && this.kind === k) return;
+    this.kind = k; S.modal = "upd"; beep("open");
+    clearInterval(this.timer); this.count = 15;
+    if (k === "web" && this.forced(k)) this.timer = setInterval(() => { if (S.modal !== "upd") { clearInterval(this.timer); return; } if (--this.count <= 0) { clearInterval(this.timer); this.now(); } else { const el = $("#updCount"); if (el) el.textContent = this.count; } }, 1000);
+    render(true);
+  },
+  async now() {
+    clearInterval(this.timer);
+    if (this.kind === "apk" && this.apk && window.JamaaApp) { try { JamaaApp.update(this.apk.url); } catch (e) { } S.modal = null; render(true); return; }
+    showBanner("⏳ جاري التحديث…");
+    try { await fetch(location.pathname, {cache: "reload"}); } catch (e) { }
+    location.reload();
+  },
+  later() { if (this.forced(this.kind)) return; clearInterval(this.timer); this.snooze = Date.now() + 30 * 60000; S.modal = null; render(true); }
+};
+function modalUpd() {
+  const k = Upd.kind, f = Upd.forced(k);
+  const title = k === "apk" ? "⬆️ تحديث جديد للتطبيق" : "✨ تحديث جديد للعبة", a = Upd.apk || {};
+  const text = k === "apk" ? `نسخة ${a.v} من تطبيق جمعة جاهزة — تتنزل وتتثبت من هنا مباشرة.${a.notes ? "<br><small>" + esc(a.notes) + "</small>" : ""}`
+    : f ? `بيتحدث تلقائياً بعد <b id="updCount">${Upd.count}</b> ثانية — اللاعبين والنقاط ما تتأثر` : "فيه إضافات وتحسينات جديدة — التحديث ياخذ ثواني واللاعبين والنقاط ما تتأثر";
+  return `<div class="tv-modal confirm"><div class="box bmsg-box" style="text-align:center"><div style="font-size:64px">${k === "apk" ? "📲" : "🚀"}</div>
+    <h3>${title}</h3><p>${text}</p>${f ? `<p style="color:#fde68a;font-size:16px">🔒 هذا التحديث إجباري</p>` : ""}
+    <div class="tv-row" style="justify-content:center;gap:14px"><button class="tv-btn go f" data-f="up-now" data-act="updNow" data-auto="1">حدّث الآن</button>${f ? "" : `<button class="tv-btn f" data-f="up-later" data-act="updLater">لاحقاً</button>`}</div></div></div>`;
+}
+if (window.JamaaApp) { try { JamaaApp.version(); } catch (e) { } }
+setTimeout(() => Upd.check(), 15000);
+setInterval(() => Upd.check(), 5 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) Upd.check(); });
+
 // ---------------------------------------------------------- game start / end
 function startGame(type, cat) {
   if (!License.canPlay()) { go("home"); showLimit(); return; }
@@ -2253,7 +2318,7 @@ function render(resetFocus) {
   if (S.game && !map[S.screen]) S.screen = "home";
   const keep = focusKey();
   tv.innerHTML = (map[S.screen] || screenHome)()
-    + (S.modal === "addPlayer" ? modalAddPlayer() : S.modal === "quit" ? modalQuit() : S.modal === "report" ? modalReport() : S.modal === "reply" ? modalReply() : S.modal === "limit" ? modalLimit() : S.modal === "bmsg" ? modalBmsg() : "")
+    + (S.modal === "addPlayer" ? modalAddPlayer() : S.modal === "quit" ? modalQuit() : S.modal === "report" ? modalReport() : S.modal === "reply" ? modalReply() : S.modal === "limit" ? modalLimit() : S.modal === "bmsg" ? modalBmsg() : S.modal === "upd" ? modalUpd() : "")
     + (S.toast ? `<div class="toast">${esc(S.toast.text)}</div>` : "")
     + (S.banner ? `<div class="banner">${esc(S.banner)}</div>` : "");
   const g = S.game;
@@ -2363,6 +2428,8 @@ function act(name, v, el) {
     case "go": go(v); break;
     case "toCats": if (gameReady(S.next).ok) { if (GAMES[S.next].nobank) { S.pendingCat = {id: "_" + S.next, name: GAMES[S.next].name, emoji: GAMES[S.next].icon, type: S.next, items: [{}]}; go("setup"); } else go("cats"); } break;
     case "addRemote": S.modal = "addPlayer"; render(true); break;
+    case "updNow": Upd.now(); break;
+    case "updLater": Upd.later(); break;
     case "demoPlayers": ["سارة", "خالد", "نورة", "فهد"].forEach((n, i) => { if (!S.players.some(p => p.name === n + " 🎬")) addPlayer(n + " 🎬", AVATARS[i + 3], false); }); render(true); break;
     case "bpToggle": bpToggle(v); break;
     case "bpStart": boardStart(); break;
