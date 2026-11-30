@@ -2339,6 +2339,8 @@ window.addEventListener("pagehide", () => { try { if (roomRef) roomRef.child("me
 function artGo() { if (window.ART_ON || !window.ART) return; window.ART_ON = true; if (S.screen === "home" && !S.game) render(true); }
 window.__artLoaded = () => { if (!$("#intro") || (window.__introDone && window.__introDone())) artGo(); };
 setTimeout(artGo, 7000);
+// داخل تطبيق التلفزيون: الانترو يعرضه التطبيق نفسه، فنشيل انترو الصفحة
+if (/JamaaApp/.test(navigator.userAgent)) { const ie = document.getElementById("intro"); if (ie) ie.remove(); setTimeout(artGo, 50); }
 // ---------------------------------------------------------- intro (logo animation, never blocks the game)
 (function intro() {
   const el = $("#intro"); if (!el) return;
