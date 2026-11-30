@@ -35,6 +35,9 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebChromeClient;
+import android.webkit.JavascriptInterface;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -65,6 +68,8 @@ public class MainActivity extends Activity {
         LOCAL.put("icon-192.png", "image/png");
     }
 
+    static final Map<String, String[]> EXT = new HashMap<>();   // مكتبات وخطوط مدموجة في التطبيق (url → [ملف, نوع])
+
     final Handler ui = new Handler(Looper.getMainLooper());
     FrameLayout root;
     WebView web;
@@ -73,6 +78,27 @@ public class MainActivity extends Activity {
     int versionCode = 1;
     String versionName = "1";
     JSONObject pendingUpdate;   // آخر تحديث لقيناه
+    volatile boolean webUpdates = false;   // الصفحة تعرض نافذة التحديث بنفسها
+
+    // جسر بين اللعبة والتطبيق: اللعبة تكتشف التحديث وتطلب تثبيته بدون الخروج من التطبيق
+    class Bridge {
+        @JavascriptInterface public int version() { webUpdates = true; return versionCode; }
+        @JavascriptInterface public void update(String url) {
+            webUpdates = true;
+            if (url == null || !url.startsWith("https://github.com/waelapp/jamaa/releases/")) return;
+            ui.post(() -> { if (progress == null) startUpdate(url); });
+        }
+    }
+
+    void loadExt() {
+        try (BufferedReader r = new BufferedReader(new InputStreamReader(getAssets().open("web/ext/ext.txt"), "UTF-8"))) {
+            String line;
+            while ((line = r.readLine()) != null) {
+                String[] p = line.split("\t");
+                if (p.length == 3) EXT.put(p[0], new String[]{p[1], p[2]});
+            }
+        } catch (Exception ignored) { }   // لو ما فيه ملفات مدموجة تنقرأ من النت عادي
+    }
     Dialog progress;
     TextView progressMsg;
 
@@ -86,6 +112,7 @@ public class MainActivity extends Activity {
         } catch (Exception ignored) { }
 
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON | WindowManager.LayoutParams.FLAG_FULLSCREEN);
+        loadExt();
         root = new FrameLayout(this);
         root.setBackgroundColor(0xFF0D0A1D);
 
@@ -97,6 +124,11 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
         s.setUserAgentString(s.getUserAgentString() + " JamaaApp/" + versionCode);
+        // أسرع: رسم بكرت الشاشة + تجهيز الصفحة قبل ما تظهر + أولوية عالية لمعالج الصفحة
+        web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
+        if (Build.VERSION.SDK_INT >= 23) s.setOffscreenPreRaster(true);
+        if (Build.VERSION.SDK_INT >= 26) web.setRendererPriorityPolicy(WebView.RENDERER_PRIORITY_IMPORTANT, false);
+        web.addJavascriptInterface(new Bridge(), "JamaaApp");
         web.setBackgroundColor(0xFF0D0A1D);
         web.setFocusable(true);
         web.setFocusableInTouchMode(true);
@@ -105,6 +137,17 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 String u = req.getUrl().toString();
+                String[] ext = EXT.get(u);
+                if (ext != null) {
+                    try {
+                        WebResourceResponse r = new WebResourceResponse(ext[1], "utf-8", getAssets().open("web/ext/" + ext[0]));
+                        Map<String, String> h = new HashMap<>();
+                        h.put("Access-Control-Allow-Origin", "*");
+                        h.put("Cache-Control", "max-age=31536000");
+                        r.setResponseHeaders(h);
+                        return r;
+                    } catch (Exception ignored) { }
+                }
                 if (u.startsWith(HOME)) {
                     String name = u.substring(HOME.length());
                     int q = name.indexOf('?');
@@ -150,7 +193,7 @@ public class MainActivity extends Activity {
         web.loadUrl(HOME);
         ui.postDelayed(() -> { introMinDone = true; maybeHideIntro(); }, 2600);
         ui.postDelayed(() -> { pageReady = true; introMinDone = true; maybeHideIntro(); }, 9000);   // لا يبقى الانترو أكثر من كذا
-        ui.postDelayed(() -> checkUpdate(false), 5000);
+        ui.postDelayed(() -> { if (!webUpdates) checkUpdate(false); }, 60000);   // احتياط لو الصفحة ما تولت التحديثات
     }
 
     // ------------------------------------------------------------------ الانترو (داخل التطبيق)
