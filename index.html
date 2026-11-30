@@ -495,6 +495,33 @@ html{touch-action:manipulation}
 .trial-chip.sub{color:var(--amber)}
 .home-foot{align-items:center}
 .bmsg-box p{font-size:24px;line-height:1.6}
+/* ---------- إطارات وتأثيرات الإعلان ---------- */
+.top-ad{--tx:translate(-50%,-50%);transform:var(--tx);height:96px!important}
+.top-ad.fr-none{box-shadow:none;background:transparent}
+.top-ad.fr-gold{box-shadow:0 0 0 3px #ffc94d,0 0 22px #ffc94d77}
+.top-ad.fr-neon{animation:adNeon 2.4s ease-in-out infinite}
+.top-ad.fr-rainbow{padding:4px;background:linear-gradient(90deg,#ff6b6b,#ffc94d,#2ec4b6,#7b61ff,#ff5fa2,#ff6b6b);background-size:300% 100%;animation:adSlide 4s linear infinite;box-shadow:0 8px 24px #0005}
+.top-ad.fr-rainbow i{inset:4px;border-radius:12px}
+.top-ad.fr-rainbow img,.top-ad.fr-rainbow span{border-radius:12px;background:#120d2b}
+.top-ad.fr-rainbow span{width:100%;height:100%;display:flex!important;align-items:center;justify-content:center}
+.top-ad.fr-shine::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,#ffffff59,transparent);animation:adShine 3.4s ease-in-out infinite}
+.top-ad.fr-float{animation:adFloat 3s ease-in-out infinite}
+.top-ad span.fx-glow{text-shadow:0 0 10px #ffffffaa,0 0 24px #7b61ff}
+.top-ad span.fx-gold{color:#ffc94d!important;text-shadow:0 2px 0 #a8650066,0 0 18px #ffc94d66;animation:adGold 2.6s ease-in-out infinite}
+.top-ad span.fx-rainbow{animation:adHue 4s linear infinite}
+@keyframes adGold{0%,100%{color:#ffe08a}50%{color:#ff9f43}}
+@keyframes adHue{0%,100%{color:#ff6b6b}20%{color:#ffc94d}40%{color:#2ec4b6}60%{color:#7b61ff}80%{color:#ff5fa2}}
+.top-ad span.fx-neon{color:#fff;text-shadow:0 0 6px #ff5fa2,0 0 16px #ff5fa2,0 0 30px #7b61ff;animation:adFlicker 3s infinite}
+.top-ad span.fx-pulse{animation:adPulse 1.6s ease-in-out infinite}
+.top-ad span.fx-marquee{display:inline-block!important;white-space:nowrap;-webkit-line-clamp:unset;overflow:visible;animation:adMarquee 9s linear infinite}
+@keyframes adNeon{0%,100%{box-shadow:0 0 0 2px #ff5fa2,0 0 14px #ff5fa2,0 0 26px #7b61ff}50%{box-shadow:0 0 0 2px #7b61ff,0 0 18px #7b61ff,0 0 34px #2ec4b6}}
+@keyframes adSlide{to{background-position:300% 0}}
+@keyframes adShine{0%,35%{left:-60%}75%,100%{left:130%}}
+@keyframes adFloat{0%,100%{transform:var(--tx) translateY(0)}50%{transform:var(--tx) translateY(-5px)}}
+@keyframes adFlicker{0%,100%,45%,55%{opacity:1}50%{opacity:.75}52%{opacity:1}53%{opacity:.6}}
+@keyframes adPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes adMarquee{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@media (prefers-reduced-motion:reduce){.top-ad,.top-ad *,.top-ad::after{animation:none!important}}
 </style>
 </head>
 <body>
@@ -1609,8 +1636,9 @@ function catPill() { const g = S.game; return `${esc(g.cat.emoji || "")} ${esc(g
 // إعلان ثابت في منتصف أعلى الشاشة الرئيسية — يتحكم فيه صاحب اللعبة من لوحة التحكم (bank/_ad)
 function topAd() {
   const a = Bank.ad; if (!a) return "";
-  const w = a.img ? Math.round(Math.min(520, Math.max(200, 88 * (+a.ar || 5)))) : 440;   // عرض الشريط حسب نسبة الصورة
-  return `<div class="top-ad${a.img ? " img" : ""}" style="width:${w}px">${a.img ? `<i style="background-image:url(${a.img})"></i><img src="${a.img}" alt="${esc(a.text || "إعلان")}">` : `<span>${esc(a.text)}</span>`}</div>`;
+  const w = a.img ? Math.round(Math.min(500, Math.max(200, 96 * (+a.ar || 5)))) : 460;   // عرض الشريط حسب نسبة الصورة
+  const fr = /^(none|soft|gold|neon|rainbow|shine|float)$/.test(a.frame || "") ? a.frame : "soft", fx = /^(none|glow|gold|rainbow|neon|pulse|marquee)$/.test(a.fx || "") ? a.fx : "none";
+  return `<div class="top-ad fr-${fr}${a.img ? " img" : ""}" style="width:${w}px">${a.img ? `<i style="background-image:url(${a.img})"></i><img src="${a.img}" alt="${esc(a.text || "إعلان")}">` : `<span class="fx-${fx}">${esc(a.text)}</span>`}</div>`;
 }
 function screenHome() {
   const n = S.players.length;
