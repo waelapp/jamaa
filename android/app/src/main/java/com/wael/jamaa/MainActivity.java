@@ -4,6 +4,10 @@ package com.wael.jamaa;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.Dialog;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.app.PendingIntent;
 import android.content.Intent;
 import android.content.pm.PackageInstaller;
@@ -69,7 +73,8 @@ public class MainActivity extends Activity {
     int versionCode = 1;
     String versionName = "1";
     JSONObject pendingUpdate;   // آخر تحديث لقيناه
-    AlertDialog progress;
+    Dialog progress;
+    TextView progressMsg;
 
     @Override
     protected void onCreate(Bundle b) {
@@ -286,26 +291,18 @@ public class MainActivity extends Activity {
     }
 
     void confirmExit() {
-        new AlertDialog.Builder(this)
-                .setTitle("الخروج من جمعة")
-                .setMessage("تبغى تطلع من اللعبة؟")
-                .setPositiveButton("خروج", (d, w) -> finish())
-                .setNegativeButton("لا", null)
-                .show();
+        themed("👋 الخروج من جمعة", "تبغى تطلع من اللعبة؟", new String[]{"خروج", "رجوع للعبة"}, i -> { if (i == 0) finish(); });
     }
 
     // قائمة مخفية: ضغطة طويلة على زر الرجوع، أو زر القائمة/الإعدادات
     void showMenu() {
         String[] items = {"🔄 إعادة تحميل اللعبة", "🧹 مسح الذاكرة المؤقتة وإعادة التحميل", "⬆️ البحث عن تحديث للتطبيق", "ℹ️ الإصدار " + versionName, "🚪 خروج"};
-        new AlertDialog.Builder(this)
-                .setTitle("جمعة — الإعدادات")
-                .setItems(items, (d, i) -> {
-                    if (i == 0) web.reload();
-                    else if (i == 1) { web.clearCache(true); web.reload(); Toast.makeText(this, "تم مسح الذاكرة المؤقتة", Toast.LENGTH_SHORT).show(); }
-                    else if (i == 2) checkUpdate(true);
-                    else if (i == 4) finish();
-                })
-                .show();
+        themedList("⚙️ جمعة — الإعدادات", items, i -> {
+            if (i == 0) web.reload();
+            else if (i == 1) { web.clearCache(true); web.reload(); Toast.makeText(this, "تم مسح الذاكرة المؤقتة", Toast.LENGTH_SHORT).show(); }
+            else if (i == 2) checkUpdate(true);
+            else if (i == 4) finish();
+        });
     }
 
     // ------------------------------------------------------------------ التحديث التلقائي
@@ -335,32 +332,27 @@ public class MainActivity extends Activity {
     }
 
     void offerUpdate(int v, String url, String notes) {
-        new AlertDialog.Builder(this)
-                .setTitle("⬆️ تحديث جديد متوفر")
-                .setMessage("نسخة جديدة من جمعة (" + v + ") جاهزة." + (notes.isEmpty() ? "" : "\n\n" + notes))
-                .setPositiveButton("تحديث الآن", (d, w) -> startUpdate(url))
-                .setNegativeButton("لاحقاً", null)
-                .show();
+        themed("⬆️ تحديث جديد متوفر", "نسخة جديدة من جمعة (" + v + ") جاهزة." + (notes.isEmpty() ? "" : "\n" + notes),
+                new String[]{"تحديث الآن", "لاحقاً"}, i -> { if (i == 0) startUpdate(url); });
     }
 
     void startUpdate(String url) {
         if (Build.VERSION.SDK_INT >= 26 && !getPackageManager().canRequestPackageInstalls()) {
             try { pendingUpdate = new JSONObject().put("url", url); } catch (Exception ignored) { }
-            new AlertDialog.Builder(this)
-                    .setTitle("مطلوب إذن التثبيت")
-                    .setMessage("اسمح لجمعة بتثبيت التحديثات من الشاشة الجاية، ثم ارجع واضغط «تحديث الآن» مرة ثانية.")
-                    .setPositiveButton("فتح الإعدادات", (d, w) -> {
+            themed("🔐 مطلوب إذن التثبيت", "اسمح لجمعة بتثبيت التحديثات من الشاشة الجاية، ثم ارجع وبيكمل التحديث تلقائياً.",
+                    new String[]{"فتح الإعدادات", "إلغاء"}, i -> {
+                        if (i != 0) { pendingUpdate = null; return; }
                         try {
                             startActivity(new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + getPackageName())));
                         } catch (Exception ex) {
                             startActivity(new Intent(Settings.ACTION_SECURITY_SETTINGS));
                         }
-                    })
-                    .setNegativeButton("إلغاء", null)
-                    .show();
+                    });
             return;
         }
-        progress = new AlertDialog.Builder(this).setTitle("جاري تنزيل التحديث…").setMessage("0%").setCancelable(false).show();
+        progress = themed("⬇️ جاري تنزيل التحديث…", "0%", new String[0], null);
+        progress.setCancelable(false);
+        progressMsg = (TextView) progress.findViewById(MSG_ID);
         new Thread(() -> {
             try {
                 HttpURLConnection c = open(url);
@@ -377,7 +369,7 @@ public class MainActivity extends Activity {
                         done += n;
                         if (len > 0) {
                             int p = (int) (done * 100 / len);
-                            if (p != last) { last = p; final int pp = p; ui.post(() -> { if (progress != null) progress.setMessage(pp + "%"); }); }
+                            if (p != last) { last = p; final int pp = p; ui.post(() -> { if (progressMsg != null) progressMsg.setText(pp + "%"); }); }
                         }
                     }
                     session.fsync(out);
@@ -407,6 +399,119 @@ public class MainActivity extends Activity {
             pendingUpdate = null;
             startUpdate(url);
         }
+    }
+
+    // ------------------------------------------------------------------ نوافذ بنفس تصميم جمعة
+    static final int MSG_ID = 0x7f0a1001;
+    interface Pick { void on(int i); }
+
+    Dialog baseDialog(String title, String msg, LinearLayout[] holder) {
+        Dialog d = new Dialog(this);
+        d.requestWindowFeature(android.view.Window.FEATURE_NO_TITLE);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setGravity(Gravity.CENTER_HORIZONTAL);
+        box.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        box.setPadding(dp(34), dp(30), dp(34), dp(30));
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM, new int[]{0xFF241C55, 0xFF1A1440});
+        bg.setCornerRadius(dp(28));
+        bg.setStroke(dp(1), 0x33FFFFFF);
+        box.setBackground(bg);
+        TextView t = new TextView(this);
+        t.setText(title);
+        t.setTextColor(Color.WHITE);
+        t.setTextSize(26);
+        t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setGravity(Gravity.CENTER);
+        box.addView(t);
+        TextView m = new TextView(this);
+        m.setId(MSG_ID);
+        m.setText(msg);
+        m.setTextColor(0xFFC9C2EE);
+        m.setTextSize(19);
+        m.setGravity(Gravity.CENTER);
+        m.setLineSpacing(0, 1.25f);
+        m.setPadding(0, dp(10), 0, dp(22));
+        if (msg == null || msg.isEmpty()) m.setVisibility(View.GONE);
+        box.addView(m);
+        LinearLayout row = new LinearLayout(this);
+        row.setGravity(Gravity.CENTER);
+        box.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        holder[0] = row;
+        d.setContentView(box, new android.view.ViewGroup.LayoutParams(dp(560), -2));
+        if (d.getWindow() != null) {
+            d.getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            d.getWindow().setDimAmount(0.6f);
+        }
+        return d;
+    }
+
+    TextView pill(String text, boolean primary) {
+        TextView b = new TextView(this);
+        b.setText(text);
+        b.setTextSize(21);
+        b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setGravity(Gravity.CENTER);
+        b.setPadding(dp(30), dp(14), dp(30), dp(14));
+        b.setFocusable(true);
+        b.setClickable(true);
+        GradientDrawable normal = primary
+                ? new GradientDrawable(GradientDrawable.Orientation.RIGHT_LEFT, new int[]{0xFFFF6B6B, 0xFFFFC94D})
+                : new GradientDrawable();
+        if (!primary) normal.setColor(0x24FFFFFF);
+        normal.setCornerRadius(dp(18));
+        GradientDrawable focused = primary
+                ? new GradientDrawable(GradientDrawable.Orientation.RIGHT_LEFT, new int[]{0xFFFF6B6B, 0xFFFFC94D})
+                : new GradientDrawable();
+        if (!primary) focused.setColor(0x3DFFFFFF);
+        focused.setCornerRadius(dp(18));
+        focused.setStroke(dp(4), Color.WHITE);
+        StateListDrawable sl = new StateListDrawable();
+        sl.addState(new int[]{android.R.attr.state_focused}, focused);
+        sl.addState(new int[]{android.R.attr.state_pressed}, focused);
+        sl.addState(new int[]{}, normal);
+        b.setBackground(sl);
+        b.setTextColor(primary ? 0xFF2A1200 : Color.WHITE);
+        return b;
+    }
+
+    Dialog themed(String title, String msg, String[] buttons, Pick pick) {
+        LinearLayout[] h = new LinearLayout[1];
+        Dialog d = baseDialog(title, msg, h);
+        h[0].setOrientation(LinearLayout.HORIZONTAL);
+        TextView first = null;
+        for (int i = 0; i < buttons.length; i++) {
+            final int idx = i;
+            TextView b = pill(buttons[i], i == 0);
+            b.setOnClickListener(v -> { d.dismiss(); if (pick != null) pick.on(idx); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, -2, 1);
+            lp.setMargins(dp(8), 0, dp(8), 0);
+            h[0].addView(b, lp);
+            if (first == null) first = b;
+        }
+        d.show();
+        if (first != null) first.requestFocus();
+        return d;
+    }
+
+    Dialog themedList(String title, String[] items, Pick pick) {
+        LinearLayout[] h = new LinearLayout[1];
+        Dialog d = baseDialog(title, "", h);
+        h[0].setOrientation(LinearLayout.VERTICAL);
+        TextView first = null;
+        for (int i = 0; i < items.length; i++) {
+            final int idx = i;
+            TextView b = pill(items[i], false);
+            b.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
+            b.setOnClickListener(v -> { d.dismiss(); pick.on(idx); });
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+            lp.setMargins(0, dp(6), 0, dp(6));
+            h[0].addView(b, lp);
+            if (first == null) first = b;
+        }
+        d.show();
+        if (first != null) first.requestFocus();
+        return d;
     }
 
     // ------------------------------------------------------------------ أدوات
