@@ -403,6 +403,9 @@ details.card2 summary{cursor:pointer}
 .rep-reply{background:#22c55e14;border:1px solid #22c55e44;border-radius:10px;padding:10px 12px;margin-top:4px}
 .rep-send textarea{min-height:52px;flex:1}
 .rep-shot{width:320px;max-width:100%;border-radius:10px;border:1px solid #ffffff22;margin-top:6px;cursor:zoom-in}
+.ad-prev{width:440px;max-width:100%;height:80px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffffff1f,#ffffff0a);box-shadow:inset 0 0 0 1px #ffffff2e}
+.ad-prev img{width:100%;height:100%;object-fit:cover}
+.ad-prev span{padding:0 16px;font-size:20px;font-weight:800;text-align:center}
 </style>
 </head>
 <body>
@@ -465,6 +468,7 @@ const Bank = {
       seedOdd(snap.val());
       this.sections = Object.entries(v._sections || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.type && GAMES[x.type]).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       this.games = v._games || {}; 
+      this.ad = v._ad || {};
       this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: Array.isArray(c.items) ? c.items.filter(Boolean) : Object.values(c.items || {})})).filter(c => c.type);
       this.cats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), "ar"));
       this.emit("remote");
@@ -622,6 +626,31 @@ function shrinkImage(file) {
 }
 const BULK_HINT = {odd: "كل سطر: <b>سؤال الكل | السؤال المختلف</b> — مثال: كم ساعة تنام في اليوم؟ | اختر رقم من 1 إلى 12", qa: "كل سطر: <b>السؤال | الإجابة الصحيحة | خطأ | خطأ | خطأ</b>", fib: "كل سطر: <b>المعلومة مع ____ | الحقيقة</b>", charades: "كل سطر كلمة أو عبارة", salfa: "كل سطر: <b>الكلمة | الموضوع</b> (الموضوع اختياري — بدونه يكون اسم الفئة)", draw: "كل سطر كلمة", letters: "كل سطر: <b>الحرف | السؤال | الجواب</b> — مثال: ب | عاصمة فرنسا؟ | باريس", pics: "كل سطر: <b>إيموجي بمسافات | الإجابة | خطأ | خطأ | خطأ</b> — مثال: 🌧️ ☂️ ⛈️ | مطر | شمس | ثلج | رياح"};
 let newOpen = false;
+let adDraft = null;   // تعديلات الإعلان قبل الحفظ {text, img}
+function adCard() {
+  const a = Bank.ad || {}, d = adDraft || {text: a.text || "", img: a.img || ""}, on = !!a.on;
+  return `<div class="card2 ad-card"><h4 style="display:flex;align-items:center;gap:10px">📢 إعلان ثابت أعلى شاشة التلفزيون
+      <label class="vis" style="margin-inline-start:auto"><button class="switch ${on ? "on" : ""}" data-a="adToggle"></button>${on ? "ظاهر على التلفزيون" : "مخفي"}</label></h4>
+    <div class="form-row"><input class="in" id="adText" maxlength="80" placeholder="نص الإعلان (يظهر لو ما فيه صورة)" value="${esc(d.text)}"></div>
+    <div class="form-row" style="align-items:center;margin-top:8px;flex-wrap:wrap">
+      <label class="btn" style="cursor:pointer">🖼 ${d.img ? "تغيير الصورة" : "اختيار صورة"}<input type="file" id="adFile" accept="image/*" hidden></label>
+      ${d.img ? `<button class="btn danger" data-a="adDelImg">حذف الصورة</button>` : ""}
+      <button class="btn ok" data-a="adSave">💾 حفظ الإعلان</button>${adDraft ? `<span class="muted">· فيه تعديلات ما انحفظت</span>` : ""}</div>
+    <p class="muted" style="margin:8px 0">المقاس الأنسب للصورة <b>880×160</b> (شريط عرضي). يظهر في منتصف أعلى الصفحة الرئيسية، والصورة تغطي الشريط كامل.</p>
+    <div class="ad-prev">${d.img ? `<img src="${d.img}" alt="">` : d.text ? `<span>${esc(d.text)}</span>` : `<span class="muted" style="font-size:14px;font-weight:400">معاينة الإعلان</span>`}</div></div>`;
+}
+function adImage(file) {   // تصغير الصورة قبل الحفظ (880×160 بالأكثر) عشان تبقى خفيفة على التلفزيون
+  return new Promise((res, rej) => {
+    const r = new FileReader(); r.onerror = rej;
+    r.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+      const k = Math.min(1, 880 / im.width, 320 / im.height), c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      let u = c.toDataURL("image/webp", 0.82); if (!u.startsWith("data:image/webp")) u = c.toDataURL("image/jpeg", 0.85);
+      res(u); }; im.src = r.result; };
+    r.readAsDataURL(file);
+  });
+}
 let view = "home";   // home → sec → cat
 const REASON = {answer: "❌ الإجابة غلط", question: "❓ السؤال غلط أو مو واضح", display: "🖼️ مشكلة في العرض", repeat: "🔁 مكرر", unfit: "🚫 غير مناسب"};
 const repRef = id => fdb.ref("rooms/REPORTS/reports/" + id.split("/").slice(1).join("/"));
@@ -686,7 +715,7 @@ function renderAdmin() {
   }
   if (view === "home") {
     const keepNew = $("#ncName") ? {n: $("#ncName").value, e: $("#ncEmoji").value, t: $("#ncType").value} : {n: "", e: "", t: "qa"};
-    ed.innerHTML = reportsBtn() + `<div class="page-h"><h2>الأقسام الرئيسية</h2><p class="muted">هذي الأقسام اللي تظهر في الصفحة الرئيسية للعبة على التلفزيون — اضغط على أي قسم لإضافة تصنيفات وأسئلة. الزر يخفي القسم من اللعبة.</p></div>
+    ed.innerHTML = reportsBtn() + adCard() + `<div class="page-h"><h2>الأقسام الرئيسية</h2><p class="muted">هذي الأقسام اللي تظهر في الصفحة الرئيسية للعبة على التلفزيون — اضغط على أي قسم لإضافة تصنيفات وأسئلة. الزر يخفي القسم من اللعبة.</p></div>
       <div class="sgrid">${Object.keys(GAMES).map(t => secCard(Bank.secOf("g:" + t))).join("")}</div>
       ${Bank.sections.length ? `<h3 class="grp">⭐ أقسامك</h3><div class="sgrid">${Bank.sections.map(x => secCard(Bank.secOf("s:" + x.id))).join("")}</div>` : ""}
       <div class="sgrid" style="margin-top:16px"><div class="scard add ${newOpen ? "open" : ""}" ${newOpen ? "" : 'data-opennew="1"'}>
@@ -804,7 +833,12 @@ async function toggleSec(key) {
     setMsg(sec.enabled ? "🙈 «" + sec.name + "» صار مخفي من الصفحة الرئيسية للعبة" : "👁 «" + sec.name + "» ظاهر في اللعبة");
   } catch (err) { setMsg("تعذّر الحفظ"); }
 }
-$("#editor").addEventListener("change", e => {
+$("#editor").addEventListener("change", async e => {
+  if (e.target.id === "adFile" && e.target.files && e.target.files[0]) {
+    try { const img = await adImage(e.target.files[0]); adDraft = {text: $("#adText") ? $("#adText").value : "", img}; setMsg("🖼 الصورة جاهزة — اضغط «حفظ الإعلان»"); renderAdmin(); }
+    catch (err) { setMsg("تعذّر قراءة الصورة"); }
+    return;
+  }
   const k = e.target.dataset && e.target.dataset.set;
   if (k) { const v = parseInt(e.target.value, 10); if (v > 0) S.settings[k] = v; }
 });
@@ -813,6 +847,16 @@ $("#editor").addEventListener("click", async e => {
   const chip = e.target.closest("[data-cat]");
   if (chip && !e.target.closest("[data-a]")) { selCat = chip.dataset.cat; adminMsg = ""; editIdx = null; picImgs = []; view = "cat"; renderAdmin(); $("#editor").scrollTop = 0; return; }
   const b0 = e.target.closest("[data-a]"), a0 = b0 && b0.dataset.a, sec = Bank.secOf(selSec);
+  if (a0 === "adToggle" || a0 === "adSave" || a0 === "adDelImg") {
+    const a = Bank.ad || {}, d = adDraft || {text: a.text || "", img: a.img || ""};
+    d.text = $("#adText") ? $("#adText").value.trim() : d.text;
+    if (a0 === "adDelImg") { adDraft = Object.assign({}, d, {img: ""}); renderAdmin(); return; }
+    try {
+      if (a0 === "adToggle") { await fdb.ref("bank/_ad/on").set(!a.on); setMsg(!a.on ? "📢 الإعلان صار ظاهر على التلفزيون" : "🙈 الإعلان صار مخفي"); }
+      else { await fdb.ref("bank/_ad").update({text: d.text, img: d.img || null, on: a.on !== false && (d.text || d.img) ? true : !!a.on, t: Date.now()}); adDraft = null; setMsg("✅ انحفظ الإعلان — يظهر على التلفزيون خلال ثواني"); }
+    } catch (err) { setMsg("تعذّر حفظ الإعلان: " + (err.message || err.code || "")); }
+    renderAdmin(); return;
+  }
   if (a0 === "openNewCat") { newCatOpen = !newCatOpen; renderAdmin(); if (newCatOpen) $("#ncatName").focus(); return; }
   if (!sec) return;
   if (a0 === "newCat") { const name = $("#ncatName").value.trim(); if (!name) { setMsg("اكتب اسم الفئة"); return; }
