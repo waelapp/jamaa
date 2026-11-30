@@ -554,6 +554,51 @@ html{touch-action:manipulation}
 .cat.has-img::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#000c 100%)}
 .cat.has-img>*{position:relative}
 .cat.has-img .e{display:none}
+
+/* ---------- لوحة التحدي ---------- */
+.game-card .art-lab{position:absolute;left:auto;right:5%;top:20%;width:44%;padding:8px 6px;border-radius:14px;background:linear-gradient(160deg,#141a3a,#07091a);border:3px solid #fbbf24;box-shadow:0 0 16px #f59e0b99,inset 0 0 12px #f59e0b33;color:#fde68a;font-weight:900;font-size:26px;line-height:1.15;text-align:center;text-shadow:0 2px 0 #92400e,0 0 12px #f59e0b88}
+.game-card .art-img{position:relative}
+.bp-screen{padding:36px 54px 20px}
+.bp-stat{background:#ffffff10;border-radius:14px;padding:8px 14px;font-size:17px;color:var(--dim)}.bp-stat b{color:#fff;font-size:20px;margin-inline-start:4px}
+.bp-scroll{flex:1;min-height:0;overflow-y:auto;margin:10px -12px 0;padding:6px 12px 20px;scrollbar-width:none}
+.bp-scroll::-webkit-scrollbar{display:none}
+.bp-sec{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
+.bp-sec::before,.bp-sec::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#7c5cff66,transparent)}
+.bp-sec span{border:2px solid #7c5cff;border-radius:999px;padding:4px 18px;font-weight:800;font-size:20px;background:#7c5cff1f}
+.bp-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.bp-card{width:206px;border:4px solid #ffffff1a;border-radius:18px;background:#ffffff0d;color:#fff;padding:0;overflow:hidden;display:flex;flex-direction:column}
+.bp-card .bp-img{position:relative;display:grid;place-items:center;aspect-ratio:3/2;background:linear-gradient(150deg,#312e81,#1e1b4b) center/cover no-repeat}
+.bp-card .bp-img i{font-style:normal;font-size:56px}
+.bp-card b{padding:8px 10px;font-size:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bp-n{position:absolute;top:8px;left:8px;background:#000a;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
+.bp-ok{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;background:#fbbf24;color:#1a1203;display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 0 12px #fbbf24}
+.bp-card.on{border-color:#fbbf24!important;box-shadow:0 0 18px #fbbf2466}
+.bp-card.low{opacity:.4;filter:grayscale(.7)}
+.bp-card.focus{border-color:#fff!important;transform:none!important}
+.bp-card.on.focus{border-color:#fff!important;box-shadow:0 0 0 3px #fbbf24,0 0 22px #fbbf24aa!important}
+.bd-screen{padding:30px 34px 22px}
+.bd-wrap{flex:1;display:flex;gap:16px;align-items:stretch;margin-top:14px;min-height:0}
+.bd-team{width:170px;flex:none;border-radius:22px;padding:16px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px;background:#ffffff0d;border:3px solid transparent;position:relative}
+.bd-team.t0{--tc:#38bdf8}.bd-team.t1{--tc:#f472b6}
+.bd-team .bd-tn{font-weight:900;font-size:22px;color:var(--tc)}
+.bd-team .bd-sc{font-size:46px;font-weight:900}
+.bd-team.turn{border-color:var(--tc);box-shadow:0 0 18px var(--tc)}
+.bd-turnlbl{margin-top:auto;color:var(--tc);font-weight:800;font-size:16px;animation:pulse 1s infinite alternate}
+.bd-h{border:2px solid #fbbf24;background:#fbbf2418;color:#fde68a;border-radius:999px;padding:6px 14px;font-weight:800;font-size:16px}
+.bd-h.on{background:#fbbf24;color:#1a1203}.bd-h:disabled{opacity:.45}
+.bd-used{font-size:13px;color:var(--dim)}.bd-used.ok{color:#86efac}
+.bd-grid{flex:1;display:grid;grid-template-columns:repeat(var(--n),1fr);gap:10px;min-width:0}
+.bd-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+.bd-head{height:92px;border-radius:14px;background:linear-gradient(150deg,#312e81,#1e1b4b) center/cover no-repeat;position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.bd-head::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#000c)}
+.bd-head i{position:absolute;top:8px;font-style:normal;font-size:34px}
+.bd-head b{position:relative;font-size:16px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bd-cell{flex:1;min-height:40px;border:3px solid #60a5fa66;border-radius:12px;background:linear-gradient(#1e3a8a,#0f1d4d);color:#e0f2fe;font-size:26px;font-weight:900;box-shadow:inset 0 0 10px #ffffff14}
+.bd-cell.focus{border-color:#fde68a!important;background:linear-gradient(#fde68a,#f59e0b);color:#1a1203}
+.bd-cell.done{background:#ffffff08;border-color:#ffffff14;color:#ffffff55;font-size:17px}
+.bd-cell.done.by0{color:#38bdf8;border-color:#38bdf855}.bd-cell.done.by1{color:#f472b6;border-color:#f472b655}
+.bd-final{display:flex;gap:30px;justify-content:center;margin-top:18px}.bd-final .bd-team{width:220px}
+.bd-w0{background:linear-gradient(90deg,#0284c7,#38bdf8)!important}.bd-w1{background:linear-gradient(90deg,#db2777,#f472b6)!important}
 </style>
 </head>
 <body>
@@ -604,6 +649,7 @@ const GAMES = {
   mafia:    {name: "المافيا", icon: "🔪", min: 4, minPhones: 4, unit: "", nobank: true, desc: "الليل للمافيا والنهار للتصويت… مين القاتل بينكم؟"},
   letters:  {name: "الحروف", icon: "🔤", min: 2, minPhones: 0, unit: "سؤال", desc: "فريقين على لوحة الحروف… أول فريق يوصل للطرف الثاني يفوز"},
   odd:      {name: "مين المختلف", icon: "🧐", min: 3, minPhones: 3, unit: "سؤال", desc: "الكل يجاوب نفس السؤال إلا واحد… كشفوا المختلف!"},
+  board:    {name: "لوحة التحدي", icon: "🏆", min: 0, minPhones: 0, unit: "سؤال", desc: "فريقين يختارون الفئات ويتنافسون على لوحة نقاط 200 و400 و600"},
 };
 const TYPE_LABEL = {qa: "سؤال وجواب", charades: "بدون كلام", salfa: "برا السالفة", fib: "اكذب صح", draw: "ارسم وخمّن", pics: "تحدي الصور", letters: "الحروف", mafia: "المافيا", odd: "مين المختلف"};
 
@@ -725,6 +771,7 @@ function curItem() {
   const g = S.game; if (!g) return null;
   if (["qa", "pics", "fib", "odd"].includes(g.type)) return g.items && g.items[g.idx] || null;
   if (g.type === "letters") return g.q && g.q.it || null;
+  if (g.type === "board") return g.q != null && g.cells[g.q] ? g.cells[g.q].it : null;
   if (["charades", "draw", "salfa"].includes(g.type)) return g.item || null;
   return null;
 }
@@ -791,14 +838,17 @@ const License = {
   },
   limit() { return this.mine.mode === "limited" && +this.mine.plays > 0 ? +this.mine.plays : (+this.plan.plays || 5); },
   left() { const md = this.mode(); return md === "unlimited" || md === "sub" ? Infinity : md === "blocked" ? 0 : Math.max(0, this.limit() - (+this.mine.used || 0)); },
-  canPlay() { return this.left() > 0; },
+  canPlay() { return isDemo() || this.left() > 0; },
   use() {
-    if (!this.ref) return;
+    if (!this.ref || isDemo()) return;
     try { this.ref.child("total").transaction(x => (x || 0) + 1); if (this.left() !== Infinity) this.ref.child("used").transaction(x => (x || 0) + 1); } catch (e) { }
   },
   endMsg() { return this.mode() === "blocked" ? (this.plan.blockMsg || "هذا الجهاز موقوف — تواصل مع صاحب اللعبة") : (this.plan.endMsg || "انتهت الفترة التجريبية للعب — تواصل معنا للاشتراك"); }
 };
+function isDemo() { return !!(License.mine && License.mine.demo); }
+function secVisible(x) { return !x.draft || isDemo(); }
 function trialChip() {
+  if (isDemo()) return `<span class="trial-chip sub">🎬 وضع التجربة — كل الصلاحيات مفتوحة</span>`;
   const md = License.mode(), left = License.left();
   if (md === "sub") { const d = new Date(License.mine.subUntil); return `<span class="trial-chip sub">⭐ مشترك حتى ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</span>`; }
   if (left === Infinity) return "";
@@ -921,12 +971,16 @@ function back() {
   if (S.modal === "reply") { replySeen(); return; }
   if (S.modal) { S.modal = null; render(true); return; }
   if (S.reveal) { S.reveal = null; render(true); return; }
-  if (S.screen === "lobby" || S.screen === "scores") go("home");
+  if (S.screen === "lobby" || S.screen === "scores" || S.screen === "bpick") go("home");
   else if (S.screen === "cats") go("lobby");
   else if (S.screen === "setup") go(GAMES[S.next] && GAMES[S.next].nobank ? "lobby" : "cats");
   else if (S.game) openQuit();
 }
-function chooseGame(type, sec) { S.next = type; S.sec = sec || null; go("lobby"); }
+function chooseGame(type, sec) {
+  S.next = type; if (type === "board" && S.sec !== (sec || null)) S.bsel = []; S.sec = sec || null;
+  if (type === "board") { S.bsel = S.bsel || []; go("bpick"); return; }
+  go("lobby");
+}
 function secInfo() { const x = S.sec && Bank.sections.find(z => z.id === S.sec); return x ? {icon: x.emoji || GAMES[x.type].icon, name: x.name} : null; }
 
 // quit / cancel at any time
@@ -1706,6 +1760,116 @@ function mfPhone(p, who, center) {
   return who + `<div class="mini-role">${R.icon} ${R.name}</div>` + center("👀", "تابع التلفزيون", "");
 }
 
+
+// ---------------------------------------------------------- 🏆 لوحة التحدي (فريقين + لوحة نقاط) — إعداداتها من لوحة التحكم
+const BOARD_ART = "data:image/webp;base64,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";
+const BOARD_DEF = {t1: "الفريق الأول", t2: "الفريق الثاني", max: 6, vals: [200, 400, 600], per: 2, secs: 60, dbl: true, swap: true, choices: false, srcs: []};
+function boardCfg() {
+  const sec = S.sec && Bank.sections.find(z => z.id === S.sec), src = sec || (Bank.games && Bank.games.board) || {}, o = Object.assign({}, BOARD_DEF);
+  for (const k of Object.keys(BOARD_DEF)) if (src[k] !== undefined && src[k] !== null && src[k] !== "") o[k] = src[k];
+  o.vals = (Array.isArray(o.vals) ? o.vals : String(o.vals).split(/[\s,،]+/)).map(Number).filter(x => x > 0).slice(0, 6); if (!o.vals.length) o.vals = BOARD_DEF.vals.slice();
+  o.max = Math.min(8, Math.max(2, +o.max || 6)); o.per = Math.min(3, Math.max(1, +o.per || 2)); o.secs = Math.max(0, +o.secs || 0);
+  o.srcs = Array.isArray(o.srcs) ? o.srcs : []; o.t1 = String(o.t1).slice(0, 20); o.t2 = String(o.t2).slice(0, 20);
+  return o;
+}
+function boardGroups(o) {
+  const groups = [], ok = id => !o.srcs.length || o.srcs.includes(id);
+  const mk = (id, name, emoji, cats) => { cats = cats.filter(c => c.enabled && (c.items || []).length); if (cats.length && ok(id)) groups.push({id, name, emoji, cats}); };
+  mk("_qa", GAMES.qa.name, GAMES.qa.icon, Bank.cats.filter(c => c.type === "qa" && !c.sec));
+  Bank.sections.filter(x => x.type === "qa" && x.enabled !== false && secVisible(x)).forEach(x => mk(x.id, x.name, x.emoji || "❓", Bank.cats.filter(c => c.type === "qa" && c.sec === x.id)));
+  return groups;
+}
+function bpToggle(id) {
+  const o = boardCfg(), sel = S.bsel = S.bsel || [], i = sel.indexOf(id);
+  if (i >= 0) sel.splice(i, 1); else if (sel.length >= o.max) { showToast("الحد " + o.max + " فئات"); return; } else sel.push(id);
+  beep("tick"); render();
+}
+function screenBPick() {
+  const o = boardCfg(), need = o.vals.length * o.per, sel = (S.bsel || []).filter(id => Bank.get(id)), groups = boardGroups(o), si = secInfo();
+  const total = groups.reduce((t, g) => t + g.cats.reduce((a, c) => a + c.items.length, 0), 0);
+  const card = c => { const n = c.items.length, on = sel.includes(c.id), low = n < need, img = /^data:image\//.test(c.img || "") ? c.img : "";
+    return `<button class="bp-card f ${on ? "on" : ""} ${low ? "low" : ""}" data-f="bp-${esc(c.id)}" data-act="bpToggle" data-v="${esc(c.id)}" ${low ? "disabled" : ""}>
+      <span class="bp-img" ${img ? `style="background-image:url(${img})"` : ""}>${img ? "" : `<i>${esc(c.emoji || "⭐")}</i>`}<span class="bp-n">${low ? "أسئلة قليلة · " : ""}${n} سؤال</span>${on ? `<span class="bp-ok">${sel.indexOf(c.id) + 1}</span>` : ""}</span>
+      <b>${esc(c.name)}</b></button>`; };
+  return `<div class="screen bp-screen">
+    <div class="topline"><div><h1 class="tv-title">🏆 اختر فئات اللعب</h1><p class="tv-sub">${si ? esc(si.icon) + " " + esc(si.name) + " · " : ""}اختر حتى ${o.max} فئات — ${esc(o.t1)} ضد ${esc(o.t2)} · ${o.vals.join(" / ")} نقطة</p></div>
+      <div class="tv-row"><span class="bp-stat">المختار <b>${sel.length}/${o.max}</b></span><span class="bp-stat">الأسئلة <b>${total}</b></span>
+        <button class="tv-btn go f" data-f="bp-go" data-act="bpStart" ${sel.length >= 2 ? "" : "disabled"}>🚀 ابدأ اللعبة</button></div></div>
+    <div class="bp-scroll">${groups.length ? groups.map(g => `<div class="bp-sec"><span>${esc(g.emoji)} ${esc(g.name)}</span></div><div class="bp-grid">${g.cats.map(card).join("")}</div>`).join("")
+      : `<div class="empty-state">ما فيه فئات «سؤال وجواب» مفعّلة بعد<br>أضفها من ⚙️ لوحة التحكم — وتظهر هنا فوراً</div>`}</div></div>`;
+}
+function boardStart() {
+  const o = boardCfg(), sel = (S.bsel || []).map(id => Bank.get(id)).filter(Boolean);
+  if (sel.length < 2) { showToast("اختر فئتين على الأقل"); return; }
+  if (!License.canPlay()) { go("home"); showLimit(); return; }
+  License.use();
+  const cats = sel.map(c => ({id: c.id, name: c.name, emoji: c.emoji || "⭐", img: /^data:image\//.test(c.img || "") ? c.img : ""})), cells = [], spare = {};
+  sel.forEach((c, ci) => {
+    const pool = freshItems(c, "qa", 0);
+    const take = lv => { let i = pool.findIndex(it => +it.lv === lv); if (i < 0) i = pool.findIndex(it => !it.lv); if (i < 0) i = 0; return pool.splice(i, 1)[0]; };
+    o.vals.forEach((v, vi) => { for (let k = 0; k < o.per; k++) { const it = pool.length ? take(Math.min(3, vi + 1)) : null; if (it) cells.push({c: ci, v, it, by: null, done: false}); } });
+    spare[ci] = pool;
+  });
+  S.game = {type: "board", cat: {name: "لوحة التحدي", emoji: "🏆"}, o, cats, cells, spare, sc: [0, 0], turn: 0, q: null, phase: "board", dblOn: null, dblQ: false,
+    help: [0, 1].map(() => ({dbl: !!o.dbl, swap: !!o.swap}))};
+  S.screen = "board"; beep("join"); render(true);
+}
+function bdDbl(t) { const g = S.game; if (!g || g.phase !== "board" || g.turn !== t || !g.help[t].dbl) return; g.dblOn = g.dblOn === t ? null : t; beep("tick"); render(); }
+function bdOpen(i) {
+  const g = S.game, c = g && g.cells[i]; if (!c || c.done || g.phase !== "board") return;
+  g.q = i; g.phase = "q"; g.dblQ = g.dblOn === g.turn; if (g.dblQ) g.help[g.turn].dbl = false; g.dblOn = null; g.total = 0; g.pausedMs = null;
+  Used.add("qa", c.it); startTimer(g.o.secs, bdReveal); render(true);
+}
+function bdReveal() { const g = S.game; if (!g || g.type !== "board" || g.phase !== "q") return; stopTimer(); g.phase = "rev"; beep("ok"); render(true); }
+function bdSwap() {
+  const g = S.game; if (!g || g.phase !== "q" || !g.help[g.turn].swap) return; const c = g.cells[g.q], pool = g.spare[c.c] || [];
+  if (!pool.length) { showToast("ما فيه أسئلة بديلة في هالفئة"); return; }
+  c.it = pool.shift(); Used.add("qa", c.it); g.help[g.turn].swap = false; g.total = 0; startTimer(g.o.secs, bdReveal); beep("tick"); render(true);
+}
+function bdWin(t) {
+  const g = S.game; if (!g || g.phase !== "rev") return; const c = g.cells[g.q], pts = c.v * (g.dblQ ? 2 : 1);
+  if (t === 0 || t === 1) { g.sc[t] += pts; beep("ok"); } else beep("bad");
+  c.done = true; c.by = t === 0 || t === 1 ? t : -1; c.pts = pts; g.q = null; g.dblQ = false; g.turn = 1 - g.turn;
+  g.phase = g.cells.every(x => x.done) ? "end" : "board"; if (g.phase === "end") beep("end");
+  render(true);
+}
+function screenBoard() {
+  const g = S.game, o = g.o;
+  if (g.phase === "q" || g.phase === "rev") return screenBoardQ();
+  const tn = i => esc(i ? o.t2 : o.t1);
+  if (g.phase === "end") {
+    const w = g.sc[0] === g.sc[1] ? -1 : g.sc[0] > g.sc[1] ? 0 : 1;
+    return `<div class="screen" style="justify-content:center;align-items:center;text-align:center">
+      <div style="font-size:90px">${w < 0 ? "🤝" : "🏆"}</div><h1 class="tv-title" style="font-size:54px">${w < 0 ? "تعادل!" : "فاز " + tn(w) + "!"}</h1>
+      <div class="bd-final"><div class="bd-team t0"><div class="bd-tn">${tn(0)}</div><div class="bd-sc">${g.sc[0]}</div></div><div class="bd-team t1"><div class="bd-tn">${tn(1)}</div><div class="bd-sc">${g.sc[1]}</div></div></div>
+      <div class="tv-row" style="justify-content:center;gap:16px;margin-top:26px"><button class="tv-btn go f" data-f="bd-again" data-act="bdAgain" data-auto="1">🔁 لعبة جديدة</button><button class="tv-btn f" data-f="bd-home" data-act="bdHome">القائمة الرئيسية</button></div></div>`;
+  }
+  const team = i => `<div class="bd-team t${i} ${g.turn === i ? "turn" : ""}"><div class="bd-tn">${tn(i)}</div><div class="bd-sc">${g.sc[i]}</div>
+    ${g.help[i].dbl ? `<button class="bd-h f ${g.dblOn === i ? "on" : ""}" data-f="bh-${i}" data-act="bdDbl" data-v="${i}" ${g.turn === i ? "" : "disabled"}>✖2 دبل</button>` : `<span class="bd-used">✖2 مستخدم</span>`}
+    ${g.help[i].swap ? `<span class="bd-used ok">🔄 تبديل متاح</span>` : ""}${g.turn === i ? `<div class="bd-turnlbl">▼ دوركم تختارون</div>` : ""}</div>`;
+  const cols = g.cats.map((cat, ci) => `<div class="bd-col"><div class="bd-head" ${cat.img ? `style="background-image:url(${cat.img})"` : ""}>${cat.img ? "" : `<i>${esc(cat.emoji)}</i>`}<b>${esc(cat.name)}</b></div>
+    ${g.cells.map((c, i) => c.c !== ci ? "" : `<button class="bd-cell f ${c.done ? "done by" + c.by : ""}" data-f="bc-${i}" data-act="bdOpen" data-v="${i}" ${c.done ? "disabled" : ""}>${c.done ? (c.by < 0 ? "✗" : "✓ " + c.pts) : c.v}</button>`).join("")}</div>`).join("");
+  return `<div class="screen bd-screen">
+    <div class="topline"><span class="pill">🏆 لوحة التحدي · باقي ${g.cells.filter(c => !c.done).length} سؤال</span><button class="quit f" data-f="x-quit" data-act="openQuit">✕ إنهاء اللعبة</button></div>
+    <div class="bd-wrap">${team(0)}<div class="bd-grid" style="--n:${g.cats.length}">${cols}</div>${team(1)}</div></div>`;
+}
+function screenBoardQ() {
+  const g = S.game, o = g.o, c = g.cells[g.q], cat = g.cats[c.c], it = c.it, rev = g.phase === "rev", left = timeLeft(), pts = c.v * (g.dblQ ? 2 : 1), tn = i => esc(i ? o.t2 : o.t1);
+  const opts = o.choices && (it.w || []).length ? `<div class="opts" style="margin-bottom:10px">${shuffleOnce(c, [it.a, ...it.w.slice(0, 3)]).map((x, i) => `<div class="opt o${i} ${rev ? (x === it.a ? "right" : "dim") : ""}"><span class="k">${LETTERS[i]}</span><span>${esc(x)}</span></div>`).join("")}</div>` : "";
+  return `<div class="screen">
+    ${head(`${esc(cat.emoji)} ${esc(cat.name)} · <b style="color:#fde68a">${pts} نقطة${g.dblQ ? " ✖2" : ""}</b> · دور ${tn(g.turn)}`, `<div class="timer ${timed() && left <= 5 && !rev ? "low" : ""}" id="tTimer">${rev ? "✓" : tl(left)}</div>`)}
+    <div class="bar"><i id="tBar" style="width:${rev ? 0 : barW(left)}%"></i></div>
+    <div class="question" style="margin:22px 0 16px">${esc(it.q)}</div>${opts}
+    ${rev ? `<div class="qa-ans">✅ ${esc(it.a)}</div>
+      <div class="tv-row" style="justify-content:center;gap:16px;margin-top:20px"><span class="pill">مين جاوب صح؟</span>
+        <button class="tv-btn go f bd-w0" data-f="bw-0" data-act="bdWin" data-v="0" data-auto="1">${tn(0)} +${pts}</button>
+        <button class="tv-btn go f bd-w1" data-f="bw-1" data-act="bdWin" data-v="1">${tn(1)} +${pts}</button>
+        <button class="tv-btn f" data-f="bw-x" data-act="bdWin" data-v="-1">❌ ولا أحد</button></div>`
+    : `<div class="tv-row" style="justify-content:center;gap:16px;margin-top:20px"><button class="tv-btn alt f" data-f="q-rev" data-act="bdReveal" data-auto="1">كشف الإجابة 👁️</button>
+        ${g.help[g.turn].swap ? `<button class="tv-btn f" data-f="q-swap" data-act="bdSwap">🔄 تبديل السؤال</button>` : ""}</div>`}</div>`;
+}
+function shuffleOnce(c, arr) { if (!c.ord || c.ord.length !== arr.length || c.ordFor !== c.it) { c.ord = shuffle(arr); c.ordFor = c.it; } return c.ord; }
+
 // ---------------------------------------------------------- game start / end
 function startGame(type, cat) {
   if (!License.canPlay()) { go("home"); showLimit(); return; }
@@ -1716,7 +1880,7 @@ function startGame(type, cat) {
 }
 function endGame() { stopTimer(); S.game = null; beep("end"); go("scores"); }
 function gameReady(type) {
-  const G = GAMES[type]; if (!G) return {ok: true};
+  const G = GAMES[type]; if (!G || isDemo()) return {ok: true};
   if (S.players.length < G.min) return {ok: false, why: `تحتاج ${G.min} لاعبين على الأقل`};
   if (phonePlayers().length < G.minPhones) return {ok: false, why: `تحتاج ${G.minPhones === 1 ? "لاعب واحد" : G.minPhones + " لاعبين"} على الأقل من الجوال`};
   if (type === "mafia" && phonePlayers().length < S.players.length) return {ok: false, why: "المافيا تحتاج كل اللاعبين من الجوال (الأدوار سرية)"};
@@ -1743,16 +1907,16 @@ function topAd() {
 function screenHome() {
   const n = S.players.length;
   const art = t => (window.ART_ON && window.ART && window.ART[t]) || "";
-  const card = (cls, key, act, v, icon, title, desc, img) => `<button class="game-card ${cls}${img ? " art" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${img ? `<span class="art-img" style="background-image:url(${img})"></span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`;
-  const vis = [["gc1", "charades"], ["gc2", "qa"], ["gc5", "salfa"], ["gc6", "fib"], ["gc7", "draw"], ["gc8", "pics"], ["gc9", "letters"], ["gc10", "mafia"], ["gc11", "odd"]].filter(([, t]) => !(Bank.games[t] && Bank.games[t].hidden));
-  const secs = Bank.sections.filter(x => x.enabled !== false);
+  const card = (cls, key, act, v, icon, title, desc, img, lab) => `<button class="game-card ${cls}${img ? " art" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${img ? `<span class="art-img" style="background-image:url(${img})">${lab ? `<span class="art-lab">${lab}</span>` : ""}</span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`;
+  const vis = [["gc1", "charades"], ["gc2", "qa"], ["gc5", "salfa"], ["gc6", "fib"], ["gc7", "draw"], ["gc8", "pics"], ["gc9", "letters"], ["gc10", "mafia"], ["gc11", "odd"], ["gc12", "board"]].filter(([, t]) => !(((Bank.games[t] || {}).draft ?? t === "board") && !isDemo()) && !(Bank.games[t] && Bank.games[t].hidden));
+  const secs = Bank.sections.filter(x => x.enabled !== false && secVisible(x));
   return `<div class="screen">
     <div class="topline"><div class="tv-head"><img src="${LOGO}" alt="جَمعة" style="width:104px;height:104px;border-radius:26px;box-shadow:0 10px 30px #0006">
       <div><p class="tv-sub" style="font-size:24px;color:#fff;font-weight:800;margin:0">ألعاب الجَمعات 🎉</p><p class="tv-sub" style="font-size:18px"><span class="live-dot"></span> ${Bank.mode === "db" ? "الأسئلة متزامنة أونلاين" : ONLINE ? "متصل" : "بدون إنترنت"}</p></div></div>
       <div class="tv-row"><button class="hbtn f" data-f="h-pl" data-act="choose" data-v="">👥 اللاعبين <b>${n}</b></button><button class="hbtn f" data-f="h-sc" data-act="go" data-v="scores">🏆 النقاط</button></div>${topAd()}</div>
     <div class="home-grid ${vis.length + secs.length > 8 ? "c5" : ""}" style="margin-top:22px">
-      ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, art(t))).join("")}
-      ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), x.desc ? esc(x.desc) : GAMES[x.type].icon + " " + GAMES[x.type].name, /^data:image\//.test(x.img || "") ? x.img : "")).join("")}
+      ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, t === "board" ? BOARD_ART : art(t), t === "board" ? "لوحة<br>التحدي" : "")).join("")}
+      ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), (x.draft ? "🧪 تجريبي · " : "") + (x.desc ? esc(x.desc) : GAMES[x.type].icon + " " + GAMES[x.type].name), /^data:image\//.test(x.img || "") ? x.img : (x.type === "board" ? BOARD_ART : ""), /^data:image\//.test(x.img || "") ? "" : x.type === "board" ? esc(x.name) : "")).join("")}
     </div>
     <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span>${trialChip()}<span>© 2026 WAEL</span></div>
   </div>`;
@@ -1777,7 +1941,7 @@ function screenLobby() {
       <div class="players-area">
         <div class="tv-row" style="justify-content:space-between"><span class="pill">👥 ${ps.length} لاعبين · 📱 ${phonePlayers().length} جوال</span>${G && !ready.ok ? `<span class="pill">⚠️ ${ready.why}</span>` : ""}
           ${ps.length ? `<button class="hbtn f" data-f="pd-all" data-act="delAll" style="color:#ffb0b0">${S.confirmAll ? "متأكد؟ اضغط مرة ثانية" : "🗑 حذف الكل"}</button>` : ""}</div>
-        <div class="players-grid">${cards}${empties}<button class="add-card f" data-f="l-add" data-act="addRemote" ${ready.ok && G ? "" : 'data-auto="1"'}>＋ إضافة لاعب بالريموت</button></div>
+        <div class="players-grid">${cards}${empties}${isDemo() ? `<button class="add-card f" data-f="l-demo" data-act="demoPlayers" style="border-color:#fbbf24;color:#fde68a">🎬 لاعبين تجريبيين</button>` : ""}<button class="add-card f" data-f="l-add" data-act="addRemote" ${ready.ok && G ? "" : 'data-auto="1"'}>＋ إضافة لاعب بالريموت</button></div>
       </div>
     </div></div>`;
 }
@@ -2085,7 +2249,7 @@ function modalQuit() {
 
 let lastScreenKey = "";
 function render(resetFocus) {
-  const map = {home: screenHome, lobby: screenLobby, cats: screenCats, setup: screenSetup, qa: screenQA, charades: screenCharades, salfa: screenSalfa, fib: screenFib, draw: screenDraw, pics: screenPics, letters: screenLetters, mafia: screenMafia, odd: screenOdd, scores: screenScores};
+  const map = {bpick: screenBPick, board: screenBoard, home: screenHome, lobby: screenLobby, cats: screenCats, setup: screenSetup, qa: screenQA, charades: screenCharades, salfa: screenSalfa, fib: screenFib, draw: screenDraw, pics: screenPics, letters: screenLetters, mafia: screenMafia, odd: screenOdd, scores: screenScores};
   if (S.game && !map[S.screen]) S.screen = "home";
   const keep = focusKey();
   tv.innerHTML = (map[S.screen] || screenHome)()
@@ -2124,7 +2288,7 @@ function focusables() {
   if (S.modal) list = list.filter(el => el.closest(".tv-modal"));
   return list;
 }
-function setFocus(el) { if (cur) cur.classList.remove("focus"); cur = el; if (el) { el.classList.add("focus"); if (el.closest(".home-grid")) try { el.scrollIntoView({block: "nearest", behavior: "smooth"}); } catch (e) { } } }
+function setFocus(el) { if (cur) cur.classList.remove("focus"); cur = el; if (el) { el.classList.add("focus"); if (el.closest(".home-grid,.bp-scroll")) try { el.scrollIntoView({block: "nearest", behavior: "smooth"}); } catch (e) { } } }
 function restoreFocus(key) {
   const list = focusables();
   let el = key && list.find(e => e.dataset.f === key);
@@ -2199,6 +2363,16 @@ function act(name, v, el) {
     case "go": go(v); break;
     case "toCats": if (gameReady(S.next).ok) { if (GAMES[S.next].nobank) { S.pendingCat = {id: "_" + S.next, name: GAMES[S.next].name, emoji: GAMES[S.next].icon, type: S.next, items: [{}]}; go("setup"); } else go("cats"); } break;
     case "addRemote": S.modal = "addPlayer"; render(true); break;
+    case "demoPlayers": ["سارة", "خالد", "نورة", "فهد"].forEach((n, i) => { if (!S.players.some(p => p.name === n + " 🎬")) addPlayer(n + " 🎬", AVATARS[i + 3], false); }); render(true); break;
+    case "bpToggle": bpToggle(v); break;
+    case "bpStart": boardStart(); break;
+    case "bdOpen": bdOpen(+v); break;
+    case "bdDbl": bdDbl(+v); break;
+    case "bdReveal": bdReveal(); break;
+    case "bdSwap": bdSwap(); break;
+    case "bdWin": bdWin(+v); break;
+    case "bdAgain": S.game = null; go("bpick"); break;
+    case "bdHome": S.game = null; go("home"); break;
     case "closeModal": S.modal = null; render(true); break;
     case "addNamed": addPlayer(v, null, false); S.modal = null; render(true); break;
     case "addTyped": { const inp = $("#remoteName"); const n = inp && inp.value.trim(); if (n) { addPlayer(n, null, false); S.modal = null; render(true); } else if (inp) inp.focus(); break; }
@@ -2346,6 +2520,7 @@ function phoneHTML(ph) {
     return who + center(!a ? "⌛" : ok ? "🎉" : "😅", !a ? "ما جاوبت" : ok ? "صح! +" + a.pts : "خطأ", "الإجابة: " + esc(g.options[g.correct]));
   }
   if (g && g.type === "mafia") return mfPhone(p, who, center);
+  if (g && g.type === "board") return who + center("🏆", "لوحة التحدي — تابع التلفزيون", `${esc(g.o.t1)} ${g.sc[0]} · ${g.sc[1]} ${esc(g.o.t2)}`);
   if (g && g.type === "letters") {
     const t = ltTeamOf(p.id), tm = t >= 0 ? `<div class="ph-dim" style="text-align:center;color:${LT_TEAMS[t].color};font-weight:800">${LT_TEAMS[t].name}</div>` : "";
     if (g.phase === "teams") return who + `<div class="ph-title">اختر فريقك</div>
