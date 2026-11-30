@@ -55,7 +55,7 @@ h2{font-family:'Lalezar',sans-serif;font-weight:400;font-size:30px;margin:6px 0 
 .ptext{width:100%;border-radius:14px;border:2px solid #ffffff24;background:#0b0918;color:#fff;padding:14px;font-size:20px;text-align:center;margin-top:10px}
 .ptext:focus{outline:none;border-color:var(--amber)}
 .fb{text-align:center;margin:8px 0;min-height:20px;font-weight:700}
-canvas[data-ph-canvas]{width:100%;height:auto;aspect-ratio:300/190;background:#fff;border-radius:16px;touch-action:none;display:block;margin-top:6px}
+canvas[data-ph-canvas]{width:100%;height:auto;aspect-ratio:15/8;background:#fff;border-radius:16px;touch-action:none;display:block;margin-top:6px}
 .tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;justify-content:center}
 .tools .sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;padding:0;box-shadow:0 0 0 1px #ffffff40}
 .tools .sw.sel{border-color:#fff;transform:scale(1.12)}
@@ -216,11 +216,14 @@ function send(a, v, extra) {
   roomRef.child("actions").push(Object.assign({pid, a, v: v == null ? null : String(v), t: Date.now()}, extra || {}));
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { }
 }
+let touching = false, pendingHtml = null;
 function show(html) {
   if (html === lastHtml) return;
-  lastHtml = html;
+  if (touching) { pendingHtml = html; return; }   // a stroke is in progress: apply the refresh after the finger lifts
+  lastHtml = html; pendingHtml = null;
   const view = $("#view"); if (!view) return;
   const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.phoneInput : null;
+  const oldCv = view.querySelector("[data-ph-canvas]");
   view.innerHTML = html;
   view.querySelectorAll("[data-phone-input]").forEach(inp => {
     const f = inp.dataset.phoneInput;
@@ -230,7 +233,12 @@ function show(html) {
     if (focused === f) inp.focus();
   });
   const cv = view.querySelector("[data-ph-canvas]");
-  if (cv) setupCanvas(cv);
+  if (cv) {
+    if (oldCv && oldCv.dataset.wid === cv.dataset.wid) {   // same word: keep the live canvas (and its drawing), only update the tool settings
+      ["color", "w", "tool"].forEach(k => { oldCv.dataset[k] = cv.dataset[k]; });
+      cv.replaceWith(oldCv); canvas = oldCv;
+    } else setupCanvas(cv);
+  }
 }
 function act(a, v) {
   const inp = $("#view [data-phone-input]");
@@ -290,20 +298,22 @@ function repaint() {
 }
 function setupCanvas(cv) {
   canvas = cv;
-  cv.width = 600; cv.height = 380;   // sharper on phones; coordinates are 0..1 anyway
+  cv.width = 600; cv.height = 320;   // same 15:8 ratio as the TV canvas, so strokes keep their shape
   const wid = cv.dataset.wid;
   if (wid !== wordId) { wordId = wid; localOps = []; }
   repaint();
   let op = null, buf = [], timer = null;
   const pos = e => { const r = cv.getBoundingClientRect(); return [+Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)).toFixed(4), +Math.min(1, Math.max(0, (e.clientY - r.top) / r.height)).toFixed(4)]; };
   const flush = () => { timer = null; if (op && buf.length) { send("dp", null, {id: op.id, p: buf, wid: +wordId}); buf = []; } };
+  ["touchstart", "touchmove"].forEach(ev => cv.addEventListener(ev, e => e.preventDefault(), {passive: false}));   // iOS Safari: no page scroll/bounce while drawing
+  cv.addEventListener("contextmenu", e => e.preventDefault());
   cv.addEventListener("pointerdown", e => {
-    e.preventDefault();
+    e.preventDefault(); touching = true;
     const color = cv.dataset.color, w = +cv.dataset.w || 7, p = pos(e);
     if (cv.dataset.tool === "fill") {
       const f = {k: "f", c: color, x: p[0], y: p[1]}; localOps.push(f);
       floodFill(cv.getContext("2d", {willReadFrequently: true}), f.x, f.y, f.c);
-      send("fill", null, {c: color, x: p[0], y: p[1], wid: +wordId}); return;
+      send("fill", null, {c: color, x: p[0], y: p[1], wid: +wordId}); touching = false; return;
     }
     cv.setPointerCapture(e.pointerId);
     op = {k: "s", id: "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), c: color, w, p: [p]};
@@ -312,10 +322,13 @@ function setupCanvas(cv) {
   });
   cv.addEventListener("pointermove", e => {
     if (!op) return;
-    const p = pos(e); op.p.push(p); strokeSeg(cv.getContext("2d"), op, op.p.length - 1);
-    buf.push(p); if (!timer) timer = setTimeout(flush, 60);
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    const list = evs.length ? evs : [e], from = op.p.length;
+    list.forEach(ev => { const p = pos(ev); op.p.push(p); buf.push(p); });
+    strokeSeg(cv.getContext("2d"), op, from);
+    if (!timer) timer = setTimeout(flush, 60);
   });
-  const end = () => { if (timer) { clearTimeout(timer); flush(); } op = null; };
+  const end = () => { if (timer) { clearTimeout(timer); flush(); } op = null; touching = false; if (pendingHtml != null) { const h = pendingHtml; pendingHtml = null; show(h); } };
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
 }
 
