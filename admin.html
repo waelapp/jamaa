@@ -513,6 +513,8 @@ details.card2 summary{cursor:pointer}
 .pub-row.draft{background:#f59e0b14;border-color:#f59e0b55}
 .pub-row .btn{margin-inline-start:auto}
 .bd-ck{display:inline-flex;gap:6px;align-items:center;font-size:14px;background:#ffffff0a;border-radius:10px;padding:6px 10px}
+
+.upd-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:6px 0}
 </style>
 </head>
 <body>
@@ -580,6 +582,7 @@ const Bank = {
       this.plan = v._plan || {};
       this.msg = v._msg || {};
       this.theme = v._theme || {};
+      this.upd = v._upd || {};
       this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: Array.isArray(c.items) ? c.items.filter(Boolean) : Object.values(c.items || {})})).filter(c => c.type);
       this.cats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), "ar"));
       this.emit("remote");
@@ -767,6 +770,19 @@ function boardSetCard(sec) {
 }
 const NEW_TEMPLATES = [["qa:mcq", "❓ سؤال وجواب — اختيارات من الجوال"], ["qa:single", "💬 سؤال وجواب — جواب واحد بالصوت"], ["qa:multi", "📋 عدة إجابات — كشف الخانات"], ["qa:buzz", "🔔 أسرع من يضغط يجاوب"],
   ["board", "🏆 لوحة التحدي — فريقين ونقاط 200/400/600"], ["charades", "🎭 بدون كلام"], ["salfa", "🕵️ برا السالفة"], ["fib", "🤥 اكذب صح"], ["draw", "🎨 ارسم وخمّن"], ["pics", "🖼️ تحدي الصور"], ["letters", "🔤 الحروف"], ["odd", "🧐 مين المختلف"]];
+let relInfo = null;
+function updCard() {
+  const u = Bank.upd || {};
+  if (!relInfo) { relInfo = {}; fetch("https://api.github.com/repos/waelapp/jamaa/releases/latest", {cache: "no-store"}).then(r => r.json()).then(j => { relInfo = {v: +String(j.tag_name || "").replace(/\D/g, ""), t: j.published_at}; if (view === "devices") renderAdmin(); }).catch(() => { }); }
+  const sw = (a, on, l, d) => `<div class="upd-row"><label class="vis"><button class="switch ${on ? "on" : ""}" data-a="${a}"></button><b>${l}</b></label><span class="muted">${d}</span></div>`;
+  return `<div class="card2"><h4>⬆️ التحديثات</h4>
+    <p class="muted" style="margin:0 0 10px">أي تحديث جديد يظهر على التلفزيونات وهي شغالة، بدون ما يطلعون من التطبيق. يطلع لهم «حدّث الآن» و«لاحقاً»، واللي يختار لاحقاً تنعاد له النافذة بعد نص ساعة، إلا إذا خليته إجباري.
+      ${relInfo && relInfo.v ? `<br>📦 آخر نسخة للتطبيق: <b>v${relInfo.v}</b>${relInfo.t ? " · " + fmtDate(Date.parse(relInfo.t)) : ""}` : ""}</p>
+    ${sw("updForce", u.force, "تحديث اللعبة إجباري", "التلفزيون يتحدث تلقائياً بعد 15 ثانية (مو وسط اللعب) وبدون زر «لاحقاً»")}
+    ${sw("updApkForce", u.apkForce, "تحديث التطبيق إجباري", "نافذة تحديث التطبيق تبقى لين يثبتونه")}
+    <div class="form-row" style="margin-top:10px"><button class="btn pri" data-a="updAll">🔄 حدّث كل الشاشات الآن</button>
+      <span class="muted">كل تلفزيون مفتوح يتحدث أول ما يرجع للقائمة الرئيسية${u.forceAt ? " · آخر مرة: " + fmtAgo(u.forceAt) : ""}</span></div></div>`;
+}
 const CAT_EXTRA = ["style", "pts", "count", "secs", "img", "desc"];
 const QA_STYLES = [["mcq", "🔤 اختيارات (4 خيارات من الجوال)"], ["single", "💬 سؤال وجواب واحد (المقدم يعطي النقاط)"], ["multi", "📋 عدة إجابات (كشف الخانات واحدة واحدة)"], ["buzz", "🔔 أسرع من يضغط يجاوب"]];
 const QA_STYLE_NAME = {mcq: "اختيارات", single: "جواب واحد", multi: "عدة إجابات", buzz: "أسرع ضغطة"};
@@ -1142,7 +1158,7 @@ function renderAdmin0() {
   if (!sec && !["reports", "ads", "devices", "theme"].includes(view)) { view = "home"; selSec = null; }
   if (view === "theme") { ed.innerHTML = navTabs() + themeCard() + msg; return; }
   if (view === "ads") { ed.innerHTML = navTabs() + adCard() + msgCard() + msg; return; }
-  if (view === "devices") { ed.innerHTML = navTabs() + statsCard() + planCard() + devicesCard() + msg; return; }
+  if (view === "devices") { ed.innerHTML = navTabs() + updCard() + statsCard() + planCard() + devicesCard() + msg; return; }
   // ---------- 1) الأقسام الرئيسية
   if (view === "reports") {
     const keep = {}; document.querySelectorAll(".rep-send textarea").forEach(t => { if (t.value) keep[t.id] = t.value; });
@@ -1318,6 +1334,14 @@ $("#editor").addEventListener("click", async e => {
   const b0 = e.target.closest("[data-a]"), a0 = b0 && b0.dataset.a, sec = Bank.secOf(selSec);
   const dv = e.target.closest("[data-dev]");
   if (dv) { await devAction(dv.dataset.dev, dv.dataset.dact); return; }
+  if (a0 === "updForce" || a0 === "updApkForce" || a0 === "updAll") {
+    const u = Bank.upd || {};
+    try {
+      if (a0 === "updAll") { await fdb.ref("bank/_upd").update({forceAt: Date.now()}); setMsg("🔄 انرسل أمر التحديث لكل الشاشات"); }
+      else { const k = a0 === "updForce" ? "force" : "apkForce"; await fdb.ref("bank/_upd/" + k).set(!u[k]); setMsg(!u[k] ? "🔒 صار التحديث إجباري" : "صار التحديث اختياري (حدّث الآن / لاحقاً)"); }
+    } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
+    return;
+  }
   if (a0 === "planSave") {
     try { await fdb.ref("bank/_plan").set({mode: $("#plMode").value, plays: Math.max(1, parseInt($("#plPlays").value, 10) || 5), endMsg: $("#plEnd").value.trim().slice(0, 120), blockMsg: $("#plBlock").value.trim().slice(0, 120), t: Date.now()});
       document.querySelectorAll("#editor [data-keep]").forEach(el => el.defaultValue = el.value); setMsg("✅ انحفظت الخطة — تنطبق على التلفزيونات خلال ثواني"); }
