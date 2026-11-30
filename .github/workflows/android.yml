@@ -51,6 +51,28 @@ jobs:
             \( /tmp/word.png -resize 250x \) -gravity center -geometry +150+0 -composite \
             $A/res/drawable-xxxhdpi/banner.png
 
+      # أسرع وأخف: ندمج مكتبات Firebase والباركود والخطوط داخل التطبيق بدل تحميلها من النت كل مرة
+      - name: Bundle libraries and fonts
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import urllib.request, re, hashlib, os
+          UA = "Mozilla/5.0 (Linux; Android 12; BRAVIA) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          out = "android/app/src/main/assets/web/ext"; os.makedirs(out, exist_ok=True); man = []
+          def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=60).read()
+          def add(u, mime, data=None):
+              data = get(u) if data is None else data
+              f = hashlib.sha1(u.encode()).hexdigest()[:16]
+              open(os.path.join(out, f), "wb").write(data); man.append(u + "\t" + f + "\t" + mime)
+          html = open("index.html", encoding="utf-8").read()
+          for u in re.findall(r'<script src="(https://[^"]+)"', html): add(u, "application/javascript")
+          for u in re.findall(r'<link href="(https://fonts\.googleapis\.com/[^"]+)"', html):
+              u = u.replace("&amp;", "&"); css = get(u); add(u, "text/css", css)
+              for f in sorted(set(re.findall(rb"url\((https://fonts\.gstatic\.com/[^)]+)\)", css))): add(f.decode(), "font/woff2")
+          open(os.path.join(out, "ext.txt"), "w").write("\n".join(man))
+          print("bundled", len(man), "files")
+          PY
+
       # مفتاح التوقيع: يتولّد أول مرة ويتحفظ في المستودع مشفّراً بكلمة السر (السرّ JAMAA_KS_PASS)
       - name: Signing key
         env:
