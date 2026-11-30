@@ -10,7 +10,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<script src="art.js"></script>
+<script src="art.js" async onload="window.__artLoaded && window.__artLoaded()"></script>
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0d0a1d">
 <style>
@@ -471,11 +471,9 @@ html{touch-action:manipulation}
 .game-card .ico{font-size:40px!important;top:8px!important;left:10px!important}
 .game-card h3{font-size:21px!important}
 .game-card p{font-size:12px!important;margin-top:2px!important}
-.game-card.art{aspect-ratio:auto;display:flex;flex-direction:column;justify-content:flex-start;background:#ffffff12;padding:0!important;box-shadow:none;color:#fff;-webkit-mask-image:-webkit-radial-gradient(white,black);isolation:isolate}
-.game-card.art::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #ffffff26;pointer-events:none;z-index:2}
-.game-card.art.focus,body.tvmode .game-card.art.focus{box-shadow:none!important}
-.game-card.art.focus::after{box-shadow:inset 0 0 0 4px #fff}
-.game-card.art .art-img{display:block;width:100%;border-radius:20px 20px 0 0;aspect-ratio:3/2;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#120d2b;flex:none}
+.game-card.art{aspect-ratio:auto;display:flex;flex-direction:column;justify-content:flex-start;background:#ffffff12;padding:0!important;box-shadow:none;color:#fff;border:4px solid #ffffff1a!important}
+.game-card.art.focus,body.tvmode .game-card.art.focus{transform:none!important;border-color:#fff!important;box-shadow:0 0 22px #ffffff59!important}
+.game-card.art .art-img{display:block;width:100%;border-radius:16px 16px 0 0;aspect-ratio:3/2;background-size:cover;background-position:center;background-repeat:no-repeat;background-color:#120d2b;flex:none}
 .game-card.art .ico,.game-card.art h3{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);opacity:0}
 .game-card.art p{display:block;margin:0!important;padding:6px 10px 8px;font-size:13px!important;line-height:1.45;opacity:.92;text-align:right;min-height:2.9em}
 </style>
@@ -1519,7 +1517,7 @@ function catPill() { const g = S.game; return `${esc(g.cat.emoji || "")} ${esc(g
 
 function screenHome() {
   const n = S.players.length;
-  const art = t => (window.ART && window.ART[t]) || "";
+  const art = t => (window.ART_ON && window.ART && window.ART[t]) || "";
   const card = (cls, key, act, v, icon, title, desc, img) => `<button class="game-card ${cls}${img ? " art" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${img ? `<span class="art-img" style="background-image:url(${img})"></span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`;
   const vis = [["gc1", "charades"], ["gc2", "qa"], ["gc5", "salfa"], ["gc6", "fib"], ["gc7", "draw"], ["gc8", "pics"], ["gc9", "letters"], ["gc10", "mafia"], ["gc11", "odd"]].filter(([, t]) => !(Bank.games[t] && Bank.games[t].hidden));
   const secs = Bank.sections.filter(x => x.enabled !== false);
@@ -2325,11 +2323,15 @@ document.addEventListener("visibilitychange", keepAwake); document.addEventListe
 document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, {passive: false});
 window.addEventListener("pagehide", () => { try { if (roomRef) roomRef.child("meta").update({online: false}); } catch (e) { } });
 
+// صور البطاقات تنعرض بعد ما يخلص الانترو، عشان فك الصور ما يثقّل حركة الانترو على التلفزيون
+function artGo() { if (window.ART_ON || !window.ART) return; window.ART_ON = true; if (S.screen === "home" && !S.game) render(true); }
+window.__artLoaded = () => { if (!$("#intro") || (window.__introDone && window.__introDone())) artGo(); };
+setTimeout(artGo, 7000);
 // ---------------------------------------------------------- intro (logo animation, never blocks the game)
 (function intro() {
   const el = $("#intro"); if (!el) return;
   let done = false;
-  const finish = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => el.remove(), 600); };
+  const finish = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => { el.remove(); artGo(); }, 600); };
   const imgs = [...el.querySelectorAll("img")];
   let started = false;
   const start = () => { if (started) return; started = true; el.classList.add("play"); setTimeout(finish, 2900); };
