@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>جَمعة — لوحة التحكم</title>
+<title>JamaaPlay — لوحة التحكم</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#120c2e">
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -532,24 +534,66 @@ details.card2 summary{cursor:pointer}
 .sp-item{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#ffffff06;border:1px solid #ffffff12;border-radius:12px;padding:8px 12px}
 .sp-item.off{opacity:.5}.sp-act{margin-inline-start:auto;display:flex;gap:6px;align-items:center}
 .sp-act .btn{padding:6px 10px}
+
+/* ================= ثيم المجلس للوحة التحكم ================= */
+:root{--bg:#120c2e;--bg2:#0b0720;--panel:#1b1342;--amber:#ffc94d;--paper:#f6efe1;--red:#d62839;--hand:'Aref Ruqaa',serif;--sadu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30'%3E%3Crect width='60' height='30' fill='%23d62839'/%3E%3Crect width='60' height='4' fill='%231a1210'/%3E%3Crect y='26' width='60' height='4' fill='%231a1210'/%3E%3Cpath d='M0 26 15 7 30 26 45 7 60 26' fill='none' stroke='%23f6efe1' stroke-width='3.5'/%3E%3Cpath d='M15 20 18 16 15 12 12 16Z M45 20 48 16 45 12 42 16Z' fill='%231a1210'/%3E%3C/svg%3E")}
+body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60%),radial-gradient(700px 500px at -10% 110%,#4a1a5266,transparent 55%),var(--bg)}
+.admin{background:transparent!important}
+.admin-head{background:#120c2ef2;position:sticky;top:0;z-index:30;padding:12px 22px;border-bottom:0;box-shadow:0 1px 0 #ffffff12}
+.admin-head::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:var(--sadu) repeat-x;background-size:28px 14px}
+.admin-head h2{font-size:26px}.admin-head h2 span{color:var(--amber)}
+.ah-logo{width:42px;height:42px;border-radius:12px}
+.admin-head a.btn{color:#fff;text-decoration:none;display:inline-flex;align-items:center}
+.admin-body{grid-template-columns:250px minmax(0,1fr)!important;align-items:start}
+.editor{max-width:none!important;padding:34px 30px 60px}
+.side{position:sticky;top:80px;padding:30px 14px 20px;display:grid;gap:14px;max-height:calc(100vh - 80px);overflow:auto}
+.side .sg{display:grid;gap:4px}.side small{color:#8d84b8;font-size:12px;font-weight:800;padding:0 10px}
+.side button{display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#d8d2f5;font:700 15px Tajawal,sans-serif;padding:10px 12px;border-radius:12px;text-align:right;cursor:pointer}
+.side button i{font-style:normal;width:22px;text-align:center}.side button span{flex:1}
+.side button:hover{background:#ffffff0d}
+.side button.on{background:var(--paper);color:#2a1a12;box-shadow:0 8px 16px #0006}
+.side button em{font-style:normal;font-size:12px;background:#ffffff18;border-radius:999px;padding:1px 8px}.side button em.warn{background:var(--red);color:#fff}
+.side-foot{display:flex;flex-wrap:wrap;gap:6px 12px;padding:12px 10px 0;border-top:1px dashed #ffffff22;font-size:13px}
+.side-foot a{color:#b9b0de;text-decoration:none}.side-foot a:hover{color:#fff}.side-foot span{font-family:var(--display);color:var(--amber);width:100%;letter-spacing:1px}
+.page-head{margin:0 0 18px}.page-head h3{font-family:var(--display);font-weight:400;font-size:34px;margin:0;line-height:1.1}.page-head p{margin:4px 0 0;color:#b9b0de}
+.card2{background:linear-gradient(160deg,#2b1f5c,#1a1240);border:1px solid #ffffff1c;border-radius:20px}
+.card2 h4{font-family:var(--display);font-weight:400;font-size:22px;margin:0 0 10px}
+.btn{border-radius:12px;padding:10px 16px}
+.btn.pri{background:var(--amber);color:#2a1600;box-shadow:0 4px 0 #c48a12}
+.btn.ok{background:#1fb488;color:#052e14;box-shadow:0 4px 0 #12805f}
+.in{background:var(--bg2);border-color:#ffffff22;border-radius:12px}
+.in:focus{outline:none;border-color:var(--amber)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:18px}
+.kpi{display:grid;gap:2px;text-align:right;background:var(--paper);color:#2a1a12;border:0;border-radius:6px;padding:14px 16px 12px;box-shadow:0 10px 20px #0007;cursor:pointer;position:relative;font-family:Tajawal,sans-serif}
+.kpi::before{content:"";position:absolute;top:-8px;left:50%;width:56px;height:16px;transform:translateX(-50%) rotate(-3deg);background:#ffc94d99}
+.kpi:nth-child(odd){transform:rotate(-.8deg)}.kpi:nth-child(even){transform:rotate(.8deg)}.kpi:hover{transform:translateY(-3px)}
+.kpi b{font:900 34px Tajawal,sans-serif;line-height:1.1}.kpi span{font-weight:800;font-size:15px}.kpi small{color:#6b5546;font-size:13px}
+.dash-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.quick{display:flex;flex-wrap:wrap;gap:8px}
+.mini-row{display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px dashed #ffffff18;font-size:14px}.mini-row b{flex:1}.mini-row em{font-style:normal;font-size:12px;border-radius:999px;padding:2px 8px;background:#ffffff18}.mini-row em.st-pending{background:var(--amber);color:#2a1600}
+.gate{background:radial-gradient(70vmin 60vmin at 50% 40%,#3a2a8c,#120c2e 70%)}
+.gate .card2{text-align:center;max-width:440px}.gate img{width:120px}
+.hand-note{font-family:var(--hand);font-weight:700;color:var(--amber);font-size:24px;margin:0 0 6px}
+@media(max-width:900px){.admin-body{grid-template-columns:minmax(0,1fr)!important}.side{position:static;max-height:none;display:flex;overflow-x:auto;padding:24px 12px 4px;gap:6px}.side .sg{display:flex;gap:4px}.side small,.side-foot{display:none}.side button{white-space:nowrap}.dash-row{grid-template-columns:minmax(0,1fr)}.editor{padding:20px 14px 50px}}
 </style>
 </head>
 <body>
 <div class="admin" id="admin">
   <div class="admin-head">
-    <h2>⚙️ لوحة التحكم</h2>
+    <img class="ah-logo" src="icon-192.png" alt=""><h2>لوحة تحكم <span>جَمعة</span></h2>
     <span class="store-badge" id="storeBadge2"><i></i><span></span></span>
     <div class="sp" style="flex:1"></div>
-    <button class="btn" id="signOut">خروج</button><button class="btn pri" id="closeAdmin">فتح اللعبة ↗</button>
+    <a class="btn" href="/" target="_blank" rel="noopener">🌐 الموقع</a><button class="btn" id="signOut">خروج</button><button class="btn pri" id="closeAdmin">📺 فتح اللعبة</button>
   </div>
   <div class="admin-body">
+    <nav class="side" id="side"></nav>
     <div class="cat-list" id="catList" style="display:none"></div>
     <div class="editor" id="editor"></div>
   </div>
 </div>
 
 
-<div class="gate" id="gate"><div class="card2"><img src="logo.webp" alt=""><h2 style="font-family:var(--display);font-weight:400;font-size:32px;margin:10px 0">لوحة تحكم جَمعة</h2>
+<div class="gate" id="gate"><div class="card2"><img src="logo.webp" alt=""><h2 style="font-family:var(--display);font-weight:400;font-size:32px;margin:10px 0">لوحة تحكم جَمعة</h2><p class="hand-note">أهلاً فيك في المجلس 👋</p>
   <p class="muted">سجّل دخول بحساب Google صاحب اللعبة عشان تعدّل الأقسام والأسئلة. أي تعديل يوصل للتلفزيون فوراً.</p>
   <button class="btn pri" id="signIn" style="font-size:16px;padding:12px 22px">تسجيل الدخول بـ Google</button><div class="status-line" id="gateMsg"></div></div></div>
 <script>
@@ -624,7 +668,7 @@ const Bank = {
     if (this._repWatch) return; this._repWatch = true;
     fdb.ref("rooms/REPORTS/reports").on("value", snap => { this.roomReports = {REPORTS: snap.val()}; this.collectReports(); this.emit("reports"); }, e => console.warn(e));
     fdb.ref("rooms/ORDERS").on("value", snap => { this.orders = snap.val() || {}; this.emit("orders"); }, e => console.warn(e));
-    fdb.ref("rooms/LICENSES").on("value", snap => { this.devices = snap.val() || {}; if (view === "devices") this.emit("devices"); }, e => console.warn(e));
+    fdb.ref("rooms/LICENSES").on("value", snap => { this.devices = snap.val() || {}; if (view === "devices" || view === "dash") this.emit("devices"); }, e => console.warn(e));
   },
   sections: [], games: {}, reports: [], devices: {}, plan: {}, msg: {}, store: {}, orders: {},
   secOf(key) {   // "g:qa" = لعبة أساسية · "s:<id>" = قسم رئيسي مضاف
@@ -642,8 +686,9 @@ function render() {}
 // ---------------------------------------------------------- admin panel (controlled from the owner's device)
 let selCat = null, selSec = null, adminMsg = "", newCatOpen = false;
 function openAdmin() { $("#admin").classList.add("open"); if (!selCat && Bank.cats[0]) selCat = Bank.cats[0].id; renderAdmin(); }
-function closeAdmin() { location.href = "./"; }
+function closeAdmin() { window.open("/tv", "_blank"); }
 $("#closeAdmin").addEventListener("click", closeAdmin);
+$("#side").addEventListener("click", e => { if (e.target.closest("[data-nav]")) { sideClick(e); window.scrollTo(0, 0); } });
 
 async function createCat(type, name, emoji, secId) {
   if (!Bank.canWrite) return setMsg("ما عندك صلاحية تعديل الأسئلة في هذه الصفحة.");
@@ -1158,11 +1203,48 @@ function themeCard() {
 const BULK_HINT = {odd: "كل سطر: <b>سؤال الكل | السؤال المختلف</b> — مثال: كم ساعة تنام في اليوم؟ | اختر رقم من 1 إلى 12", qa: "كل سطر: <b>السؤال | الإجابة الصحيحة | خطأ | خطأ | خطأ</b>", fib: "كل سطر: <b>المعلومة مع ____ | الحقيقة</b>", charades: "كل سطر كلمة أو عبارة", salfa: "كل سطر: <b>الكلمة | الموضوع</b> (الموضوع اختياري — بدونه يكون اسم الفئة)", draw: "كل سطر كلمة", letters: "كل سطر: <b>الحرف | السؤال | الجواب</b> — مثال: ب | عاصمة فرنسا؟ | باريس", pics: "كل سطر: <b>إيموجي بمسافات | الإجابة | خطأ | خطأ | خطأ</b> — مثال: 🌧️ ☂️ ⛈️ | مطر | شمس | ثلج | رياح"};
 let newOpen = false;
 // ---------------------------------------------------------- التبويبات
-function navTabs() {
+function navTabs() { return ""; }
+function navTabsOld() {
   const open = Bank.reports.filter(r => r.status !== "closed").length, now = Date.now();
   const online = Object.values(Bank.devices || {}).filter(d => d && now - (d.seen || 0) < 180000).length;
   const tab = (k, label, badge) => `<button class="${view === k ? "on" : ""}" data-nav="${k}">${label}${badge ? `<span class="rep-badge">${badge}</span>` : ""}</button>`;
   return `<div class="adm-tabs">${tab("home", "🏠 الأقسام والأسئلة")}${tab("ads", "📢 الإعلانات والرسائل")}${tab("theme", "🎨 المظهر")}${tab("store", "💳 المتجر", Object.values(Bank.orders || {}).filter(o => o && o.status === "pending").length || "")}${tab("devices", "📺 الأجهزة والاشتراكات", online ? "🟢 " + online : "")}${tab("reports", "⚠️ البلاغات", open)}</div>`;
+}
+// ---------------------------------------------------------- القائمة الجانبية + نظرة عامة
+function pageHead(t, d) { return `<div class="page-head"><h3>${t}</h3><p>${d}</p></div>`; }
+function sideNav() {
+  const now = Date.now(), ds = Object.values(Bank.devices || {}).filter(Boolean);
+  const open = Bank.reports.filter(r => r.status !== "closed").length, online = ds.filter(d => now - (d.seen || 0) < 180000).length;
+  const pend = Object.values(Bank.orders || {}).filter(o => o && o.status === "pending").length;
+  const cur = ["home", "sec", "cat"].includes(view) ? "home" : view;
+  const it = (k, ico, l, b, warn) => `<button class="${cur === k ? "on" : ""}" data-nav="${k}"><i>${ico}</i><span>${l}</span>${b ? `<em class="${warn ? "warn" : ""}">${b}</em>` : ""}</button>`;
+  const grp = (t, items) => `<div class="sg"><small>${t}</small>${items}</div>`;
+  return grp("الرئيسية", it("dash", "📊", "نظرة عامة"))
+    + grp("المحتوى", it("home", "🗂️", "الأقسام والأسئلة") + it("reports", "⚠️", "البلاغات", open, true))
+    + grp("التلفزيونات", it("devices", "📺", "الأجهزة", online ? online + " 🟢" : "") + it("plan", "🎟️", "الخطة والتجربة") + it("updates", "⬆️", "التحديثات"))
+    + grp("التواصل", it("msg", "✉️", "رسائل الشاشات") + it("ads", "📢", "الإعلانات"))
+    + grp("المبيعات", it("store", "💳", "المتجر والطلبات", pend, true))
+    + grp("الشكل", it("theme", "🎨", "مظهر الشاشة"))
+    + `<div class="side-foot"><a href="/tv" target="_blank" rel="noopener">📺 اللعبة</a><a href="/store.html" target="_blank" rel="noopener">🛒 المتجر</a><a href="/" target="_blank" rel="noopener">🌐 الموقع</a><span dir="ltr">JamaaPlay</span></div>`;
+}
+function dashPage() {
+  const now = Date.now(), ds = Object.values(Bank.devices || {}).filter(Boolean);
+  const online = ds.filter(d => now - (d.seen || 0) < 180000).length, day = ds.filter(d => now - (d.seen || 0) < 86400000).length, week = ds.filter(d => now - (d.seen || 0) < 7 * 86400000).length;
+  const plays = ds.reduce((a, d) => a + (+d.total || 0), 0), subs = ds.filter(d => d.mode === "unlimited" || (d.subUntil && d.subUntil > now)).length, demo = ds.filter(d => d.demo).length;
+  const ords = Object.values(Bank.orders || {}).filter(Boolean), pend = ords.filter(o => o.status === "pending"), done = ords.filter(o => o.status === "done" || o.status === "approved" || o.status === "paid");
+  const money = done.reduce((a, o) => a + (+o.total || 0), 0), month = done.filter(o => now - (+o.t || +o.at || 0) < 30 * 86400000).reduce((a, o) => a + (+o.total || 0), 0);
+  const secs = Bank.sections.length, cats = Bank.cats.length, qs = Bank.cats.reduce((a, c) => a + ((c.items || []).length), 0), hidden = Bank.sections.filter(x => x.enabled === false).length + Object.values(Bank.games || {}).filter(g => g && g.hidden).length;
+  const open = Bank.reports.filter(r => r.status !== "closed").length, u = Bank.upd || {};
+  const k = (n, l, s, nav) => `<button class="kpi" ${nav ? `data-nav="${nav}"` : ""}><b>${n}</b><span>${l}</span>${s ? `<small>${s}</small>` : ""}</button>`;
+  return `<div class="kpis">${k(online, "🟢 تلفزيونات شغالة الحين", day + " آخر 24 ساعة · " + week + " هالأسبوع", "devices")}${k(ds.length, "📺 كل الأجهزة", subs + " مشترك · " + demo + " تجربة", "devices")}${k(plays, "🎮 مرات اللعب", "من كل الأجهزة", "devices")}
+      ${k(pend.length, "🧾 طلبات تنتظر", ords.length + " طلب بالكامل", "store")}${k(money.toLocaleString("en-US"), "💰 المبيعات المؤكدة", month.toLocaleString("en-US") + " آخر 30 يوم", "store")}${k(open, "⚠️ بلاغات مفتوحة", "على الأسئلة", "reports")}
+      ${k(secs, "🗂️ أقسام مضافة", hidden + " مخفي", "home")}${k(cats, "📁 تصنيفات", "", "home")}${k(qs.toLocaleString("en-US"), "❓ أسئلة وعناصر", "في كل التصنيفات", "home")}</div>
+    <div class="dash-row"><div class="card2"><h4>⚡ إجراءات سريعة</h4><div class="quick">
+      <button class="btn ok" data-a="updPub">📣 انشر تحديث للعبة</button><button class="btn" data-nav="home">➕ قسم أو سؤال جديد</button><button class="btn" data-nav="msg">✉️ رسالة لكل الشاشات</button>
+      <button class="btn" data-nav="ads">📢 إعلان</button><button class="btn" data-nav="store">🎟️ كود خصم</button><button class="btn" data-nav="theme">🎨 غيّر المظهر</button></div>
+      <p class="muted" style="margin:10px 0 0">${u.ver ? "آخر نشر تحديث: " + fmtAgo(u.ver) : "ما نشرت تحديث للحين"}${relInfo && relInfo.v ? " · آخر نسخة تطبيق: v" + relInfo.v : ""}</p></div>
+    <div class="card2"><h4>🧾 آخر الطلبات</h4>${ords.sort((a, b) => (+b.t || 0) - (+a.t || 0)).slice(0, 5).map(o => `<div class="mini-row"><b>${esc(o.name || "—")}</b><span>${esc(o.planName || "")}</span><span dir="ltr">${(+o.total || 0).toLocaleString("en-US")}</span><em class="st-${esc(o.status || "")}">${o.status === "pending" ? "ينتظر" : "✓"}</em></div>`).join("") || `<p class="muted">ما فيه طلبات للحين</p>`}
+      <button class="btn" data-nav="store" style="margin-top:8px">كل الطلبات ←</button></div></div>`;
 }
 // ---------------------------------------------------------- رسالة لكل التلفزيونات
 function msgCard() {
@@ -1287,7 +1369,7 @@ function adImage(file) {   // تصغير الصورة قبل الحفظ (880×16
     r.readAsDataURL(file);
   });
 }
-let view = "home";   // home → sec → cat
+let view = "dash";   // dash · home → sec → cat · reports · ads · msg · theme · store · devices · updates · plan
 const REASON = {answer: "❌ الإجابة غلط", question: "❓ السؤال غلط أو مو واضح", display: "🖼️ مشكلة في العرض", repeat: "🔁 مكرر", unfit: "🚫 غير مناسب"};
 const repRef = id => fdb.ref("rooms/REPORTS/reports/" + id.split("/").slice(1).join("/"));
 const repKey = it => norm((it.l || "") + (it.q || "") + "|" + (it.w || "") + "|" + (it.a || "") + "|" + (it.e || []).join(""));
@@ -1347,15 +1429,20 @@ function renderAdmin0() {
   if (!$("#admin").classList.contains("open")) return;
   const ed = $("#editor"), msg = `<div class="status-line" id="adminMsg">${esc(adminMsg)}</div>`;
   let sec = Bank.secOf(selSec);
-  if (!sec && !["reports", "ads", "devices", "theme", "store"].includes(view)) { view = "home"; selSec = null; }
-  if (view === "store") { ed.innerHTML = navTabs() + storePage() + msg; return; }
-  if (view === "theme") { ed.innerHTML = navTabs() + themeCard() + msg; return; }
-  if (view === "ads") { ed.innerHTML = navTabs() + adCard() + msgCard() + msg; return; }
-  if (view === "devices") { ed.innerHTML = navTabs() + updCard() + statsCard() + planCard() + devicesCard() + msg; return; }
+  const side = $("#side"); if (side) side.innerHTML = sideNav();
+  if (!sec && !["dash", "reports", "ads", "msg", "devices", "updates", "plan", "theme", "store"].includes(view)) { view = "home"; selSec = null; }
+  if (view === "dash") { ed.innerHTML = pageHead("📊 نظرة عامة", "كل شي عن جَمعة في صفحة وحدة") + dashPage() + msg; return; }
+  if (view === "msg") { ed.innerHTML = pageHead("✉️ رسائل التلفزيونات", "رسالة تطلع على كل الشاشات مرة وحدة") + msgCard() + msg; return; }
+  if (view === "updates") { ed.innerHTML = pageHead("⬆️ التحديثات", "انشر تحديث للعبة أو التطبيق، وتحكم بالإجباري") + updCard() + msg; return; }
+  if (view === "plan") { ed.innerHTML = pageHead("🎟️ الخطة والفترة التجريبية", "اللي ينطبق على أي تلفزيون ما خصصت له شي") + planCard() + msg; return; }
+  if (view === "store") { ed.innerHTML = pageHead("💳 المتجر", "الطلبات والباقات وأكواد الخصم وطرق الدفع وصفحة المتجر") + storePage() + msg; return; }
+  if (view === "theme") { ed.innerHTML = pageHead("🎨 مظهر الشاشة", "ألوان وخلفيات التلفزيون") + themeCard() + msg; return; }
+  if (view === "ads") { ed.innerHTML = pageHead("📢 الإعلانات", "شريط الإعلان أعلى الشاشة الرئيسية") + adCard() + msg; return; }
+  if (view === "devices") { ed.innerHTML = pageHead("📺 الأجهزة", "كل التلفزيونات، رصيدها، وصلاحياتها") + statsCard() + devicesCard() + msg; return; }
   // ---------- 1) الأقسام الرئيسية
   if (view === "reports") {
     const keep = {}; document.querySelectorAll(".rep-send textarea").forEach(t => { if (t.value) keep[t.id] = t.value; });
-    ed.innerHTML = reportsPage() + msg;
+    ed.innerHTML = pageHead("⚠️ البلاغات", "الأسئلة اللي بلّغ عنها اللاعبين من التلفزيون") + reportsPage() + msg;
     Object.entries(keep).forEach(([id, v]) => { const t = document.getElementById(id); if (t) t.value = v; });
     return;
   }
