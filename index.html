@@ -133,7 +133,7 @@ nav .wrap,footer .wrap{max-width:none}
 .hero2 .floaters{position:absolute;inset:0;pointer-events:none;overflow:hidden}
 .hero2 .floaters i{position:absolute;bottom:-60px;font-style:normal;opacity:.0;animation:floatUp linear infinite}
 @keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.75}90%{opacity:.6}100%{transform:translateY(-110vh) rotate(25deg);opacity:0}}
-.brand{position:relative;z-index:2;display:inline-flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:transform .25s ease-out;transform-style:preserve-3d;-webkit-tap-highlight-color:transparent}
+.brand{position:relative;z-index:2;display:inline-flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:transform .25s ease-out;-webkit-tap-highlight-color:transparent}
 .brand .bm{position:relative;width:clamp(170px,24vw,290px)}
 .brand .bm img{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 40px #0008)}
 .brand .ant{position:absolute;left:66.7%;top:8%;width:4.5%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#3ddc84;box-shadow:0 0 14px 5px #3ddc84aa;opacity:0}
@@ -157,6 +157,8 @@ nav .wrap,footer .wrap{max-width:none}
 .curve{display:block;width:100%;height:clamp(46px,6vw,96px)}
 .hero2 .curve{position:absolute;left:0;bottom:-1px;z-index:2}
 .hero2 .tabs{margin-bottom:0}
+.hero2.notabs .cta{margin-bottom:clamp(70px,9vw,130px)}
+@media(max-width:600px){.hero2 .cta{flex-direction:column;align-items:center}.hero2 .cta .btn{width:min(100%,340px);justify-content:center}}
 .scene-band .scene{margin-top:22px;border-radius:34px}
 @media (prefers-reduced-motion:reduce){.hero2 .floaters{display:none}.brand{transition:none}}
 @media(max-width:720px){.tab:nth-child(n+6){display:none}}
@@ -170,9 +172,30 @@ nav .wrap,footer .wrap{max-width:none}
 .app.soon{opacity:.75;cursor:default}
 .app .soon-t{position:absolute;top:-10px;left:-8px;background:var(--amber);color:#2a1600;font:800 12px Tajawal,sans-serif;padding:2px 9px;border-radius:999px;transform:rotate(-6deg)}
 .app:not(.soon):hover{border-color:var(--amber)}
+/* ===== وضع «قريباً» (يتفعّل من لوحة التحكم) */
+#soon{display:none}
+html.cfgwait body{visibility:hidden}
+html.soon,html.soon body{overflow:hidden!important;height:100%}
+html.soon #soon{display:flex;position:fixed;inset:0;z-index:2147483000;flex-direction:column;align-items:stretch;justify-content:center;gap:0;
+  background:radial-gradient(ellipse at 50% 45%,rgba(58,42,140,.55),rgba(18,12,46,.78) 70%);-webkit-backdrop-filter:blur(22px) saturate(.75);backdrop-filter:blur(22px) saturate(.75);
+  user-select:none;-webkit-user-select:none;touch-action:none;animation:soonIn .7s ease both}
+#soon .sadu{height:clamp(30px,4.2vw,46px);background-size:auto 100%;box-shadow:0 0 40px rgba(255,201,77,.25);border-top:2px solid var(--amber);border-bottom:2px solid var(--amber)}
+#soon .sw{font:400 clamp(86px,17vw,230px)/1 Lalezar,Tajawal,sans-serif;color:var(--amber);text-align:center;margin:clamp(34px,5.5vw,70px) 0 0;
+  text-shadow:0 6px 0 #7c2230,0 0 50px rgba(255,201,77,.45);animation:soonGlow 3.2s ease-in-out infinite}
+#soon .ss{font:500 clamp(16px,2vw,22px)/1.6 Tajawal,sans-serif;color:#e6ddff;text-align:center;margin:8px 16px 0;opacity:.9}
+#soon .sd{display:flex;justify-content:center;gap:14px;margin-top:18px;color:var(--amber);font-size:14px;opacity:.8}
+#soon .sd i{font-style:normal;animation:soonDot 1.6s ease-in-out infinite}#soon .sd i:nth-child(2){animation-delay:.25s}#soon .sd i:nth-child(3){animation-delay:.5s}
+#soonPv{display:none}html.soon-pv #soonPv{display:block;position:fixed;bottom:12px;left:12px;z-index:99999;background:var(--amber);color:#2a1600;font:800 13px Tajawal,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
+@keyframes soonIn{from{opacity:0}to{opacity:1}}
+@keyframes soonGlow{0%,100%{text-shadow:0 6px 0 #7c2230,0 0 30px rgba(255,201,77,.3)}50%{text-shadow:0 6px 0 #7c2230,0 0 70px rgba(255,201,77,.65)}}
+@keyframes soonDot{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
+@media (prefers-reduced-motion:reduce){#soon .sw,#soon .sd i{animation:none}}
 </style>
+<script>/* وضع «قريباً»: نطبّقه قبل ما تنرسم الصفحة */ try{var _c=JSON.parse(localStorage.getItem("jamaa-site")||"null"),_pv=localStorage.getItem("jamaa-soon-skip")==="1";if(_c&&_c.soon){document.documentElement.classList.add(_pv?"soon-pv":"soon")}if(!_c){document.documentElement.classList.add("cfgwait");setTimeout(function(){document.documentElement.classList.remove("cfgwait")},1800)}}catch(e){}</script>
 </head>
 <body>
+<div id="soon" role="dialog" aria-modal="true" aria-label="قريباً"><div class="sadu" aria-hidden="true"></div><h1 class="sw" id="soonW">قريباً</h1><p class="ss" id="soonS">نجهّز لكم سهرة ما تنتسى… ترقّبونا</p><div class="sd" aria-hidden="true"><i>◆</i><i>◆</i><i>◆</i></div></div>
+<div id="soonPv">🚧 وضع «قريباً» مفعّل — أنت تشوف الموقع لأنك مدير</div>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a>
   <div class="links"><a href="#games">الألعاب</a><a href="#how">كيف تلعب</a><a href="#plans">الباقات</a><a href="/store.html">المتجر</a><a href="#get">حمّل</a></div>
@@ -381,6 +404,7 @@ nav .wrap,footer .wrap{max-width:none}
   // ===== إعدادات الموقع من لوحة التحكم (bank/_site) =====
   const DEF_FX = {stars: true, float: true, tilt: true, glow: true, burst: true};
   let FX = Object.assign({}, DEF_FX);
+  const hero2El = document.querySelector(".hero2");
   const applySite = cfg => {
     if (!cfg) return;
     const T = cfg.text || {}, L = cfg.links || {};
@@ -394,12 +418,23 @@ nav .wrap,footer .wrap{max-width:none}
     els.forEach(el => { el.hidden = (secs[el.dataset.sec] || {}).on === false; });
     if (Array.isArray(cfg.tabs) && cfg.tabs.length) drawTabs(cfg.tabs);
     if (tabsEl) tabsEl.hidden = cfg.tabsOn === false;
+    hero2El.classList.toggle("notabs", cfg.tabsOn === false);
     // أزرار التطبيقات: إذا انحط الرابط من لوحة التحكم تختفي «قريباً» ويصير الزر شغّال
     [["appAnd", L.links_android, "حمّله من"], ["appIos", L.links_ios, "حمّله من"]].forEach(([id, u, t]) => { const a = document.getElementById(id); if (!a) return; const on = typeof u === "string" && /^https:\/\//.test(u.trim());
       a.classList.toggle("soon", !on); if (on) { a.href = u.trim(); a.target = "_blank"; a.rel = "noopener"; a.removeAttribute("aria-disabled"); a.querySelector("small").textContent = t; const st = a.querySelector(".soon-t"); if (st) st.remove(); } });
     const anyApp = /^https:/.test(L.links_android || "") || /^https:/.test(L.links_ios || ""); const at = document.querySelector('[data-k="app.title"]'); if (at && anyApp && !(T.app_title || "").trim()) at.textContent = "حمّل تطبيق الجوال";
+    setSoon(cfg);
     startFx();
   };
+  // ===== وضع «قريباً»: الصفحة كلها مغبّشة وما ينضغط فيها شي
+  function setSoon(cfg) {
+    const R = document.documentElement, T = cfg.text || {}, on = !!cfg.soon;
+    let pv = false; try { pv = localStorage.getItem("jamaa-soon-skip") === "1"; } catch (e) { }
+    R.classList.toggle("soon", on && !pv); R.classList.toggle("soon-pv", on && pv);
+    if ((T.soon_word || "").trim()) document.getElementById("soonW").textContent = T.soon_word;
+    const sub = document.getElementById("soonS"); if ((T.soon_sub || "").trim()) sub.textContent = T.soon_sub; sub.hidden = T.soon_sub === "-";
+    [...document.body.children].forEach(el => { if (el.id !== "soon" && el.tagName !== "SCRIPT") { if (on && !pv) el.setAttribute("inert", ""); else el.removeAttribute("inert"); } });
+  }
 
   // ===== المؤثرات التفاعلية =====
   const hero = document.querySelector(".hero2"), brand = document.getElementById("brand"), cv = document.getElementById("fx"), fl = document.getElementById("floaters");
@@ -437,7 +472,7 @@ nav .wrap,footer .wrap{max-width:none}
   let got = false;
   try { const c = JSON.parse(localStorage.getItem("jamaa-site") || "null"); if (c) { applySite(c); got = true; } } catch (e) { }
   if (!got) startFx();
-  fetch("https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/bank/_site.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(c => { if (c) { try { localStorage.setItem("jamaa-site", JSON.stringify(c)); } catch (e) { } applySite(c); } }).catch(() => { });
+  fetch("https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/bank/_site.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(c => { if (c) { try { localStorage.setItem("jamaa-site", JSON.stringify(c)); } catch (e) { } applySite(c); } }).catch(() => { }).finally(() => document.documentElement.classList.remove("cfgwait"));
 }
 </script>
 </body>
