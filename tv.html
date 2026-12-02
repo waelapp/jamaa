@@ -201,6 +201,7 @@ kbd{background:#ffffff14;border:1px solid #ffffff22;border-bottom-width:2px;bord
 .phone .avs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:8px 0}
 .phone .avs button{border:none;border-radius:9px;background:#ffffff10;font-size:17px;padding:4px 0}
 .phone .avs button.sel{background:var(--violet)}
+.avi{display:inline-block;width:1.5em;height:1.5em;vertical-align:middle;border-radius:50%;overflow:hidden}.avc{display:block;width:1.6em;height:1.6em;margin:0 auto;border-radius:50%;overflow:hidden}.avs button svg{width:100%;height:auto;aspect-ratio:1;border-radius:50%}
 .phone .pbtn{border:none;border-radius:12px;padding:10px;font-weight:800;font-size:14px;background:linear-gradient(90deg,var(--coral),var(--amber));color:#2a1200;width:100%;margin-top:auto}
 .phone .pbtn.ghost{background:#ffffff14;color:#fff}
 .phone .popts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:auto}
@@ -662,7 +663,7 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const uid = p => p + Math.random().toString(36).slice(2, 8);
 const norm = s => String(s || "").replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
   .toLowerCase().split(/\s+/).map(w => w.replace(/^ال(?=..)/, "")).join("").replace(/[^\p{L}\p{N}]/gu, "");
-const AVATARS = ["🦊","🐼","🐯","🦁","🐸","🐵","🦄","🐙","🐧","🐨","🐻","🐰","🦉","🐲","🐳"];
+const AVATARS = window.JBanner ? window.JBanner.AV_KEYS : ["🦊","🐼","🐯","🦁","🐸","🐵","🦄","🐙","🐧","🐨","🐻","🐰","🦉","🐲","🐳"];   // شخصيات مرسومة بثيم المجلس (banner.js)
 const COLORS = ["#ff6b6b","#ffc94d","#2ec4b6","#7b61ff","#ff5fa2","#3e7bfa","#3ddc84","#f2a516","#c05bff","#14b8d4"];
 const INK = ["#1b1540","#e8466b","#f2a516","#ffd43b","#1fb589","#3e7bfa","#8b5cf6","#8d5a3b","#ffffff"];
 const LOGO = document.querySelector(".brand-img").src;
@@ -1787,7 +1788,7 @@ function mfPhone(p, who, center) {
     return who + `<div class="ph-dim">دورك السري 🤫 لا تخلّي أحد يشوف جوالك</div>${card}<div class="ph-dim" style="margin:8px 0">${R.tip}</div>${mates ? `<div class="ph-dim" style="color:#fca5a5;font-weight:800">معك في المافيا: ${mates}</div>` : ""}<button class="pbtn" data-ph-act="mfseen">شفت دوري ✓</button>`;
   }
   if (!alive) return who + center("👻", "خرجت من اللعبة", "لا تتكلم ولا تلمّح 🤐 · دورك: " + R.icon + " " + R.name);
-  const list = (ids, act, sel, note) => `<div class="plist">${ids.map(id => { const q = playerById(id); return q ? `<button class="${sel === id ? "sel" : ""}" data-ph-act="${act}" data-v="${id}">${q.avatar} ${esc(q.name)}${note ? note(id) : ""}</button>` : ""; }).join("")}</div>`;
+  const list = (ids, act, sel, note) => `<div class="plist">${ids.map(id => { const q = playerById(id); return q ? `<button class="${sel === id ? "sel" : ""}" data-ph-act="${act}" data-v="${id}"><span class="avi">${avHtml(q.avatar)}</span> ${esc(q.name)}${note ? note(id) : ""}</button>` : ""; }).join("")}</div>`;
   if (g.phase === "night") {
     if (r === "mafia") {
       const others = mfAliveRole("mafia").filter(id => id !== p.id);
@@ -2009,7 +2010,8 @@ function gameReady(type) {
 
 // ---------------------------------------------------------- TV rendering
 const tv = $("#tv");
-function av(p, cls = "av") { return p ? `<span class="${cls}" style="background:${p.color}">${p.avatar}</span>` : ""; }
+function avHtml(a) { return window.JBanner && window.JBanner.isAv(a) ? window.JBanner.av(a) : esc(a); }
+function av(p, cls = "av") { return p ? `<span class="${cls}" style="background:${p.color};overflow:hidden">${avHtml(p.avatar)}</span>` : ""; }
 function head(info, extra = "") {
   return `<div class="topline"><div class="tv-row"><span class="pill">${info}</span>${extra}</div>
     <div class="tv-row">${S.players.length ? `<button class="quit f" data-f="x-sc" data-act="scoresM" title="النقاط">🏆 النقاط</button>` : ""}${curItem() ? `<button class="quit f rep" data-f="x-rep" data-act="reportItem" title="السؤال أو الإجابة غلط">⚠️ بلاغ</button>` : ""}<button class="quit f" data-f="x-quit" data-act="openQuit">✕ إنهاء اللعبة</button></div></div>`;
@@ -2614,7 +2616,7 @@ function phoneHTML(ph) {
   if (!p) {
     return `<div class="ph-title">جَمعة · غرفة ${ROOM}</div><div class="ph-dim">اكتب اسمك واختر شخصيتك</div>
       <input data-phone-input="draft" data-enter="join" placeholder="اسمك" maxlength="14">
-      <div class="avs">${AVATARS.slice(0, 10).map(a => `<button data-ph-act="av" data-v="${a}" class="${ph.avatar === a ? "sel" : ""}">${a}</button>`).join("")}</div>
+      <div class="avs">${AVATARS.map(a => `<button data-ph-act="av" data-v="${a}" class="${ph.avatar === a ? "sel" : ""}">${avHtml(a)}</button>`).join("")}</div>
       <button class="pbtn" data-ph-act="join">انضم للعبة</button>`;
   }
   const who = `<div class="who">${av(p)}<b>${esc(p.name)}</b> · ${p.score} نقطة</div>`;
@@ -2652,7 +2654,7 @@ function phoneHTML(ph) {
     if (g.phase === "teams") return who + `<div class="ph-title">اختر فريقك</div>
       <div class="teams2">${[0, 1].map(k => `<button class="tbtn ${t === k ? "sel" : ""}" data-ph-act="team" data-v="${k}" style="--c:${LT_TEAMS[k].color}">
         <span class="tname">${LT_TEAMS[k].name}${g.ready[k] ? " ✅" : ""}</span>
-        <span class="tlist">${g.teams[k].map(id => { const pp = playerById(id); return pp ? `<span class="tchip ${id === p.id ? "me" : ""}">${pp.avatar} ${esc(pp.name)}</span>` : ""; }).join("") || '<span class="tempty">اضغط للانضمام</span>'}</span></button>`).join("")}</div>
+        <span class="tlist">${g.teams[k].map(id => { const pp = playerById(id); return pp ? `<span class="tchip ${id === p.id ? "me" : ""}"><span class="avi">${avHtml(pp.avatar)}</span> ${esc(pp.name)}</span>` : ""; }).join("") || '<span class="tempty">اضغط للانضمام</span>'}</span></button>`).join("")}</div>
       ${t >= 0 ? `<button class="pbtn ${g.ready[t] ? "ghost" : ""}" data-ph-act="ready">${g.ready[t] ? "✅ فريقكم جاهز — ننتظر الفريق الثاني (اضغط للإلغاء)" : "✅ فريقنا جاهز — ابدأ"}</button>` : ""}`;
     if (g.phase === "q") {
       const lk = ltLockLeft();
@@ -2759,7 +2761,7 @@ function phoneHTML(ph) {
     return who + center("👀", "تابع التلفزيون", d ? esc(d.name) + " بيرسم" : "");
   }
   const rank = S.players.slice().sort((a, b) => b.score - a.score).findIndex(x => x.id === p.id) + 1;
-  return who + center(p.avatar, "أنت في الغرفة ✅", S.screen === "scores" ? "ترتيبك: " + rank : "انتظر بدء اللعبة على التلفزيون");
+  return who + center(`<span class="avc">${avHtml(p.avatar)}</span>`, "أنت في الغرفة ✅", S.screen === "scores" ? "ترتيبك: " + rank : "انتظر بدء اللعبة على التلفزيون");
 }
 const phoneCache = {};
 function renderPhones() {
