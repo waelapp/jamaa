@@ -580,6 +580,21 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 .pay-form:not([data-pt="link"]) ~ .pf-tip{display:none}
 .site-grp summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.site-grp .sg-meta{font-size:13px;color:var(--dim,#b9b0de);font-weight:400}
 .site-fields{margin-top:10px}.site-fields label.wide{grid-column:1/-1}
+/* ===== نافذة التأكيد بثيم جَمعة (بدل نافذة المتصفح) */
+#jdlg{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,5,22,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:jdIn .18s ease both}
+#jdlg .jd{width:min(440px,100%);background:linear-gradient(180deg,#221a52,#160f38);border:1px solid #3a2f7a;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,201,77,.08);animation:jdPop .22s cubic-bezier(.2,1.3,.5,1) both;direction:rtl;text-align:right}
+#jdlg .jd-s{height:14px;background:var(--sadu) repeat-x;background-size:18.67px 14px}
+#jdlg .jd-b{padding:20px 22px 8px}#jdlg .jd-i{font-size:34px;line-height:1;margin-bottom:8px}
+#jdlg .jd-t{font:800 19px/1.5 Tajawal,sans-serif;color:#fff;margin:0;white-space:pre-line}
+#jdlg .jd-in{width:100%;margin-top:12px;background:#0d0a1d;border:1px solid #3a2f7a;border-radius:12px;color:#fff;font:600 16px Tajawal,sans-serif;padding:11px 13px;outline:none}
+#jdlg .jd-in:focus{border-color:var(--amber);box-shadow:0 0 0 3px rgba(255,201,77,.2)}
+#jdlg .jd-f{display:flex;gap:10px;justify-content:flex-start;padding:16px 22px 20px}
+#jdlg .jd-f button{border:0;border-radius:12px;padding:10px 22px;font:800 15px Tajawal,sans-serif;cursor:pointer;transition:transform .12s,filter .12s}
+#jdlg .jd-f button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+#jdlg .jd-ok{background:var(--amber);color:#2a1600}#jdlg .jd-ok.danger{background:#d62839;color:#fff}
+#jdlg .jd-no{background:#2c2462;color:#e6e0ff}
+@keyframes jdIn{from{opacity:0}}@keyframes jdPop{from{opacity:0;transform:translateY(10px) scale(.96)}}
+.jd-gone{animation:jdGone .28s ease forwards!important}@keyframes jdGone{to{opacity:0;transform:translateX(-14px)}}
 </style>
 </head>
 <body>
@@ -717,6 +732,25 @@ async function moveCat(id, dir) {
     await Bank.save(Object.assign({}, b, {order: oa}));
   } catch (e) { setMsg("تعذّر الترتيب"); }
 }
+// ===== نافذة تأكيد/إدخال بنفس تصميم جَمعة بدل confirm/prompt حق المتصفح
+function jDialog(msg, {input = null, ok = "تأكيد", danger = false, icon = null} = {}) {
+  return new Promise(res => {
+    const old = document.getElementById("jdlg"); if (old) old.remove();
+    const del = /حذف|تحذف|بينحذف/.test(msg); if (danger === false && del) danger = true;
+    const w = document.createElement("div"); w.id = "jdlg";
+    w.innerHTML = `<div class="jd" role="dialog" aria-modal="true"><div class="jd-s"></div><div class="jd-b"><div class="jd-i">${icon || (danger ? "🗑️" : input !== null ? "✏️" : "❓")}</div><p class="jd-t"></p>${input !== null ? '<input class="jd-in">' : ""}</div><div class="jd-f"><button class="jd-ok ${danger ? "danger" : ""}">${danger && ok === "تأكيد" ? "حذف" : ok}</button><button class="jd-no">إلغاء</button></div></div>`;
+    w.querySelector(".jd-t").textContent = msg;
+    const inp = w.querySelector(".jd-in"); if (inp) inp.value = input == null ? "" : String(input);
+    const done = v => { document.removeEventListener("keydown", key, true); w.remove(); res(v); };
+    const key = e => { if (e.key === "Escape") { e.preventDefault(); done(input !== null ? null : false); } if (e.key === "Enter") { e.preventDefault(); done(input !== null ? inp.value : true); } };
+    w.querySelector(".jd-ok").onclick = () => done(input !== null ? inp.value : true);
+    w.querySelector(".jd-no").onclick = () => done(input !== null ? null : false);
+    w.addEventListener("click", e => { if (e.target === w) done(input !== null ? null : false); });
+    document.addEventListener("keydown", key, true); document.body.appendChild(w);
+    setTimeout(() => (inp || w.querySelector(".jd-ok")).focus(), 30);
+  });
+}
+const jConfirm = (m, o) => jDialog(m, o), jPrompt = (m, d = "") => jDialog(m, {input: d, ok: "حفظ"});
 function setMsg(m) { adminMsg = m; const el = $("#adminMsg"); if (el) el.textContent = m; }
 function storeLabel() {
   if (Bank.mode === "db") return Bank.loading ? "جاري تحميل الأسئلة..." : "☁️ متزامن أونلاين: أي تعديل يوصل للتلفزيون فوراً، حتى لو كنت على شبكة ثانية.";
@@ -966,7 +1000,7 @@ function storePage() {
 async function orderAction(id, a) {
   const o = (Bank.orders || {})[id]; if (!o) return;
   const ref = fdb.ref("rooms/ORDERS/" + id);
-  if (a === "del") { if (!confirm("حذف الطلب #" + o.no + "؟")) return; await ref.remove(); setMsg("🗑 انحذف الطلب"); return; }
+  if (a === "del") { if (!await jConfirm("تحذف الطلب #" + o.no + "؟")) return; await ref.remove(); setMsg("🗑 انحذف الطلب"); return; }
   if (a === "no") { await ref.update({status: "rejected", doneT: Date.now()}); setMsg("❌ انرفض الطلب"); return; }
   // تفعيل: نلقى التلفزيون (برقم الجهاز أو رمز الغرفة) ونضيف له الرصيد
   const devs = Bank.devices || {};
@@ -1216,7 +1250,8 @@ const SITE_GROUPS = [
   {k: "plans", sec: 1, t: "🎟️ الباقات", f: [["plans_title", "العنوان", "تذكرة السهرة"], ["plans_lead", "الوصف", "ادفع مرة وحدة، بدون تجديد تلقائي. والرصيد يتفعل على تلفزيونك مباشرة.", "a"]]},
   {k: "get", sec: 1, t: "📺 حمّل التطبيق", f: [["get_title", "العنوان", "جاهزين للجَمعة؟"], ["get_lead", "الشرح", "على تلفزيون أندرويد: افتح تطبيق Downloader واكتب الرقم اللي جنبك ويتحمل تطبيق جَمعة، أو افتح الرابط من متصفح التلفزيون. الجوالات تدخل من الباركود اللي يطلع على الشاشة.", "a"], ["get_code", "رقم Downloader", "2447366"], ["get_cta", "زر فتح جَمعة", "📺 افتح جَمعة الآن"], ["app_title", "عنوان تطبيقات الجوال", "قريباً على الجوال"], ["links_android", "🤖 رابط Google Play — إذا حطيته تختفي «قريباً»", "", "l"], ["links_ios", "🍎 رابط App Store — إذا حطيته تختفي «قريباً»", "", "l"]]},
   {k: "foot", t: "⬇️ أسفل الصفحة", f: [["foot_copy", "نص الحقوق", "© JamaaPlay"], ["links_x", "حساب إكس", "https://x.com/jamaaplay", "l"], ["links_ig", "حساب إنستقرام", "https://www.instagram.com/jamaaplay", "l"], ["links_tt", "حساب تيك توك", "https://www.tiktok.com/@jamaaplay", "l"]]}];
-const SITE_TXT = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] !== "l"));
+const SITE_SOON = [["soon_word", "الكلمة الكبيرة", "قريباً"], ["soon_sub", "السطر تحتها (اكتب - لإخفائه)", "نجهّز لكم سهرة ما تنتسى… ترقّبونا"]];
+const SITE_TXT = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] !== "l")).concat(SITE_SOON);
 const SITE_LNK = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] === "l"));
 function sitePage() {
   const st = Bank.site || {}, fx = st.fx || {}, secs = st.secs || {}, T = st.text || {}, L = st.links || {};
@@ -1224,7 +1259,11 @@ function sitePage() {
   const field = ([k, l, d, ty]) => ty === "l" ? `<label><span>${l}</span><input class="in" id="sl-${k}" data-keep value="${esc(L[k] || d)}" placeholder="${esc(d || "https://…")}" style="direction:ltr"></label>`
     : ty === "a" ? `<label class="wide"><span>${l}</span><textarea class="in" id="st-${k}" data-keep rows="3">${esc(T[k] || d)}</textarea></label>` : `<label><span>${l}</span><input class="in" id="st-${k}" data-keep value="${esc(T[k] || d)}"></label>`;
   const order = g => (secs[g.k] || {}).order ?? SITE_GROUPS.filter(x => x.sec).indexOf(g);
-  return `<div class="card2"><h4 style="margin:0 0 6px">✨ المؤثرات التفاعلية</h4><p class="muted" style="margin:0 0 8px">تتطبق على الموقع مباشرة أول ما تضغط</p>
+  try { localStorage.setItem("jamaa-soon-skip", "1"); } catch (e) { }
+  return `<div class="card2" style="${st.soon ? "border-color:#ffc94d;box-shadow:0 0 0 2px rgba(255,201,77,.35)" : ""}"><h4 style="margin:0 0 6px">🚧 وضع «قريباً»</h4><p class="muted" style="margin:0 0 8px">لما تفعّله: الموقع كله يتغبّش وتظهر كلمة «قريباً» تحت السدو على كامل الشاشة، والزائر ما يقدر يضغط أو يقرأ أي شي (حتى رقم Downloader). أنت كمدير تشوف الموقع عادي مع شريط صغير ينبّهك.</p>
+      ${sw(!!st.soon, "siteSoon", "soon", st.soon ? "🔒 مفعّل — الزوار يشوفون «قريباً»" : "🔓 مطفّي — الموقع ظاهر للكل")}
+      <div class="qa-set site-fields">${SITE_SOON.map(field).join("")}</div></div>
+    <div class="card2"><h4 style="margin:0 0 6px">✨ المؤثرات التفاعلية</h4><p class="muted" style="margin:0 0 8px">تتطبق على الموقع مباشرة أول ما تضغط</p>
       ${SITE_FX.map(([k, l]) => sw(fx[k] !== false, "siteFx", k, l)).join("")}</div>
     <p class="muted" style="margin:14px 4px 6px">📄 أقسام الصفحة بنفس ترتيبها في الموقع — افتح أي قسم وعدّل نصوصه، أو أخفه، أو غيّر ترتيبه</p>
     ${SITE_GROUPS.map(g => `<details class="card2 site-grp" ${g.k === "hero" ? "open" : ""}><summary><b>${g.t}</b>${g.sec ? `<span class="sg-meta">${(secs[g.k] || {}).on === false ? "🙈 مخفي" : "👁️ ظاهر"}</span>` : ""}</summary>
@@ -1238,8 +1277,9 @@ async function siteAction(a0, b0) {
   try {
     if (a0 === "siteFx") { const k = b0.dataset.k; await fdb.ref("bank/_site/fx/" + k).set((st.fx || {})[k] === false); Bank.site = Object.assign({}, st, {fx: Object.assign({}, st.fx, {[k]: (st.fx || {})[k] === false})}); renderAdmin(); setMsg("✅ تم"); return; }
     if (a0 === "siteSec") { const k = b0.dataset.k; const nv = ((st.secs || {})[k] || {}).on === false; await fdb.ref("bank/_site/secs/" + k + "/on").set(nv); Bank.site = Object.assign({}, st, {secs: Object.assign({}, st.secs, {[k]: Object.assign({}, (st.secs || {})[k], {on: nv})})}); renderAdmin(); setMsg(nv ? "✅ القسم ظاهر" : "🙈 القسم مخفي"); return; }
+    if (a0 === "siteSoon") { const nv = !st.soon; if (nv && !await jConfirm("تفعّل وضع «قريباً»؟ الزوار ما راح يشوفون الموقع لين تطفّيه.")) return; await fdb.ref("bank/_site/soon").set(nv); Bank.site = Object.assign({}, st, {soon: nv}); renderAdmin(); setMsg(nv ? "🔒 وضع «قريباً» مفعّل" : "🔓 الموقع ظاهر للكل"); return; }
     if (a0 === "siteTabs") { const nv = st.tabsOn === false; await fdb.ref("bank/_site/tabsOn").set(nv); Bank.site = Object.assign({}, st, {tabsOn: nv}); renderAdmin(); setMsg(nv ? "✅ البطاقات ظاهرة" : "🙈 البطاقات مخفية"); return; }
-    if (a0 === "siteReset") { if (!confirm("ترجع الموقع لشكله الأصلي (المؤثرات والنصوص والأقسام)؟")) return; await fdb.ref("bank/_site").remove(); setMsg("↺ رجع الموقع للأصل"); return; }
+    if (a0 === "siteReset") { if (!await jConfirm("ترجع الموقع لشكله الأصلي (المؤثرات والنصوص والأقسام)؟")) return; await fdb.ref("bank/_site").remove(); setMsg("↺ رجع الموقع للأصل"); return; }
     if (a0 === "siteSave") {
       const v = id => { const el = $("#" + id); return el ? el.value.trim() : ""; }, text = {}, links = {}, secs = {};
       SITE_TXT.forEach(([k, , d]) => { const x = v("st-" + k); text[k] = x && x !== d ? x : null; });
@@ -1271,12 +1311,12 @@ async function emailAction(a0) {
   const list = Object.values(Bank.emails || {}).filter(x => x && x.email), api = (((Bank.store || {}).cfg || {}).payApi || "https://pay.jamaaplay.com").replace(/\/$/, "");
   if (a0 === "emCsv") { const rows = [["email", "name", "date", "marketing", "unsubscribed", "source"]].concat(list.map(x => [x.email, x.name || "", new Date(x.t || 0).toISOString().slice(0, 10), x.mkt ? "yes" : "no", x.unsub ? "yes" : "no", x.src || ""]));
     const csv = "﻿" + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = "jamaa-emails.csv"; a.click(); return; }
-  if (a0 === "emKey") { const k = prompt("الصق مفتاح الإرسال (نفس ADMIN_KEY اللي حطيته في إعدادات خادم الدفع على Cloudflare):"); if (k !== null) { try { localStorage.setItem("jamaa-mail-key", k.trim()); } catch (e) { } renderAdmin(); } return; }
+  if (a0 === "emKey") { const k = await jPrompt("الصق مفتاح الإرسال (نفس ADMIN_KEY اللي حطيته في إعدادات خادم الدفع على Cloudflare):"); if (k !== null) { try { localStorage.setItem("jamaa-mail-key", k.trim()); } catch (e) { } renderAdmin(); } return; }
   const key = (() => { try { return localStorage.getItem("jamaa-mail-key") || ""; } catch (e) { return ""; } })(); if (!key) return setMsg("🔑 أدخل مفتاح الإرسال أول");
   const v = id => { const el = $("#" + id); return el ? el.value.trim() : ""; }, subject = v("emSub"), body = v("emBody");
   if (!subject || !body) return setMsg("اكتب عنوان ونص الرسالة");
-  let to = null; if (a0 === "emTest") { to = prompt("أرسل التجربة لأي إيميل؟"); if (!to) return; }
-  else if (!confirm("ترسل الحملة لكل الموافقين على العروض؟")) return;
+  let to = null; if (a0 === "emTest") { to = await jPrompt("أرسل التجربة لأي إيميل؟"); if (!to) return; }
+  else if (!await jConfirm("ترسل الحملة لكل الموافقين على العروض؟")) return;
   setMsg("⏳ جاري الإرسال…");
   try { const r = await fetch(api + "/campaign", {method: "POST", headers: {"content-type": "application/json", "x-admin-key": key}, body: JSON.stringify({subject, body, btn: v("emBtn"), url: v("emUrl"), test: to})}); const j = await r.json().catch(() => ({}));
     setMsg(j.ok ? "✅ انرسلت " + (j.sent || 0) + " رسالة" + (j.failed ? " (تعذّر " + j.failed + ")" : "") : "تعذّر الإرسال: " + (j.error || r.status)); } catch (e) { setMsg("تعذّر الاتصال بخادم الإرسال"); }
@@ -1419,15 +1459,15 @@ async function devAction(id, a) {
   try {
     if (a === "unl") { await ref.update({mode: "unlimited", subUntil: null}); setMsg("♾️ صار لعب لا نهائي لهذا التلفزيون"); }
     else if (a === "sub30" || a === "sub365") { const base = d.subUntil && d.subUntil > Date.now() ? d.subUntil : Date.now(); await ref.update({subUntil: base + (a === "sub30" ? 30 : 365) * 86400000, mode: null}); setMsg("⭐ تم تفعيل الاشتراك"); }
-    else if (a === "lim") { const n = parseInt(prompt("كم مرة يقدر يلعب هذا التلفزيون؟", d.plays || 5), 10); if (!(n > 0)) return; await ref.update({mode: "limited", plays: n, used: 0, subUntil: null}); setMsg("🎟️ صار له " + n + " مرات لعب"); }
+    else if (a === "lim") { const n = parseInt(await jPrompt("كم مرة يقدر يلعب هذا التلفزيون؟", d.plays || 5), 10); if (!(n > 0)) return; await ref.update({mode: "limited", plays: n, used: 0, subUntil: null}); setMsg("🎟️ صار له " + n + " مرات لعب"); }
     else if (a === "demo") { await ref.update({demo: d.demo ? null : true}); setMsg(d.demo ? "انلغت صلاحية التجربة" : "🎬 هذا التلفزيون صار يشوف الألعاب التجريبية، ويتخطى شروط عدد اللاعبين والجوالات وحدود اللعب"); }
     else if (a === "reset") { await ref.update({used: 0}); setMsg("↺ تصفّر العداد"); }
     else if (a === "def") { await ref.update({mode: null, plays: null, subUntil: null}); setMsg("↩︎ رجع للخطة الافتراضية"); }
     else if (a === "block") { await ref.update({mode: d.mode === "blocked" ? null : "blocked"}); setMsg(d.mode === "blocked" ? "✅ انلغى الإيقاف" : "⛔ انوقف التلفزيون"); }
-    else if (a === "note") { const t = prompt("ملاحظة لهذا التلفزيون (مثلاً اسم صاحبه):", d.note || ""); if (t == null) return; await ref.update({note: t.trim().slice(0, 40) || null}); }
+    else if (a === "note") { const t = await jPrompt("ملاحظة لهذا التلفزيون (مثلاً اسم صاحبه):", d.note || ""); if (t == null) return; await ref.update({note: t.trim().slice(0, 40) || null}); }
     else if (a === "msg") {
-      const title = prompt("عنوان الرسالة لهذا التلفزيون:", ""); if (!title) return;
-      const text = prompt("نص الرسالة (اختياري):", "") || "";
+      const title = await jPrompt("عنوان الرسالة لهذا التلفزيون:", ""); if (!title) return;
+      const text = await jPrompt("نص الرسالة (اختياري):", "") || "";
       await ref.child("msg").set({id: "d" + Date.now(), title: title.slice(0, 60), text: text.slice(0, 400), kind: "info", t: Date.now()});
       setMsg("📨 انرسلت الرسالة — تطلع على التلفزيون خلال ثواني");
     }
@@ -1519,7 +1559,11 @@ function crumbs(sec, c) {
 function renderAdmin() {   // يحفظ اللي تكتبه في الخانات لو انعاد رسم الصفحة من تحديث وصل
   const keep = {}, act = document.activeElement && document.activeElement.id;
   document.querySelectorAll("#editor [data-keep]").forEach(el => { if (el.value !== el.defaultValue) keep[el.id] = el.value; });
+  const ed0 = $("#editor"), sameView = renderAdmin._v === view + "|" + selSec + "|" + selCat;
+  const opens = sameView && ed0 ? [...ed0.querySelectorAll("details")].map(d => d.open) : null, sy = scrollY, se = ed0 ? ed0.scrollTop : 0;
   renderAdmin0();
+  renderAdmin._v = view + "|" + selSec + "|" + selCat;
+  if (opens) { const ed1 = $("#editor"); [...ed1.querySelectorAll("details")].forEach((d, i) => { if (i < opens.length) d.open = opens[i]; }); ed1.scrollTop = se; if (scrollY !== sy) scrollTo(0, sy); }
   Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
   if (act) { const el = document.getElementById(act); if (el && el.matches("input,textarea,select")) el.focus(); }
 }
@@ -1637,12 +1681,12 @@ async function sideClick(e) {
     }
     if (ro.dataset.repReopen) { await repRef(id).update({status: null}); setMsg("↩ البلاغ رجع مفتوح"); return true; }
     if (ro.dataset.repRm) {
-      if (ro.dataset.confirm !== "1") { ro.dataset.confirm = "1"; ro.textContent = "متأكد؟ اضغط مرة ثانية"; return true; }
+      if (!await jConfirm("تحذف البلاغ نهائياً؟")) return true;
       await repRef(id).remove(); setMsg("🗑 انحذف البلاغ"); return true;
     }
     if (ro.dataset.repOk || !f) { await repRef(id).update({status: "closed", closedT: Date.now()}); setMsg(f ? "✓ تم — السؤال رجع للعبة" : "تم إغلاق البلاغ"); return true; }
     if (ro.dataset.repDel) {
-      if (ro.dataset.confirm !== "1") { ro.dataset.confirm = "1"; ro.textContent = "متأكد؟"; return true; }
+      if (!await jConfirm("تحذف السؤال من اللعبة وتقفل البلاغ؟")) return true;
       const items = f.c.items.slice(); items.splice(f.i, 1);
       await Bank.save(Object.assign({}, f.c, {items})); await repRef(id).update({status: "closed", closedT: Date.now()}); setMsg("🗑 انحذف السؤال وانقفل البلاغ"); return true;
     }
@@ -1723,13 +1767,13 @@ $("#editor").addEventListener("click", async e => {
     const k = spb.dataset.sp, id = spb.dataset.id, path = "bank/_store/" + {plan: "plans", pay: "pays", code: "codes"}[k] + "/" + id, cur = ((Bank.store || {})[{plan: "plans", pay: "pays", code: "codes"}[k]] || {})[id] || {};
     try {
       if (spb.dataset.spa === "tog") await fdb.ref(path + "/on").set(cur.on === false);
-      else if (spb.dataset.spa === "del") { if (!confirm("حذف؟")) return; await fdb.ref(path).remove(); if (spEdit && spEdit.id === id) spEdit = null; }
+      else if (spb.dataset.spa === "del") { if (!await jConfirm("متأكد تبي تحذف هذا العنصر؟\nما تقدر ترجعه بعد الحذف.")) return; await fdb.ref(path).remove(); if (spEdit && spEdit.id === id) spEdit = null; }
       else if (spb.dataset.spa === "edit") { spEdit = {k, id}; document.querySelectorAll("#editor [data-keep]").forEach(el => { el.defaultValue = el.value = ""; }); renderAdmin(); }
     } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
     return;
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
-  if (["siteFx", "siteSec", "siteTabs", "siteSave", "siteReset"].includes(a0)) { await siteAction(a0, b0); return; }
+  if (["siteFx", "siteSec", "siteTabs", "siteSoon", "siteSave", "siteReset"].includes(a0)) { await siteAction(a0, b0); return; }
   if (["emCsv", "emSend", "emTest", "emKey"].includes(a0)) { await emailAction(a0, b0); return; }
   if (a0 === "updPub") { try { await fdb.ref("bank/_upd").update({ver: Date.now()}); setMsg("📣 انتشر التحديث — يطلع للشاشات «حدّث الآن / لاحقاً»"); } catch (err) { setMsg("تعذّر النشر"); } renderAdmin(); return; }
   if (a0 === "updApkOn") { const u = Bank.upd || {}; try { await fdb.ref("bank/_upd/apkOn").set(!u.apkOn); setMsg(!u.apkOn ? "صار يطلع إشعار تحديث التطبيق" : "وقف إشعار تحديث التطبيق"); } catch (err) { setMsg("تعذّر الحفظ"); } return; }
@@ -1815,7 +1859,7 @@ $("#editor").addEventListener("click", async e => {
     renderAdmin(); return; }
   if (a0 === "delSec" && sec && !sec.builtin) {
     const cs = Bank.catsOf(sec);
-    if (b0.dataset.confirm !== "1") { b0.dataset.confirm = "1"; b0.textContent = `متأكد؟ بينحذف القسم و${cs.length} فئة`; return; }
+    if (!await jConfirm(`تحذف القسم كامل مع ${cs.length} فئة؟`)) return;
     const upd = {["_sections/" + sec.id]: null}; cs.forEach(x => upd[x.id] = null);
     try { await fdb.ref("bank").update(upd); selSec = null; selCat = null; view = "home"; adminMsg = "تم حذف القسم"; renderAdmin(); } catch (err) { setMsg("تعذّر الحذف"); } return;
   }
@@ -1842,14 +1886,14 @@ $("#editor").addEventListener("click", async e => {
   const copy = Object.assign({}, c, {items: (c.items || []).slice()});
   const save = async msg => { try { await Bank.save(copy); setMsg(msg); } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code)); } };
   if (del) { const i = +del.dataset.del; copy.items.splice(i, 1); if (editIdx === i) { editIdx = null; picImgs = []; } else if (editIdx != null && editIdx > i) editIdx--; return save("تم الحذف"); }
-  if (a === "delAllItems") { if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "متأكد؟ بينحذف " + copy.items.length + " عنصر — اضغط مرة ثانية"; return; }
+  if (a === "delAllItems") { if (!await jConfirm("تحذف كل العناصر (" + copy.items.length + " عنصر)؟")) return;
     copy.items = []; editIdx = null; picImgs = []; return save("تم حذف كل العناصر — أضف عناصر جديدة"); }
   if (a === "saveMeta") { copy.name = $("#ceName").value.trim() || c.name; copy.emoji = $("#ceEmoji").value.trim() || c.emoji;
     if (imgDraft && imgDraft.key === "cat:" + c.id) { copy.img = imgDraft.img || null; imgDraft = null; }
     if (c.type === "qa" && $("#ceStyle")) Object.assign(copy, readQaSet("ce"));
     CAT_EXTRA.forEach(k => { if (copy[k] == null || copy[k] === "") delete copy[k]; });
     await save("تم حفظ الفئة ✓"); renderAdmin(); return; }
-  if (a === "delCat") { if (btn.dataset.confirm !== "1") { btn.dataset.confirm = "1"; btn.textContent = "متأكد؟ اضغط مرة ثانية"; return; }
+  if (a === "delCat") { if (!await jConfirm("تحذف هذا التصنيف بكل أسئلته؟")) return;
     try { await Bank.remove(c.id); selCat = null; view = "sec"; adminMsg = "تم حذف التصنيف"; renderAdmin(); } catch (err) { setMsg("تعذّر الحذف"); } return; }
   if (a === "addItem") {
     let item;
