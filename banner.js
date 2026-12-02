@@ -135,5 +135,12 @@ function av(a) {
   const k = a.slice(1);
   return `<svg viewBox="0 0 100 100" aria-hidden="true" style="display:block;width:100%;height:100%"><circle cx="50" cy="50" r="50" fill="${AV_BG[k[0]] || "#3a2a8c"}"/><circle cx="50" cy="36" r="34" fill="#ffc94d" opacity=".18"/><g clip-path="circle(50px at 50px 50px)">${AV[k]()}</g></svg>`;
 }
-window.JBanner = {banner, game: t => GAME[t] ? banner(GAME[t]) : "", section, ICONS, ICON_LIST, COLORS, GAMES, AV_KEYS, av, isAv};
+// لعبة أساسية: الرسمة الأصلية، أو رسمة/لون/جملة يختارها صاحب اللعبة من لوحة التحكم
+function game(t, o) {
+  const g = GAME[t]; if (!g) return ""; o = o || {};
+  const accent = /^#[0-9a-f]{6}$/i.test(o.bcolor || "") ? o.bcolor : g.accent, quip = (o.bquip || "").trim() || g.quip;
+  if (o.bicon && ICONS[o.bicon]) return banner({key: "icon", emoji: o.bicon, title: g.title, quip, accent});
+  return banner(Object.assign({}, g, {quip, accent}));
+}
+window.JBanner = {banner, game, section, ICONS, ICON_LIST, COLORS, GAMES, AV_KEYS, av, isAv};
 })();
