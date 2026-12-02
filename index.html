@@ -126,23 +126,75 @@ nav .wrap,footer .wrap{max-width:none}
 @media (prefers-reduced-motion:reduce){.tvglow{animation:none}.pol{transition:none}}
 @media(max-width:900px){.hero-top,.book-row,.get-row{grid-template-columns:minmax(0,1fr)}.how-grid,.tix{grid-template-columns:minmax(0,1fr)}.doodle{display:none}}
 @media(max-width:720px){nav .links{display:none}.scene{aspect-ratio:auto;height:420px;border-radius:24px 24px 0 0}.n1,.n2{display:none}.n3{bottom:44%;left:4%;width:40%}.sticky{top:auto;bottom:40%;right:4%}}
+/* ===== الواجهة الجديدة: الشعار كبير بالمنتصف + مؤثرات + تبويبات الألعاب على الانحناءة ===== */
+.logo .lw{height:34px;width:auto}
+.hero2{position:relative;overflow:hidden;border-bottom:8px solid #24164a;text-align:center;padding:clamp(40px,6vw,80px) 16px 0;background:radial-gradient(900px 520px at 50% 38%,#3a2a8c 0%,#1b1030 55%,#120a22 100%)}
+.hero2 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.hero2 .floaters{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.hero2 .floaters i{position:absolute;bottom:-60px;font-style:normal;opacity:.0;animation:floatUp linear infinite}
+@keyframes floatUp{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.75}90%{opacity:.6}100%{transform:translateY(-110vh) rotate(25deg);opacity:0}}
+.brand{position:relative;z-index:2;display:inline-flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:transform .25s ease-out;transform-style:preserve-3d;-webkit-tap-highlight-color:transparent}
+.brand .bm{position:relative;width:clamp(170px,24vw,290px)}
+.brand .bm img{width:100%;height:auto;display:block;filter:drop-shadow(0 18px 40px #0008)}
+.brand .ant{position:absolute;left:66.7%;top:8%;width:4.5%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#3ddc84;box-shadow:0 0 14px 5px #3ddc84aa;opacity:0}
+.fx-glow .brand .ant{opacity:1;animation:antB 2.2s ease-in-out infinite}
+@keyframes antB{0%,100%{box-shadow:0 0 6px 2px #3ddc8466}50%{box-shadow:0 0 22px 8px #3ddc84cc}}
+.fx-glow .brand .bm::before{content:"";position:absolute;inset:-18%;border-radius:50%;background:radial-gradient(circle,#ffc94d33 0%,transparent 65%);animation:glow 3.2s ease-in-out infinite;z-index:-1}
+.brand .bw{width:clamp(220px,30vw,380px);height:auto}
+.brand .bj{width:clamp(130px,16vw,200px);height:auto;margin-top:2px}
+.hero2 .tag{position:relative;z-index:2;font:400 clamp(26px,3.4vw,40px)/1.2 Lalezar,Tajawal,sans-serif;margin:18px 0 4px;color:#fff}
+.hero2 .sub{position:relative;z-index:2;color:var(--dim);font-size:clamp(16px,1.6vw,19px);margin:0 auto;max-width:62ch}
+.hero2 .cta{position:relative;z-index:2;justify-content:center;margin-top:22px}
+/* تبويبات الألعاب على الانحناءة */
+.tabs{position:relative;z-index:3;display:flex;justify-content:center;gap:clamp(8px,1.2vw,16px);margin-top:clamp(40px,6vw,70px);padding:0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 clamp(110px,12vw,170px);height:clamp(92px,9vw,128px);border-radius:26px 26px 0 0;overflow:hidden;position:relative;text-decoration:none;color:#fff;background:#24164a;border:2px solid #ffffff22;border-bottom:0;transition:transform .2s,box-shadow .2s;transform:translateY(var(--dy,0))}
+.tab .ti{position:absolute;inset:0}.tab .ti svg{width:100%;height:auto;display:block}
+.tab b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.tab:hover,.tab:focus-visible{transform:translateY(calc(var(--dy,0px) - 10px));box-shadow:0 -10px 30px #ffc94d44;outline:none}
+.tab.mid{border-color:var(--amber)}
+.curve{display:block;width:100%;height:clamp(46px,6vw,96px)}
+.hero2 .curve{position:absolute;left:0;bottom:-1px;z-index:2}
+.hero2 .tabs{margin-bottom:0}
+.scene-band .scene{margin-top:22px;border-radius:34px}
+@media (prefers-reduced-motion:reduce){.hero2 .floaters{display:none}.brand{transition:none}}
+@media(max-width:720px){.tabs{justify-content:flex-start}.tab{flex-basis:118px}}
 </style>
 </head>
 <body>
 <nav><div class="wrap">
-  <a class="logo" href="#top"><img src="logo.webp" alt="">جَمعة</a>
+  <a class="logo" href="#top" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a>
   <div class="links"><a href="#games">الألعاب</a><a href="#how">كيف تلعب</a><a href="#plans">الباقات</a><a href="/store.html">المتجر</a><a href="#get">حمّل</a></div>
-  <a class="btn go" href="/tv">ابدأ السهرة</a>
+  <a class="btn go" href="/tv" data-k="nav.cta">ابدأ السهرة</a>
 </div></nav>
 
-<header class="band hero" id="top"><div class="wrap">
-  <div class="hero-top">
-    <h1>التلفزيون يسأل…<br>والمجلس <em>كله</em> يجاوب</h1>
-    <div class="hero-side">
-      <p>جَمعة تحوّل تلفزيونك لمقدّم مسابقات، وجوال كل واحد منكم لزر إجابته. عشر ألعاب للعايلة والشلة، بدون تحميل شي على الجوال.</p>
-      <div class="cta"><a class="btn go" href="#get">📺 شغّلها على التلفزيون</a><a class="btn ghost" href="#games">شوف الألعاب</a></div>
-    </div>
+<header class="hero2" id="top">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="floaters" id="floaters" aria-hidden="true"></div>
+  <div class="brand" id="brand" role="img" aria-label="شعار جَمعة">
+    <div class="bm"><img src="mark.webp" alt=""><span class="ant"></span></div>
+    <img class="bw" src="word.webp" alt="جَمعة">
+    <img class="bj" src="jamaaplay.webp" alt="JamaaPlay">
   </div>
+  <p class="tag" data-k="hero.tag">التلفزيون يسأل… والمجلس كله يجاوب</p>
+  <p class="sub" data-k="hero.sub">عشر ألعاب جماعية للعايلة والشلة. التلفزيون يصير المقدّم، وجوال كل واحد يصير زر إجابته — بدون تحميل شي على الجوال.</p>
+  <div class="cta"><a class="btn go" href="#get" data-k="hero.cta1" data-href="hero.cta1Link">📺 شغّلها على التلفزيون</a><a class="btn ghost" href="#games" data-k="hero.cta2" data-href="hero.cta2Link">شوف الألعاب</a></div>
+  <div class="tabs" id="tabs" role="navigation" aria-label="الألعاب"></div>
+  <svg class="curve" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 C 25 0, 75 0, 100 10 Z" fill="#24164a"/></svg>
+</header>
+<div class="sadu" aria-hidden="true"></div>
+
+<main id="secs">
+<section class="band games" id="games" data-sec="games"><div class="wrap">
+  <h2 data-k="games.title">عشر ألعاب على الطاولة</h2>
+  <p class="lead" data-k="games.lead">من الأسئلة لين المافيا. كل لعبة لها شخصيتها، وكلها تنلعب بالجوال.</p>
+  <div class="table-top" id="tt"></div>
+  <div class="arrows"><button type="button" id="prev" aria-label="السابق">→</button><button type="button" id="next" aria-label="التالي">←</button></div>
+</div></section>
+
+<section class="band scene-band" id="scene" data-sec="scene"><div class="wrap">
+  <h2 data-k="scene.title">كذا تصير السهرة</h2>
+  <p class="lead" data-k="scene.lead">التلفزيون يسأل، والجوالات مرفوعة، والكل يصارخ بالجواب.</p>
   <div class="scene" role="img" aria-label="مجلس فيه عائلة من الخلف يلعبون جمعة على التلفزيون بجوالاتهم">
     <svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
@@ -200,20 +252,11 @@ nav .wrap,footer .wrap{max-width:none}
     <div class="note n2">وجوالك؟<br>صار زر إجابتك</div>
     <div class="sticky">رمز الغرفة<b>XXXX</b>امسح وادخل</div>
   </div>
-</div></header>
-<div class="sadu" aria-hidden="true"></div>
-
-<section class="band games" id="games"><div class="wrap">
-  <h2>عشر ألعاب على الطاولة</h2>
-  <p class="lead">من الأسئلة لين المافيا. كل لعبة لها شخصيتها، وكلها تنلعب بالجوال.</p>
-  <div class="table-top" id="tt"></div>
-  <div class="arrows"><button type="button" id="prev" aria-label="السابق">→</button><button type="button" id="next" aria-label="التالي">←</button></div>
 </div></section>
-<div class="sadu" aria-hidden="true"></div>
 
-<section class="band" id="how"><div class="wrap">
-  <h2>ثلاث خطوات… وتبدأ السهرة</h2>
-  <p class="lead">ما يحتاج حساب ولا تطبيق على الجوال. التلفزيون يعطيك الرمز، والباقي عليكم.</p>
+<section class="band" id="how" data-sec="how"><div class="wrap">
+  <h2 data-k="how.title">ثلاث خطوات… وتبدأ السهرة</h2>
+  <p class="lead" data-k="how.lead">ما يحتاج حساب ولا تطبيق على الجوال. التلفزيون يعطيك الرمز، والباقي عليكم.</p>
   <div class="how-grid">
     <svg class="doodle d1" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M115 30 C 85 6, 45 54, 10 28"/><path d="M10 28 l14-2 M10 28 l8 12"/></svg>
     <svg class="doodle d2" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M115 34 C 80 58, 40 4, 10 30"/><path d="M10 30 l13-6 M10 30 l11 9"/></svg>
@@ -226,9 +269,9 @@ nav .wrap,footer .wrap{max-width:none}
   </div>
 </div></section>
 
-<section class="band note-band"><div class="wrap book-row">
+<section class="band note-band" id="why" data-sec="why"><div class="wrap book-row">
   <div>
-    <h2>ليش جَمعة؟</h2>
+    <h2 data-k="why.title">ليش جَمعة؟</h2>
     <p class="lead">لأن السهرة الحلوة ما تحتاج أكثر من تلفزيون وجوالات وناس تحبهم. كتبناها لكم بخط اليد مثل دفتر النقاط اللي كان ينضاع كل مرة.</p>
     <div class="book" style="margin-top:26px;transform:rotate(1.5deg)">
       <h3>سجل نقاط الجمعة الماضية</h3>
@@ -247,27 +290,28 @@ nav .wrap,footer .wrap{max-width:none}
     </ul>
   </div>
 </div></section>
-<div class="sadu" aria-hidden="true"></div>
 
-<section class="band" id="plans"><div class="wrap">
-  <h2>تذكرة السهرة</h2>
-  <p class="lead">ادفع مرة وحدة، بدون تجديد تلقائي. والرصيد يتفعل على تلفزيونك مباشرة.</p>
+<section class="band" id="plans" data-sec="plans"><div class="wrap">
+  <h2 data-k="plans.title">تذكرة السهرة</h2>
+  <p class="lead" data-k="plans.lead">ادفع مرة وحدة، بدون تجديد تلقائي. والرصيد يتفعل على تلفزيونك مباشرة.</p>
   <div class="tix" id="tix"></div>
   <div class="cta" style="margin-top:26px;justify-content:center"><a class="btn go" href="/store.html">🎟️ اختر باقتك من المتجر</a></div>
 </div></section>
 
-<section class="band get" id="get"><div class="wrap get-row">
+<section class="band get" id="get" data-sec="get"><div class="wrap get-row">
   <div>
-    <h2>جاهزين للجَمعة؟</h2>
-    <p class="lead">على تلفزيون أندرويد: افتح تطبيق Downloader واكتب الرقم <b dir="ltr">2447366</b> ويتحمل تطبيق جَمعة، أو افتح الرابط من متصفح التلفزيون. الجوالات تدخل من الباركود اللي يطلع على الشاشة.</p>
+    <h2 data-k="get.title">جاهزين للجَمعة؟</h2>
+    <p class="lead">على تلفزيون أندرويد: افتح تطبيق Downloader واكتب الرقم <b dir="ltr" data-k="get.code">2447366</b> ويتحمل تطبيق جَمعة، أو افتح الرابط من متصفح التلفزيون. الجوالات تدخل من الباركود اللي يطلع على الشاشة.</p>
     <div class="cta" style="margin-top:20px"><a class="btn go" href="/tv">📺 افتح جَمعة الآن</a><a class="btn ghost" style="color:#2a1a05;border-color:#2a1a0566;background:#ffffff55" href="https://jamaaplay.com/jamaa-tv.apk">⬇️ تطبيق التلفزيون (APK)</a></div>
   </div>
-  <div class="codebox"><span>رقم Downloader</span><b dir="ltr">2447366</b><span>أو اكتب في المتصفح: <b dir="ltr" style="font:900 1em Tajawal,sans-serif;letter-spacing:0">jamaaplay.com/tv</b></span></div>
+  <div class="codebox"><span>رقم Downloader</span><b dir="ltr" data-k="get.code">2447366</b><span>أو اكتب في المتصفح: <b dir="ltr" style="font:900 1em Tajawal,sans-serif;letter-spacing:0">jamaaplay.com/tv</b></span></div>
 </div></section>
+</main>
+<div class="sadu" aria-hidden="true"></div>
 
 <footer><div class="wrap">
-  <span>© 2026 WAEL · جَمعة — ألعاب الجَمعات</span>
-  <span><a href="https://x.com/jamaaplay">𝕏 jamaaplay</a> · <a href="https://www.instagram.com/jamaaplay">إنستقرام</a> · <a href="https://www.tiktok.com/@jamaaplay">تيك توك</a></span>
+  <span dir="ltr" data-k="foot.copy">© JamaaPlay</span>
+  <span><a href="https://x.com/jamaaplay" data-href="links.x">𝕏 jamaaplay</a> · <a href="https://www.instagram.com/jamaaplay" data-href="links.ig">إنستقرام</a> · <a href="https://www.tiktok.com/@jamaaplay" data-href="links.tt">تيك توك</a></span>
   <span><a href="/store.html">المتجر</a> · <a href="#top">فوق ↑</a></span>
 </div></footer>
 
@@ -309,6 +353,72 @@ nav .wrap,footer .wrap{max-width:none}
   document.getElementById("next").addEventListener("click", () => step(-1));
   tt.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
   tt.tabIndex = 0;
+
+  // ===== تبويبات الألعاب فوق الانحناءة (نفس بنرات اللعبة) =====
+  const tabsEl = document.getElementById("tabs");
+  const drawTabs = (keys) => {
+    if (!JB || !tabsEl) return;
+    const list = G.filter(([k]) => !keys || keys.includes(k)).slice(0, 7), mid = (list.length - 1) / 2;
+    tabsEl.innerHTML = list.map(([k, n], i) => `<a class="tab${i === Math.round(mid) ? " mid" : ""}" href="#games" style="--dy:${Math.round(Math.abs(i - mid) * 7)}px" aria-label="${n}"><span class="ti">${JB.game(k)}</span><b>${n}</b></a>`).join("");
+  };
+  drawTabs();
+
+  // ===== إعدادات الموقع من لوحة التحكم (bank/_site) =====
+  const DEF_FX = {stars: true, float: true, tilt: true, glow: true, burst: true};
+  let FX = Object.assign({}, DEF_FX);
+  const applySite = cfg => {
+    if (!cfg) return;
+    const T = cfg.text || {}, L = cfg.links || {};
+    document.querySelectorAll("[data-k]").forEach(el => { const v = T[el.dataset.k.replace(".", "_")]; if (typeof v === "string" && v.trim()) el.textContent = v; });
+    document.querySelectorAll("[data-href]").forEach(el => { const v = L[el.dataset.href.replace(".", "_")]; if (typeof v === "string" && v.trim()) el.href = v; });
+    if (cfg.fx) FX = Object.assign({}, DEF_FX, cfg.fx);
+    // ترتيب وإظهار الأقسام
+    const box = document.getElementById("secs"), secs = cfg.secs || {};
+    const els = [...box.querySelectorAll(":scope > [data-sec]")];
+    els.sort((a, b) => ((secs[a.dataset.sec] || {}).order ?? els.indexOf(a)) - ((secs[b.dataset.sec] || {}).order ?? els.indexOf(b))).forEach(el => box.appendChild(el));
+    els.forEach(el => { el.hidden = (secs[el.dataset.sec] || {}).on === false; });
+    if (Array.isArray(cfg.tabs) && cfg.tabs.length) drawTabs(cfg.tabs);
+    if (cfg.tabsOn === false && tabsEl) tabsEl.hidden = true;
+    startFx();
+  };
+
+  // ===== المؤثرات التفاعلية =====
+  const hero = document.querySelector(".hero2"), brand = document.getElementById("brand"), cv = document.getElementById("fx"), fl = document.getElementById("floaters");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let raf = 0, stars = [], bursts = [], fxOn = false;
+  const ctx = cv.getContext("2d");
+  const size = () => { const r = hero.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); };
+  const COLS = ["#ffc94d", "#f6efe1", "#ff6b6b", "#2fa3a0", "#7c2230"];
+  function loop() {
+    const w = cv.width / devicePixelRatio, h = cv.height / devicePixelRatio; ctx.clearRect(0, 0, w, h);
+    if (FX.stars) for (const s of stars) { s.t += s.v; const a = .25 + .55 * Math.abs(Math.sin(s.t)); ctx.globalAlpha = a; ctx.fillStyle = s.c; ctx.fillRect(s.x * w, s.y * h, s.r, s.r); }
+    for (let i = bursts.length - 1; i >= 0; i--) { const p = bursts[i]; p.x += p.vx; p.y += p.vy; p.vy += .18; p.life--; ctx.globalAlpha = Math.max(0, p.life / 70); ctx.fillStyle = p.c; ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a += .1); ctx.fillRect(-p.s / 2, -p.s / 2, p.s, p.s); ctx.restore(); if (p.life <= 0) bursts.splice(i, 1); }
+    ctx.globalAlpha = 1;
+    raf = (FX.stars || bursts.length) ? requestAnimationFrame(loop) : 0;
+  }
+  function startFx() {
+    if (reduce) return;
+    hero.classList.toggle("fx-glow", !!FX.glow);
+    if (!fxOn) { fxOn = true; size(); addEventListener("resize", size); stars = Array.from({length: 90}, () => ({x: Math.random(), y: Math.random() * .8, r: Math.random() < .2 ? 3 : 2, t: Math.random() * 6, v: .01 + Math.random() * .03, c: COLS[Math.random() * 2 | 0]})); }
+    // أيقونات طايرة (نقاط الخط الذهبية + علامات استفهام + نجوم)
+    fl.innerHTML = FX.float ? Array.from({length: 14}, (_, i) => { const ch = ["◆", "؟", "✦", "◆", "★"][i % 5], c = COLS[i % 4]; return `<i style="left:${(i * 7.3 + Math.random() * 5) % 100}%;font-size:${14 + (i % 4) * 7}px;color:${c};animation-duration:${14 + (i % 5) * 4}s;animation-delay:-${i * 1.7}s">${ch}</i>`; }).join("") : "";
+    if (!raf && FX.stars) raf = requestAnimationFrame(loop);
+    if (!FX.stars && !bursts.length) ctx.clearRect(0, 0, cv.width, cv.height);
+  }
+  // الشعار يميل مع الماوس
+  hero.addEventListener("pointermove", e => { if (!FX.tilt || reduce) return; const r = hero.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; brand.style.transform = `perspective(900px) rotateY(${x * -14}deg) rotateX(${y * 10}deg)`; });
+  hero.addEventListener("pointerleave", () => { brand.style.transform = ""; });
+  // ضغطة على الشعار = انفجار نقاط بألوان السدو
+  brand.addEventListener("click", e => {
+    if (!FX.burst || reduce) return; const r = hero.getBoundingClientRect(), b = brand.getBoundingClientRect(), cx = b.left + b.width / 2 - r.left, cy = b.top + b.height * .35 - r.top;
+    for (let i = 0; i < 70; i++) { const a = Math.random() * Math.PI * 2, sp = 3 + Math.random() * 7; bursts.push({x: cx, y: cy, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 3, life: 60 + Math.random() * 30, s: 6 + Math.random() * 7, c: COLS[i % 5], a: 0}); }
+    if (!raf) raf = requestAnimationFrame(loop);
+  });
+  // نطبّق آخر إعدادات محفوظة فوراً، ثم الإعدادات الجديدة من لوحة التحكم
+  let got = false;
+  try { const c = JSON.parse(localStorage.getItem("jamaa-site") || "null"); if (c) { applySite(c); got = true; } } catch (e) { }
+  if (!got) startFx();
+  fetch("https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/bank/_site.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(c => { if (c) { try { localStorage.setItem("jamaa-site", JSON.stringify(c)); } catch (e) { } applySite(c); } }).catch(() => { });
 }
 </script>
 </body>
