@@ -15,6 +15,11 @@ import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.Canvas;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.Shader;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
@@ -216,7 +221,7 @@ public class MainActivity extends Activity {
         FrameLayout f = new FrameLayout(this);
         GradientDrawable bg = new GradientDrawable();
         bg.setGradientType(GradientDrawable.RADIAL_GRADIENT);
-        bg.setColors(new int[]{0xFF2A1F6B, 0xFF0D0A1D});
+        bg.setColors(new int[]{0xFF3A2A8C, 0xFF1B1030});
         bg.setGradientRadius(dp(520));
         f.setBackground(bg);
 
@@ -227,25 +232,23 @@ public class MainActivity extends Activity {
         ImageView mark = new ImageView(this);
         mark.setImageBitmap(asset("web/mark.webp"));
         mark.setAdjustViewBounds(true);
-        col.addView(mark, new LinearLayout.LayoutParams(dp(230), -2));
+        col.addView(mark, new LinearLayout.LayoutParams(dp(170), -2));
 
         ImageView word = new ImageView(this);
         word.setImageBitmap(asset("web/word.webp"));
         word.setAdjustViewBounds(true);
-        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(dp(190), -2);
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(dp(200), -2);
         wl.topMargin = dp(10);
         col.addView(word, wl);
 
         View bar = new View(this);
-        GradientDrawable bd = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT, new int[]{0xFFFF6B6B, 0xFFFFC94D, 0xFF2EC4B6, 0xFF7B61FF});
-        bd.setCornerRadius(dp(4));
-        bar.setBackground(bd);
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(210), dp(5));
+        bar.setBackground(saduStrip(dp(18)));   // نفس سدو الشعار
+        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(240), dp(18));
         bl.topMargin = dp(22);
         col.addView(bar, bl);
 
         TextView by = new TextView(this);
-        by.setText("© 2026 WAEL");
+        by.setText("© JamaaPlay");
         by.setTextColor(0xFFA79FD0);
         by.setTextSize(13);
         by.setLetterSpacing(0.15f);
@@ -260,11 +263,32 @@ public class MainActivity extends Activity {
         mark.animate().scaleX(1).scaleY(1).alpha(1).setStartDelay(150).setDuration(800).setInterpolator(new OvershootInterpolator(1.6f)).start();
         word.setTranslationY(dp(30)); word.setAlpha(0f);
         word.animate().translationY(0).alpha(1).setStartDelay(700).setDuration(600).setInterpolator(new DecelerateInterpolator()).start();
-        bar.setScaleX(0f); bar.setPivotX(dp(210));
+        bar.setScaleX(0f); bar.setPivotX(dp(120));
         bar.animate().scaleX(1).setStartDelay(1100).setDuration(600).setInterpolator(new DecelerateInterpolator()).start();
         by.setAlpha(0f);
         by.animate().alpha(1).setStartDelay(1450).setDuration(500).start();
         return f;
+    }
+
+    // شريط السدو: عنابي + تعرّج كريمي + مثلثات كهرمانية (نفس الشعار)
+    BitmapDrawable saduStrip(int h) {
+        float s = h / 24f; int w = Math.round(32 * s);
+        Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+        Canvas c = new Canvas(b);
+        c.drawColor(0xFF7C2230);
+        Paint z = new Paint(Paint.ANTI_ALIAS_FLAG);
+        z.setStyle(Paint.Style.STROKE); z.setStrokeWidth(2.6f * s); z.setColor(0xFFFFF3EA);
+        Path zp = new Path(); zp.moveTo(0, 18 * s); zp.lineTo(16 * s, 6 * s); zp.lineTo(32 * s, 18 * s);
+        c.drawPath(zp, z);
+        Paint a = new Paint(Paint.ANTI_ALIAS_FLAG); a.setColor(0xFFFFC94D);
+        Path t = new Path();
+        t.moveTo(10.5f * s, 20.5f * s); t.lineTo(21.5f * s, 20.5f * s); t.lineTo(16 * s, 13 * s); t.close();
+        t.moveTo(-5.5f * s, 3.5f * s); t.lineTo(5.5f * s, 3.5f * s); t.lineTo(0, 11 * s); t.close();
+        t.moveTo(26.5f * s, 3.5f * s); t.lineTo(37.5f * s, 3.5f * s); t.lineTo(32 * s, 11 * s); t.close();
+        c.drawPath(t, a);
+        BitmapDrawable d = new BitmapDrawable(getResources(), b);
+        d.setTileModeX(Shader.TileMode.REPEAT);
+        return d;
     }
 
     void maybeHideIntro() {
