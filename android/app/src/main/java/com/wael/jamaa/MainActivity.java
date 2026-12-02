@@ -65,6 +65,7 @@ public class MainActivity extends Activity {
     static final String HOME = "https://jamaaplay.com/tv";   // اللعبة (الصفحة الرئيسية صارت تعريفية)
     static final String[] BASES = {"https://jamaaplay.com/", "https://www.jamaaplay.com/", "https://waelapp.github.io/jamaa/"};
     static final String RELEASES = "https://api.github.com/repos/waelapp/jamaa/releases/latest";
+    static final String APPJSON = "https://jamaaplay.com/app.json";   // رقم آخر نسخة ورابطها من دومين جمعة (ما يعتمد على GitHub)
     static final Map<String, String> LOCAL = new HashMap<>();   // ملفات تنقرأ من داخل التطبيق بدل النت
     static {
         LOCAL.put("art.js", "application/javascript");
@@ -104,7 +105,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public void update(String url) {
             webUpdates = true;
-            if (url == null || !url.startsWith("https://github.com/waelapp/jamaa/releases/")) return;
+            if (url == null || !(url.startsWith("https://jamaaplay.com/") || url.startsWith("https://github.com/waelapp/jamaa/releases/"))) return;
             ui.post(() -> { if (progress == null) startUpdate(url); });
         }
     }
@@ -391,17 +392,25 @@ public class MainActivity extends Activity {
         if (manual) Toast.makeText(this, "جاري البحث عن تحديث…", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
-                JSONObject rel = new JSONObject(new String(get(RELEASES), "UTF-8"));
-                int latest = Integer.parseInt(rel.optString("tag_name", "v0").replaceAll("[^0-9]", "0"));
-                String apk = null;
-                JSONArray assets = rel.optJSONArray("assets");
-                for (int i = 0; assets != null && i < assets.length(); i++) {
-                    JSONObject a = assets.getJSONObject(i);
-                    if (a.optString("name").endsWith(".apk")) { apk = a.optString("browser_download_url"); break; }
+                int latest = 0; String apk = null, body = "";
+                try {   // أولاً من دومين جمعة
+                    JSONObject j = new JSONObject(new String(get(APPJSON + "?t=" + System.currentTimeMillis()), "UTF-8"));
+                    latest = j.optInt("v", 0); apk = j.optString("url", null); body = j.optString("notes", "");
+                    if (apk != null && !apk.startsWith("https://jamaaplay.com/")) apk = null;
+                } catch (Exception e1) { latest = 0; apk = null; }
+                if (apk == null || latest <= 0) {   // احتياط: GitHub Releases
+                    JSONObject rel = new JSONObject(new String(get(RELEASES), "UTF-8"));
+                    latest = Integer.parseInt(rel.optString("tag_name", "v0").replaceAll("[^0-9]", "0"));
+                    JSONArray assets = rel.optJSONArray("assets");
+                    for (int i = 0; assets != null && i < assets.length(); i++) {
+                        JSONObject a = assets.getJSONObject(i);
+                        if (a.optString("name").endsWith(".apk")) { apk = a.optString("browser_download_url"); break; }
+                    }
+                    body = rel.optString("body", "");
                 }
                 final String url = apk;
                 final int lv = latest;
-                final String notes = rel.optString("body", "");
+                final String notes = body;
                 ui.post(() -> {
                     if (url != null && lv > versionCode) offerUpdate(lv, url, notes);
                     else if (manual) Toast.makeText(this, "✅ عندك آخر نسخة (" + versionName + ")", Toast.LENGTH_LONG).show();
