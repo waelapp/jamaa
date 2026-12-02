@@ -575,6 +575,9 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 .gate .card2{text-align:center;max-width:440px}.gate img{width:120px}
 .hand-note{font-family:var(--hand);font-weight:700;color:var(--amber);font-size:24px;margin:0 0 6px}
 @media(max-width:900px){.admin-body{grid-template-columns:minmax(0,1fr)!important}.side{position:static;max-height:none;display:flex;overflow-x:auto;padding:24px 12px 4px;gap:6px}.side .sg{display:flex;gap:4px}.side small,.side-foot{display:none}.side button{white-space:nowrap}.dash-row{grid-template-columns:minmax(0,1fr)}.editor{padding:20px 14px 50px}}
+/* طرق الدفع: نعرض فقط الحقول اللي يحتاجها النوع المختار */
+.pay-form:not([data-pt="link"]) .pf-link,.pay-form:not([data-pt="bank"]) .pf-bank,.pay-form[data-pt="link"] .pf-num,.pay-form[data-pt="bank"] .pf-num{display:none}
+.pay-form:not([data-pt="link"]) ~ .pf-tip{display:none}
 </style>
 </head>
 <body>
@@ -917,18 +920,18 @@ function storePage() {
       <div class="sp-list">${pays.map(x => `<div class="sp-item ${x.on === false ? "off" : ""}"><b>${esc(x.icon || "")} ${esc(x.name)}</b><span class="muted">${esc((PAY_TYPES.find(t => t[0] === x.type) || ["", ""])[1].split("(")[0])}</span>
         <span class="sp-act"><button class="switch ${x.on === false ? "" : "on"}" data-sp="pay" data-id="${esc(x.id)}" data-spa="tog"></button><button class="btn" data-sp="pay" data-id="${esc(x.id)}" data-spa="edit">✎</button><button class="btn danger" data-sp="pay" data-id="${esc(x.id)}" data-spa="del">🗑</button></span></div>`).join("") || '<p class="muted">أضف طريقة دفع</p>'}</div>
       <h4 style="margin-top:14px">${spEdit && spEdit.k === "pay" ? "✎ تعديل طريقة الدفع" : "➕ طريقة دفع جديدة"}</h4>
-      <div class="qa-set">
+      <div class="qa-set pay-form" data-pt="${esc(ey.type || "link")}">
         <label><span>النوع</span>${sel("pyType", PAY_TYPES, ey.type || "link")}</label>
         <label><span>الاسم الظاهر</span><input class="in" id="pyName" data-keep maxlength="30" value="${esc(ey.name || "")}" placeholder="مثال: Apple Pay / مدى"></label>
         <label><span>أيقونة (إيموجي)</span><input class="in" id="pyIcon" data-keep maxlength="4" value="${esc(ey.icon || "")}" placeholder="💳"></label>
         <label><span>وصف صغير</span><input class="in" id="pyHint" data-keep maxlength="40" value="${esc(ey.hint || "")}" placeholder="مثال: دفع فوري وآمن"></label>
-        <label><span>🔗 رابط الدفع (للنوع: رابط)</span><input class="in" id="pyUrl" data-keep value="${esc(ey.url || "")}" placeholder="https://..." style="direction:ltr"></label>
-        <label><span>🏦 اسم البنك</span><input class="in" id="pyBank" data-keep value="${esc(ey.bank || "")}"></label>
-        <label><span>👤 اسم صاحب الحساب</span><input class="in" id="pyHolder" data-keep value="${esc(ey.holder || "")}"></label>
-        <label><span>🔢 الآيبان</span><input class="in" id="pyIban" data-keep value="${esc(ey.iban || "")}" style="direction:ltr" placeholder="SA..."></label>
-        <label><span>📱 رقم المحفظة / الواتساب</span><input class="in" id="pyNumber" data-keep value="${esc(ey.number || "")}" style="direction:ltr" placeholder="05xxxxxxxx"></label>
+        <label class="pf-link"><span>🔗 رابط الدفع</span><input class="in" id="pyUrl" data-keep value="${esc(ey.url || "")}" placeholder="https://..." style="direction:ltr"></label>
+        <label class="pf-bank"><span>🏦 اسم البنك</span><input class="in" id="pyBank" data-keep value="${esc(ey.bank || "")}"></label>
+        <label class="pf-bank"><span>👤 اسم صاحب الحساب</span><input class="in" id="pyHolder" data-keep value="${esc(ey.holder || "")}"></label>
+        <label class="pf-bank"><span>🔢 الآيبان</span><input class="in" id="pyIban" data-keep value="${esc(ey.iban || "")}" style="direction:ltr" placeholder="SA..."></label>
+        <label class="pf-num"><span class="pf-numlab">${ey.type === "whatsapp" ? "💬 رقم الواتساب" : "📱 رقم المحفظة"}</span><input class="in" id="pyNumber" data-keep value="${esc(ey.number || "")}" style="direction:ltr" placeholder="05xxxxxxxx"></label>
         <label><span>ملاحظة تظهر بعد الطلب</span><input class="in" id="pyNote" data-keep maxlength="120" value="${esc(ey.note || "")}"></label></div>
-      <p class="muted" style="margin:8px 0 0">💡 للدفع الإلكتروني (مدى، Apple Pay، فيزا): أنشئ «رابط دفع» من مزود مثل Moyasar أو Tap أو Stripe أو PayPal والصقه هنا.</p>
+      <p class="muted pf-tip" style="margin:8px 0 0">💡 للدفع الإلكتروني (مدى، Apple Pay، فيزا): أنشئ «رابط دفع» من مزود مثل Moyasar أو Tap أو Stripe أو PayPal والصقه هنا.</p>
       <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="pySave">💾 ${spEdit && spEdit.k === "pay" ? "حفظ التعديل" : "إضافة طريقة الدفع"}</button>${spEdit && spEdit.k === "pay" ? `<button class="btn" data-a="spCancel">إلغاء</button>` : ""}</div></details>
 
     <details class="card2"><summary><b>🎨 محتوى الصفحة</b></summary>
@@ -1921,6 +1924,10 @@ $("#editor").addEventListener("click", e => {
   const bd = e.target.closest("[data-bannerdel]");
   if (bd) { e.stopPropagation(); imgDraft = {key: bd.dataset.bannerdel, img: ""}; renderAdmin(); setMsg("اضغط «حفظ» لتثبيت حذف البنر"); }
 }, true);
+</script>
+<script>
+// تغيير نوع طريقة الدفع يغيّر الحقول الظاهرة مباشرة
+document.addEventListener("change", e => { if (e.target && e.target.id === "pyType") { const f = e.target.closest(".pay-form"); if (f) f.dataset.pt = e.target.value; const l = f && f.querySelector(".pf-numlab"); if (l) l.textContent = e.target.value === "whatsapp" ? "💬 رقم الواتساب" : "📱 رقم المحفظة"; } });
 </script>
 </body>
 </html>
