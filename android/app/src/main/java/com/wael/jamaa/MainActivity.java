@@ -58,6 +58,7 @@ import java.util.Map;
 
 public class MainActivity extends Activity {
     static final String HOME = "https://waelapp.github.io/jamaa/";
+    static final String[] BASES = {HOME, "https://jamaaplay.com/", "https://www.jamaaplay.com/"};   // الدومين الجديد + القديم
     static final String RELEASES = "https://api.github.com/repos/waelapp/jamaa/releases/latest";
     static final Map<String, String> LOCAL = new HashMap<>();   // ملفات تنقرأ من داخل التطبيق بدل النت
     static {
@@ -83,6 +84,18 @@ public class MainActivity extends Activity {
     // جسر بين اللعبة والتطبيق: اللعبة تكتشف التحديث وتطلب تثبيته بدون الخروج من التطبيق
     class Bridge {
         @JavascriptInterface public int version() { webUpdates = true; return versionCode; }
+        // حفظ بيانات الجهاز (الرخصة والإعدادات) داخل التطبيق عشان ما تضيع لو تغيّر رابط الموقع
+        @JavascriptInterface public String kvGet() {
+            try (InputStream in = openFileInput("webkv.json")) {
+                ByteArrayOutputStream o = new ByteArrayOutputStream(); byte[] buf = new byte[8192]; int n;
+                while ((n = in.read(buf)) > 0) o.write(buf, 0, n);
+                return o.toString("UTF-8");
+            } catch (Exception e) { return ""; }
+        }
+        @JavascriptInterface public void kvSet(String json) {
+            if (json == null || json.length() > 2000000) return;
+            try (OutputStream out = openFileOutput("webkv.json", MODE_PRIVATE)) { out.write(json.getBytes("UTF-8")); } catch (Exception ignored) { }
+        }
         @JavascriptInterface public void update(String url) {
             webUpdates = true;
             if (url == null || !url.startsWith("https://github.com/waelapp/jamaa/releases/")) return;
@@ -148,8 +161,10 @@ public class MainActivity extends Activity {
                         return r;
                     } catch (Exception ignored) { }
                 }
-                if (u.startsWith(HOME)) {
-                    String name = u.substring(HOME.length());
+                String base = null;
+                for (String bs : BASES) if (u.startsWith(bs)) { base = bs; break; }
+                if (base != null) {
+                    String name = u.substring(base.length());
                     int q = name.indexOf('?');
                     if (q >= 0) name = name.substring(0, q);
                     String mime = LOCAL.get(name);
@@ -170,7 +185,7 @@ public class MainActivity extends Activity {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest req) {
                 String host = req.getUrl().getHost();
-                return host == null || !host.endsWith("github.io");   // ما نطلع من اللعبة لمواقع ثانية
+                return host == null || !(host.endsWith("github.io") || host.equals("jamaaplay.com") || host.equals("www.jamaaplay.com"));   // ما نطلع من اللعبة لمواقع ثانية
             }
 
             @Override
