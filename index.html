@@ -146,9 +146,10 @@ nav .wrap,footer .wrap{max-width:none}
 .hero2 .sub{position:relative;z-index:2;color:var(--dim);font-size:clamp(16px,1.6vw,19px);margin:0 auto;max-width:62ch}
 .hero2 .cta{position:relative;z-index:2;justify-content:center;margin-top:22px}
 /* تبويبات الألعاب على الانحناءة */
-.tabs{position:relative;z-index:3;display:flex;justify-content:center;gap:clamp(8px,1.2vw,16px);margin-top:clamp(40px,6vw,70px);padding:0 10px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+.tabs{position:relative;z-index:3;display:flex;justify-content:center;gap:clamp(6px,1vw,16px);margin-top:clamp(40px,6vw,70px);padding:0 10px;flex-wrap:nowrap;overflow:hidden}
+.tabs[hidden]{display:none}
 .tabs::-webkit-scrollbar{display:none}
-.tab{flex:0 0 clamp(110px,12vw,170px);height:clamp(92px,9vw,128px);border-radius:26px 26px 0 0;overflow:hidden;position:relative;text-decoration:none;color:#fff;background:#24164a;border:2px solid #ffffff22;border-bottom:0;transition:transform .2s,box-shadow .2s;transform:translateY(var(--dy,0))}
+.tab{flex:0 1 170px;min-width:0;height:clamp(92px,9vw,128px);border-radius:26px 26px 0 0;overflow:hidden;position:relative;text-decoration:none;color:#fff;background:#24164a;border:2px solid #ffffff22;border-bottom:0;transition:transform .2s,box-shadow .2s;transform:translateY(var(--dy,0))}
 .tab .ti{position:absolute;inset:0}.tab .ti svg{width:100%;height:auto;display:block}
 .tab b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .tab:hover,.tab:focus-visible{transform:translateY(calc(var(--dy,0px) - 10px));box-shadow:0 -10px 30px #ffc94d44;outline:none}
@@ -158,7 +159,17 @@ nav .wrap,footer .wrap{max-width:none}
 .hero2 .tabs{margin-bottom:0}
 .scene-band .scene{margin-top:22px;border-radius:34px}
 @media (prefers-reduced-motion:reduce){.hero2 .floaters{display:none}.brand{transition:none}}
-@media(max-width:720px){.tabs{justify-content:flex-start}.tab{flex-basis:118px}}
+@media(max-width:720px){.tab:nth-child(n+6){display:none}}
+@media(max-width:480px){.tab:nth-child(n+4){display:none}}
+/* أزرار التطبيقات */
+.apps{position:relative;z-index:2;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.apps .ttl{width:100%;color:var(--dim);font-size:14px;margin-bottom:-4px}
+.app{display:inline-flex;align-items:center;gap:10px;background:#0b0720;border:2px solid #ffffff2a;border-radius:14px;padding:8px 16px 8px 12px;color:#fff;text-decoration:none;min-height:52px;position:relative}
+.app svg{width:26px;height:26px;flex:none}
+.app small{display:block;font-size:11px;color:var(--dim);line-height:1.1}.app b{display:block;font-size:17px;line-height:1.2;font-family:system-ui,sans-serif}
+.app.soon{opacity:.75;cursor:default}
+.app .soon-t{position:absolute;top:-10px;left:-8px;background:var(--amber);color:#2a1600;font:800 12px Tajawal,sans-serif;padding:2px 9px;border-radius:999px;transform:rotate(-6deg)}
+.app:not(.soon):hover{border-color:var(--amber)}
 </style>
 </head>
 <body>
@@ -179,6 +190,10 @@ nav .wrap,footer .wrap{max-width:none}
   <p class="tag" data-k="hero.tag">التلفزيون يسأل… والمجلس كله يجاوب</p>
   <p class="sub" data-k="hero.sub">عشر ألعاب جماعية للعايلة والشلة. التلفزيون يصير المقدّم، وجوال كل واحد يصير زر إجابته — بدون تحميل شي على الجوال.</p>
   <div class="cta"><a class="btn go" href="#get" data-k="hero.cta1" data-href="hero.cta1Link">📺 شغّلها على التلفزيون</a><a class="btn ghost" href="#games" data-k="hero.cta2" data-href="hero.cta2Link">شوف الألعاب</a></div>
+  <div class="apps" id="apps"><span class="ttl" data-k="app.title">قريباً على الجوال</span>
+    <a class="app soon" id="appAnd" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3ddc84" d="M17.6 9.48l1.84-3.18a.38.38 0 00-.66-.38l-1.87 3.23a11.4 11.4 0 00-9.82 0L5.22 5.92a.38.38 0 00-.66.38L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 111.25-1.25A1.25 1.25 0 017 15.25zm10 0a1.25 1.25 0 111.25-1.25A1.25 1.25 0 0117 15.25z"/></svg><span><small>متوفر قريباً على</small><b>Google Play</b></span><span class="soon-t">قريباً</span></a>
+    <a class="app soon" id="appIos" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.6-1-2.6-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg><span><small>متوفر قريباً على</small><b>App Store</b></span><span class="soon-t">قريباً</span></a>
+  </div>
   <div class="tabs" id="tabs" role="navigation" aria-label="الألعاب"></div>
   <svg class="curve" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 C 25 0, 75 0, 100 10 Z" fill="#24164a"/></svg>
 </header>
@@ -378,7 +393,11 @@ nav .wrap,footer .wrap{max-width:none}
     els.sort((a, b) => ((secs[a.dataset.sec] || {}).order ?? els.indexOf(a)) - ((secs[b.dataset.sec] || {}).order ?? els.indexOf(b))).forEach(el => box.appendChild(el));
     els.forEach(el => { el.hidden = (secs[el.dataset.sec] || {}).on === false; });
     if (Array.isArray(cfg.tabs) && cfg.tabs.length) drawTabs(cfg.tabs);
-    if (cfg.tabsOn === false && tabsEl) tabsEl.hidden = true;
+    if (tabsEl) tabsEl.hidden = cfg.tabsOn === false;
+    // أزرار التطبيقات: إذا انحط الرابط من لوحة التحكم تختفي «قريباً» ويصير الزر شغّال
+    [["appAnd", L.links_android, "حمّله من"], ["appIos", L.links_ios, "حمّله من"]].forEach(([id, u, t]) => { const a = document.getElementById(id); if (!a) return; const on = typeof u === "string" && /^https:\/\//.test(u.trim());
+      a.classList.toggle("soon", !on); if (on) { a.href = u.trim(); a.target = "_blank"; a.rel = "noopener"; a.removeAttribute("aria-disabled"); a.querySelector("small").textContent = t; const st = a.querySelector(".soon-t"); if (st) st.remove(); } });
+    const anyApp = /^https:/.test(L.links_android || "") || /^https:/.test(L.links_ios || ""); const at = document.querySelector('[data-k="app.title"]'); if (at && anyApp && !(T.app_title || "").trim()) at.textContent = "حمّل تطبيق الجوال";
     startFx();
   };
 
