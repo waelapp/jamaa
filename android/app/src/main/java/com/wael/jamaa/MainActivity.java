@@ -72,6 +72,7 @@ public class MainActivity extends Activity {
         LOCAL.put("word.webp", "image/webp");
         LOCAL.put("logo.webp", "image/webp");
         LOCAL.put("icon-192.png", "image/png");
+        LOCAL.put("jamaaplay.webp", "image/webp");
     }
 
     static final Map<String, String[]> EXT = new HashMap<>();   // مكتبات وخطوط مدموجة في التطبيق (url → [ملف, نوع])
@@ -241,32 +242,30 @@ public class MainActivity extends Activity {
         wl.topMargin = dp(10);
         col.addView(word, wl);
 
-        View bar = new View(this);
-        bar.setBackground(saduStrip(dp(18)));   // نفس سدو الشعار
-        LinearLayout.LayoutParams bl = new LinearLayout.LayoutParams(dp(240), dp(18));
-        bl.topMargin = dp(22);
-        col.addView(bar, bl);
-
-        TextView by = new TextView(this);
-        by.setText("© JamaaPlay");
-        by.setTextColor(0xFFA79FD0);
-        by.setTextSize(13);
-        by.setLetterSpacing(0.15f);
-        LinearLayout.LayoutParams yl = new LinearLayout.LayoutParams(-2, -2);
-        yl.topMargin = dp(14);
+        // JamaaPlay المرسومة (J و P ذهبي) — نفس انترو الموقع
+        ImageView by = new ImageView(this);
+        by.setImageBitmap(asset("web/jamaaplay.webp"));
+        by.setAdjustViewBounds(true);
+        LinearLayout.LayoutParams yl = new LinearLayout.LayoutParams(dp(130), -2);
+        yl.topMargin = dp(10);
         col.addView(by, yl);
 
         f.addView(col, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
+
+        // شريط السدو بعرض الشاشة في الأسفل (نفس سدو الشعار)
+        View bar = new View(this);
+        bar.setBackground(saduStrip(dp(26)));
+        f.addView(bar, new FrameLayout.LayoutParams(-1, dp(26), Gravity.BOTTOM));
 
         // الحركة
         mark.setScaleX(0.6f); mark.setScaleY(0.6f); mark.setAlpha(0f);
         mark.animate().scaleX(1).scaleY(1).alpha(1).setStartDelay(150).setDuration(800).setInterpolator(new OvershootInterpolator(1.6f)).start();
         word.setTranslationY(dp(30)); word.setAlpha(0f);
         word.animate().translationY(0).alpha(1).setStartDelay(700).setDuration(600).setInterpolator(new DecelerateInterpolator()).start();
-        bar.setScaleX(0f); bar.setPivotX(dp(120));
-        bar.animate().scaleX(1).setStartDelay(1100).setDuration(600).setInterpolator(new DecelerateInterpolator()).start();
+        bar.setTranslationY(dp(26));
+        bar.animate().translationY(0).setStartDelay(500).setDuration(600).setInterpolator(new DecelerateInterpolator()).start();
         by.setAlpha(0f);
-        by.animate().alpha(1).setStartDelay(1450).setDuration(500).start();
+        by.animate().alpha(1).setStartDelay(1200).setDuration(500).start();
         return f;
     }
 
