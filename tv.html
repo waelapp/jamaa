@@ -683,7 +683,6 @@ html{touch-action:manipulation}
   <div class="i-glow"></div>
   <img class="i-mark" src="mark.webp" alt="">
   <img class="i-word" src="word.webp" alt="جَمعة">
-  <div class="i-tag">التلفزيون يسأل… والمجلس يجاوب</div>
   <div class="i-sadu"></div>
   <div class="i-by" dir="ltr">JamaaPlay</div>
 </div>
@@ -903,11 +902,11 @@ function itemText(it) { return it.q ? (it.l ? it.l + " · " : "") + it.q + (it.a
 // ---------------------------------------------------------- الاشتراكات وعدد مرات اللعب (يتحكم فيها صاحب اللعبة من لوحة التحكم)
 // bank/_plan = الخطة الافتراضية لكل الأجهزة · rooms/LICENSES/<جهاز> = بيانات هذا التلفزيون (عدد اللعب + تخصيص من اللوحة)
 const License = {
-  plan: {}, mine: {}, ref: null,
+  plan: {}, mine: (() => { try { return JSON.parse(localStorage.getItem("jamaa-lic") || "null") || {}; } catch (e) { return {}; } })(), ref: null, got: false,
   start() {
     if (!fdb || this.ref) return;
     this.ref = fdb.ref("rooms/LICENSES/" + DEV);
-    this.ref.on("value", s => { this.mine = s.val() || {}; if (!S.game && (S.screen === "home" || S.modal === "limit")) render(); setTimeout(maybeShowMsg, 300); }, e => console.warn(e));
+    this.ref.on("value", s => { this.mine = s.val() || {}; this.got = true; try { localStorage.setItem("jamaa-lic", JSON.stringify({demo: !!this.mine.demo, mode: this.mine.mode || null})); } catch (e) { } if (!S.game && (S.screen === "home" || S.modal === "limit")) render(); setTimeout(maybeShowMsg, 300); }, e => console.warn(e));
     const ping = () => { try { this.ref.update({room: ROOM, seen: Date.now(), app: (navigator.userAgent.match(/JamaaApp\/(\d+)/) || [])[1] || "web", w: screen.width, h: screen.height}); } catch (e) { } };
     ping(); setInterval(ping, 60000);
   },
@@ -2084,7 +2083,8 @@ function screenHome() {
     return `<button class="game-card ${cls}${img ? " art" : ""}${sv ? " svgc" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${sv ? `<span class="art-img svg">${img.slice(4)}</span>` : img ? `<span class="art-img" style="background-image:url(${img})">${lab ? `<span class="art-lab">${lab}</span>` : ""}</span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`; };
   // ما نعرض البطاقات قبل ما نعرف وش المخفي (من لوحة التحكم أو آخر نسخة محفوظة) — عشان ما تطلع الأقسام المخفية لحظة ثم تختفي
   if (!Bank.loaded && Bank.cached && !Bank.cApplied) { Bank.games = Bank.cached.g || {}; Bank.sections = Bank.cached.s || []; Bank.cApplied = true; }
-  if (!Bank.loaded && !Bank.cached && Date.now() - BOOT_T < 6000) return `<div class="screen"><div class="home-wait"><img src="${LOGO}" alt=""><span></span><span></span><span></span></div></div>`;
+  const knownLic = License.got || (() => { try { return localStorage.getItem("jamaa-lic") !== null; } catch (e) { return true; } })();
+  if ((!Bank.loaded && !Bank.cached || !knownLic) && Date.now() - BOOT_T < 6000) return `<div class="screen"><div class="home-wait"><img src="${LOGO}" alt=""><span></span><span></span><span></span></div></div>`;
   const vis = [["gc1", "charades"], ["gc2", "qa"], ["gc5", "salfa"], ["gc6", "fib"], ["gc7", "draw"], ["gc8", "pics"], ["gc9", "letters"], ["gc10", "mafia"], ["gc11", "odd"], ["gc12", "board"]].filter(([, t]) => !(((Bank.games[t] || {}).draft ?? t === "board") && !isDemo()) && !(Bank.games[t] && Bank.games[t].hidden));
   const secs = Bank.sections.filter(x => x.enabled !== false && secVisible(x));
   return `<div class="screen">
@@ -2095,7 +2095,7 @@ function screenHome() {
       ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, JB ? svgArt(JB.game(t)) : t === "board" ? BOARD_ART : art(t), JB ? "" : t === "board" ? "لوحة<br>التحدي" : "")).join("")}
       ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), (x.draft ? "🧪 تجريبي · " : "") + (x.desc ? esc(x.desc) : GAMES[x.type].icon + " " + GAMES[x.type].name), /^data:image\//.test(x.img || "") ? x.img : JB ? svgArt(JB.section(x)) : (x.type === "board" ? BOARD_ART : ""), /^data:image\//.test(x.img || "") || JB ? "" : x.type === "board" ? esc(x.name) : "")).join("")}
     </div>
-    <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span>${trialChip()}<span class="jp-mark" dir="ltr">JamaaPlay</span></div>
+    <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span>${trialChip()}<span dir="ltr">© JamaaPlay</span></div>
   </div>`;
 }
 
