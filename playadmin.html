@@ -580,6 +580,38 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 .pay-form:not([data-pt="link"]) ~ .pf-tip{display:none}
 .site-grp summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.site-grp .sg-meta{font-size:13px;color:var(--dim,#b9b0de);font-weight:400}
 .site-fields{margin-top:10px}.site-fields label.wide{grid-column:1/-1}
+/* ===== ألوان البنر الإعلاني من لوحة التحكم (الخلفية + الإطار/النيون + الألوان المتحركة + السرعة) */
+.jbv{--fc:#ffc94d;--bg1:#2a1f6b;--bg2:#120d2b;--r1:#ff5fa2;--r2:#7b61ff;--r3:#2ec4b6;--sp:4s}
+.jbv:not(.img){background:linear-gradient(135deg,var(--bg1),var(--bg2))!important}
+.jbv.fr-none:not(.img){background:transparent!important;box-shadow:none!important}
+.jbv.fr-soft{box-shadow:inset 0 0 0 1.5px var(--fc),0 8px 24px #0005!important}
+.jbv.fr-gold{box-shadow:0 0 0 3px var(--fc),0 0 22px var(--fc)!important}
+.jbv.fr-neon{animation:jbNeon calc(var(--sp) * .6) ease-in-out infinite!important}
+@keyframes jbNeon{0%,100%{box-shadow:0 0 0 2px var(--fc),0 0 14px var(--fc),0 0 26px var(--r1)}50%{box-shadow:0 0 0 2px var(--r1),0 0 18px var(--r1),0 0 34px var(--r2)}}
+.jbv.fr-rainbow{background:linear-gradient(90deg,var(--r1),var(--r2),var(--r3),var(--r1))!important;background-size:300% 100%!important;animation:adSlide var(--sp) linear infinite!important}
+.jbv.fr-rainbow span{background:linear-gradient(135deg,var(--bg1),var(--bg2))!important}
+.jbv.fr-shine::after{animation-duration:var(--sp)!important}
+.jbv.fr-float{animation-duration:calc(var(--sp) * .75)!important}
+.jbv span.fx-glow{text-shadow:0 0 10px var(--fc),0 0 24px var(--r1)!important}
+.jbv span.fx-neon{text-shadow:0 0 6px var(--fc),0 0 16px var(--fc),0 0 30px var(--r1)!important;animation-duration:var(--sp)!important}
+.jbv span.fx-gold{animation-duration:var(--sp)!important}
+.jbv span.fx-rainbow{background:linear-gradient(90deg,var(--r1),var(--r2),var(--r3),var(--r1));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:adSlide var(--sp) linear infinite!important}
+.jbv span.fx-pulse{animation-duration:calc(var(--sp) * .4)!important}
+.jbv span.fx-marquee{animation-duration:calc(var(--sp) * 2.2)!important}
+.jbad-test{position:absolute;top:-10px;inset-inline-end:-8px;background:#ffc94d;color:#2a1600;font:800 12px Tajawal,sans-serif;padding:2px 8px;border-radius:999px;z-index:3}
+/* ===== تحكم حجم الإعلان + تجربة على شاشات معينة */
+.adj-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px 18px;margin:12px 0 4px;align-items:end}
+.adj{display:flex;flex-direction:column;gap:6px;font-size:14px;color:#cfc7ef}.adj b{color:#ffc94d}.adj input[type=range]{width:100%;accent-color:#ffc94d}
+.adi-list{display:flex;flex-direction:column;gap:10px}.adi{background:#ffffff08;border:1px solid #ffffff18;border-radius:14px;padding:12px}.adi-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.adi-h b{margin-inline-end:auto}.btn.sm{padding:6px 12px;font-size:13px}
+.dev-bulk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;position:sticky;top:0;z-index:4;background:#1a1240;padding:8px;border-radius:12px}
+.dev-ck{width:20px;height:20px;accent-color:#ffc94d;flex:none;cursor:pointer}.dev-row.dsel{outline:2px solid #ffc94d;border-radius:14px}
+.adt{margin-top:16px;border-top:1px dashed #ffffff22;padding-top:14px}
+.adt-now{background:rgba(255,201,77,.12);border:1px solid rgba(255,201,77,.4);color:#ffc94d;border-radius:12px;padding:8px 12px;font-weight:800;margin-bottom:10px}
+.adt-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
+.adt-dev{display:flex;align-items:center;gap:8px;background:#ffffff0a;border:1px solid #ffffff18;border-radius:12px;padding:9px 12px;cursor:pointer}
+.adt-dev.sel{border-color:#ffc94d;background:rgba(255,201,77,.1)}.adt-dev input{accent-color:#ffc94d}
+.adt-dev i{width:9px;height:9px;border-radius:50%;background:#6d65a0;flex:none}.adt-dev i.on{background:#3ddc84;box-shadow:0 0 6px #3ddc84}
+.adt-dev b{font-size:14px}.adt-dev small{margin-inline-start:auto;color:#a79fd0;font-size:11px}
 /* ===== نافذة التأكيد بثيم جَمعة (بدل نافذة المتصفح) */
 #jdlg{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,5,22,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:jdIn .18s ease both}
 #jdlg .jd{width:min(440px,100%);background:linear-gradient(180deg,#221a52,#160f38);border:1px solid #3a2f7a;border-radius:20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,201,77,.08);animation:jdPop .22s cubic-bezier(.2,1.3,.5,1) both;direction:rtl;text-align:right}
@@ -653,6 +685,7 @@ const Bank = {
   onChange(fn) { this.listeners.push(fn); }, emit(k) { this.listeners.forEach(fn => fn(k)); },
   start() {
     fdb.ref("bank").on("value", snap => {
+      this.bankLoaded = true;
       const v = snap.val() || {};
       this.loading = false;
       autoSeed(snap.val());
@@ -660,6 +693,8 @@ const Bank = {
       this.sections = Object.entries(v._sections || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.type && GAMES[x.type]).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       this.games = v._games || {}; 
       this.ad = v._ad || {};
+      this.adB = v._adB || {};
+      this.adTest = v._adTest || null;
       this.plan = v._plan || {};
       this.msg = v._msg || {};
       this.theme = v._theme || {};
@@ -1429,11 +1464,13 @@ function planCard() {
     <input class="in" id="plBlock" data-keep maxlength="120" value="${esc(p.blockMsg || "هذا الجهاز موقوف — تواصل مع صاحب اللعبة")}" style="width:100%;margin-top:8px" placeholder="رسالة الجهاز الموقوف">
     <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="planSave">💾 حفظ الخطة</button></div></div>`;
 }
+let devSel = new Set();
+const devPaid = d => d && (d.mode === "unlimited" || (d.subUntil && d.subUntil > Date.now()) || (d.mode === "limited" && +d.plays > (+d.used || 0)) || d.account);
 function devicesCard() {
   const now = Date.now(), list = Object.entries(Bank.devices || {}).filter(([, d]) => d && d.seen).sort((a, b) => (b[1].seen || 0) - (a[1].seen || 0));
   const rows = list.map(([id, d]) => {
     const on = now - (d.seen || 0) < 180000, pl = devPlan(d);
-    return `<div class="dev-row"><div class="dev-main"><span class="dot ${on ? "on" : ""}"></span>
+    return `<div class="dev-row ${devSel.has(id) ? "dsel" : ""}"><div class="dev-main"><input type="checkbox" class="dev-ck" data-devsel="${esc(id)}" ${devSel.has(id) ? "checked" : ""} aria-label="تحديد"><span class="dot ${on ? "on" : ""}"></span>
         <div><b>غرفة ${esc(d.room || "—")}</b> <span class="tag">${d.app && d.app !== "web" ? "📱 تطبيق v" + esc(d.app) : "🌐 متصفح"}</span> <span class="tag">${+d.w || "?"}×${+d.h || "?"}</span>${d.note ? ` <span class="tag">📝 ${esc(d.note)}</span>` : ""}
         <div class="muted">جهاز ${esc(id)} · آخر ظهور ${fmtAgo(d.seen)} · لعب ${+d.total || 0} مرة</div></div>
         <span class="plan ${pl.cls}">${d.demo ? "🎬 تجربة · " : ""}${pl.txt}</span></div>
@@ -1448,15 +1485,18 @@ function devicesCard() {
         <button class="btn" data-dev="${esc(id)}" data-dact="msg">✉️ رسالة</button>
         <button class="btn" data-dev="${esc(id)}" data-dact="note">📝 ملاحظة</button>
         <button class="btn danger" data-dev="${esc(id)}" data-dact="block">${d.mode === "blocked" ? "✅ إلغاء الإيقاف" : "⛔ إيقاف"}</button>
+        <button class="btn danger" data-dev="${esc(id)}" data-dact="del">🗑 حذف</button>
       </div></div>`;
   }).join("");
   return `<div class="card2"><h4>📺 التلفزيونات (${list.length})</h4>
     <p class="muted" style="margin:0 0 10px">كل تلفزيون يفتح اللعبة يظهر هنا مع رمز غرفته. خصص له اشتراك أو عدد لعب أو أرسل له رسالة خاصة.</p>
+    ${list.length ? `<div class="dev-bulk"><button class="btn sm" data-a="devSelAll">☑️ تحديد الكل</button><button class="btn sm" data-a="devSelOld">🕸 تحديد اللي ما ظهرت من أسبوع</button><button class="btn sm" data-a="devSelFree">🆓 تحديد اللي بدون رصيد</button>${devSel.size ? `<button class="btn sm" data-a="devSelNone">✖ إلغاء التحديد</button><button class="btn sm danger" data-a="devDelSel">🗑 حذف المحددة (${devSel.size})</button>` : ""}</div>` : ""}
     ${rows || '<p class="muted">لسا ما ظهر أي تلفزيون — يظهر هنا أول ما يفتح أحد اللعبة بعد التحديث.</p>'}</div>`;
 }
 async function devAction(id, a) {
   const ref = fdb.ref("rooms/LICENSES/" + id), d = (Bank.devices || {})[id] || {};
   try {
+    if (a === "del") { if (!await jConfirm((devPaid(d) ? "⚠️ هذا التلفزيون عليه رصيد أو اشتراك وبيروح!\n" : "") + "تحذف هذا التلفزيون من القائمة؟ لو فتح اللعبة مرة ثانية يرجع يظهر كجهاز جديد.")) return; await ref.remove(); devSel.delete(id); setMsg("🗑 انحذف التلفزيون"); renderAdmin(); return; }
     if (a === "unl") { await ref.update({mode: "unlimited", subUntil: null}); setMsg("♾️ صار لعب لا نهائي لهذا التلفزيون"); }
     else if (a === "sub30" || a === "sub365") { const base = d.subUntil && d.subUntil > Date.now() ? d.subUntil : Date.now(); await ref.update({subUntil: base + (a === "sub30" ? 30 : 365) * 86400000, mode: null}); setMsg("⭐ تم تفعيل الاشتراك"); }
     else if (a === "lim") { const n = parseInt(await jPrompt("كم مرة يقدر يلعب هذا التلفزيون؟", d.plays || 5), 10); if (!(n > 0)) return; await ref.update({mode: "limited", plays: n, used: 0, subUntil: null}); setMsg("🎟️ صار له " + n + " مرات لعب"); }
@@ -1473,28 +1513,88 @@ async function devAction(id, a) {
     }
   } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
 }
-let adDraft = null;   // تعديلات الإعلان قبل الحفظ {text, img}
-function adCard() {
-  const a = Bank.ad || {}, d = adDraft || {text: a.text || "", img: a.img || "", ar: a.ar, frame: a.frame, fx: a.fx}, on = !!a.on;
-  return `<div class="card2 bnr-card"><h4 style="display:flex;align-items:center;gap:10px">📢 إعلان ثابت أعلى شاشة التلفزيون
-      <label class="vis" style="margin-inline-start:auto"><button class="switch ${on ? "on" : ""}" data-a="adToggle"></button>${on ? "ظاهر على التلفزيون" : "مخفي"}</label></h4>
-    <div class="form-row"><input class="in" id="bnrText" data-keep oninput="(function(){var s=document.querySelector('.bnr-demo span');if(s)s.textContent=this.value||'نص الإعلان يظهر هنا';}).call(this)" maxlength="80" placeholder="نص الإعلان (يظهر لو ما فيه صورة)" value="${esc(d.text)}"></div>
-    <div class="form-row" style="align-items:center;margin-top:8px;flex-wrap:wrap">
-      <label class="btn" style="cursor:pointer">🖼 ${d.img ? "تغيير الصورة" : "اختيار صورة"}<input type="file" id="bnrFile" accept="image/*" hidden></label>
-      ${d.img ? `<button class="btn danger" data-a="adDelImg">حذف الصورة</button>` : ""}
-      <button class="btn ok" data-a="adSave">💾 حفظ الإعلان</button>${adDraft ? `<span class="muted">· فيه تعديلات ما انحفظت</span>` : ""}</div>
-    <p class="muted" style="margin:8px 0">أي صورة تنضغط تلقائياً وتظهر كاملة بدون قص على كل الشاشات — الأنسب شريط عرضي (مثلاً 1000×200). يظهر في منتصف أعلى الصفحة الرئيسية.</p>
-    <div class="form-row" style="margin-top:4px">
-      <label class="muted">🖼 إطار الإعلان:</label><select class="in" id="bnrFrame" style="max-width:200px">${AD_FRAMES.map(([k, l]) => `<option value="${k}" ${(d.frame || "soft") === k ? "selected" : ""}>${l}</option>`).join("")}</select>
-      <label class="muted">✨ تأثير النص:</label><select class="in" id="bnrFx" style="max-width:200px">${AD_FX.map(([k, l]) => `<option value="${k}" ${(d.fx || "none") === k ? "selected" : ""}>${l}</option>`).join("")}</select></div>
-    <p class="muted" style="margin:10px 0 4px">معاينة بنفس مقاس التلفزيون:</p>
-    <div class="bnr-stage">${adDemo(d)}</div></div>`;
-}
+// ===== الإعلانات: مكانين (أعلى الشاشة + المساحة تحت الألعاب)، كل مكان فيه أكثر من صورة أو نص جنب بعض
+let adSlot = "top", adDraft = null, adPick = null;
+const AD_SLOTS = {top: {path: "bank/_ad", name: "⬆️ أعلى الشاشة", bank: "ad", base: 96, maxW: 700, maxH: 112}, bottom: {path: "bank/_adB", name: "⬇️ تحت الألعاب", bank: "adB", base: 130, maxW: 1180, maxH: 210}};
 const AD_FRAMES = [["soft", "ناعم"], ["none", "بدون إطار"], ["gold", "ذهبي"], ["neon", "نيون نابض ✨"], ["rainbow", "ألوان متحركة 🌈"], ["shine", "لمعة متحركة 💫"], ["float", "يطفو بهدوء"]];
 const AD_FX = [["none", "بدون"], ["glow", "توهّج"], ["gold", "ذهبي متحرك"], ["rainbow", "ألوان متحركة"], ["neon", "نيون"], ["pulse", "نبض"], ["marquee", "شريط متحرك"]];
-function adDemo(d) {
-  const w = d.img ? Math.round(Math.min(500, Math.max(200, 96 * (+d.ar || 5)))) : 460, fr = d.frame || "soft", fx = d.fx || "none";
-  return `<div class="bnr-top bnr-demo fr-${fr}${d.img ? " img" : ""}" style="width:${w}px">${d.img ? `<i style="background-image:url(${d.img})"></i><img src="${d.img}" alt="">` : `<span class="fx-${fx}">${esc(d.text || "نص الإعلان يظهر هنا")}</span>`}</div>`;
+const AD_MAX = 4;
+const AD_FONTS = {tajawal: ["Tajawal", "تجوّال (عادي)"], lalezar: ["Lalezar", "لاله‌زار (عناوين جَمعة)"], ruqaa: ["Aref Ruqaa", "رقعة (خط يد)"], system: ["system-ui", "خط الجهاز"]};
+const AD_W = [[400, "عادي"], [700, "عريض"], [800, "عريض جداً"], [900, "أسود"]];
+const adFont = it => `font-family:'${AD_FONTS[it.ff] ? AD_FONTS[it.ff][0] : "Tajawal"}',Tajawal,sans-serif;font-weight:${+it.fw || 800};color:${it.col || "#fff"}`;
+function adNorm(a) {   // يقبل الشكل القديم (صورة/نص وحدة) والجديد (items)
+  a = a || {};
+  const one = it => ({text: it.text || "", img: it.img || "", ar: +it.ar || 0, zoom: +it.zoom || 100, x: it.x ?? 50, y: it.y ?? 50, fit: it.fit === "cover" ? "cover" : "contain", fs: +it.fs || 22, fw: +it.fw || 800, ff: AD_FONTS[it.ff] ? it.ff : "tajawal", col: /^#[0-9a-f]{6}$/i.test(it.col || "") ? it.col : "#ffffff"});
+  const items = Array.isArray(a.items) && a.items.length ? a.items.filter(Boolean).map(one) : (a.img || a.text) ? [one(a)] : [];
+  const c = (v, d) => /^#[0-9a-f]{6}$/i.test(v || "") ? v : d;
+  return {on: !!a.on, size: +a.size || 100, gap: a.gap ?? 14, frame: a.frame || "soft", fx: a.fx || "none", items,
+    fc: c(a.fc, "#ffc94d"), bg1: c(a.bg1, "#2a1f6b"), bg2: c(a.bg2, "#120d2b"), r1: c(a.r1, "#ff5fa2"), r2: c(a.r2, "#7b61ff"), r3: c(a.r3, "#2ec4b6"), sp: Math.min(12, Math.max(1, +a.sp || 4))};
+}
+const adVars = d => `--fc:${d.fc};--bg1:${d.bg1};--bg2:${d.bg2};--r1:${d.r1};--r2:${d.r2};--r3:${d.r3};--sp:${d.sp}s`;
+const AD_PRESETS = [["🌙 ليل جَمعة", {fc: "#ffc94d", bg1: "#2a1f6b", bg2: "#120d2b", r1: "#ff5fa2", r2: "#7b61ff", r3: "#2ec4b6"}], ["🔥 ناري", {fc: "#ff7a18", bg1: "#3a0d0d", bg2: "#140404", r1: "#ff3b3b", r2: "#ffb400", r3: "#ff7a18"}], ["🌊 بحري", {fc: "#36e0ff", bg1: "#0a2a4a", bg2: "#051322", r1: "#36e0ff", r2: "#2ec4b6", r3: "#7b61ff"}], ["🌿 أخضر", {fc: "#3ddc84", bg1: "#0d3a24", bg2: "#06150d", r1: "#3ddc84", r2: "#c6ff3d", r3: "#2ec4b6"}], ["💜 نيون وردي", {fc: "#ff5fa2", bg1: "#3a0d33", bg2: "#14040f", r1: "#ff5fa2", r2: "#ff9be0", r3: "#7b61ff"}], ["🟫 سدو", {fc: "#ffc94d", bg1: "#7c2230", bg2: "#3a0f16", r1: "#7c2230", r2: "#ffc94d", r3: "#fff3ea"}]];
+const adCur = () => adNorm(Bank[AD_SLOTS[adSlot].bank]);
+const adD = () => adDraft || (adDraft = JSON.parse(JSON.stringify(adCur())), adDraft.dirty = false, adDraft);
+// نفس حسبة التلفزيون بالضبط
+function adFitK(d, slot) {   // نفس التلفزيون: لو الصف أعرض من المكان يتصغّر كله
+  const S = AD_SLOTS[slot], s0 = Math.min(220, Math.max(50, +d.size || 100)) / 100, ws = d.items.map(it => (it.img ? Math.min(560, Math.max(160, S.base * (+it.ar || 5))) : 460) * s0), tot = ws.reduce((x, y) => x + y, 0) + (+d.gap || 0) * s0 * (ws.length - 1);
+  return Math.min(1, S.maxW / (tot || 1), S.maxH / (S.base * s0));
+}
+function adGeo(it, d, slot) {
+  const sc = Math.min(220, Math.max(50, +d.size || 100)) / 100 * adFitK(d, slot), base = AD_SLOTS[slot].base, w = Math.round((it.img ? Math.min(560, Math.max(160, base * (+it.ar || 5))) : 460) * sc), h = Math.round(base * sc);
+  const z = Math.min(300, Math.max(100, +it.zoom || 100)) / 100, x = +it.x, y = +it.y, cover = it.fit === "cover" || z > 1;
+  return {w, h, sc, img: `object-fit:${cover ? "cover" : "contain"}!important;object-position:${x}% ${y}%;transform:scale(${z});transform-origin:${x}% ${y}%`};
+}
+function adRow(d, slot) {
+  if (!d.items.length) return '<p class="muted" style="margin:0">أضف صورة أو نص عشان تشوف المعاينة</p>';
+  const sc = Math.min(220, Math.max(50, +d.size || 100)) / 100 * adFitK(d, slot);
+  return `<div style="display:flex;align-items:center;justify-content:center;gap:${Math.round((+d.gap || 0) * sc)}px;flex-wrap:nowrap">${d.items.map(it => { const g = adGeo(it, d, slot);
+    return `<div class="bnr-top bnr-demo jbv fr-${d.frame}${it.img ? " img" : ""}" style="width:${g.w}px;height:${g.h}px!important;${adVars(d)}">${it.img ? `<i style="background-image:url(${it.img})"></i><img src="${it.img}" alt="" style="${g.img}">` : `<span class="fx-${d.fx}" style="font-size:${Math.round((+it.fs || 22) * g.sc)}px;${adFont(it)}">${esc(it.text || "نص الإعلان")}</span>`}</div>`; }).join("")}</div>`;
+}
+const adRange = (k, i, label, v, min, max, step, unit) => `<label class="adj"><span>${label} <b data-adv="${k}${i}">${v}${unit}</b></span><input type="range" data-adk="${k}" data-i="${i}" data-unit="${unit}" min="${min}" max="${max}" step="${step}" value="${v}"></label>`;
+function adCard() {
+  const cur = adCur(), d = adD(), S = AD_SLOTS[adSlot];
+  const item = (it, i) => `<div class="adi"><div class="adi-h"><b>${it.img ? "🖼 صورة" : "✏️ نص"} ${i + 1}</b>
+      <label class="btn sm" style="cursor:pointer">${it.img ? "تغيير الصورة" : "🖼 حط صورة"}<input type="file" data-adfile="${i}" accept="image/*" hidden></label>
+      ${it.img ? `<button class="btn sm" data-a="adImgOff" data-i="${i}">خلّه نص</button>` : ""}<button class="btn sm danger" data-a="adDel" data-i="${i}">🗑</button></div>
+    ${it.img ? `<div class="adj-grid">${adRange("zoom", i, "🔍 تكبير الصورة", it.zoom, 100, 300, 5, "%")}${adRange("x", i, "↔️ يمين/يسار", it.x, 0, 100, 1, "")}${adRange("y", i, "↕️ فوق/تحت", it.y, 0, 100, 1, "")}
+      <label class="adj"><span>🖼 طريقة العرض</span><select class="in" data-adk="fit" data-i="${i}"><option value="contain" ${it.fit !== "cover" ? "selected" : ""}>الصورة كاملة</option><option value="cover" ${it.fit === "cover" ? "selected" : ""}>تملأ البنر</option></select></label></div>`
+      : `<input class="in" data-adk="text" data-i="${i}" maxlength="80" placeholder="نص الإعلان" value="${esc(it.text)}">
+      <div class="adj-grid">${adRange("fs", i, "🔠 حجم الخط", it.fs, 12, 64, 1, "px")}
+        <label class="adj"><span>🅰️ نوع الخط</span><select class="in" data-adk="ff" data-i="${i}">${Object.entries(AD_FONTS).map(([k, [f, l]]) => `<option value="${k}" ${it.ff === k ? "selected" : ""} style="font-family:'${f}'">${l}</option>`).join("")}</select></label>
+        <label class="adj"><span>𝐁 سماكة الخط</span><select class="in" data-adk="fw" data-i="${i}">${AD_W.map(([w, l]) => `<option value="${w}" ${+it.fw === w ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <label class="adj"><span>🎨 لون الخط</span><input type="color" class="in" data-adk="col" data-i="${i}" value="${it.col}" style="height:42px;padding:4px"></label></div>`}</div>`;
+  return `<div class="card2 bnr-card">
+    <div class="adm-tabs" style="margin-bottom:12px">${Object.entries(AD_SLOTS).map(([k, x]) => `<button class="${k === adSlot ? "on" : ""}" data-a="adSlot" data-v="${k}">${x.name}${adNorm(Bank[x.bank]).on ? " · 🟢" : ""}</button>`).join("")}</div>
+    <h4 style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">📢 ${adSlot === "top" ? "إعلان في منتصف أعلى الشاشة الرئيسية" : "إعلان في المساحة الفاضية تحت بطاقات الألعاب"}
+      <label class="vis" style="margin-inline-start:auto"><button class="switch ${cur.on ? "on" : ""}" data-a="adToggle"></button>${cur.on ? "ظاهر على التلفزيونات" : "مخفي"}</label></h4>
+    <p class="muted" style="margin:0 0 10px">تقدر تحط لين ${AD_MAX} صور أو نصوص جنب بعض. كل صورة تكبّرها وتحرّكها لحالها، وحجم البنر كله من تحت.</p>
+    <div class="adi-list">${d.items.map(item).join("")}</div>
+    ${d.items.length < AD_MAX ? `<div class="form-row" style="margin:10px 0"><button class="btn" data-a="adAdd" data-v="img">➕🖼 أضف صورة</button><button class="btn" data-a="adAdd" data-v="text">➕✏️ أضف نص</button></div>` : ""}
+    <div class="adj-grid">${adRange("size", "", "📏 حجم البنر", d.size, 50, 220, 5, "%")}${d.items.length > 1 ? adRange("gap", "", "↔ المسافة بين الصور", d.gap, 0, 60, 2, "px") : ""}
+      <label class="adj"><span>🖼 إطار البنر</span><select class="in" data-adk="frame" data-i="">${AD_FRAMES.map(([k, l]) => `<option value="${k}" ${d.frame === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+      <label class="adj"><span>✨ تأثير النص</span><select class="in" data-adk="fx" data-i="">${AD_FX.map(([k, l]) => `<option value="${k}" ${d.fx === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+    <details class="adi" style="margin-top:12px" open><summary><b>🎨 الألوان والنيون والحركة</b></summary>
+      <div class="form-row" style="flex-wrap:wrap;margin:10px 0">${AD_PRESETS.map(([n], k) => `<button class="btn sm" data-a="adPreset" data-v="${k}">${n}</button>`).join("")}</div>
+      <div class="adj-grid"><label class="adj"><span>🟪 لون الخلفية 1</span><input type="color" class="in" data-adk="bg1" data-i="" value="${d.bg1}" style="height:42px;padding:4px"></label><label class="adj"><span>⬛ لون الخلفية 2</span><input type="color" class="in" data-adk="bg2" data-i="" value="${d.bg2}" style="height:42px;padding:4px"></label><label class="adj"><span>✨ لون الإطار والنيون</span><input type="color" class="in" data-adk="fc" data-i="" value="${d.fc}" style="height:42px;padding:4px"></label><label class="adj"><span>🌈 لون متحرك 1</span><input type="color" class="in" data-adk="r1" data-i="" value="${d.r1}" style="height:42px;padding:4px"></label><label class="adj"><span>🌈 لون متحرك 2</span><input type="color" class="in" data-adk="r2" data-i="" value="${d.r2}" style="height:42px;padding:4px"></label><label class="adj"><span>🌈 لون متحرك 3</span><input type="color" class="in" data-adk="r3" data-i="" value="${d.r3}" style="height:42px;padding:4px"></label>
+        ${adRange("sp", "", "⏱️ سرعة الحركة (ثواني — أقل = أسرع)", d.sp, 1, 12, 0.5, "s")}</div></details>
+    <p class="muted" style="margin:12px 0 4px">معاينة بنفس مقاس التلفزيون:</p>
+    <div class="bnr-stage" id="bnrStage" style="overflow-x:auto;${adSlot === "bottom" ? "min-height:220px;align-items:center" : ""}">${adRow(d, adSlot)}</div>
+    <div class="form-row" style="margin-top:12px;flex-wrap:wrap"><button class="btn ok" data-a="adSave">💾 احفظ وانشره للكل</button><button class="btn" data-a="adUndo">↺ تراجع عن التعديلات</button>${d.dirty ? '<span class="muted">· فيه تعديلات ما انحفظت</span>' : ""}</div>
+    ${adTestPanel()}</div>`;
+}
+// تجربة الإعلان على شاشات معينة قبل اعتماده للجميع
+function adTestPanel() {
+  const t = Bank.adTest, devs = Bank.devices || {}, now = Date.now();
+  const list = Object.entries(devs).filter(([, x]) => x).sort((p, q) => (q[1].seen || 0) - (p[1].seen || 0)).slice(0, 60);
+  if (!adPick) adPick = new Set(Object.keys((t && t.devs) || {}));
+  const row = ([id, x]) => { const on = now - (x.seen || 0) < 180000, nm = x.note || (x.room ? "غرفة " + x.room : id.slice(0, 10));
+    return `<label class="adt-dev ${adPick.has(id) ? "sel" : ""}"><input type="checkbox" data-adpick="${esc(id)}" ${adPick.has(id) ? "checked" : ""}><i class="${on ? "on" : ""}"></i><b>${esc(nm)}</b><small>${on ? "متصل الحين" : x.seen ? fmtDate(x.seen) : ""}</small></label>`; };
+  return `<div class="adt"><h4 style="margin:0 0 4px">🧪 جرّبه على شاشات معينة قبل ما تعتمده للكل</h4>
+    <p class="muted" style="margin:0 0 10px">اختر التلفزيونات واضغط «جرّب». التعديلات اللي فوق تطلع عليها بس (مع علامة «تجربة»)، وباقي الشاشات ما يتغير عندها شي. إذا عجبك اضغط «اعتمد للجميع».</p>
+    ${t ? `<div class="adt-now">🧪 فيه تجربة شغّالة الحين (${AD_SLOTS[t.slot || "top"].name}) على ${Object.keys(t.devs || {}).length} شاشة</div>` : ""}
+    <div class="adt-list">${list.length ? list.map(row).join("") : '<p class="muted">لسا ما فيه تلفزيونات مسجّلة</p>'}</div>
+    <div class="form-row" style="margin-top:10px;flex-wrap:wrap"><button class="btn pri" data-a="adTest">🧪 جرّب على المختارة (${adPick.size})</button>
+      ${t ? `<button class="btn ok" data-a="adApprove">✅ اعتمد للجميع</button><button class="btn danger" data-a="adTestStop">✖ أوقف التجربة</button>` : ""}</div></div>`;
 }
 function adImage(file) {   // تصغير الصورة قبل الحفظ (880×160 بالأكثر) عشان تبقى خفيفة على التلفزيون
   return new Promise((res, rej) => {
@@ -1509,6 +1609,10 @@ function adImage(file) {   // تصغير الصورة قبل الحفظ (880×16
   });
 }
 let view = "dash";   // dash · home → sec → cat · reports · ads · msg · theme · store · devices · updates · plan
+// نرجع لنفس الصفحة بعد التحديث (الصفحة محفوظة في رابط اللوحة نفسه)
+try { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("v")) { view = h.get("v"); selSec = h.get("s") || null; selCat = h.get("c") || null; } } catch (e) { }
+let restoreScroll = (() => { try { return JSON.parse(sessionStorage.getItem("jamaa-adm-scroll") || "null"); } catch (e) { return null; } })();
+addEventListener("pagehide", () => { try { const ed = document.getElementById("editor"); sessionStorage.setItem("jamaa-adm-scroll", JSON.stringify({v: view, y: scrollY, e: ed ? ed.scrollTop : 0})); } catch (e) { } });
 const REASON = {answer: "❌ الإجابة غلط", question: "❓ السؤال غلط أو مو واضح", display: "🖼️ مشكلة في العرض", repeat: "🔁 مكرر", unfit: "🚫 غير مناسب"};
 const repRef = id => fdb.ref("rooms/REPORTS/reports/" + id.split("/").slice(1).join("/"));
 const repKey = it => norm((it.l || "") + (it.q || "") + "|" + (it.w || "") + "|" + (it.a || "") + "|" + (it.e || []).join(""));
@@ -1562,6 +1666,8 @@ function renderAdmin() {   // يحفظ اللي تكتبه في الخانات �
   const ed0 = $("#editor"), sameView = renderAdmin._v === view + "|" + selSec + "|" + selCat;
   const opens = sameView && ed0 ? [...ed0.querySelectorAll("details")].map(d => d.open) : null, sy = scrollY, se = ed0 ? ed0.scrollTop : 0;
   renderAdmin0();
+  try { const q = new URLSearchParams({v: view}); if (selSec) q.set("s", selSec); if (selCat) q.set("c", selCat); const nh = "#" + q; if (location.hash !== nh) history.replaceState(null, "", nh); } catch (e) { }
+  if (restoreScroll && restoreScroll.v === view && $("#admin").classList.contains("open") && Bank.bankLoaded) { const r = restoreScroll; restoreScroll = null; setTimeout(() => { const ed1 = $("#editor"); if (ed1) ed1.scrollTop = r.e || 0; scrollTo(0, r.y || 0); }, 60); }
   renderAdmin._v = view + "|" + selSec + "|" + selCat;
   if (opens) { const ed1 = $("#editor"); [...ed1.querySelectorAll("details")].forEach((d, i) => { if (i < opens.length) d.open = opens[i]; }); ed1.scrollTop = se; if (scrollY !== sy) scrollTo(0, sy); }
   Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
@@ -1573,6 +1679,7 @@ function renderAdmin0() {
   const ed = $("#editor"), msg = `<div class="status-line" id="adminMsg">${esc(adminMsg)}</div>`;
   let sec = Bank.secOf(selSec);
   const side = $("#side"); if (side) side.innerHTML = sideNav();
+  if (!sec && !Bank.bankLoaded && ["sec", "cat"].includes(view)) { ed.innerHTML = '<p class="muted" style="padding:30px">⏳ جاري التحميل…</p>'; return; }
   if (!sec && !["dash", "reports", "ads", "msg", "devices", "updates", "plan", "theme", "store", "site", "emails"].includes(view)) { view = "home"; selSec = null; }
   if (view === "dash") { ed.innerHTML = pageHead("📊 نظرة عامة", "كل شي عن جَمعة في صفحة وحدة") + dashPage() + msg; return; }
   if (view === "msg") { ed.innerHTML = pageHead("✉️ رسائل التلفزيونات", "رسالة تطلع على كل الشاشات مرة وحدة") + msgCard() + msg; return; }
@@ -1728,14 +1835,19 @@ async function toggleSec(key) {
     setMsg(sec.enabled ? "🙈 «" + sec.name + "» صار مخفي من الصفحة الرئيسية للعبة" : "👁 «" + sec.name + "» ظاهر في اللعبة");
   } catch (err) { setMsg("تعذّر الحفظ"); }
 }
+$("#editor").addEventListener("input", e => {   // تحريك المنزلقات والكتابة = معاينة فورية بدون ما تنعاد الصفحة
+  const k = e.target.dataset && e.target.dataset.adk; if (!k) return;
+  const d = adD(), i = e.target.dataset.i, v = e.target.type === "range" ? +e.target.value : e.target.value;
+  if (i === "" || i === undefined) d[k] = v; else if (d.items[+i]) d.items[+i][k] = v;
+  d.dirty = true;
+  const lb = document.querySelector(`[data-adv="${k}${i || ""}"]`); if (lb) lb.textContent = e.target.value + (e.target.dataset.unit || "");
+  const st = $("#bnrStage"); if (st) st.innerHTML = adRow(d, adSlot);
+});
 $("#editor").addEventListener("change", async e => {
-  if (e.target.id === "bnrFrame" || e.target.id === "bnrFx") {   // معاينة فورية للإطار والتأثير
-    const a = Bank.ad || {};
-    adDraft = Object.assign({text: a.text || "", img: a.img || "", ar: a.ar}, adDraft || {}, {frame: $("#bnrFrame").value, fx: $("#bnrFx").value, text: $("#bnrText") ? $("#bnrText").value : (adDraft || a).text});
-    renderAdmin(); return;
-  }
-  if (e.target.id === "bnrFile" && e.target.files && e.target.files[0]) {
-    try { const img = await adImage(e.target.files[0]); adDraft = {text: $("#bnrText") ? $("#bnrText").value : "", img: img.u, ar: img.ar, frame: $("#bnrFrame") ? $("#bnrFrame").value : "soft", fx: $("#bnrFx") ? $("#bnrFx").value : "none"}; setMsg("🖼 الصورة جاهزة — اضغط «حفظ الإعلان»"); renderAdmin(); }
+  if (e.target.dataset && e.target.dataset.devsel !== undefined) { const id = e.target.dataset.devsel; e.target.checked ? devSel.add(id) : devSel.delete(id); renderAdmin(); return; }
+  if (e.target.dataset && e.target.dataset.adpick !== undefined) { const id = e.target.dataset.adpick; adPick = adPick || new Set(); e.target.checked ? adPick.add(id) : adPick.delete(id); renderAdmin(); return; }
+  if (e.target.dataset && e.target.dataset.adfile !== undefined && e.target.files && e.target.files[0]) {
+    try { const img = await adImage(e.target.files[0]), d = adD(), it = d.items[+e.target.dataset.adfile]; if (it) Object.assign(it, {img: img.u, ar: img.ar, zoom: 100, x: 50, y: 50, fit: "contain"}); d.dirty = true; setMsg("🖼 الصورة جاهزة — شوف المعاينة وبعدها احفظ أو جرّب"); renderAdmin(); }
     catch (err) { setMsg("تعذّر قراءة الصورة"); }
     return;
   }
@@ -1774,6 +1886,21 @@ $("#editor").addEventListener("click", async e => {
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "siteSoon", "siteSave", "siteReset"].includes(a0)) { await siteAction(a0, b0); return; }
+  if (["devSelAll", "devSelOld", "devSelFree", "devSelNone", "devDelSel"].includes(a0)) {
+    const all = Object.entries(Bank.devices || {}).filter(([, d]) => d && d.seen), wk = Date.now() - 7 * 86400000;
+    if (a0 === "devSelAll") devSel = new Set(all.map(([id]) => id));
+    if (a0 === "devSelOld") devSel = new Set(all.filter(([, d]) => (d.seen || 0) < wk).map(([id]) => id));
+    if (a0 === "devSelFree") devSel = new Set(all.filter(([, d]) => !devPaid(d)).map(([id]) => id));
+    if (a0 === "devSelNone") devSel = new Set();
+    if (a0 === "devDelSel") {
+      const ids = [...devSel].filter(id => (Bank.devices || {})[id]), paid = ids.filter(id => devPaid(Bank.devices[id])).length;
+      if (!ids.length) return;
+      if (!await jConfirm(`تحذف ${ids.length} تلفزيون من القائمة؟` + (paid ? `\n⚠️ منها ${paid} عليها رصيد أو اشتراك وبيروح.` : "") + "\nلو أحد منها فتح اللعبة مرة ثانية يرجع يظهر كجهاز جديد.")) return;
+      try { const upd = {}; ids.forEach(id => upd[id] = null); await fdb.ref("rooms/LICENSES").update(upd); devSel = new Set(); setMsg("🗑 انحذف " + ids.length + " تلفزيون"); }
+      catch (err) { setMsg("تعذّر الحذف: " + (err.message || err.code || "")); }
+    }
+    renderAdmin(); return;
+  }
   if (["emCsv", "emSend", "emTest", "emKey"].includes(a0)) { await emailAction(a0, b0); return; }
   if (a0 === "updPub") { try { await fdb.ref("bank/_upd").update({ver: Date.now()}); setMsg("📣 انتشر التحديث — يطلع للشاشات «حدّث الآن / لاحقاً»"); } catch (err) { setMsg("تعذّر النشر"); } renderAdmin(); return; }
   if (a0 === "updApkOn") { const u = Bank.upd || {}; try { await fdb.ref("bank/_upd/apkOn").set(!u.apkOn); setMsg(!u.apkOn ? "صار يطلع إشعار تحديث التطبيق" : "وقف إشعار تحديث التطبيق"); } catch (err) { setMsg("تعذّر الحفظ"); } return; }
@@ -1804,16 +1931,37 @@ $("#editor").addEventListener("click", async e => {
     } catch (err) { setMsg("تعذّر الإرسال: " + (err.message || err.code || "")); }
     renderAdmin(); return;
   }
-  if (a0 === "adToggle" || a0 === "adSave" || a0 === "adDelImg") {
-    const a = Bank.ad || {}, d = adDraft || {text: a.text || "", img: a.img || "", ar: a.ar, frame: a.frame, fx: a.fx};
-    d.frame = $("#bnrFrame") ? $("#bnrFrame").value : d.frame; d.fx = $("#bnrFx") ? $("#bnrFx").value : d.fx;
-    d.text = $("#bnrText") ? $("#bnrText").value.trim() : d.text;
-    if (a0 === "adDelImg") { adDraft = Object.assign({}, d, {img: ""}); renderAdmin(); return; }
+  if (["adPreset", "adSlot", "adAdd", "adDel", "adImgOff", "adUndo", "adToggle", "adSave", "adTest", "adApprove", "adTestStop"].includes(a0)) {
+    const S = AD_SLOTS[adSlot], d = adD(), i = +b0.dataset.i;
+    const body = () => ({size: +d.size || 100, gap: +d.gap || 0, frame: d.frame, fx: d.fx, fc: d.fc, bg1: d.bg1, bg2: d.bg2, r1: d.r1, r2: d.r2, r3: d.r3, sp: +d.sp || 4, items: d.items.map(it => ({text: (it.text || "").slice(0, 80), img: it.img || null, ar: it.img ? (+it.ar || 5) : null, zoom: +it.zoom || 100, x: +it.x, y: +it.y, fit: it.fit, fs: +it.fs || 22, fw: +it.fw || 800, ff: it.ff, col: it.col})), t: Date.now()});
+    const usable = () => d.items.some(it => it.img || (it.text || "").trim());
     try {
-      if (a0 === "adToggle") { await fdb.ref("bank/_ad/on").set(!a.on); setMsg(!a.on ? "📢 الإعلان صار ظاهر على التلفزيون" : "🙈 الإعلان صار مخفي"); }
-      else { await fdb.ref("bank/_ad").update({text: d.text, img: d.img || null, ar: d.img ? (d.ar || a.ar || 5) : null, frame: d.frame || "soft", fx: d.fx || "none", on: !!(d.text || d.img), t: Date.now()}); adDraft = null; setMsg("✅ انحفظ الإعلان — يظهر على التلفزيون خلال ثواني"); }
-    } catch (err) { setMsg("تعذّر حفظ الإعلان: " + (err.message || err.code || "")); }
-    renderAdmin(); return;
+      if (a0 === "adSlot") { if (d.dirty && !await jConfirm("فيه تعديلات ما انحفظت، تتركها وتنتقل؟")) return; adSlot = b0.dataset.v; adDraft = null; renderAdmin(); return; }
+      if (a0 === "adAdd") { if (d.items.length < AD_MAX) d.items.push({text: "", img: "", ar: 0, zoom: 100, x: 50, y: 50, fit: "contain", fs: 22, fw: 800, ff: "tajawal", col: "#ffffff"}); d.dirty = true; renderAdmin();
+        if (b0.dataset.v === "img") setTimeout(() => { const f = document.querySelector(`[data-adfile="${d.items.length - 1}"]`); if (f) f.click(); }, 60); return; }
+      if (a0 === "adDel") { if (!await jConfirm("تحذف هذا العنصر من الإعلان؟")) return; d.items.splice(i, 1); d.dirty = true; renderAdmin(); return; }
+      if (a0 === "adImgOff") { Object.assign(d.items[i], {img: "", ar: 0}); d.dirty = true; renderAdmin(); return; }
+      if (a0 === "adPreset") { Object.assign(d, AD_PRESETS[+b0.dataset.v][1]); d.dirty = true; renderAdmin(); return; }
+      if (a0 === "adUndo") { adDraft = null; renderAdmin(); setMsg("↺ رجع الإعلان لآخر نسخة محفوظة"); return; }
+      if (a0 === "adToggle") { const on = !adCur().on; await fdb.ref(S.path + "/on").set(on); setMsg(on ? "📢 الإعلان صار ظاهر على التلفزيونات" : "🙈 الإعلان صار مخفي"); renderAdmin(); return; }
+      if (a0 === "adSave") { if (!usable()) return setMsg("أضف صورة أو اكتب نص أول");
+        await fdb.ref(S.path).set(Object.assign(body(), {on: true})); adDraft = null; setMsg("✅ انحفظ ونُشر على كل الشاشات خلال ثواني"); renderAdmin(); return; }
+      if (a0 === "adTest") {
+        if (!adPick || !adPick.size) return setMsg("اختر تلفزيون واحد على الأقل للتجربة");
+        if (!usable()) return setMsg("أضف صورة أو اكتب نص أول");
+        const devs = {}; adPick.forEach(id => devs[id] = true);
+        const t = Object.assign(body(), {slot: adSlot, devs}); await fdb.ref("bank/_adTest").set(t); Bank.adTest = t;
+        setMsg("🧪 الإعلان يطلع الحين على " + adPick.size + " شاشة بس — شوفه وإذا عجبك اضغط «اعتمد للجميع»"); renderAdmin(); return;
+      }
+      if (a0 === "adApprove") {
+        const t = Bank.adTest; if (!t) return; if (!await jConfirm("تعتمد الإعلان وتطلعه على كل الشاشات؟")) return;
+        const b = Object.assign({}, t, {on: true, t: Date.now()}), slot = b.slot || "top"; delete b.devs; delete b.slot;
+        await fdb.ref(AD_SLOTS[slot].path).set(b); await fdb.ref("bank/_adTest").remove(); Bank.adTest = null; adDraft = null; adPick = null;
+        setMsg("✅ اعتمدته — الإعلان صار على كل الشاشات"); renderAdmin(); return;
+      }
+      if (a0 === "adTestStop") { await fdb.ref("bank/_adTest").remove(); Bank.adTest = null; adPick = null; setMsg("✖ وقفت التجربة"); renderAdmin(); return; }
+    } catch (err) { setMsg("تعذّر: " + (err.message || err.code || "")); }
+    return;
   }
   if (a0 === "thSave" || a0 === "thReset") {
     const t = a0 === "thReset" ? {preset: "night", ang: 180, motion: "none"} : themeNow();
