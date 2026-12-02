@@ -491,6 +491,28 @@ html{touch-action:manipulation}
 .game-card.art p{display:block;margin:0!important;padding:6px 10px 8px;font-size:13px!important;line-height:1.45;opacity:.92;text-align:right;min-height:2.9em;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* ---------- إعلان أعلى الشاشة ---------- */
 .topline{position:relative}
+/* ===== ألوان البنر الإعلاني من لوحة التحكم (الخلفية + الإطار/النيون + الألوان المتحركة + السرعة) */
+.jbv{--fc:#ffc94d;--bg1:#2a1f6b;--bg2:#120d2b;--r1:#ff5fa2;--r2:#7b61ff;--r3:#2ec4b6;--sp:4s}
+.jbv:not(.img){background:linear-gradient(135deg,var(--bg1),var(--bg2))!important}
+.jbv.fr-none:not(.img){background:transparent!important;box-shadow:none!important}
+.jbv.fr-soft{box-shadow:inset 0 0 0 1.5px var(--fc),0 8px 24px #0005!important}
+.jbv.fr-gold{box-shadow:0 0 0 3px var(--fc),0 0 22px var(--fc)!important}
+.jbv.fr-neon{animation:jbNeon calc(var(--sp) * .6) ease-in-out infinite!important}
+@keyframes jbNeon{0%,100%{box-shadow:0 0 0 2px var(--fc),0 0 14px var(--fc),0 0 26px var(--r1)}50%{box-shadow:0 0 0 2px var(--r1),0 0 18px var(--r1),0 0 34px var(--r2)}}
+.jbv.fr-rainbow{background:linear-gradient(90deg,var(--r1),var(--r2),var(--r3),var(--r1))!important;background-size:300% 100%!important;animation:adSlide var(--sp) linear infinite!important}
+.jbv.fr-rainbow span{background:linear-gradient(135deg,var(--bg1),var(--bg2))!important}
+.jbv.fr-shine::after{animation-duration:var(--sp)!important}
+.jbv.fr-float{animation-duration:calc(var(--sp) * .75)!important}
+.jbv span.fx-glow{text-shadow:0 0 10px var(--fc),0 0 24px var(--r1)!important}
+.jbv span.fx-neon{text-shadow:0 0 6px var(--fc),0 0 16px var(--fc),0 0 30px var(--r1)!important;animation-duration:var(--sp)!important}
+.jbv span.fx-gold{animation-duration:var(--sp)!important}
+.jbv span.fx-rainbow{background:linear-gradient(90deg,var(--r1),var(--r2),var(--r3),var(--r1));background-size:300% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:adSlide var(--sp) linear infinite!important}
+.jbv span.fx-pulse{animation-duration:calc(var(--sp) * .4)!important}
+.jbv span.fx-marquee{animation-duration:calc(var(--sp) * 2.2)!important}
+.jbad-test{position:absolute;top:-10px;inset-inline-end:-8px;background:#ffc94d;color:#2a1600;font:800 12px Tajawal,sans-serif;padding:2px 8px;border-radius:999px;z-index:3}
+.jbad{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;position:relative}
+.jbad-top{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2}
+.jbad-bot{display:flex;justify-content:center;align-items:center;flex:1 1 auto;min-height:0;margin:16px 0 10px}
 .top-ad{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:440px;height:80px;border-radius:16px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffffff1f,#ffffff0a);box-shadow:inset 0 0 0 1px #ffffff2e,0 8px 24px #0005;pointer-events:none}
 .top-ad.img{background:#0d0a1d}
 .top-ad img{width:100%;height:100%;object-fit:cover;display:block}
@@ -821,7 +843,10 @@ const Bank = {
     this.msg = v._msg && v._msg.on && v._msg.id ? v._msg : null;
     setTimeout(maybeShowMsg, 300);
     this.games = v._games || {};
-    this.ad = v._ad && v._ad.on && (v._ad.img || v._ad.text) ? v._ad : null;
+    const tAd = v._adTest; let mine = false; try { mine = !!(tAd && tAd.devs && tAd.devs[DEV]); } catch (e) { }
+    this.ad = mine && (tAd.slot || "top") === "top" ? Object.assign(adNorm(tAd), {test: true}) : v._ad && v._ad.on ? adNorm(v._ad) : null;
+    this.adB = mine && tAd.slot === "bottom" ? Object.assign(adNorm(tAd), {test: true}) : v._adB && v._adB.on ? adNorm(v._adB) : null;
+    if (this.ad && !this.ad.items.length) this.ad = null; if (this.adB && !this.adB.items.length) this.adB = null;
     this.sections = Object.entries(v._sections || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.type && x.name && GAMES[x.type])
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     try { localStorage.setItem("jamaa-home", JSON.stringify({g: this.games, s: this.sections.map(x => { const o = Object.assign({}, x); if ((o.img || "").length > 60000) delete o.img; return o; })})); } catch (e) { }
@@ -2091,13 +2116,28 @@ function head(info, extra = "") {
 }
 function catPill() { const g = S.game; return `${esc(g.cat.emoji || "")} ${esc(g.cat.name)}`; }
 
-// إعلان ثابت في منتصف أعلى الشاشة الرئيسية — يتحكم فيه صاحب اللعبة من لوحة التحكم (bank/_ad)
-function topAd() {
-  const a = Bank.ad; if (!a) return "";
-  const w = a.img ? Math.round(Math.min(500, Math.max(200, 96 * (+a.ar || 5)))) : 460;   // عرض الشريط حسب نسبة الصورة
+// الإعلانات — يتحكم فيها صاحب اللعبة من لوحة التحكم: أعلى الشاشة (bank/_ad) وتحت الألعاب (bank/_adB)
+// كل مكان فيه لين 4 صور/نصوص جنب بعض، مع حجم البنر وتكبير الصورة وموضعها والخطوط والألوان والنيون والحركة
+const AD_FONTS = {tajawal: "Tajawal", lalezar: "Lalezar", ruqaa: "Aref Ruqaa", system: "system-ui"};
+function adNorm(a) {
+  a = a || {}; const c = (v, d) => /^#[0-9a-f]{6}$/i.test(v || "") ? v : d;
+  const one = it => ({text: it.text || "", img: it.img || "", ar: +it.ar || 0, zoom: +it.zoom || 100, x: it.x ?? 50, y: it.y ?? 50, fit: it.fit === "cover" ? "cover" : "contain", fs: +it.fs || 22, fw: +it.fw || 800, ff: AD_FONTS[it.ff] ? it.ff : "tajawal", col: c(it.col, "#ffffff")});
+  const items = (Array.isArray(a.items) && a.items.length ? a.items.filter(Boolean).map(one) : (a.img || a.text) ? [one(a)] : []).filter(it => it.img || it.text).slice(0, 4);
   const fr = /^(none|soft|gold|neon|rainbow|shine|float)$/.test(a.frame || "") ? a.frame : "soft", fx = /^(none|glow|gold|rainbow|neon|pulse|marquee)$/.test(a.fx || "") ? a.fx : "none";
-  return `<div class="top-ad fr-${fr}${a.img ? " img" : ""}" style="width:${w}px">${a.img ? `<i style="background-image:url(${a.img})"></i><img src="${a.img}" alt="${esc(a.text || "إعلان")}">` : `<span class="fx-${fx}">${esc(a.text)}</span>`}</div>`;
+  return {size: Math.min(220, Math.max(50, +a.size || 100)), gap: +a.gap || 0, frame: fr, fx, items, fc: c(a.fc, "#ffc94d"), bg1: c(a.bg1, "#2a1f6b"), bg2: c(a.bg2, "#120d2b"), r1: c(a.r1, "#ff5fa2"), r2: c(a.r2, "#7b61ff"), r3: c(a.r3, "#2ec4b6"), sp: Math.min(12, Math.max(1, +a.sp || 4))};
 }
+function adRow(d, base, maxW, maxH) {
+  if (!d) return "";
+  // نصغّر الصف كله لو ما يكفيه المكان (عشان ما يغطي الشعار أو يطلع برا الشاشة)
+  const s0 = d.size / 100, ws = d.items.map(it => (it.img ? Math.min(560, Math.max(160, base * (it.ar || 5))) : 460) * s0), tot = ws.reduce((x, y) => x + y, 0) + d.gap * s0 * (ws.length - 1);
+  const sc = s0 * Math.min(1, maxW / tot, maxH / (base * s0)), vars = `--fc:${d.fc};--bg1:${d.bg1};--bg2:${d.bg2};--r1:${d.r1};--r2:${d.r2};--r3:${d.r3};--sp:${d.sp}s`;
+  return `<div class="jbad" style="gap:${Math.round(d.gap * sc)}px">${d.items.map(it => {
+    const w = Math.round((it.img ? Math.min(560, Math.max(160, base * (it.ar || 5))) : 460) * sc), h = Math.round(base * sc), z = Math.min(300, Math.max(100, it.zoom)) / 100, cover = it.fit === "cover" || z > 1;
+    const im = `object-fit:${cover ? "cover" : "contain"}!important;object-position:${+it.x}% ${+it.y}%;transform:scale(${z});transform-origin:${+it.x}% ${+it.y}%`;
+    return `<div class="top-ad jbv fr-${d.frame}${it.img ? " img" : ""}" style="position:relative;left:auto;top:auto;--tx:none;width:${w}px;height:${h}px!important;${vars}">${it.img ? `<i style="background-image:url(${it.img})"></i><img src="${it.img}" alt="${esc(it.text || "إعلان")}" style="${im}">` : `<span class="fx-${d.fx}" style="font-size:${Math.round(it.fs * sc)}px;font-family:'${AD_FONTS[it.ff]}',Tajawal,sans-serif;font-weight:${it.fw};color:${it.col}">${esc(it.text)}</span>`}</div>`; }).join("")}${d.test ? '<span class="jbad-test">🧪 تجربة</span>' : ""}</div>`;
+}
+function topAd() { return Bank.ad ? `<div class="jbad-top">${adRow(Bank.ad, 96, 700, 112)}</div>` : ""; }
+function bottomAd() { return Bank.adB ? `<div class="jbad-bot">${adRow(Bank.adB, 130, 1180, 210)}</div>` : ""; }
 function screenHome() {
   const n = S.players.length;
   const art = t => (window.ART_ON && window.ART && window.ART[t]) || "";
@@ -2120,6 +2160,7 @@ function screenHome() {
       ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, JB ? svgArt(mg("g" + t, () => JB.game(t))) : t === "board" ? BOARD_ART : art(t), JB ? "" : t === "board" ? "لوحة<br>التحدي" : "")).join("")}
       ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), (x.draft ? "🧪 تجريبي · " : "") + (x.desc ? esc(x.desc) : GAMES[x.type].icon + " " + GAMES[x.type].name), /^data:image\//.test(x.img || "") ? x.img : JB ? svgArt(mg("s" + JSON.stringify([x.id, x.name, x.type, x.bicon, x.bcolor, x.bquip, x.emoji]), () => JB.section(x))) : (x.type === "board" ? BOARD_ART : ""), /^data:image\//.test(x.img || "") || JB ? "" : x.type === "board" ? esc(x.name) : "")).join("")}
     </div>
+    ${bottomAd()}
     <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span>${trialChip()}<span dir="ltr">© JamaaPlay</span></div>
   </div>`;
 }
