@@ -7,10 +7,11 @@
 <link rel="icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="banner.js"></script>
 <style>
 :root{
   --bg:#0d0a1d; --bg2:#151033; --panel:#1b1540; --line:#2c2462; --text:#f4f1ff; --dim:#a79fd0; --faint:#6d65a0;
@@ -481,6 +482,10 @@ details.card2 summary{cursor:pointer}
 .sec-set{margin-top:12px;border-top:1px dashed #ffffff1f;padding-top:10px}
 .sec-set summary{cursor:pointer;font-weight:800;color:var(--dim)}
 .banner-f{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}
+.art-f{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start;margin-top:12px;padding:12px;border:1px solid #ffffff1a;border-radius:16px;background:#ffffff06}
+.art-prev{width:240px;aspect-ratio:3/2;border-radius:14px;overflow:hidden;flex:none}.art-prev svg{display:block;width:100%;height:100%}
+.art-ic{display:flex;gap:6px;flex-wrap:wrap}.art-ic button{display:grid;justify-items:center;gap:2px;min-width:62px;padding:5px 4px;border-radius:10px;border:2px solid #ffffff22;background:#ffffff0d;color:var(--dim,#bbb);font:700 12px Tajawal,sans-serif;cursor:pointer}.art-ic button.on{border-color:#ffc94d;background:#ffc94d22;color:#fff}
+.art-sw{display:flex;gap:8px;flex-wrap:wrap}.art-sw button{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer}.art-sw button.on{border-color:#fff}
 .banner-prev{width:180px;aspect-ratio:3/2;border-radius:14px;background:#0d0a1d center/cover no-repeat;border:1px dashed #ffffff33;display:grid;place-items:center;text-align:center;color:var(--faint);font-size:26px;flex:none}
 .banner-prev small{font-size:12px}
 .qa-set{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:10px}
@@ -627,7 +632,7 @@ const Bank = {
     const [k, id] = key.split(":");
     if (k === "g" && GAMES[id]) { const gg = this.games[id] || {}; return Object.assign({}, gg, {key, builtin: true, type: id, name: GAMES[id].name, emoji: GAMES[id].icon, enabled: !gg.hidden, draft: gg.draft ?? (id === "board")}); }
     const x = this.sections.find(z => z.id === id);
-    return x ? {t1: x.t1, t2: x.t2, max: x.max, vals: x.vals, per: x.per, dbl: x.dbl, swap: x.swap, choices: x.choices, srcs: x.srcs, draft: !!x.draft, key, builtin: false, id, type: x.type, name: x.name, emoji: x.emoji || GAMES[x.type].icon, enabled: x.enabled !== false, order: x.order, img: x.img || "", desc: x.desc || "", style: x.style || "", pts: x.pts || "", count: x.count || "", secs: x.secs ?? ""} : null;
+    return x ? {t1: x.t1, t2: x.t2, max: x.max, vals: x.vals, per: x.per, dbl: x.dbl, swap: x.swap, choices: x.choices, srcs: x.srcs, draft: !!x.draft, key, builtin: false, id, type: x.type, name: x.name, emoji: x.emoji || GAMES[x.type].icon, enabled: x.enabled !== false, order: x.order, img: x.img || "", desc: x.desc || "", bicon: x.bicon || "", bcolor: x.bcolor || "", bquip: x.bquip || "", style: x.style || "", pts: x.pts || "", count: x.count || "", secs: x.secs ?? ""} : null;
   },
   catsOf(sec) { return this.cats.filter(c => c.type === sec.type && (sec.builtin ? !c.sec : c.sec === sec.id)); }
 };
@@ -971,6 +976,20 @@ function bannerImage(file) {   // بنر القسم/الفئة: 640×427 بال�
   });
 }
 function draftImg(key, cur) { return imgDraft && imgDraft.key === key ? imgDraft.img : (cur || ""); }
+// بنر مرسوم بثيم المجلس (banner.js) — يظهر للقسم إذا ما له صورة مرفوعة
+let artDraft = null;   // {id, bicon, bcolor, bquip}
+function artOf(sec) { return artDraft && artDraft.id === sec.id ? artDraft : {id: sec.id, bicon: sec.bicon || "", bcolor: sec.bcolor || "", bquip: sec.bquip || ""}; }
+function artField(sec) {
+  const B = window.JBanner; if (!B) return "";
+  const a = artOf(sec), ic = a.bicon || ({qa: "bulb", charades: "film", salfa: "camel", board: ""}[sec.type] || "bulb"), co = a.bcolor || "#3f7bf5";
+  const mini = k => `<svg viewBox="-130 -130 260 260" width="30" height="30" aria-hidden="true">${B.ICONS[k]("#ffc94d")}</svg>`;
+  return `<div class="art-f"><div class="art-prev" id="artPrev">${B.section({type: sec.type, name: sec.name, bicon: a.bicon, bcolor: a.bcolor, bquip: a.bquip})}</div>
+    <div style="flex:1;min-width:240px;display:grid;gap:10px"><b>🎨 بنر مرسوم بثيم المجلس</b><span class="muted" style="margin-top:-6px">يظهر تلقائياً إذا ما رفعت صورة. اختر الرسمة واللون وجملة الفقاعة.</span>
+      <div class="art-ic">${sec.type === "board" ? `<button type="button" data-artic="" class="${a.bicon ? "" : "on"}"><b style="font-size:20px;line-height:30px">▦</b><span>لوحة</span></button>` : ""}${B.ICON_LIST.map(([k, n]) => `<button type="button" data-artic="${k}" class="${(a.bicon || (sec.type === "board" ? "" : ic)) === k ? "on" : ""}">${mini(k)}<span>${n}</span></button>`).join("")}</div>
+      <div class="art-sw">${B.COLORS.map(c => `<button type="button" data-artco="${c}" class="${co === c ? "on" : ""}" style="background:${c}" aria-label="لون"></button>`).join("")}</div>
+      <input class="in" id="artQuip" maxlength="22" placeholder="جملة الفقاعة (مثال: مين الهداف؟)" value="${esc(a.bquip)}"></div></div>`;
+}
+function artRefresh(sec) { const pv = $("#artPrev"); if (pv && window.JBanner) { const a = artOf(sec); pv.innerHTML = window.JBanner.section({type: sec.type, name: ($("#seName") && $("#seName").value.trim()) || sec.name, bicon: a.bicon, bcolor: a.bcolor, bquip: a.bquip}); } }
 function bannerField(key, cur, hint) {
   const img = draftImg(key, cur), dirty = imgDraft && imgDraft.key === key;
   return `<div class="banner-f"><div class="banner-prev" ${img ? `style="background-image:url(${esc(img)})"` : ""}>${img ? "" : "🖼<br><small>بدون بنر</small>"}</div>
@@ -1368,6 +1387,7 @@ function renderAdmin0() {
         : `✅ <b>معتمد</b> — ظاهر لكل التلفزيونات.<button class="btn" data-a="pubSec">🧪 رجّعه تجريبي</button>`}</div>
       ${sec.builtin ? "" : `<details class="sec-set" data-open="sec" ${secSetOpen ? "open" : ""}><summary>⚙️ إعدادات القسم: البنر والوصف${sec.type === "qa" ? " وطريقة اللعب" : ""}</summary>
         ${bannerField("sec:" + sec.id, sec.img, "تظهر كبطاقة القسم في الصفحة الرئيسية للتلفزيون — الأنسب صورة عرضية 3:2 (مثلاً 600×400)، تنضغط تلقائياً. خلّ اسم القسم داخل الصورة.")}
+        ${artField(sec)}
         <div class="form-row" style="margin-top:10px"><input class="in" id="seDesc" maxlength="90" placeholder="وصف قصير يظهر تحت البطاقة (مثال: أسئلة رمضانية — أسرع واحد يكسب)" value="${esc(sec.desc)}"></div>
         ${sec.type === "qa" ? qaSetFields("se", sec) + `<p class="muted" style="margin:6px 0 0">كل فئة داخل القسم تاخذ هذي الإعدادات، وتقدر تغيّرها لأي فئة لحالها.</p>` : ""}
         <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="saveSec">💾 حفظ الإعدادات</button></div></details>`}</div>`;
@@ -1595,6 +1615,7 @@ $("#editor").addEventListener("click", async e => {
     const u = {name: $("#seName").value.trim() || sec.name, emoji: $("#seEmoji").value.trim() || sec.emoji};
     if ($("#seDesc")) u.desc = $("#seDesc").value.trim().slice(0, 90) || null;
     if (imgDraft && imgDraft.key === "sec:" + sec.id) { u.img = imgDraft.img || null; imgDraft = null; }
+    if (artDraft && artDraft.id === sec.id) { u.bicon = artDraft.bicon || null; u.bcolor = artDraft.bcolor || null; u.bquip = (artDraft.bquip || "").slice(0, 22) || null; artDraft = null; }
     if (sec.type === "qa" && $("#seStyle")) Object.assign(u, readQaSet("se"));
     try { await fdb.ref("bank/_sections/" + sec.id).update(u); setMsg("تم حفظ القسم ✓ — يظهر على التلفزيون خلال ثواني"); } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
     renderAdmin(); return; }
@@ -1778,7 +1799,16 @@ async function autoSeed(v) {
 }
 Bank.onChange(() => renderAdmin());
 
+$("#editor").addEventListener("click", e => {
+  const b = e.target.closest("[data-artic],[data-artco]"); if (!b) return;
+  const sec = Bank.secOf(selSec); if (!sec || sec.builtin) return;
+  artDraft = Object.assign({}, artOf(sec));
+  if (b.dataset.artic !== undefined) { artDraft.bicon = b.dataset.artic; document.querySelectorAll("[data-artic]").forEach(x => x.classList.toggle("on", x === b)); }
+  else { artDraft.bcolor = b.dataset.artco; document.querySelectorAll("[data-artco]").forEach(x => x.classList.toggle("on", x === b)); }
+  artRefresh(sec);
+});
 $("#editor").addEventListener("input", e => {
+  if (e.target.id === "artQuip" || e.target.id === "seName") { const sec = Bank.secOf(selSec); if (sec && !sec.builtin) { if (e.target.id === "artQuip") { artDraft = Object.assign({}, artOf(sec), {bquip: e.target.value}); } artRefresh(sec); } if (e.target.id === "artQuip") return; }
   if (e.target.id === "bigImp") { const pv = $("#bigPrev"); if (pv) pv.innerHTML = bigSummary(bigParse(e.target.value)); const b = document.querySelector('[data-a="bigImport"]'); if (b && b.dataset.confirm) { delete b.dataset.confirm; b.textContent = "📥 استيراد الكل"; } return; }
   const ck = e.target.dataset && e.target.dataset.thc;
   if (ck || e.target.id === "thAng") {
