@@ -811,7 +811,7 @@ function storePage() {
   const orders = Object.entries(Bank.orders || {}).map(([id, x]) => Object.assign({id}, x)).filter(o => o && o.no).sort((a, b) => (b.t || 0) - (a.t || 0));
   const ol = orders.filter(o => ordTab === "all" || (ordTab === "pending" ? o.status === "pending" : o.status !== "pending"));
   const pend = orders.filter(o => o.status === "pending").length, paid = orders.filter(o => o.status === "paid"), income = paid.reduce((t, o) => t + (+o.total || 0), 0);
-  const url = "https://waelapp.github.io/jamaa/store.html";
+  const url = "https://jamaaplay.com/store.html";
   const ep = spEdit && spEdit.k === "plan" ? (st.plans || {})[spEdit.id] || {} : {}, ey = spEdit && spEdit.k === "pay" ? (st.pays || {})[spEdit.id] || {} : {};
   const sel = (id, opts, v) => `<select class="in" id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(v ?? "") === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   const stLbl = {pending: ["🕓 بانتظار الدفع", "warn"], paid: ["✅ مفعّل", "ok"], rejected: ["❌ مرفوض", "bad"]};
