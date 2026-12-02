@@ -6,11 +6,12 @@
 <title>جَمعة — ألعاب جماعية</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="art.js" async onload="window.__artLoaded && window.__artLoaded()"></script>
+<script src="banner.js"></script>
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#0d0a1d">
 <style>
@@ -558,6 +559,7 @@ html{touch-action:manipulation}
 /* ---------- لوحة التحدي ---------- */
 .game-card .art-lab{position:absolute;left:auto;right:5%;top:20%;width:44%;padding:8px 6px;border-radius:14px;background:linear-gradient(160deg,#141a3a,#07091a);border:3px solid #fbbf24;box-shadow:0 0 16px #f59e0b99,inset 0 0 12px #f59e0b33;color:#fde68a;font-weight:900;font-size:26px;line-height:1.15;text-align:center;text-shadow:0 2px 0 #92400e,0 0 12px #f59e0b88}
 .game-card .art-img{position:relative}
+.game-card.art .art-img.svg{background:#120c2e}.game-card.art .art-img.svg svg{display:block;width:100%;height:100%}
 .bp-screen{padding:36px 54px 20px}
 .bp-stat{background:#ffffff10;border-radius:14px;padding:8px 14px;font-size:17px;color:var(--dim)}.bp-stat b{color:#fff;font-size:20px;margin-inline-start:4px}
 .bp-scroll{flex:1;min-height:0;overflow-y:auto;margin:10px -12px 0;padding:6px 12px 20px;scrollbar-width:none}
@@ -2018,7 +2020,10 @@ function topAd() {
 function screenHome() {
   const n = S.players.length;
   const art = t => (window.ART_ON && window.ART && window.ART[t]) || "";
-  const card = (cls, key, act, v, icon, title, desc, img, lab) => `<button class="game-card ${cls}${img ? " art" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${img ? `<span class="art-img" style="background-image:url(${img})">${lab ? `<span class="art-lab">${lab}</span>` : ""}</span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`;
+  // بنرات المجلس (banner.js): رسمة SVG بثيم الموقع — والقسم اللي له صورة مرفوعة يبقى على صورته
+  const JB = window.JBanner, svgArt = s => s ? "svg:" + s : "";
+  const card = (cls, key, act, v, icon, title, desc, img, lab) => { const sv = img && img.startsWith("svg:");
+    return `<button class="game-card ${cls}${img ? " art" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${sv ? `<span class="art-img svg">${img.slice(4)}</span>` : img ? `<span class="art-img" style="background-image:url(${img})">${lab ? `<span class="art-lab">${lab}</span>` : ""}</span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`; };
   const vis = [["gc1", "charades"], ["gc2", "qa"], ["gc5", "salfa"], ["gc6", "fib"], ["gc7", "draw"], ["gc8", "pics"], ["gc9", "letters"], ["gc10", "mafia"], ["gc11", "odd"], ["gc12", "board"]].filter(([, t]) => !(((Bank.games[t] || {}).draft ?? t === "board") && !isDemo()) && !(Bank.games[t] && Bank.games[t].hidden));
   const secs = Bank.sections.filter(x => x.enabled !== false && secVisible(x));
   return `<div class="screen">
@@ -2026,8 +2031,8 @@ function screenHome() {
       <div><p class="tv-sub" style="font-size:24px;color:#fff;font-weight:800;margin:0">ألعاب الجَمعات 🎉</p><p class="tv-sub" style="font-size:18px"><span class="live-dot"></span> ${Bank.mode === "db" ? "الأسئلة متزامنة أونلاين" : ONLINE ? "متصل" : "بدون إنترنت"}</p></div></div>
       <div class="tv-row">${Bank.storeOn ? `<button class="hbtn credit f" data-f="h-cr" data-act="credit" aria-label="إضافة رصيد لعب"><span class="cr-gem">💎</span> رصيد اللعب</button>` : ""}<button class="hbtn ic f" data-f="h-pl" data-act="choose" data-v="" aria-label="اللاعبين">👥<b>${n}</b></button></div>${topAd()}</div>
     <div class="home-grid ${vis.length + secs.length > 8 ? "c5" : ""}" style="margin-top:22px">
-      ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, t === "board" ? BOARD_ART : art(t), t === "board" ? "لوحة<br>التحدي" : "")).join("")}
-      ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), (x.draft ? "🧪 تجريبي · " : "") + (x.desc ? esc(x.desc) : GAMES[x.type].icon + " " + GAMES[x.type].name), /^data:image\//.test(x.img || "") ? x.img : (x.type === "board" ? BOARD_ART : ""), /^data:image\//.test(x.img || "") ? "" : x.type === "board" ? esc(x.name) : "")).join("")}
+      ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, JB ? svgArt(JB.game(t)) : t === "board" ? BOARD_ART : art(t), JB ? "" : t === "board" ? "لوحة<br>التحدي" : "")).join("")}
+      ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), (x.draft ? "🧪 تجريبي · " : "") + (x.desc ? esc(x.desc) : GAMES[x.type].icon + " " + GAMES[x.type].name), /^data:image\//.test(x.img || "") ? x.img : JB ? svgArt(JB.section(x)) : (x.type === "board" ? BOARD_ART : ""), /^data:image\//.test(x.img || "") || JB ? "" : x.type === "board" ? esc(x.name) : "")).join("")}
     </div>
     <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span>${trialChip()}<span>© 2026 WAEL</span></div>
   </div>`;
