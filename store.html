@@ -132,7 +132,26 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 .hero .brand .bm{width:clamp(120px,18vw,170px);height:auto;filter:drop-shadow(0 14px 30px #0008)}
 .hero .brand .bw{width:clamp(160px,22vw,230px);height:auto}
 .hero .brand .bj{width:clamp(100px,12vw,130px);height:auto}
-.hero::before{background:radial-gradient(700px 420px at 50% 30%,#3a2a8c 0%,transparent 70%)}
+.hero::before{display:none}
+.hero{margin-inline:calc(50% - 50vw);padding:44px max(4vw,16px) 70px;overflow:hidden;background:radial-gradient(900px 520px at 50% 34%,#3a2a8c 0%,#1b1030 58%,#120c2e 100%)}
+.hero>*{position:relative;z-index:1}
+.hero .stars{position:absolute;inset:0;z-index:0;pointer-events:none;background-image:radial-gradient(2px 2px at 12% 20%,#ffc94dcc 50%,transparent 51%),radial-gradient(2px 2px at 78% 14%,#f6efe1cc 50%,transparent 51%),radial-gradient(2px 2px at 34% 62%,#f6efe199 50%,transparent 51%),radial-gradient(3px 3px at 88% 52%,#ffc94d99 50%,transparent 51%),radial-gradient(2px 2px at 6% 78%,#f6efe1aa 50%,transparent 51%),radial-gradient(2px 2px at 60% 8%,#ffc94daa 50%,transparent 51%),radial-gradient(2px 2px at 94% 86%,#f6efe1aa 50%,transparent 51%),radial-gradient(2px 2px at 22% 92%,#ffc94d88 50%,transparent 51%);animation:tw 4s ease-in-out infinite alternate}
+@keyframes tw{to{opacity:.45}}
+.hero .curve{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:56px;z-index:1}
+.hero+.sadu-in{margin-inline:calc(50% - 50vw)}
+@media (prefers-reduced-motion:reduce){.hero .stars{animation:none}}
+/* المميزات: أوراق ملاحظات ملصوقة بشريط — نفس روح الموقع (بدل المربعات الباهتة) */
+.feats{gap:26px 18px;padding-top:14px}
+.feat{position:relative;background:var(--paper);color:#2a1a12;border:0;border-radius:4px;padding:22px 18px 18px;box-shadow:0 14px 26px #0009;flex-direction:column;align-items:center;text-align:center;gap:8px;transition:transform .2s}
+.feat:nth-child(3n+1){transform:rotate(-2deg)}.feat:nth-child(3n+2){transform:rotate(1.5deg) translateY(6px)}.feat:nth-child(3n){transform:rotate(-.6deg) translateY(-4px)}
+.feat:hover{transform:rotate(0) translateY(-6px) scale(1.02)}
+.feat::before{content:"";position:absolute;top:-11px;left:50%;width:78px;height:22px;transform:translateX(-50%) rotate(-3deg);background:#ffc94d99}
+.feat i{width:62px;height:62px;font-size:30px;border-radius:50%;background:#1b1030;box-shadow:0 0 0 4px #ffc94d,0 0 0 7px #7c2230;transform:none}
+.feat b{font-family:"Aref Ruqaa",serif;font-size:24px;line-height:1.15;margin:6px 0 2px;color:#2a1600}
+.feat span{color:#6b5546;font-size:15px}
+.feat:nth-child(4n+2) i{box-shadow:0 0 0 4px #2fa3a0,0 0 0 7px #1b1030}.feat:nth-child(4n+3) i{box-shadow:0 0 0 4px #ff6b6b,0 0 0 7px #1b1030}
+@media (prefers-reduced-motion:reduce){.feat{transition:none}}
+.chk{display:flex;gap:10px;align-items:flex-start;margin-top:10px;color:var(--dim);font-size:15px;cursor:pointer}.chk input{width:20px;height:20px;margin-top:3px;accent-color:#ffc94d}
 /* دفع Moyasar */
 .mysr-form{margin-top:14px}
 .paybox{background:var(--paper);color:#2a1a12;border-radius:18px;padding:16px}
@@ -184,15 +203,16 @@ function render() {
       ${per ? `<span class="val">${x.kind === "days" ? "≈ " + money(per) + " لليوم" : "≈ " + money(per) + " للعبة"}</span>` : ""}</button>`; };
   const payCard = x => `<button class="pay ${S.pay && S.pay.id === x.id ? "on" : ""}" data-pay="${esc(x.id)}"><i>${esc(x.icon || {link: "💳", bank: "🏦", wallet: "📱", whatsapp: "💬", moyasar: "⚡"}[x.type] || "💳")}</i><span><b>${esc(x.name)}</b><span>${esc(x.hint || {moyasar: "مدى · فيزا · Apple Pay — يتفعل فوراً", link: "دفع إلكتروني مباشر", bank: "تحويل بنكي", wallet: "محفظة إلكترونية", whatsapp: "الدفع عن طريق واتساب"}[x.type] || "")}</span></span></button>`;
   $("#app").innerHTML = `
-    <div class="hero"><div class="brand"><img class="bm" src="mark.webp" alt=""><img class="bw" src="word.webp" alt="جَمعة"><img class="bj" src="jamaaplay.webp" alt="JamaaPlay"></div><span class="tag">✨ ${esc(c.tag || "ألعاب الجَمعات على التلفزيون")}</span>
+    <div class="hero"><span class="stars" aria-hidden="true"></span><div class="brand"><img class="bm" src="mark.webp" alt=""><img class="bw" src="word.webp" alt="جَمعة"><img class="bj" src="jamaaplay.webp" alt="JamaaPlay"></div><span class="tag">✨ ${esc(c.tag || "ألعاب الجَمعات على التلفزيون")}</span>
       <h1>${esc(c.title || "خلّ جَمعتكم أحلى")}</h1>
       <p>${esc(c.sub || "ألعاب جماعية تجمع العايلة والشلة حول التلفزيون — والجوال هو يد التحكم. اختر باقتك وابدأ السهرة خلال دقيقة.")}</p>
-      <a class="cta" href="#plans">🎟️ اختر باقتك</a>
-      <div class="stats"><div><b>10+</b><span>ألعاب</span></div><div><b>1000+</b><span>سؤال</span></div><div><b>15</b><span>لاعب بنفس الوقت</span></div></div></div>
+      <a class="cta" href="#plans">${esc(c.cta || "🎟️ اختر باقتك")}</a>
+      ${c.statsOn === false ? "" : `<div class="stats">${String(c.stats || "10+ | ألعاب\n1000+ | سؤال\n15 | لاعب بنفس الوقت").split("\n").map(l => l.split("|").map(x => x.trim())).filter(x => x[0]).slice(0, 4).map(x => `<div><b>${esc(x[0])}</b><span>${esc(x[1] || "")}</span></div>`).join("")}</div>`}
+      <svg class="curve" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 C 25 0, 75 0, 100 10 Z" fill="#120c2e"/></svg></div>
     ${bal ? `<div class="bal"><span class="i">${bal[0]}</span><div><b>${esc(bal[1])}</b><small>${esc(bal[2])}${ROOMC ? " · غرفة " + esc(ROOMC) : ""}</small></div></div>` : ""}
-    <section><h2 class="h2">وش يميز جَمعة؟</h2><p class="lead">كل اللي تحتاجه لسهرة حلوة في مكان واحد</p>
-      <div class="feats">${feats.map(f => `<div class="feat"><i>${esc(f[0])}</i><div><b>${esc(f[1])}</b><span>${esc(f[2] || "")}</span></div></div>`).join("")}</div></section>
-    <section id="plans"><h2 class="h2">الباقات</h2><p class="lead">${esc(c.plansNote || "ادفع مرة وحدة — بدون تجديد تلقائي")}</p>
+    ${c.featsOn === false ? "" : `<section><h2 class="h2">${esc(c.featsTitle || "وش يميز جَمعة؟")}</h2><p class="lead">${esc(c.featsLead || "كل اللي تحتاجه لسهرة حلوة في مكان واحد")}</p>
+      <div class="feats">${feats.map(f => `<div class="feat"><i>${esc(f[0])}</i><div><b>${esc(f[1])}</b><span>${esc(f[2] || "")}</span></div></div>`).join("")}</div></section>`}
+    <section id="plans"><h2 class="h2">${esc(c.plansTitle || "الباقات")}</h2><p class="lead">${esc(c.plansNote || "ادفع مرة وحدة — بدون تجديد تلقائي")}</p>
       ${S.plans.length ? `<div class="plans">${S.plans.map(planCard).join("")}</div>` : `<p class="lead">لا توجد باقات حالياً</p>`}</section>
     ${S.plans.length ? `<section id="checkout"><div class="box">
       <div class="lbl" style="margin-top:0">🏷️ كود الخصم</div>
@@ -201,7 +221,8 @@ function render() {
       ${S.pays.length ? `<div class="lbl">💳 طريقة الدفع</div><div class="pays">${S.pays.map(payCard).join("")}</div>` : ""}
       <div class="lbl">👤 بياناتك</div>
       <div class="row"><input class="in" id="nm" placeholder="الاسم" maxlength="40"><input class="in" id="ph" placeholder="رقم الجوال${c.needPhone === false ? " (اختياري)" : ""}" inputmode="tel" maxlength="20" style="direction:ltr;text-align:right"></div>
-      ${DEVID || ROOMC ? "" : `<div class="row" style="margin-top:10px"><input class="in" id="room" placeholder="رمز الغرفة اللي على التلفزيون" maxlength="8" style="direction:ltr;text-align:center;text-transform:uppercase"></div>`}
+      <div class="row" style="margin-top:10px"><input class="in" id="em" type="email" placeholder="بريدك الإلكتروني — عليه يتسجّل رصيدك" maxlength="80" autocomplete="email" inputmode="email" style="direction:ltr;text-align:center"></div>
+      <label class="chk"><input type="checkbox" id="mkt"><span>أبغى يوصلني جديد جَمعة والعروض على الإيميل (تقدر تلغيها أي وقت)</span></label>
       <div class="sum">
         <div><span>الباقة</span><b>${S.plan ? esc(S.plan.name) : "—"}</b></div>
         <div><span>السعر</span><span>${money(p.base)}</span></div>
@@ -209,7 +230,7 @@ function render() {
         <div class="tot"><span>الإجمالي</span><span>${money(p.total)}</span></div></div>
       <button class="submit" id="buy" ${S.plan && (S.pay || !S.pays.length) ? "" : "disabled"}>${S.plan ? (S.pay || !S.pays.length ? "✅ أكمل الطلب" : "اختر طريقة الدفع") : "اختر باقة أول"}</button>
       <div class="note bad" id="buyNote"></div></div></section>` : ""}
-    <section><h2 class="h2">أسئلة شائعة</h2>${FAQ.map(q => `<details class="q"><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("")}</section>`;
+    ${c.faqOn === false ? "" : `<section><h2 class="h2">أسئلة شائعة</h2>${(c.faq ? String(c.faq).split("\n").map(l => l.split("|").map(x => x.trim())).filter(x => x[0] && x[1]) : FAQ).map(q => `<details class="q"><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("")}</section>`}`;
 }
 function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("✅ تم النسخ"); } catch (e) { prompt("انسخ:", t); } }
@@ -220,7 +241,7 @@ document.addEventListener("click", async e => {
   if (e.target.id === "apply") return applyCode();
   if (e.target.id === "buy") return buy();
 });
-function keepInputs(fn) { const k = {}; ["nm", "ph", "room", "code"].forEach(id => { const el = $("#" + id); if (el) k[id] = el.value; }); fn(); Object.entries(k).forEach(([id, v]) => { const el = $("#" + id); if (el) el.value = v; }); }
+function keepInputs(fn) { const k = {}; ["nm", "ph", "em", "code"].forEach(id => { const el = $("#" + id); if (el) k[id] = el.value; }); fn(); Object.entries(k).forEach(([id, v]) => { const el = $("#" + id); if (el) el.value = v; }); }
 // الأكواد محفوظة كبصمة (hash) — ما أحد يقدر يشوف قائمة الأكواد من المتصفح
 async function codeKey(v) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("jamaa:" + v)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 24); }
 async function applyCode() {
@@ -236,18 +257,20 @@ async function applyCode() {
   const nn = $("#codeNote"); nn.className = "note ok"; nn.textContent = "✅ تم تطبيق خصم " + (c.pct ? c.pct + "%" : money(+c.amt || 0));
 }
 async function buy() {
-  const nm = $("#nm").value.trim(), ph = $("#ph").value.trim(), room = (($("#room") || {}).value || "").trim().toUpperCase(), note = $("#buyNote");
+  const nm = $("#nm").value.trim(), ph = $("#ph").value.trim(), em = (($("#em") || {}).value || "").trim().toLowerCase(), mkt = !!(($("#mkt") || {}).checked), note = $("#buyNote");
   if (!S.plan) return;
   if (S.cfg.needPhone !== false && !/^[+\d\s-]{7,20}$/.test(ph)) { note.textContent = "اكتب رقم جوال صحيح عشان نتواصل معك"; $("#ph").focus(); return; }
-  if (!DEVID && !ROOMC && !room) { note.textContent = "اكتب رمز الغرفة اللي يظهر أسفل شاشة التلفزيون"; $("#room").focus(); return; }
+  if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(em)) { note.textContent = "اكتب بريدك الإلكتروني صح — عليه ينحفظ رصيدك وتقدر تدخل فيه من أي تلفزيون"; $("#em").focus(); return; }
   const p = priceOf(), id = "o" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), no = id.slice(-6).toUpperCase();
-  const order = {no, t: Date.now(), d: DEVID || null, r: ROOMC || room || null, plan: S.plan.id, planName: S.plan.name, kind: S.plan.kind, value: +S.plan.value || 0,
+  const order = {no, t: Date.now(), d: DEVID || null, r: ROOMC || null, email: em, mkt, plan: S.plan.id, planName: S.plan.name, kind: S.plan.kind, value: +S.plan.value || 0,
     price: p.base, disc: Math.round(p.disc * 100) / 100, total: Math.round(p.total * 100) / 100, cur: cur(), code: S.code ? S.code.code : null,
     pay: S.pay ? S.pay.id : null, payName: S.pay ? S.pay.name : null, name: nm.slice(0, 40), phone: ph.slice(0, 20), status: "pending"};
   $("#buy").disabled = true; $("#buy").textContent = "⏳ جاري إرسال الطلب…";
   try {
     const r = await fetch(DB + "rooms/ORDERS/" + id + ".json", {method: "PUT", body: JSON.stringify(order)});
     if (!r.ok) throw new Error(r.status);
+    // نحفظ الإيميل في قائمة العملاء (لوحة التحكم ← الإيميلات)
+    fetch(DB + "rooms/EMAILS/" + em.replace(/[.#$\[\]\/]/g, ",") + ".json", {method: "PATCH", body: JSON.stringify({email: em, t: Date.now(), mkt, src: "store", name: nm.slice(0, 40) || null})}).catch(() => { });
     order.id = id; done(order);
   } catch (e) { $("#buy").disabled = false; $("#buy").textContent = "✅ أكمل الطلب"; note.textContent = "تعذّر إرسال الطلب — تأكد من الاتصال وحاول مرة ثانية"; }
 }
