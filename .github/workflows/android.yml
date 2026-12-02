@@ -110,3 +110,14 @@ jobs:
           gh release create "v${{ github.run_number }}" jamaa.apk \
             --title "جمعة للتلفزيون — نسخة ${{ github.run_number }}" \
             --notes "تحسينات وإصلاحات." --latest
+
+      - name: Copy APK to site (jamaaplay.com/jamaa-tv.apk)
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/jamaa-tv.apk"
+          git fetch origin main && git reset --hard origin/main
+          cp "$RUNNER_TEMP/jamaa-tv.apk" jamaa-tv.apk
+          git add jamaa-tv.apk
+          git commit -m "APK v${{ github.run_number }} على الدومين [skip ci]" || exit 0
+          git push origin HEAD:main
