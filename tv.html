@@ -962,6 +962,8 @@ function modalLimit() {
     <div class="tv-row" style="justify-content:center;gap:14px">${Bank.storeOn && !blocked ? `<button class="tv-btn go f" data-f="lim-cr" data-act="credit" data-auto="1">💎 أضف رصيد</button>` : ""}<button class="tv-btn f ${Bank.storeOn && !blocked ? "" : "go"}" data-f="lim-ok" data-act="limitOk" ${Bank.storeOn && !blocked ? "" : 'data-auto="1"'}>تمام 👍</button></div></div></div>`;
 }
 // 💎 رصيد اللعب: باركود يفتح صفحة الاشتراكات على الجوال (مربوطة بهذا التلفزيون)
+// يرسم باركود الرصيد مع كل بناء للشاشة — كان ينرسم مرة وحدة فيختفي لما تتحدث الشاشة
+function drawCrQR() { const el = $("#crQr"); if (!el || el.firstChild) return; try { new QRCode(el, {text: storeUrl(), width: 220, height: 220, colorDark: "#1b1540", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M}); } catch (e) { el.textContent = "jamaaplay.com/store.html"; } }
 function storeUrl() { return SITE + "store.html?d=" + encodeURIComponent(DEV) + "&r=" + encodeURIComponent(ROOM || ""); }
 function modalCredit() {
   const md = License.mode(), left = License.left();
@@ -2461,6 +2463,7 @@ function render(resetFocus) {
   const screenKey = S.screen + (g ? `${g.phase}|${g.idx}|${g.turn}|${g.round}` : "") + (S.modal || "") + (S.reveal || "");
   if (S.screen + (g ? g.phase : "") !== lastScreenKey.split("#")[0]) { const sc = tv.querySelector(".screen"); if (sc) sc.classList.add("enter"); }
   if (S.screen === "lobby") drawQR();
+  if (S.modal === "credit") drawCrQR();
   if (S.screen === "draw") paintFull($("#tvCanvas"), g ? g.ops : []);
   restoreFocus(resetFocus || screenKey !== lastScreenKey.split("#")[1] ? null : keep);
   lastScreenKey = S.screen + (g ? g.phase : "") + "#" + screenKey;
@@ -2565,7 +2568,7 @@ function act(name, v, el) {
     case "toCats": if (gameReady(S.next).ok) { if (GAMES[S.next].nobank) { S.pendingCat = {id: "_" + S.next, name: GAMES[S.next].name, emoji: GAMES[S.next].icon, type: S.next, items: [{}]}; go("setup"); } else go("cats"); } break;
     case "addRemote": S.modal = "addPlayer"; render(true); break;
     case "updNow": Upd.now(); break;
-    case "credit": S.modal = "credit"; render(true); setTimeout(() => { const el = $("#crQr"); if (el) try { new QRCode(el, {text: storeUrl(), width: 220, height: 220, colorDark: "#1b1540", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M}); } catch (e) { el.textContent = "jamaaplay.com/store.html"; } }, 30); break;
+    case "credit": S.modal = "credit"; render(true); break;
     case "scoresM": S.modal = "scoresM"; render(true); break;
     case "updLater": Upd.later(); break;
     case "demoPlayers": ["سارة", "خالد", "نورة", "فهد"].forEach((n, i) => { if (!S.players.some(p => p.name === n + " 🎬")) addPlayer(n + " 🎬", AVATARS[i + 3], false); }); render(true); break;
