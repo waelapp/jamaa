@@ -24,12 +24,12 @@ a{color:inherit}
 .top{position:sticky;top:0;z-index:20;background:#120c2ee6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #ffffff12}
 .top .bar{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Lalezar,sans-serif;font-size:28px;line-height:1}
-.logo img{width:42px;height:42px;border-radius:12px}
+.logo img{width:46px;height:46px;object-fit:contain}
 .links{display:flex;gap:20px;font-weight:700;font-size:16px;flex-wrap:wrap}
 .links a{text-decoration:none;color:var(--dim)}.links a:hover,.links a.cur{color:#fff}
 .chip{margin-inline-start:auto;font-size:14px;color:#2a1600;background:var(--amber);border-radius:999px;padding:6px 14px;white-space:nowrap;font-weight:700}
 .chip b{color:#2a1600}
-.sadu{height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30'%3E%3Crect width='60' height='30' fill='%23d62839'/%3E%3Crect width='60' height='4' fill='%231a1210'/%3E%3Crect y='26' width='60' height='4' fill='%231a1210'/%3E%3Cpath d='M0 26 15 7 30 26 45 7 60 26' fill='none' stroke='%23f6efe1' stroke-width='3.5'/%3E%3Cpath d='M15 20 18 16 15 12 12 16Z M45 20 48 16 45 12 42 16Z' fill='%231a1210'/%3E%3C/svg%3E") repeat-x;background-size:60px 30px}
+.sadu{height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='%237c2230'/%3E%3Cpath d='M0 22.5 L20 7.5 L40 22.5' fill='none' stroke='%23fff3ea' stroke-width='3.25'/%3E%3Cpath d='M13.125 25.625H26.875L20 16.25Z M-6.875 4.375H6.875L0 13.75Z M33.125 4.375H46.875L40 13.75Z' fill='%23ffc94d'/%3E%3C/svg%3E") repeat-x;background-size:40px 30px}
 /* hero */
 .hero{text-align:center;padding:50px 0 28px;position:relative}
 .hero::before{content:"";position:absolute;inset:-40px 0 0;z-index:-1;background:radial-gradient(farthest-side at 50% 35%,#ffc94d2a,transparent)}
@@ -129,7 +129,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 </style>
 </head>
 <body>
-<div class="top"><div class="bar"><a class="logo" href="/"><img src="icon-192.png" alt="">جَمعة</a><div class="links"><a href="/#games">الألعاب</a><a href="/#how">كيف تلعب</a><a class="cur" href="/store.html">المتجر</a><a href="/tv">العب الآن</a></div><span class="chip" id="devChip" hidden></span></div></div>
+<div class="top"><div class="bar"><a class="logo" href="/"><img src="logo.webp" alt="">جَمعة</a><div class="links"><a href="/#games">الألعاب</a><a href="/#how">كيف تلعب</a><a class="cur" href="/store.html">المتجر</a><a href="/tv">العب الآن</a></div><span class="chip" id="devChip" hidden></span></div></div>
 <main class="wrap" id="app"><div style="padding:60px 0"><div class="skel"></div></div></main>
 <div class="sadu" aria-hidden="true"></div>
 <footer><div class="bar"><span>© 2026 WAEL · جَمعة — ألعاب الجَمعات</span><span><a href="/">الرئيسية</a> · <a href="/tv">العب الآن</a> · <a href="https://x.com/jamaaplay">𝕏 jamaaplay</a> · <a href="https://www.instagram.com/jamaaplay">إنستقرام</a> · <a href="https://www.tiktok.com/@jamaaplay">تيك توك</a></span></div></footer>
