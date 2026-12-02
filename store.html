@@ -126,13 +126,24 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 .off{text-align:center;padding:60px 0}
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--amber);color:#2a1600;border-radius:14px;padding:10px 18px;font-weight:800;z-index:50;box-shadow:0 10px 24px #0008}
 @media(max-width:720px){.links{display:none}}
+/* نفس واجهة الموقع الجديدة: الشعار بالمنتصف فوق ليل المجلس */
+.logo .lw{height:32px;width:auto}
+.hero .brand{display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:6px}
+.hero .brand .bm{width:clamp(120px,18vw,170px);height:auto;filter:drop-shadow(0 14px 30px #0008)}
+.hero .brand .bw{width:clamp(160px,22vw,230px);height:auto}
+.hero .brand .bj{width:clamp(100px,12vw,130px);height:auto}
+.hero::before{background:radial-gradient(700px 420px at 50% 30%,#3a2a8c 0%,transparent 70%)}
+/* دفع Moyasar */
+.mysr-form{margin-top:14px}
+.paybox{background:var(--paper);color:#2a1a12;border-radius:18px;padding:16px}
+.secure{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--dim);font-size:14px;margin-top:10px}
 </style>
 </head>
 <body>
-<div class="top"><div class="bar"><a class="logo" href="/"><img src="logo.webp" alt="">جَمعة</a><div class="links"><a href="/#games">الألعاب</a><a href="/#how">كيف تلعب</a><a class="cur" href="/store.html">المتجر</a><a href="/tv">العب الآن</a></div><span class="chip" id="devChip" hidden></span></div></div>
+<div class="top"><div class="bar"><a class="logo" href="/" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a><div class="links"><a href="/#games">الألعاب</a><a href="/#how">كيف تلعب</a><a class="cur" href="/store.html">المتجر</a><a href="/tv">العب الآن</a></div><span class="chip" id="devChip" hidden></span></div></div>
 <main class="wrap" id="app"><div style="padding:60px 0"><div class="skel"></div></div></main>
 <div class="sadu" aria-hidden="true"></div>
-<footer><div class="bar"><span>© 2026 WAEL · جَمعة — ألعاب الجَمعات</span><span><a href="/">الرئيسية</a> · <a href="/tv">العب الآن</a> · <a href="https://x.com/jamaaplay">𝕏 jamaaplay</a> · <a href="https://www.instagram.com/jamaaplay">إنستقرام</a> · <a href="https://www.tiktok.com/@jamaaplay">تيك توك</a></span></div></footer>
+<footer><div class="bar"><span dir="ltr">© JamaaPlay</span><span><a href="/">الرئيسية</a> · <a href="/tv">العب الآن</a> · <a href="https://x.com/jamaaplay">𝕏 jamaaplay</a> · <a href="https://www.instagram.com/jamaaplay">إنستقرام</a> · <a href="https://www.tiktok.com/@jamaaplay">تيك توك</a></span></div></footer>
 <script>
 "use strict";
 /* جَمعة · المتجر — © 2026 WAEL. يقرأ الباقات والأكواد وطرق الدفع من لوحة التحكم ويرسل الطلب لها */
@@ -171,9 +182,9 @@ function render() {
       <div class="nm">${esc(x.name)}</div><div class="ds">${esc(x.desc || (x.kind === "days" ? "لعب مفتوح " + x.value + " يوم" : x.value + " لعبة"))}</div>
       <div class="pr"><b>${(+x.price).toLocaleString("en-US")}</b><small>${esc(cur())}</small>${+x.old > +x.price ? `<s>${(+x.old).toLocaleString("en-US")}</s>` : ""}</div>
       ${per ? `<span class="val">${x.kind === "days" ? "≈ " + money(per) + " لليوم" : "≈ " + money(per) + " للعبة"}</span>` : ""}</button>`; };
-  const payCard = x => `<button class="pay ${S.pay && S.pay.id === x.id ? "on" : ""}" data-pay="${esc(x.id)}"><i>${esc(x.icon || {link: "💳", bank: "🏦", wallet: "📱", whatsapp: "💬"}[x.type] || "💳")}</i><span><b>${esc(x.name)}</b><span>${esc(x.hint || {link: "دفع إلكتروني مباشر", bank: "تحويل بنكي", wallet: "محفظة إلكترونية", whatsapp: "الدفع عن طريق واتساب"}[x.type] || "")}</span></span></button>`;
+  const payCard = x => `<button class="pay ${S.pay && S.pay.id === x.id ? "on" : ""}" data-pay="${esc(x.id)}"><i>${esc(x.icon || {link: "💳", bank: "🏦", wallet: "📱", whatsapp: "💬", moyasar: "⚡"}[x.type] || "💳")}</i><span><b>${esc(x.name)}</b><span>${esc(x.hint || {moyasar: "مدى · فيزا · Apple Pay — يتفعل فوراً", link: "دفع إلكتروني مباشر", bank: "تحويل بنكي", wallet: "محفظة إلكترونية", whatsapp: "الدفع عن طريق واتساب"}[x.type] || "")}</span></span></button>`;
   $("#app").innerHTML = `
-    <div class="hero"><span class="tag">✨ ${esc(c.tag || "ألعاب الجَمعات على التلفزيون")}</span>
+    <div class="hero"><div class="brand"><img class="bm" src="mark.webp" alt=""><img class="bw" src="word.webp" alt="جَمعة"><img class="bj" src="jamaaplay.webp" alt="JamaaPlay"></div><span class="tag">✨ ${esc(c.tag || "ألعاب الجَمعات على التلفزيون")}</span>
       <h1>${esc(c.title || "خلّ جَمعتكم أحلى")}</h1>
       <p>${esc(c.sub || "ألعاب جماعية تجمع العايلة والشلة حول التلفزيون — والجوال هو يد التحكم. اختر باقتك وابدأ السهرة خلال دقيقة.")}</p>
       <a class="cta" href="#plans">🎟️ اختر باقتك</a>
@@ -237,7 +248,7 @@ async function buy() {
   try {
     const r = await fetch(DB + "rooms/ORDERS/" + id + ".json", {method: "PUT", body: JSON.stringify(order)});
     if (!r.ok) throw new Error(r.status);
-    done(order);
+    order.id = id; done(order);
   } catch (e) { $("#buy").disabled = false; $("#buy").textContent = "✅ أكمل الطلب"; note.textContent = "تعذّر إرسال الطلب — تأكد من الاتصال وحاول مرة ثانية"; }
 }
 function done(o) {
@@ -245,15 +256,52 @@ function done(o) {
   const waBtn = num => num ? `<a class="btn green" style="display:block;text-align:center;text-decoration:none;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}">💬 أرسل الإيصال واتساب</a>` : "";
   const kv = (k, v) => v ? `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b><button class="btn" data-copy="${esc(v)}">نسخ</button></div>` : "";
   let steps = "";
-  if (x.type === "link") steps = `<a class="submit" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(/^https:\/\//.test(x.url || "") ? x.url : "#")}">💳 ادفع الآن ${money(o.total)}</a><p class="lead" style="margin-top:10px">${esc(x.note || "بعد الدفع يتفعل رصيدك خلال دقائق")}</p>`;
+  if (x.type === "moyasar") {
+    // ⚡ دفع فوري: نموذج Moyasar الرسمي — بعد الدفع يرجع للمتجر ونتحقق من الدفع عند Moyasar مباشرة ثم يتفعل الرصيد
+    steps = `<div class="paybox"><div class="mysr-form"></div></div><p class="secure">🔒 الدفع يتم عند Moyasar مباشرة — ما نشوف ولا نحفظ بيانات بطاقتك</p>`;
+    setTimeout(() => mysr(o, x), 30);
+  } else if (x.type === "link") steps = `<a class="submit" style="display:block;text-decoration:none;text-align:center" target="_blank" rel="noopener" href="${esc(/^https:\/\//.test(x.url || "") ? x.url : "#")}">💳 ادفع الآن ${money(o.total)}</a><p class="lead" style="margin-top:10px">${esc(x.note || "بعد الدفع يتفعل رصيدك خلال دقائق")}</p>`;
   else if (x.type === "bank") steps = kv("البنك", x.bank) + kv("اسم الحساب", x.holder) + kv("الآيبان", x.iban) + kv("المبلغ", String(o.total)) + `<p class="lead" style="margin:6px 0 0">${esc(x.note || "حوّل المبلغ واكتب رقم الطلب في ملاحظة التحويل")}</p>` + waBtn(wa);
   else if (x.type === "wallet") steps = kv(x.name || "المحفظة", x.number) + kv("المبلغ", String(o.total)) + `<p class="lead" style="margin:6px 0 0">${esc(x.note || "حوّل المبلغ على الرقم وأرسل لنا الإيصال")}</p>` + waBtn(wa);
   else steps = waBtn((x.number || "").replace(/\D/g, "") || wa) || `<p class="lead">بنتواصل معك على رقمك قريباً</p>`;
   $("#app").innerHTML = `<section class="done"><div class="big">🎉</div><h2 class="h2">تم استلام طلبك</h2>
     <p class="lead">رقم الطلب</p><div class="no">${o.no}</div><p class="lead">${esc(o.planName)} · <b style="color:#fff">${money(o.total)}</b></p>
     <div class="box steps">${steps}</div>
-    <p class="lead">أول ما نتأكد من الدفع يتفعل الرصيد على التلفزيون تلقائياً 📺</p></section>`;
+    <p class="lead">${x.type === "moyasar" ? "ادفع الحين، والرصيد يتفعل على التلفزيون فوراً بعد ما يتأكد الدفع ⚡" : "أول ما نتأكد من الدفع يتفعل الرصيد على التلفزيون تلقائياً 📺"}</p></section>`;
   scrollTo({top: 0, behavior: "smooth"});
+}
+// ================= Moyasar
+const PAY_API = () => (S.cfg.payApi || "https://pay.jamaaplay.com").replace(/\/$/, "");
+function loadMysr() {
+  if (window.Moyasar) return Promise.resolve();
+  return new Promise((ok, no) => { const l = document.createElement("link"); l.rel = "stylesheet"; l.href = "https://cdn.moyasar.com/mpf/1.15.0/moyasar.css"; document.head.appendChild(l);
+    const sc = document.createElement("script"); sc.src = "https://cdn.moyasar.com/mpf/1.15.0/moyasar.js"; sc.onload = ok; sc.onerror = no; document.head.appendChild(sc); });
+}
+async function mysr(o, x) {
+  try { await loadMysr(); } catch (e) { $(".mysr-form").innerHTML = '<p class="note bad">تعذّر تحميل صفحة الدفع — حدّث الصفحة وحاول مرة ثانية</p>'; return; }
+  const methods = ["creditcard"]; if (x.stcpay) methods.push("stcpay"); if (x.applepay) methods.push("applepay");
+  Moyasar.init({element: ".mysr-form", amount: Math.round(o.total * 100), currency: "SAR", description: "جمعة — " + o.planName + " — " + o.no,
+    publishable_api_key: x.pk, callback_url: location.origin + "/store.html?ord=" + encodeURIComponent(o.id) + (DEVID ? "&d=" + encodeURIComponent(DEVID) : "") + (o.r ? "&r=" + encodeURIComponent(o.r) : ""),
+    methods, metadata: {order: o.id}, language: "ar",
+    apple_pay: {country: "SA", label: "جمعة JamaaPlay", validate_merchant_url: "https://api.moyasar.com/v1/applepay/initiate"}});
+}
+// رجوع من صفحة الدفع: نطلب من خادمنا يتأكد من Moyasar نفسها (الحالة + المبلغ + رقم الطلب) ثم يفعّل الرصيد
+async function afterPay() {
+  const ord = (qs.get("ord") || "").replace(/[^\w]/g, ""), pid = (qs.get("id") || "").replace(/[^\w-]/g, ""), stt = qs.get("status") || "", msgx = qs.get("message") || "";
+  if (!ord || !pid) return false;
+  const app = $("#app");
+  const show = (big, h, p, ok) => { app.innerHTML = `<section class="done"><div class="big">${big}</div><h2 class="h2">${h}</h2><p class="lead">${p}</p>${ok ? "" : `<a class="cta" href="/store.html${DEVID ? "?d=" + encodeURIComponent(DEVID) : ""}">↩︎ ارجع للمتجر</a>`}</section>`; };
+  if (stt !== "paid") { show("😕", "ما تم الدفع", esc(msgx || "العملية ما اكتملت — ما انخصم منك شي. تقدر تحاول مرة ثانية."), false); return true; }
+  show("⏳", "نتأكد من الدفع…", "لحظات، نتحقق من العملية عند Moyasar", true);
+  let res = null;
+  for (let i = 0; i < 4 && !(res && res.ok); i++) {
+    try { const r = await fetch(PAY_API() + "/verify", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({order: ord, payment: pid})}); res = await r.json(); } catch (e) { res = {ok: false, error: "network"}; }
+    if (!(res && res.ok)) await new Promise(r => setTimeout(r, 2500));
+  }
+  if (res && res.ok) show("🎉", "تم الدفع وتفعّل الرصيد!", `${esc(res.plan || "")} انضاف لتلفزيونك${res.room ? " (غرفة " + esc(res.room) + ")" : ""} — ارجع للتلفزيون وكمّل اللعب 📺`, true);
+  else show("⚠️", "الدفع وصلنا لكن التفعيل تأخر", "لا تشيل هم — رقم العملية محفوظ، وبيتفعل رصيدك خلال دقائق. إذا تأخر تواصل معنا وأعطنا رقم العملية: <b dir='ltr'>" + esc(pid) + "</b>", true);
+  history.replaceState(null, "", "/store.html" + (DEVID ? "?d=" + encodeURIComponent(DEVID) : ""));
+  return true;
 }
 (async () => {
   const st = await get("bank/_store") || {};
@@ -266,6 +314,7 @@ function done(o) {
   if (ROOMC) { const ch = $("#devChip"); ch.hidden = false; ch.innerHTML = "📺 غرفة <b>" + esc(ROOMC) + "</b>"; }
   const wa = (S.cfg.wa || "").replace(/\D/g, "");
   if (wa) { const a = document.createElement("a"); a.className = "wa"; a.href = "https://wa.me/" + wa; a.target = "_blank"; a.rel = "noopener"; a.textContent = "💬"; a.title = "تواصل معنا"; document.body.appendChild(a); }
+  if (await afterPay()) return;
   render();
 })();
 </script>
