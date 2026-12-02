@@ -2908,7 +2908,9 @@ if (/JamaaApp/.test(navigator.userAgent)) { const ie = document.getElementById("
 (function intro() {
   const el = $("#intro"); if (!el) return;
   let done = false;
-  const finish = () => { if (done) return; done = true; el.classList.add("out"); setTimeout(() => { el.remove(); artGo(); }, 600); };
+  const t0 = Date.now();
+  // لا نقفل الانترو قبل ما تجهز صور البطاقات عشان ما تطلع البطاقات المؤقتة ثم تتبدل (بحد أقصى 9 ثواني)
+  const finish = () => { if (done) return; if (!window.ART && Date.now() - t0 < 9000) { setTimeout(finish, 150); return; } done = true; el.classList.add("out"); setTimeout(() => { el.remove(); artGo(); }, 600); };
   const imgs = [...el.querySelectorAll("img")];
   let started = false;
   const start = () => { if (started) return; started = true; el.classList.add("play"); setTimeout(finish, 2900); };
