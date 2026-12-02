@@ -64,7 +64,7 @@ jobs:
               data = get(u) if data is None else data
               f = hashlib.sha1(u.encode()).hexdigest()[:16]
               open(os.path.join(out, f), "wb").write(data); man.append(u + "\t" + f + "\t" + mime)
-          html = open("index.html", encoding="utf-8").read()
+          html = open("tv.html", encoding="utf-8").read()
           for u in re.findall(r'<script src="(https://[^"]+)"', html): add(u, "application/javascript")
           for u in re.findall(r'<link href="(https://fonts\.googleapis\.com/[^"]+)"', html):
               u = u.replace("&amp;", "&"); css = get(u); add(u, "text/css", css)
