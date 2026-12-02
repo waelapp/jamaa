@@ -669,6 +669,15 @@ html{touch-action:manipulation}
 #intro.play .i-tag{animation:iBy .6s 1.2s ease forwards}
 #intro.play .i-sadu{animation:iSadu .6s .3s ease-out forwards}
 @keyframes iSadu{from{opacity:1;transform:translateY(100%)}to{opacity:1;transform:none}}
+/* ===== أداء التلفزيون: ظلال بدون تمويه، بدون فلاتر ثقيلة، وحركات الزينة متوقفة ===== */
+body.tvmode .f.focus,body.tvmode .f.focus.game-card{box-shadow:0 0 0 4px var(--amber)!important}
+body.tvmode .game-card.art.focus{box-shadow:0 0 0 4px #fff!important}
+body.tvmode .game-card{transition:transform .12s ease-out,border-color .12s;contain:layout style}
+body.tvmode .game-card .ico{filter:none}
+body.tvmode .art-img.svg svg{text-rendering:optimizeSpeed;shape-rendering:auto}
+body.tvmode .hbtn.credit::after,body.tvmode .cr-gem{animation:none}
+body.tvmode .admin{backdrop-filter:none;background:#0b0918}
+#intro .i-glow{filter:none;background:radial-gradient(circle,#7b61ff66 0%,#3a2a8c33 40%,transparent 70%)}
 </style>
 </head>
 <body>
@@ -2426,14 +2435,18 @@ function modalQuit() {
 }
 
 let lastScreenKey = "";
+let lastHTML = "";
 function render(resetFocus) {
   const map = {bpick: screenBPick, board: screenBoard, home: screenHome, lobby: screenLobby, cats: screenCats, setup: screenSetup, qa: screenQA, charades: screenCharades, salfa: screenSalfa, fib: screenFib, draw: screenDraw, pics: screenPics, letters: screenLetters, mafia: screenMafia, odd: screenOdd, scores: screenScores};
   if (S.game && !map[S.screen]) S.screen = "home";
   const keep = focusKey();
-  tv.innerHTML = (map[S.screen] || screenHome)()
+  const html = (map[S.screen] || screenHome)()
     + (S.modal === "addPlayer" ? modalAddPlayer() : S.modal === "quit" ? modalQuit() : S.modal === "report" ? modalReport() : S.modal === "reply" ? modalReply() : S.modal === "limit" ? modalLimit() : S.modal === "bmsg" ? modalBmsg() : S.modal === "upd" ? modalUpd() : S.modal === "credit" ? modalCredit() : S.modal === "scoresM" ? scoresModal() : "")
     + (S.toast ? `<div class="toast">${esc(S.toast.text)}</div>` : "")
     + (S.banner ? `<div class="banner">${esc(S.banner)}</div>` : "");
+  // أسرع: إذا ما تغيّر شي في الشاشة لا نعيد بناءها (كانت تنبني كاملة مع كل تحديث من الجوالات)
+  if (html === lastHTML && tv.firstElementChild && !resetFocus) { renderPhones(); return; }
+  lastHTML = html; tv.innerHTML = html;
   const g = S.game;
   const screenKey = S.screen + (g ? `${g.phase}|${g.idx}|${g.turn}|${g.round}` : "") + (S.modal || "") + (S.reveal || "");
   if (S.screen + (g ? g.phase : "") !== lastScreenKey.split("#")[0]) { const sc = tv.querySelector(".screen"); if (sc) sc.classList.add("enter"); }
@@ -2466,7 +2479,7 @@ function focusables() {
   if (S.modal) list = list.filter(el => el.closest(".tv-modal"));
   return list;
 }
-function setFocus(el) { if (cur) cur.classList.remove("focus"); cur = el; if (el) { el.classList.add("focus"); if (el.closest(".home-grid,.bp-scroll")) try { el.scrollIntoView({block: "nearest", behavior: "smooth"}); } catch (e) { } } }
+function setFocus(el) { if (cur) cur.classList.remove("focus"); cur = el; if (el) { el.classList.add("focus"); if (el.closest(".home-grid,.bp-scroll")) try { el.scrollIntoView({block: "nearest", behavior: document.body.classList.contains("tvmode") ? "auto" : "smooth"}); } catch (e) { } } }
 function restoreFocus(key) {
   const list = focusables();
   let el = key && list.find(e => e.dataset.f === key);
