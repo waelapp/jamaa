@@ -723,6 +723,7 @@ body.tvmode .admin{backdrop-filter:none;background:#0b0918}
 .net-dot{position:absolute;left:66.7%;top:8%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #22143c;display:block}
 .net-dot.on{background:#3ddc84;box-shadow:0 0 10px 3px #3ddc8499}
 .net-dot.off{background:#ff5a5a;box-shadow:0 0 10px 3px #ff5a5a99}
+.room-ver{display:flex;flex-direction:column;gap:2px}.room-ver small{font-size:12px;opacity:.7;direction:rtl}
 </style>
 </head>
 <body>
@@ -2070,6 +2071,7 @@ function shuffleOnce(c, arr) { if (!c.ord || c.ord.length !== arr.length || c.or
 
 // ---------------------------------------------------------- ⬆️ التحديثات: تظهر مباشرة بدون إعادة فتح التطبيق
 const APP_VER = +((navigator.userAgent.match(/JamaaApp\/(\d+)/) || [])[1] || 0);
+const verLabel = () => { const n = +((Upd.cfg || {}).n) || 0; return (APP_VER ? "الإصدار v" + APP_VER : "نسخة الويب") + (n ? " · تحديث #" + n : ""); };
 const Upd = {
   cfg: {}, loadT: Date.now(), sig0: null, web: false, apk: null, snooze: 0, kind: null, timer: null, count: 0, lastApk: 0,
   async sig() {
@@ -2210,7 +2212,7 @@ function screenHome() {
       ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), (x.draft ? "🧪 تجريبي · " : "") + (x.desc ? esc(x.desc) : GAMES[x.type].icon + " " + GAMES[x.type].name), /^data:image\//.test(x.img || "") ? x.img : JB ? svgArt(mg("s" + JSON.stringify([x.id, x.name, x.type, x.bicon, x.bcolor, x.bquip, x.emoji]), () => JB.section(x))) : (x.type === "board" ? BOARD_ART : ""), /^data:image\//.test(x.img || "") || JB ? "" : x.type === "board" ? esc(x.name) : "")).join("")}
     </div>
     ${bottomAd()}
-    <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span>${trialChip()}<span dir="ltr">© JamaaPlay</span></div>
+    <div class="home-foot" style="margin-top:auto"><span class="room-ver"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span><small>${verLabel()}</small></span>${trialChip()}<span dir="ltr">© JamaaPlay</span></div>
   </div>`;
 }
 
