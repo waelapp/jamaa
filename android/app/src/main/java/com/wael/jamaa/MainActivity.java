@@ -57,8 +57,8 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class MainActivity extends Activity {
-    static final String HOME = "https://waelapp.github.io/jamaa/";
-    static final String[] BASES = {HOME, "https://jamaaplay.com/", "https://www.jamaaplay.com/"};   // الدومين الجديد + القديم
+    static final String HOME = "https://jamaaplay.com/tv";   // اللعبة (الصفحة الرئيسية صارت تعريفية)
+    static final String[] BASES = {"https://jamaaplay.com/", "https://www.jamaaplay.com/", "https://waelapp.github.io/jamaa/"};
     static final String RELEASES = "https://api.github.com/repos/waelapp/jamaa/releases/latest";
     static final Map<String, String> LOCAL = new HashMap<>();   // ملفات تنقرأ من داخل التطبيق بدل النت
     static {
