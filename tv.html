@@ -678,6 +678,14 @@ body.tvmode .art-img.svg svg{text-rendering:optimizeSpeed;shape-rendering:auto}
 body.tvmode .hbtn.credit::after,body.tvmode .cr-gem{animation:none}
 body.tvmode .admin{backdrop-filter:none;background:#0b0918}
 #intro .i-glow{filter:none;background:radial-gradient(circle,#7b61ff66 0%,#3a2a8c33 40%,transparent 70%)}
+/* رأس الشاشة الرئيسية: الشعار يمين وكلمة جَمعة يساره وتحتهم ألعاب الجَمعات */
+.brand-head{display:flex;flex-direction:column;align-items:center;gap:2px}
+.bh-row{display:flex;align-items:center;gap:16px;direction:rtl}
+.bh-mark{height:104px;width:auto}
+.bh-word{height:62px;width:auto;margin-top:8px}
+.bh-txt{text-align:center}
+.bh-sub{margin:0;font-size:22px;font-weight:800;color:#f6efe1;letter-spacing:.5px}
+.bh-txt .tv-sub{font-size:15px!important;margin:2px 0 0}
 </style>
 </head>
 <body>
@@ -2100,8 +2108,8 @@ function screenHome() {
   const vis = [["gc1", "charades"], ["gc2", "qa"], ["gc5", "salfa"], ["gc6", "fib"], ["gc7", "draw"], ["gc8", "pics"], ["gc9", "letters"], ["gc10", "mafia"], ["gc11", "odd"], ["gc12", "board"]].filter(([, t]) => !(((Bank.games[t] || {}).draft ?? t === "board") && !isDemo()) && !(Bank.games[t] && Bank.games[t].hidden));
   const secs = Bank.sections.filter(x => x.enabled !== false && secVisible(x));
   return `<div class="screen">
-    <div class="topline"><div class="tv-head"><img src="${LOGO}" alt="جَمعة" style="width:104px;height:104px;border-radius:26px;box-shadow:0 10px 30px #0006">
-      <div><p class="tv-sub" style="font-size:24px;color:#fff;font-weight:800;margin:0">ألعاب الجَمعات 🎉</p><p class="tv-sub" style="font-size:18px"><span class="live-dot"></span> ${Bank.mode === "db" ? "الأسئلة متزامنة أونلاين" : ONLINE ? "متصل" : "بدون إنترنت"}</p></div></div>
+    <div class="topline"><div class="tv-head brand-head"><div class="bh-row"><img class="bh-mark" src="mark.webp" alt=""><img class="bh-word" src="word.webp" alt="جَمعة"></div>
+      <div class="bh-txt"><p class="bh-sub">ألعاب الجَمعات</p><p class="tv-sub" style="font-size:18px"><span class="live-dot"></span> ${Bank.mode === "db" ? "الأسئلة متزامنة أونلاين" : ONLINE ? "متصل" : "بدون إنترنت"}</p></div></div>
       <div class="tv-row">${Bank.storeOn ? `<button class="hbtn credit f" data-f="h-cr" data-act="credit" aria-label="إضافة رصيد لعب"><span class="cr-gem">💎</span> رصيد اللعب</button>` : ""}<button class="hbtn ic f" data-f="h-pl" data-act="choose" data-v="" aria-label="اللاعبين">👥<b>${n}</b></button></div>${topAd()}</div>
     <div class="home-grid ${vis.length + secs.length > 8 ? "c5" : ""}" style="margin-top:22px">
       ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, JB ? svgArt(mg("g" + t, () => JB.game(t))) : t === "board" ? BOARD_ART : art(t), JB ? "" : t === "board" ? "لوحة<br>التحدي" : "")).join("")}
