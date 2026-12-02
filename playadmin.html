@@ -576,7 +576,7 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 .hand-note{font-family:var(--hand);font-weight:700;color:var(--amber);font-size:24px;margin:0 0 6px}
 @media(max-width:900px){.admin-body{grid-template-columns:minmax(0,1fr)!important}.side{position:static;max-height:none;display:flex;overflow-x:auto;padding:24px 12px 4px;gap:6px}.side .sg{display:flex;gap:4px}.side small,.side-foot{display:none}.side button{white-space:nowrap}.dash-row{grid-template-columns:minmax(0,1fr)}.editor{padding:20px 14px 50px}}
 /* طرق الدفع: نعرض فقط الحقول اللي يحتاجها النوع المختار */
-.pay-form:not([data-pt="link"]) .pf-link,.pay-form:not([data-pt="bank"]) .pf-bank,.pay-form[data-pt="link"] .pf-num,.pay-form[data-pt="bank"] .pf-num{display:none}
+.pay-form:not([data-pt="moyasar"]) .pf-mysr,.pay-form[data-pt="moyasar"] .pf-num,.pay-form:not([data-pt="link"]) .pf-link,.pay-form:not([data-pt="bank"]) .pf-bank,.pay-form[data-pt="link"] .pf-num,.pay-form[data-pt="bank"] .pf-num{display:none}
 .pay-form:not([data-pt="link"]) ~ .pf-tip{display:none}
 </style>
 </head>
@@ -858,7 +858,7 @@ function updCard() {
 let spEdit = null;   // {k: "plan"|"pay", id}
 let ordTab = "pending";
 async function codeKey(v) { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("jamaa:" + v)); return [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, "0")).join("").slice(0, 24); }
-const PAY_TYPES = [["link", "💳 رابط دفع إلكتروني (Apple Pay / مدى / فيزا / PayPal / Stripe / Moyasar / Tap…)"], ["bank", "🏦 تحويل بنكي (آيبان)"], ["wallet", "📱 محفظة (STC Pay / urpay / …)"], ["whatsapp", "💬 الطلب عن طريق واتساب"]];
+const PAY_TYPES = [["moyasar", "⚡ Moyasar — دفع فوري وتفعيل تلقائي (مدى / فيزا / Apple Pay / STC Pay)"], ["link", "💳 رابط دفع إلكتروني (Apple Pay / مدى / فيزا / PayPal / Stripe / Moyasar / Tap…)"], ["bank", "🏦 تحويل بنكي (آيبان)"], ["wallet", "📱 محفظة (STC Pay / urpay / …)"], ["whatsapp", "💬 الطلب عن طريق واتساب"]];
 function storePage() {
   const st = Bank.store || {}, c = st.cfg || {}, cur = c.cur || "ر.س";
   const plans = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).sort((a, b) => (a.order || 0) - (b.order || 0));
@@ -926,6 +926,8 @@ function storePage() {
         <label><span>الاسم الظاهر</span><input class="in" id="pyName" data-keep maxlength="30" value="${esc(ey.name || "")}" placeholder="مثال: Apple Pay / مدى"></label>
         <label><span>أيقونة (إيموجي)</span><input class="in" id="pyIcon" data-keep maxlength="4" value="${esc(ey.icon || "")}" placeholder="💳"></label>
         <label><span>وصف صغير</span><input class="in" id="pyHint" data-keep maxlength="40" value="${esc(ey.hint || "")}" placeholder="مثال: دفع فوري وآمن"></label>
+        <label class="pf-mysr"><span>🔑 المفتاح العام من Moyasar (Publishable Key)</span><input class="in" id="pyPk" data-keep value="${esc(ey.pk || "")}" placeholder="pk_test_… أو pk_live_…" style="direction:ltr"></label>
+        <label class="pf-mysr"><span>💳 وسائل الدفع</span>${sel("pyMeth", [["card", "مدى وفيزا وماستركارد"], ["card_stc", "البطاقات + STC Pay"], ["all", "البطاقات + STC Pay + Apple Pay"]], ey.applepay ? "all" : ey.stcpay ? "card_stc" : "card")}</label>
         <label class="pf-link"><span>🔗 رابط الدفع</span><input class="in" id="pyUrl" data-keep value="${esc(ey.url || "")}" placeholder="https://..." style="direction:ltr"></label>
         <label class="pf-bank"><span>🏦 اسم البنك</span><input class="in" id="pyBank" data-keep value="${esc(ey.bank || "")}"></label>
         <label class="pf-bank"><span>👤 اسم صاحب الحساب</span><input class="in" id="pyHolder" data-keep value="${esc(ey.holder || "")}"></label>
@@ -942,6 +944,7 @@ function storePage() {
         <label><span>الشارة فوق العنوان</span><input class="in" id="scTag" data-keep maxlength="40" value="${esc(c.tag || "")}" placeholder="ألعاب الجَمعات على التلفزيون"></label>
         <label><span>العملة</span><input class="in" id="scCur" data-keep maxlength="6" value="${esc(c.cur || "ر.س")}"></label>
         <label><span>واتساب التواصل</span><input class="in" id="scWa" data-keep value="${esc(c.wa || "")}" style="direction:ltr" placeholder="9665xxxxxxxx"></label>
+        <label><span>⚡ رابط خادم الدفع (للتفعيل التلقائي)</span><input class="in" id="scPayApi" data-keep value="${esc(c.payApi || "")}" style="direction:ltr" placeholder="https://pay.jamaaplay.com"></label>
         <label><span>ملاحظة تحت الباقات</span><input class="in" id="scNote" data-keep maxlength="80" value="${esc(c.plansNote || "")}" placeholder="ادفع مرة وحدة — بدون تجديد تلقائي"></label>
         <label><span>رقم الجوال إجباري؟</span>${sel("scPhone", [["1", "نعم"], ["0", "اختياري"]], c.needPhone === false ? "0" : "1")}</label></div>
       <label class="th-row" style="margin-top:10px"><span>الوصف تحت العنوان</span><textarea class="in" id="scSub" data-keep maxlength="220" style="min-height:60px">${esc(c.sub || "")}</textarea></label>
@@ -978,7 +981,7 @@ async function storeAction(a0, b0) {
     if (a0 === "spCancel") { spEdit = null; done(); renderAdmin(); return; }
     if (a0 === "spOn") { const on = (Bank.store.cfg || {}).on === false; await fdb.ref("bank/_store/cfg/on").set(on); setMsg(on ? "🟢 المتجر مفتوح" : "🔴 المتجر مغلق"); return; }
     if (a0 === "scSave") {
-      await fdb.ref("bank/_store/cfg").update({title: g("scTitle"), tag: g("scTag"), cur: g("scCur") || "ر.س", wa: g("scWa").replace(/[^\d]/g, ""), plansNote: g("scNote"), needPhone: g("scPhone") === "1", sub: g("scSub"), feats: $("#scFeats").value.trim()});
+      await fdb.ref("bank/_store/cfg").update({payApi: g("scPayApi") || null, title: g("scTitle"), tag: g("scTag"), cur: g("scCur") || "ر.س", wa: g("scWa").replace(/[^\d]/g, ""), plansNote: g("scNote"), needPhone: g("scPhone") === "1", sub: g("scSub"), feats: $("#scFeats").value.trim()});
       document.querySelectorAll("#editor [data-keep]").forEach(el => el.defaultValue = el.value); setMsg("✅ انحفظ محتوى الصفحة"); return;
     }
     if (a0 === "plSave") {
@@ -1002,10 +1005,11 @@ async function storeAction(a0, b0) {
       if (!name) return setMsg("اكتب اسم طريقة الدفع");
       if (type === "link" && !/^https:\/\//.test(g("pyUrl"))) return setMsg("رابط الدفع لازم يبدأ بـ https://");
       if (type === "bank" && !g("pyIban")) return setMsg("اكتب الآيبان");
+      if (type === "moyasar" && !/^pk_(test|live)_/.test(g("pyPk"))) return setMsg("الصق المفتاح العام من Moyasar (يبدأ بـ pk_test_ أو pk_live_)");
       if ((type === "wallet" || type === "whatsapp") && !g("pyNumber")) return setMsg("اكتب الرقم");
       const id = spEdit && spEdit.k === "pay" ? spEdit.id : uid("m"), n = Object.keys(Bank.store.pays || {}).length;
       await fdb.ref("bank/_store/pays/" + id).update({type, name, icon: g("pyIcon") || null, hint: g("pyHint") || null, url: g("pyUrl") || null, bank: g("pyBank") || null, holder: g("pyHolder") || null,
-        iban: g("pyIban").replace(/\s+/g, "") || null, number: g("pyNumber") || null, note: g("pyNote") || null, on: true, order: spEdit ? (Bank.store.pays[id] || {}).order || n : n + 1});
+        iban: g("pyIban").replace(/\s+/g, "") || null, number: g("pyNumber") || null, note: g("pyNote") || null, pk: type === "moyasar" ? g("pyPk") : null, stcpay: type === "moyasar" && g("pyMeth") !== "card", applepay: type === "moyasar" && g("pyMeth") === "all", on: true, order: spEdit ? (Bank.store.pays[id] || {}).order || n : n + 1});
       spEdit = null; done(); setMsg("✅ انحفظت طريقة الدفع"); renderAdmin(); return;
     }
   } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
