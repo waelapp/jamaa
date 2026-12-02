@@ -628,6 +628,7 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 #jdlg .jd-no{background:#2c2462;color:#e6e0ff}
 @keyframes jdIn{from{opacity:0}}@keyframes jdPop{from{opacity:0;transform:translateY(10px) scale(.96)}}
 .jd-gone{animation:jdGone .28s ease forwards!important}@keyframes jdGone{to{opacity:0;transform:translateX(-14px)}}
+.upd-vers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.upd-vers>div{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}.upd-vers span{font-size:13px;opacity:.75}.upd-vers b{font-size:26px;color:#ffc94d}.upd-vers small{font-size:12px;opacity:.6}@media(max-width:700px){.upd-vers{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -914,11 +915,16 @@ const NEW_TEMPLATES = [["qa:mcq", "❓ سؤال وجواب — اختيارات 
 let relInfo = null;
 function updCard() {
   const u = Bank.upd || {};
-  if (!relInfo) { relInfo = {}; fetch("https://api.github.com/repos/waelapp/jamaa/releases/latest", {cache: "no-store"}).then(r => r.json()).then(j => { relInfo = {v: +String(j.tag_name || "").replace(/\D/g, ""), t: j.published_at}; if (view === "devices") renderAdmin(); }).catch(() => { }); }
+  if (!relInfo) { relInfo = {}; fetch("https://api.github.com/repos/waelapp/jamaa/releases/latest", {cache: "no-store"}).then(r => r.json()).then(j => { relInfo = {v: +String(j.tag_name || "").replace(/\D/g, ""), t: j.published_at}; if (view === "devices" || view === "updates") renderAdmin(); }).catch(() => { }); }
   const sw = (a, on, l, d) => `<div class="upd-row"><label class="vis"><button class="switch ${on ? "on" : ""}" data-a="${a}"></button><b>${l}</b></label><span class="muted">${d}</span></div>`;
   return `<div class="card2"><h4>⬆️ التحديثات</h4>
     <p class="muted" style="margin:0 0 10px">نافذة التحديث ما تطلع على التلفزيونات إلا لما تنشر تحديث من هنا. التعديلات العادية توصلهم بهدوء أول ما يفتحون اللعبة من جديد. واللي يضغط «لاحقاً» ما ينسأل مرة ثانية عن نفس التحديث.
-      ${relInfo && relInfo.v ? `<br>📦 آخر نسخة للتطبيق: <b>v${relInfo.v}</b>${relInfo.t ? " · " + fmtDate(Date.parse(relInfo.t)) : ""}` : ""}</p>
+</p>
+    <div class="upd-vers">
+      <div><span>🎮 رقم تحديث اللعبة</span><b>${u.n ? "#" + u.n : "—"}</b><small>${u.ver ? "آخر نشر " + fmtAgo(u.ver) : "ما انتشر تحديث بعد"}</small></div>
+      <div><span>📦 آخر نسخة مرفوعة للتطبيق</span><b>${relInfo && relInfo.v ? "v" + relInfo.v : relInfo ? "…" : "—"}</b><small>${relInfo && relInfo.t ? "انرفعت " + fmtDate(Date.parse(relInfo.t)) : "من GitHub Releases"}</small></div>
+      <div><span>📺 الأجهزة على آخر نسخة</span><b>${(() => { const ds = Object.values(Bank.devices || {}).filter(d => d && +d.app); if (!relInfo || !relInfo.v || !ds.length) return "—"; return ds.filter(d => +d.app >= relInfo.v).length + " من " + ds.length; })()}</b><small>تطبيقات أندرويد اللي اتصلت</small></div>
+    </div>
     <div class="form-row" style="margin:4px 0 10px"><button class="btn ok" data-a="updPub">📣 انشر تحديث للعبة</button><span class="muted">يطلع لكل الشاشات «حدّث الآن / لاحقاً»${u.ver ? " · آخر نشر: " + fmtAgo(u.ver) : ""}</span></div>
     ${sw("updApkOn", u.apkOn, "اعرض تحديث التطبيق على التلفزيونات", "إذا مطفي ما يطلع لهم أي إشعار بنسخة تطبيق جديدة")}
     ${sw("updForce", u.force, "تحديث اللعبة إجباري", "التلفزيون يتحدث تلقائياً بعد 15 ثانية (مو وسط اللعب) وبدون زر «لاحقاً»")}
@@ -1963,7 +1969,7 @@ $("#editor").addEventListener("click", async e => {
     renderAdmin(); return;
   }
   if (["emCsv", "emSend", "emTest", "emKey"].includes(a0)) { await emailAction(a0, b0); return; }
-  if (a0 === "updPub") { try { await fdb.ref("bank/_upd").update({ver: Date.now()}); setMsg("📣 انتشر التحديث — يطلع للشاشات «حدّث الآن / لاحقاً»"); } catch (err) { setMsg("تعذّر النشر"); } renderAdmin(); return; }
+  if (a0 === "updPub") { try { await fdb.ref("bank/_upd").update({ver: Date.now(), n: (+(Bank.upd || {}).n || 0) + 1}); setMsg("📣 انتشر التحديث — يطلع للشاشات «حدّث الآن / لاحقاً»"); } catch (err) { setMsg("تعذّر النشر"); } renderAdmin(); return; }
   if (a0 === "updApkOn") { const u = Bank.upd || {}; try { await fdb.ref("bank/_upd/apkOn").set(!u.apkOn); setMsg(!u.apkOn ? "صار يطلع إشعار تحديث التطبيق" : "وقف إشعار تحديث التطبيق"); } catch (err) { setMsg("تعذّر الحفظ"); } return; }
   if (a0 === "updForce" || a0 === "updApkForce" || a0 === "updAll") {
     const u = Bank.upd || {};
