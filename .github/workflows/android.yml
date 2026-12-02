@@ -12,6 +12,7 @@ on:
       - 'word.webp'
       - 'logo.webp'
       - 'icon-192.png'
+      - 'jamaaplay.webp'
       - '.github/workflows/android.yml'
 
 permissions:
@@ -41,7 +42,7 @@ jobs:
           set -e
           A=android/app/src/main
           mkdir -p $A/assets/web $A/res/mipmap-xxxhdpi $A/res/drawable-xxxhdpi
-          cp art.js mark.webp word.webp logo.webp icon-192.png $A/assets/web/
+          cp art.js mark.webp word.webp logo.webp icon-192.png jamaaplay.webp $A/assets/web/
           cp icon-192.png $A/res/mipmap-xxxhdpi/ic_launcher.png
           sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick webp > /dev/null
           # بانر شاشة التلفزيون الرئيسية: خلفية كاملة + الشعار + كلمة جمعة
