@@ -13,7 +13,7 @@
 <script src="art.js" async onload="window.__artLoaded && window.__artLoaded()"></script>
 <script src="banner.js"></script>
 <link rel="icon" href="icon-192.png">
-<meta name="theme-color" content="#0d0a1d">
+<meta name="theme-color" content="#120c2e">
 <style>
 :root{
   --bg:#0d0a1d; --bg2:#151033; --panel:#1b1540; --line:#2c2462; --text:#f4f1ff; --dim:#a79fd0; --faint:#6d65a0;
@@ -621,6 +621,54 @@ html{touch-action:manipulation}
 .sc-mini div{display:flex;align-items:center;gap:12px;background:#ffffff0d;border-radius:14px;padding:8px 14px;font-size:22px}
 .sc-mini div.first{background:#fbbf2422;border:2px solid #fbbf2466}
 .sc-mini b{flex:1}.sc-mini i{font-style:normal;font-weight:900;font-size:26px}
+
+/* ================= ثيم المجلس — نفس الموقع والبنرات (ليل بنفسجي، ضوء كهرماني، سدو، ورق، خط يد) ================= */
+:root{--amber:#ffc94d;--paper:#f6efe1;--red:#d62839;--hand:'Aref Ruqaa',serif;--sadu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='30'%3E%3Crect width='60' height='30' fill='%23d62839'/%3E%3Crect width='60' height='4' fill='%231a1210'/%3E%3Crect y='26' width='60' height='4' fill='%231a1210'/%3E%3Cpath d='M0 26 15 7 30 26 45 7 60 26' fill='none' stroke='%23f6efe1' stroke-width='3.5'/%3E%3Cpath d='M15 20 18 16 15 12 12 16Z M45 20 48 16 45 12 42 16Z' fill='%231a1210'/%3E%3C/svg%3E")}
+#tv{--ta:#6b4a14;--tb:#4a1a52;--tc1:#1b1342;--tc2:#0e0a24}
+#tv::after{content:"";position:absolute;left:0;right:0;bottom:0;height:20px;background:var(--sadu) repeat-x;background-size:40px 20px;z-index:4;pointer-events:none}
+#tv .screen{padding-bottom:40px}
+.tv-title{color:#fff}
+.tv-btn{border:2px solid #ffffff22;background:#ffffff10;border-radius:16px}
+.tv-btn.go{background:var(--amber);color:#2a1600;border-color:transparent;box-shadow:0 6px 0 #c48a12}
+.tv-btn.alt{background:var(--red);border-color:transparent;box-shadow:0 6px 0 #8f1424;color:#fff}
+.pill{background:#ffc94d17;border-color:#ffc94d40;color:#fde9b0}
+.f.focus,body.tvmode .f.focus{box-shadow:0 0 0 4px var(--amber),0 18px 40px #00000070}
+.game-card.art.focus,body.tvmode .game-card.art.focus{border-color:var(--amber)!important;box-shadow:0 0 0 2px var(--amber),0 0 26px #ffc94d66!important}
+.game-card.art{border-color:#ffffff14!important;background:#0e0a24}
+.home-foot{color:#b9b0de}.jp-mark{font-family:var(--display);font-size:22px;letter-spacing:1px;color:var(--amber)}
+.home-wait{margin:auto;display:flex;align-items:center;gap:14px}.home-wait img{width:96px;height:96px;border-radius:24px;margin-left:10px}
+.home-wait span{width:14px;height:14px;border-radius:50%;background:var(--amber);animation:hw 1s infinite alternate}.home-wait span:nth-child(3){animation-delay:.2s}.home-wait span:nth-child(4){animation-delay:.4s}
+@keyframes hw{from{opacity:.25;transform:translateY(4px)}to{opacity:1;transform:translateY(-4px)}}
+/* lobby: بطاقة الدعوة ورقة، واللاعبين بولارويد */
+.join-card{background:linear-gradient(160deg,#2b1f5c,#1a1240);border:2px solid #ffc94d40;position:relative}
+.join-card::before{content:"";position:absolute;top:-12px;left:50%;width:110px;height:24px;transform:translateX(-50%) rotate(-3deg);background:#ffc94d99}
+.room-code{color:var(--amber)}
+.qr{box-shadow:0 0 0 6px var(--paper)}
+.pcard{background:var(--paper);color:#2a1a12;border:0;border-radius:6px;box-shadow:0 12px 22px #0008}
+.pcard:nth-child(odd){transform:rotate(-1.5deg)}.pcard:nth-child(even){transform:rotate(1.5deg)}
+.pcard .nm{color:#2a1a12}.pcard .via{color:#6b5546}
+.pcard.empty{background:transparent;color:#8d84b8;border:2px dashed #ffffff26;transform:none;box-shadow:none}
+.add-card{border-color:#ffc94d55;color:#fde9b0}
+/* الفئات: تذاكر */
+.cat{background:linear-gradient(160deg,#2b1f5c,#1a1240);border:2px solid #ffffff18;border-radius:18px}
+.cat.focus{border-color:var(--amber)!important}
+/* النوافذ: دفتر + شريط سدو */
+.tv-modal{background:#0b0720cc}
+.tv-modal .box{background:linear-gradient(160deg,#2b1f5c,#1a1240);border:2px solid #ffc94d40;border-radius:24px;position:relative;overflow:hidden;padding-top:44px}
+.tv-modal .box::before{content:"";position:absolute;left:0;right:0;top:0;height:16px;background:var(--sadu) repeat-x;background-size:32px 16px}
+.tv-modal h3{color:#fff}
+.tv-input{border-color:#ffffff26}
+/* intro — خفيف بدون blur */
+#intro{background:radial-gradient(70vmin 60vmin at 50% 42%,#3a2a8c 0%,#1b1342 45%,#0e0a24 80%)}
+#intro .i-glow{width:80vmin;height:80vmin;margin:-48vmin 0 0 -40vmin;border-radius:50%;background:radial-gradient(closest-side,#ffc94d55,transparent);filter:none}
+#intro .i-mark{width:40vmin;margin:-32vmin 0 0 -20vmin}
+#intro .i-word{width:34vmin;margin:3vmin 0 0 -17vmin}
+#intro .i-tag{margin:17vmin 0 0 0;transform:translateX(-50%);white-space:nowrap;font-family:var(--hand);font-weight:700;font-size:4.2vmin;color:var(--amber)}
+#intro .i-sadu{top:auto;bottom:0;left:0;right:0;height:6vmin;background:var(--sadu) repeat-x;background-size:12vmin 6vmin;transform:translateY(100%)}
+#intro .i-by{margin:26vmin 0 0 0;transform:translateX(-50%);font-family:var(--display);font-size:3vmin;letter-spacing:2px;color:#b9b0de}
+#intro.play .i-tag{animation:iBy .6s 1.2s ease forwards}
+#intro.play .i-sadu{animation:iSadu .6s .3s ease-out forwards}
+@keyframes iSadu{from{opacity:1;transform:translateY(100%)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -633,11 +681,11 @@ html{touch-action:manipulation}
 </div>
 <div id="intro">
   <div class="i-glow"></div>
-  <div class="i-ring"></div>
   <img class="i-mark" src="mark.webp" alt="">
   <img class="i-word" src="word.webp" alt="جَمعة">
-  <div class="i-bar"></div>
-  <div class="i-by" dir="ltr">© 2026 WAEL</div>
+  <div class="i-tag">التلفزيون يسأل… والمجلس يجاوب</div>
+  <div class="i-sadu"></div>
+  <div class="i-by" dir="ltr">JamaaPlay</div>
 </div>
 <div id="admin" style="display:none"></div>
 
@@ -705,6 +753,7 @@ function beep(type) {
 
 // ---------------------------------------------------------- خلفية الشاشة (من لوحة التحكم)
 const THEMES = {
+  majlis: {a: "#6b4a14", b: "#4a1a52", c1: "#1b1342", c2: "#0e0a24"},
   night: {a: "#3a2a8f", b: "#5a1e5e", c1: "#140f33", c2: "#0c0921"}, ocean: {a: "#0e6ba8", b: "#0a9396", c1: "#062a3f", c2: "#03141f"},
   sunset: {a: "#c2410c", b: "#9d174d", c1: "#3b0a1f", c2: "#14060d"}, forest: {a: "#15803d", b: "#3f6212", c1: "#0b2a17", c2: "#04140b"},
   desert: {a: "#b45309", b: "#a16207", c1: "#3a230b", c2: "#1a1006"}, royal: {a: "#6d28d9", b: "#b8860b", c1: "#1e1038", c2: "#0d0720"},
@@ -726,7 +775,7 @@ const Theme = {
     el.style.setProperty("--tang", (isNaN(+th.ang) ? 180 : +th.ang) + "deg");
     el.style.setProperty("--tdrift", Math.max(8, +th.speed || 30) + "s");
     const pick = k => k === "custom" ? th.custom : THEMES[k];
-    this.set(pick(th.preset) || THEMES.night);
+    this.set(pick(th.preset) || THEMES.majlis);
     if (m === "cycle" || m === "both") {
       const list = (Array.isArray(th.list) && th.list.length ? th.list : Object.keys(THEMES)).map(pick).filter(Boolean);
       let i = Math.max(0, list.indexOf(pick(th.preset)));
@@ -755,6 +804,7 @@ const Bank = {
     this.ad = v._ad && v._ad.on && (v._ad.img || v._ad.text) ? v._ad : null;
     this.sections = Object.entries(v._sections || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.type && x.name && GAMES[x.type])
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+    try { localStorage.setItem("jamaa-home", JSON.stringify({g: this.games, s: this.sections.map(x => { const o = Object.assign({}, x); if ((o.img || "").length > 60000) delete o.img; return o; })})); } catch (e) { }
     this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: Array.isArray(c.items) ? c.items.filter(Boolean) : Object.values(c.items || {})}))
       .filter(c => c.type && c.name);
     this.cats.forEach(c => { if (c.type === "odd" && c.id === "c-odd" && !c.v2) { const have = new Set(c.items.map(i => i && i.q)); STARTER.filter(x => x.id === "c-odd").forEach(x => x.items.forEach(i => { if (!have.has(i.q)) c.items.push(Object.assign({}, i)); })); c.v2 = 1; } });
@@ -763,7 +813,7 @@ const Bank = {
     this.emit(first ? "init" : catsChanged ? "remote" : "meta");
   },
   get(id) { return this.cats.find(c => c.id === id); },
-  sections: [], games: {}, ad: null,
+  sections: [], games: {}, ad: null, cached: (() => { try { const c = JSON.parse(localStorage.getItem("jamaa-home") || "null"); return c && c.g ? c : null; } catch (e) { return null; } })(),
   inSec(c, type, sec) { return c.type === type && (sec ? c.sec === sec : !c.sec); },
   usable(type, sec = S.sec) { return this.cats.filter(c => this.inSec(c, type, sec) && c.enabled && (c.items || []).length); }
 };
@@ -2032,6 +2082,9 @@ function screenHome() {
   const JB = window.JBanner, svgArt = s => s ? "svg:" + s : "";
   const card = (cls, key, act, v, icon, title, desc, img, lab) => { const sv = img && img.startsWith("svg:");
     return `<button class="game-card ${cls}${img ? " art" : ""}${sv ? " svgc" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${sv ? `<span class="art-img svg">${img.slice(4)}</span>` : img ? `<span class="art-img" style="background-image:url(${img})">${lab ? `<span class="art-lab">${lab}</span>` : ""}</span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`; };
+  // ما نعرض البطاقات قبل ما نعرف وش المخفي (من لوحة التحكم أو آخر نسخة محفوظة) — عشان ما تطلع الأقسام المخفية لحظة ثم تختفي
+  if (!Bank.loaded && Bank.cached && !Bank.cApplied) { Bank.games = Bank.cached.g || {}; Bank.sections = Bank.cached.s || []; Bank.cApplied = true; }
+  if (!Bank.loaded && !Bank.cached && Date.now() - BOOT_T < 6000) return `<div class="screen"><div class="home-wait"><img src="${LOGO}" alt=""><span></span><span></span><span></span></div></div>`;
   const vis = [["gc1", "charades"], ["gc2", "qa"], ["gc5", "salfa"], ["gc6", "fib"], ["gc7", "draw"], ["gc8", "pics"], ["gc9", "letters"], ["gc10", "mafia"], ["gc11", "odd"], ["gc12", "board"]].filter(([, t]) => !(((Bank.games[t] || {}).draft ?? t === "board") && !isDemo()) && !(Bank.games[t] && Bank.games[t].hidden));
   const secs = Bank.sections.filter(x => x.enabled !== false && secVisible(x));
   return `<div class="screen">
@@ -2042,7 +2095,7 @@ function screenHome() {
       ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, JB ? svgArt(JB.game(t)) : t === "board" ? BOARD_ART : art(t), JB ? "" : t === "board" ? "لوحة<br>التحدي" : "")).join("")}
       ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), (x.draft ? "🧪 تجريبي · " : "") + (x.desc ? esc(x.desc) : GAMES[x.type].icon + " " + GAMES[x.type].name), /^data:image\//.test(x.img || "") ? x.img : JB ? svgArt(JB.section(x)) : (x.type === "board" ? BOARD_ART : ""), /^data:image\//.test(x.img || "") || JB ? "" : x.type === "board" ? esc(x.name) : "")).join("")}
     </div>
-    <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span>${trialChip()}<span>© 2026 WAEL</span></div>
+    <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span>${trialChip()}<span class="jp-mark" dir="ltr">JamaaPlay</span></div>
   </div>`;
 }
 
@@ -2832,6 +2885,7 @@ function drawFromPhone(ph, a) {
 const FB_CONFIG = {apiKey: "AIzaSyCS4Ma_0YzpzDxoXVqNpY71ZVJjCJQpaUU", authDomain: "jamaa-3b3e9.firebaseapp.com", databaseURL: "https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app", projectId: "jamaa-3b3e9", storageBucket: "jamaa-3b3e9.firebasestorage.app", messagingSenderId: "186594515809", appId: "1:186594515809:web:48a3133bd4a4b37fe74320"};
 const SITE = "https://jamaaplay.com/";
 let fdb = null, roomRef = null, ONLINE = false;
+const BOOT_T = Date.now(); setTimeout(() => { if (!Bank.loaded && S.screen === "home") render(); }, 6200);
 function newCode() { return Array.from({length: 4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join(""); }
 function onPhoneJoin(pid, d) {
   if (!/^[A-Za-z0-9_-]{4,40}$/.test(pid)) return;
