@@ -181,20 +181,23 @@ html.cfgwait body{visibility:hidden}
 html.soon #soonSky{display:block;position:fixed;inset:0;z-index:40;pointer-events:none}
 html.soon #soonSky canvas{width:100%;height:100%;display:block}
 html.soon body{background:radial-gradient(1100px 700px at 50% 30%,#2e2170 0%,#150d33 55%,#0b0720 100%) fixed}
-html.soon nav,html.soon #secs,html.soon footer,html.soon .hero2 .tag,html.soon .hero2 .sub,html.soon .hero2 .cta,html.soon .hero2 .tabs{filter:blur(11px) saturate(.7);opacity:.5;pointer-events:none;user-select:none;-webkit-user-select:none}
-html.soon nav{opacity:.35}
-html.soon .hero2{min-height:100vh;min-height:100svh}
-html.soon .hero2 .brand{visibility:hidden}
+html.soon #secs,html.soon footer{filter:blur(11px) saturate(.7);opacity:.5;pointer-events:none!important;user-select:none;-webkit-user-select:none}
+html.soon nav,html.soon .hero2{pointer-events:none;user-select:none;-webkit-user-select:none}
+html.soon footer *{pointer-events:none!important}
+html.soon .hero2 .brand{opacity:var(--hb,1)}
+
+
 html.soon .hero2 #fx,html.soon .hero2 .floaters{display:none}
-html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex-direction:column;align-items:center;pointer-events:none;user-select:none;-webkit-user-select:none;transform:translate(-50%,-50%);will-change:transform}
-#soonDock::before{content:"";position:absolute;inset:-30% -40%;background:radial-gradient(closest-side,rgba(18,12,46,.75),rgba(18,12,46,0));z-index:-1;opacity:var(--bk,0)}
+html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex-direction:column;align-items:center;gap:0;pointer-events:none;user-select:none;-webkit-user-select:none;transform:translate(-50%,-50%);opacity:0;will-change:transform,opacity}
+#soonDock::before{content:"";position:absolute;inset:-25% -45%;background:radial-gradient(closest-side,rgba(18,12,46,.85),rgba(18,12,46,0));z-index:-1}
 #soonDock .sk-mm{position:relative;display:block}
-#soonDock .sk-m{width:clamp(150px,27vmin,250px);height:auto;display:block;filter:drop-shadow(0 18px 40px #0009)}
-#soonDock .sk-wd{display:block;height:clamp(70px,12.5vmin,120px);width:auto;margin-top:4px;filter:drop-shadow(0 10px 24px #0008)}
-#soonDock .sk-w{font:400 clamp(76px,12.5vw,170px)/1 Lalezar,Tajawal,sans-serif;color:var(--amber);text-shadow:0 6px 0 #7c2230,0 0 50px rgba(255,201,77,.45);animation:soonGlow 3.2s ease-in-out infinite;white-space:nowrap}
-#soonDock .sk-s{font:500 clamp(16px,1.8vw,21px)/1.6 Tajawal,sans-serif;color:#e6ddff;text-align:center;margin:6px 16px 0;max-width:30ch}
+#soonDock .sk-m{height:clamp(110px,26vh,250px);width:auto;max-width:60vw;display:block;filter:drop-shadow(0 18px 40px #0009)}
+#soonDock .sk-wd{display:block;height:clamp(54px,12vh,120px);width:auto;max-width:70vw;margin-top:2vh;filter:drop-shadow(0 10px 24px #0008)}
+#soonDock .sk-jp{display:block;height:clamp(20px,4.2vh,42px);width:auto;margin-top:.6vh}
+#soonDock .sk-w{font:400 min(15vh,20vw)/1.15 Lalezar,Tajawal,sans-serif;color:var(--amber);text-shadow:0 6px 0 #7c2230,0 0 50px rgba(255,201,77,.45);animation:soonGlow 3.2s ease-in-out infinite;white-space:nowrap;margin-top:3vh}
+#soonDock .sk-s{font:500 clamp(14px,2.1vh,20px)/1.6 Tajawal,sans-serif;color:#e6ddff;text-align:center;margin:1vh 16px 0;max-width:34ch}
 #soonDock .sk-ant{position:absolute;left:66.7%;top:8%;width:4.5%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%);background:#3ddc84;box-shadow:0 0 14px 5px #3ddc84aa;animation:antB 2.2s ease-in-out infinite}
-#soonDock .sk-mk{position:relative;display:flex;flex-direction:column;align-items:center;transform-origin:50% 100%;will-change:transform}
+#soonDock .sk-mk{position:relative;display:flex;flex-direction:column;align-items:center}
 #soonPv{display:none}html.soon-pv #soonPv{display:block;position:fixed;bottom:12px;left:12px;z-index:99999;background:var(--amber);color:#2a1600;font:800 13px Tajawal,sans-serif;padding:6px 12px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.4)}
 @keyframes soonGlow{0%,100%{text-shadow:0 6px 0 #7c2230,0 0 30px rgba(255,201,77,.3)}50%{text-shadow:0 6px 0 #7c2230,0 0 70px rgba(255,201,77,.65)}}
 @media (prefers-reduced-motion:reduce){#soonDock .sk-w,#soonDock .sk-ant{animation:none}}
@@ -203,7 +206,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
 </head>
 <body>
 <div id="soonSky" aria-hidden="true"><canvas id="soonCv"></canvas></div>
-<div id="soonDock" role="status" aria-label="قريباً"><div class="sk-mk"><span class="sk-mm"><img class="sk-m" src="mark.webp" alt=""><span class="sk-ant"></span></span><img class="sk-wd" src="word.webp" alt="جَمعة"></div><div class="sk-w" id="soonW">قريباً</div><p class="sk-s" id="soonS">نجهّز لكم سهرة ما تنتسى… ترقّبونا</p></div>
+<div id="soonDock" role="status" aria-label="قريباً"><div class="sk-mk"><span class="sk-mm"><img class="sk-m" src="mark.webp" alt=""><span class="sk-ant"></span></span><img class="sk-wd" src="word.webp" alt="جَمعة"><img class="sk-jp" src="jamaaplay.webp" alt="JamaaPlay"></div><div class="sk-w" id="soonW">قريباً</div><p class="sk-s" id="soonS">نجهّز لكم سهرة ما تنتسى… ترقّبونا</p></div>
 <div id="soonPv">🚧 وضع «قريباً» مفعّل — أنت تشوف الموقع لأنك مدير</div>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a>
@@ -443,23 +446,21 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     R.classList.toggle("soon", act); R.classList.toggle("soon-pv", on && pv);
     if ((T.soon_word || "").trim()) document.getElementById("soonW").textContent = T.soon_word;
     const sub = document.getElementById("soonS"); if ((T.soon_sub || "").trim()) sub.textContent = T.soon_sub; sub.hidden = T.soon_sub === "-";
-    document.querySelectorAll("nav, #secs, footer, .hero2 .cta, .hero2 .tabs, .hero2 .brand").forEach(el => { if (act) el.setAttribute("inert", ""); else el.removeAttribute("inert"); });
+    document.querySelectorAll("nav, #secs, footer, .hero2").forEach(el => { if (act) el.setAttribute("inert", ""); else el.removeAttribute("inert"); });
     if (act) soonStart(); else soonStop();
   }
   // الشعار يصغر مع النزول ويندمج مع «قريباً» + سماء نجوم وأشكال طايرة على كامل الخلفية
   let soonOn = false, soonRaf = 0, sky = [], flo = [];
-  const dock = document.getElementById("soonDock"), mk = dock.querySelector(".sk-mk"), sw = document.getElementById("soonW"), ss = document.getElementById("soonS"), scv = document.getElementById("soonCv"), sctx = scv.getContext("2d");
+  const dock = document.getElementById("soonDock"), scv = document.getElementById("soonCv"), sctx = scv.getContext("2d");
   const lerp = (a, b, t) => a + (b - a) * t;
   function soonScroll() {
-    const p = Math.min(1, Math.max(0, scrollY / (innerHeight * .6))), e = p * p * (3 - 2 * p), mob = innerWidth < 700;
-    dock.style.top = lerp(innerHeight * .5, innerHeight * (mob ? .17 : .2), e) + "px";
-    dock.style.transform = `translate(-50%,-50%) scale(${lerp(1, mob ? .62 : .52, e)})`;
-    // الشعار ينزل على الكلمة ويصغر لين يصير فوقها كأنه جزء منها
-    mk.style.transform = `translateY(${lerp(0, sw.offsetHeight * .18, e)}px) scale(${lerp(1, .55, e)})`;
-    mk.style.marginBottom = lerp(10, -sw.offsetHeight * .12, e) + "px";
-    ss.style.opacity = String(Math.max(0, 1 - e * 1.6));
-    dock.style.setProperty("--bk", String(e));
+    // أول الصفحة: الواجهة كاملة وواضحة. مع النزول يظهر الشعار كامل وتحته «قريباً» ثابتين في النص، بدون تداخل
+    const p = Math.min(1, Math.max(0, (scrollY - innerHeight * .15) / (innerHeight * .45))), e = p * p * (3 - 2 * p);
+    dock.style.opacity = String(e);
+    dock.style.transform = `translate(-50%,-50%) scale(${lerp(.86, 1, e)})`;
+    document.documentElement.style.setProperty("--hb", String(1 - e));
   }
+
   function skySize() { scv.width = innerWidth * devicePixelRatio; scv.height = innerHeight * devicePixelRatio; sctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
   const SC = ["#ffc94d", "#f6efe1", "#ff6b6b", "#2fa3a0", "#b9a6ff"];
   function skyLoop() {
