@@ -648,6 +648,7 @@ const Bank = {
       this.theme = v._theme || {};
       this.upd = v._upd || {};
       this.store = v._store || {};
+      this.site = v._site || {};
       this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: Array.isArray(c.items) ? c.items.filter(Boolean) : Object.values(c.items || {})})).filter(c => c.type);
       this.cats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), "ar"));
       this.emit("remote");
@@ -1185,6 +1186,47 @@ let themeDraft = null;
 function themeNow() { const t = Bank.theme || {}; return themeDraft || {preset: t.preset || "night", custom: t.custom || Object.assign({}, THEMES.night[1]), ang: t.ang ?? 180, motion: t.motion || "none", speed: t.speed || 30, every: t.every || 45, list: t.list || []}; }
 function themeColors(t) { return t.preset === "custom" ? t.custom : (THEMES[t.preset] || THEMES.night)[1]; }
 function themeVars(c, ang) { return `--ta:${c.a};--tb:${c.b};--tc1:${c.c1};--tc2:${c.c2};--tang:${ang}deg`; }
+
+// ================================================================ 🌐 الموقع (jamaaplay.com)
+const SITE_FX = [["stars", "✨ نجوم تلمع في الخلفية"], ["float", "◆ أشكال طايرة (نقاط الخط وعلامات الاستفهام)"], ["tilt", "🖱️ الشعار يميل مع حركة الماوس"], ["glow", "📡 توهّج الشعار ووميض الهوائي"], ["burst", "🎉 انفجار ألوان السدو عند الضغط على الشعار"]];
+const SITE_SECS = [["games", "🎮 الألعاب (البطاقات)"], ["scene", "🛋️ مشهد المجلس"], ["how", "1️⃣ كيف تلعب"], ["why", "📒 ليش جَمعة"], ["plans", "🎟️ الباقات"], ["get", "📺 حمّل التطبيق"]];
+const SITE_TXT = [["nav_cta", "زر أعلى الصفحة", "ابدأ السهرة"], ["hero_tag", "العنوان تحت الشعار", "التلفزيون يسأل… والمجلس كله يجاوب"], ["hero_sub", "الوصف تحت العنوان", "عشر ألعاب جماعية للعايلة والشلة…", 1], ["hero_cta1", "الزر الأول", "📺 شغّلها على التلفزيون"], ["hero_cta2", "الزر الثاني", "شوف الألعاب"],
+  ["games_title", "عنوان قسم الألعاب", "عشر ألعاب على الطاولة"], ["games_lead", "وصف قسم الألعاب", "من الأسئلة لين المافيا…", 1], ["scene_title", "عنوان المشهد", "كذا تصير السهرة"], ["scene_lead", "وصف المشهد", "التلفزيون يسأل، والجوالات مرفوعة…", 1],
+  ["how_title", "عنوان كيف تلعب", "ثلاث خطوات… وتبدأ السهرة"], ["how_lead", "وصف كيف تلعب", "ما يحتاج حساب ولا تطبيق…", 1], ["why_title", "عنوان ليش جَمعة", "ليش جَمعة؟"], ["plans_title", "عنوان الباقات", "تذكرة السهرة"], ["plans_lead", "وصف الباقات", "ادفع مرة وحدة…", 1],
+  ["get_title", "عنوان قسم التحميل", "جاهزين للجَمعة؟"], ["get_code", "رقم داونلودر", "2447366"], ["foot_copy", "نص الحقوق أسفل الصفحة", "© JamaaPlay"]];
+const SITE_LNK = [["hero_cta1Link", "رابط الزر الأول", "#get"], ["hero_cta2Link", "رابط الزر الثاني", "#games"], ["links_x", "حساب إكس", "https://x.com/jamaaplay"], ["links_ig", "حساب إنستقرام", "https://www.instagram.com/jamaaplay"], ["links_tt", "حساب تيك توك", "https://www.tiktok.com/@jamaaplay"]];
+function sitePage() {
+  const st = Bank.site || {}, fx = st.fx || {}, secs = st.secs || {}, T = st.text || {}, L = st.links || {};
+  const sw = (on, a, k, label) => `<div class="upd-row"><label class="vis"><button class="switch ${on ? "on" : ""}" data-a="${a}" data-k="${k}"></button><b>${label}</b></label></div>`;
+  return `<div class="card2"><h4 style="margin:0 0 6px">✨ المؤثرات التفاعلية في أعلى الصفحة</h4><p class="muted" style="margin:0 0 8px">تتطبق مباشرة على الموقع أول ما تضغط</p>
+      ${SITE_FX.map(([k, l]) => sw(fx[k] !== false, "siteFx", k, l)).join("")}</div>
+    <div class="card2"><h4 style="margin:0 0 6px">🧩 أقسام الصفحة</h4><p class="muted" style="margin:0 0 8px">شغّل أو أخفِ أي قسم، وغيّر ترتيبه بالرقم (الأصغر يطلع أول)</p>
+      ${sw(st.tabsOn !== false, "siteTabs", "tabs", "🗂️ بطاقات الألعاب على الانحناءة تحت الشعار")}
+      ${SITE_SECS.map(([k, l], i) => `<div class="upd-row"><label class="vis"><button class="switch ${(secs[k] || {}).on === false ? "" : "on"}" data-a="siteSec" data-k="${k}"></button><b>${l}</b></label><label class="muted">الترتيب <input class="in" id="so-${k}" data-keep type="number" min="0" max="20" value="${(secs[k] || {}).order ?? i}" style="width:70px;display:inline-block"></label></div>`).join("")}</div>
+    <div class="card2"><h4 style="margin:0 0 6px">✍️ النصوص</h4><p class="muted" style="margin:0 0 8px">اتركه فاضي عشان يطلع النص الأصلي</p><div class="qa-set">
+      ${SITE_TXT.map(([k, l, d, big]) => `<label><span>${l}</span>${big ? `<textarea class="in" id="st-${k}" data-keep rows="2" placeholder="${esc(d)}">${esc(T[k] || "")}</textarea>` : `<input class="in" id="st-${k}" data-keep value="${esc(T[k] || "")}" placeholder="${esc(d)}">`}</label>`).join("")}</div></div>
+    <div class="card2"><h4 style="margin:0 0 6px">🔗 الروابط</h4><div class="qa-set">
+      ${SITE_LNK.map(([k, l, d]) => `<label><span>${l}</span><input class="in" id="sl-${k}" data-keep value="${esc(L[k] || "")}" placeholder="${esc(d)}" style="direction:ltr"></label>`).join("")}</div></div>
+    <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="siteSave">💾 حفظ النصوص والروابط والترتيب</button><a class="btn" href="/" target="_blank" rel="noopener">👁️ شوف الموقع</a><button class="btn danger" data-a="siteReset">↺ رجّع كل شي للأصل</button></div>`;
+}
+async function siteAction(a0, b0) {
+  const st = Bank.site || {};
+  try {
+    if (a0 === "siteFx") { const k = b0.dataset.k; await fdb.ref("bank/_site/fx/" + k).set((st.fx || {})[k] === false); setMsg("✅ تم"); return; }
+    if (a0 === "siteSec") { const k = b0.dataset.k; await fdb.ref("bank/_site/secs/" + k + "/on").set(((st.secs || {})[k] || {}).on === false); setMsg("✅ تم"); return; }
+    if (a0 === "siteTabs") { await fdb.ref("bank/_site/tabsOn").set(st.tabsOn === false); setMsg("✅ تم"); return; }
+    if (a0 === "siteReset") { if (!confirm("ترجع الموقع لشكله الأصلي (المؤثرات والنصوص والأقسام)؟")) return; await fdb.ref("bank/_site").remove(); setMsg("↺ رجع الموقع للأصل"); return; }
+    if (a0 === "siteSave") {
+      const v = id => { const el = $("#" + id); return el ? el.value.trim() : ""; }, text = {}, links = {}, secs = {};
+      SITE_TXT.forEach(([k]) => { const x = v("st-" + k); text[k] = x || null; });
+      SITE_LNK.forEach(([k]) => { const x = v("sl-" + k); links[k] = x || null; });
+      SITE_SECS.forEach(([k], i) => { const n = parseInt(v("so-" + k), 10); secs[k + "/order"] = isNaN(n) ? i : n; });
+      const upd = {}; Object.entries(text).forEach(([k, x]) => upd["text/" + k] = x); Object.entries(links).forEach(([k, x]) => upd["links/" + k] = x); Object.entries(secs).forEach(([k, x]) => upd["secs/" + k] = x);
+      await fdb.ref("bank/_site").update(upd);
+      document.querySelectorAll("#editor [data-keep]").forEach(el => el.defaultValue = el.value); setMsg("✅ انحفظ — افتح الموقع وشوف التغيير"); return;
+    }
+  } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
+}
 function themeCard() {
   const t = themeNow(), c = themeColors(t), list = t.list && t.list.length ? t.list : Object.keys(THEMES);
   const sw = (k, name, cc) => `<button class="th-sw ${t.preset === k ? "on" : ""}" data-thp="${k}" style="${themeVars(cc, t.ang)}"><span>${name}</span></button>`;
@@ -1227,7 +1269,7 @@ function sideNav() {
     + grp("التلفزيونات", it("devices", "📺", "الأجهزة", online ? online + " 🟢" : "") + it("plan", "🎟️", "الخطة والتجربة") + it("updates", "⬆️", "التحديثات"))
     + grp("التواصل", it("msg", "✉️", "رسائل الشاشات") + it("ads", "📢", "الإعلانات"))
     + grp("المبيعات", it("store", "💳", "المتجر والطلبات", pend, true))
-    + grp("الشكل", it("theme", "🎨", "مظهر الشاشة"))
+    + grp("الشكل", it("site", "🌐", "الموقع") + it("theme", "🎨", "مظهر الشاشة"))
     + `<div class="side-foot"><a href="/tv" target="_blank" rel="noopener">📺 اللعبة</a><a href="/store.html" target="_blank" rel="noopener">🛒 المتجر</a><a href="/" target="_blank" rel="noopener">🌐 الموقع</a><span dir="ltr">JamaaPlay</span></div>`;
 }
 function dashPage() {
@@ -1433,12 +1475,13 @@ function renderAdmin0() {
   const ed = $("#editor"), msg = `<div class="status-line" id="adminMsg">${esc(adminMsg)}</div>`;
   let sec = Bank.secOf(selSec);
   const side = $("#side"); if (side) side.innerHTML = sideNav();
-  if (!sec && !["dash", "reports", "ads", "msg", "devices", "updates", "plan", "theme", "store"].includes(view)) { view = "home"; selSec = null; }
+  if (!sec && !["dash", "reports", "ads", "msg", "devices", "updates", "plan", "theme", "store", "site"].includes(view)) { view = "home"; selSec = null; }
   if (view === "dash") { ed.innerHTML = pageHead("📊 نظرة عامة", "كل شي عن جَمعة في صفحة وحدة") + dashPage() + msg; return; }
   if (view === "msg") { ed.innerHTML = pageHead("✉️ رسائل التلفزيونات", "رسالة تطلع على كل الشاشات مرة وحدة") + msgCard() + msg; return; }
   if (view === "updates") { ed.innerHTML = pageHead("⬆️ التحديثات", "انشر تحديث للعبة أو التطبيق، وتحكم بالإجباري") + updCard() + msg; return; }
   if (view === "plan") { ed.innerHTML = pageHead("🎟️ الخطة والفترة التجريبية", "اللي ينطبق على أي تلفزيون ما خصصت له شي") + planCard() + msg; return; }
   if (view === "store") { ed.innerHTML = pageHead("💳 المتجر", "الطلبات والباقات وأكواد الخصم وطرق الدفع وصفحة المتجر") + storePage() + msg; return; }
+  if (view === "site") { ed.innerHTML = pageHead("🌐 الموقع", "الصفحة الرئيسية jamaaplay.com: المؤثرات والأقسام والنصوص والروابط") + sitePage() + msg; return; }
   if (view === "theme") { ed.innerHTML = pageHead("🎨 مظهر الشاشة", "ألوان وخلفيات التلفزيون") + themeCard() + msg; return; }
   if (view === "ads") { ed.innerHTML = pageHead("📢 الإعلانات", "شريط الإعلان أعلى الشاشة الرئيسية") + adCard() + msg; return; }
   if (view === "devices") { ed.innerHTML = pageHead("📺 الأجهزة", "كل التلفزيونات، رصيدها، وصلاحياتها") + statsCard() + devicesCard() + msg; return; }
@@ -1631,6 +1674,7 @@ $("#editor").addEventListener("click", async e => {
     return;
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
+  if (["siteFx", "siteSec", "siteTabs", "siteSave", "siteReset"].includes(a0)) { await siteAction(a0, b0); return; }
   if (a0 === "updPub") { try { await fdb.ref("bank/_upd").update({ver: Date.now()}); setMsg("📣 انتشر التحديث — يطلع للشاشات «حدّث الآن / لاحقاً»"); } catch (err) { setMsg("تعذّر النشر"); } renderAdmin(); return; }
   if (a0 === "updApkOn") { const u = Bank.upd || {}; try { await fdb.ref("bank/_upd/apkOn").set(!u.apkOn); setMsg(!u.apkOn ? "صار يطلع إشعار تحديث التطبيق" : "وقف إشعار تحديث التطبيق"); } catch (err) { setMsg("تعذّر الحفظ"); } return; }
   if (a0 === "updForce" || a0 === "updApkForce" || a0 === "updAll") {
