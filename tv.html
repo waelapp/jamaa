@@ -2017,8 +2017,9 @@ const Upd = {
     clearInterval(this.timer);
     if (this.kind === "apk" && this.apk && window.JamaaApp) { try { JamaaApp.update(this.apk.url); } catch (e) { } S.modal = null; render(true); return; }
     showBanner("⏳ جاري التحديث…");
-    try { await fetch(location.pathname, {cache: "reload"}); } catch (e) { }
-    location.reload();
+    // نحدّث الكاش للصفحة وملفاتها، وبعدها نفتح نسخة جديدة برابط مختلف عشان ما يرجع للنسخة المحفوظة
+    try { await Promise.all([location.pathname, "banner.js", "join.html", "store.html"].map(u => fetch(u + (u.includes("?") ? "&" : "?") + "_r=" + Date.now(), {cache: "reload"}).then(() => fetch(u, {cache: "reload"})).catch(() => { }))); } catch (e) { }
+    location.replace(location.pathname + "?u=" + Date.now());
   },
   later() {   // «لاحقاً» = ما يرجع يسأل عن نفس التحديث (يرجع بس لو نشرت تحديث جديد أو صار إجباري)
     if (this.forced(this.kind)) return; clearInterval(this.timer);
