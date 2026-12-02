@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>جَمعة — ألعاب الجَمعات على التلفزيون</title>
+<meta name="description" content="جَمعة تحوّل تلفزيونك لمقدّم مسابقات وجوال كل واحد لزر إجابته. ألعاب جماعية عربية للعايلة والشلة.">
+<meta property="og:title" content="جَمعة — ألعاب الجَمعات على التلفزيون">
+<meta property="og:description" content="التلفزيون يسأل… والمجلس كله يجاوب">
+<meta property="og:image" content="https://jamaaplay.com/icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="canonical" href="https://jamaaplay.com/">
+<script>/* تطبيق التلفزيون يروح للعبة مباشرة */ if (/JamaaApp/.test(navigator.userAgent)) location.replace("/tv" + location.search);</script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE  occasion: سهرة جمعة في المجلس — دافية، بشرية، فيها ضحك وخط يد
+   IDEA   الصفحة كأنها ليلة في المجلس: تلفزيون يضوي، ناس من ورا بالشماغ والطرحة، أوراق ملاحظات وسدو على الأرض
+   PICTURE مشهد المجلس من خلف اللاعبين: التلفزيون فيه لعبة حقيقية والجوالات مرفوعة وفقاعات كلام مكتوبة باليد
+   COLOUR ليل بنفسجي غامق #120c2e، ضوء التلفزيون كهرماني #ffc94d، أحمر الشماغ والسدو #d62839، ورق #f6efe1
+   TYPE   Lalezar للعناوين (ثيم جمعة) + Tajawal للنص + Aref Ruqaa لخط اليد
+   LAYOUT لابتوب: عنوان فوق والمشهد عرض كامل تحته؛ جوال: العنوان ثم المشهد ثم الأزرار */
+:root{color-scheme:dark;--bg:#120c2e;--bg2:#0b0720;--ink:#f6f1ff;--dim:#b9b0de;--amber:#ffc94d;--coral:#ff6b6b;--red:#d62839;--paper:#f6efe1;--pink:#ff5fa2}
+:root[data-theme=light]{color-scheme:dark}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%}
+.band{padding:clamp(44px,6vw,90px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hand{font-family:"Aref Ruqaa",serif}
+h1,h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
+h2{font-size:clamp(34px,5vw,52px)}
+.lead{color:var(--dim);max-width:60ch;margin:10px 0 0}
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:#120c2ee6;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff12}
+nav .wrap{display:flex;align-items:center;gap:22px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Lalezar,sans-serif;font-size:28px}
+.logo img{width:42px;height:42px;border-radius:12px}
+nav .links{display:flex;gap:20px;font-weight:700;font-size:16px;flex-wrap:wrap}
+nav .links a{text-decoration:none;color:var(--dim)}nav .links a:hover{color:#fff}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:16px;padding:13px 24px;font:800 18px Tajawal,sans-serif;text-decoration:none;cursor:pointer;min-height:48px}
+.btn.go{background:var(--amber);color:#2a1600;box-shadow:0 6px 0 #c48a12}
+.btn.go:active{transform:translateY(4px);box-shadow:0 2px 0 #c48a12}
+.btn.ghost{background:#ffffff12;color:#fff;border:2px solid #ffffff2a}
+.btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
+nav .btn{margin-inline-start:auto;padding:10px 18px;font-size:16px;min-height:44px}
+/* hero */
+.hero{padding-bottom:0}
+.hero-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:30px;align-items:end}
+.hero h1{font-size:clamp(44px,6.2vw,84px);letter-spacing:-.01em}
+.hero h1 em{font-style:normal;color:var(--amber)}
+.hero-side{padding-bottom:10px}
+.hero-side p{margin:0 0 18px;color:var(--dim);font-size:18px}
+.cta{display:flex;gap:12px;flex-wrap:wrap}
+.scene{position:relative;margin-top:26px;border-radius:34px 34px 0 0;overflow:hidden;background:var(--bg2);aspect-ratio:12/6.4;min-height:360px}
+.scene svg{position:absolute;inset:0;width:100%;height:100%}
+.note{position:absolute;font-family:"Aref Ruqaa",serif;font-size:clamp(17px,2vw,26px);line-height:1.2;color:var(--paper);transform:rotate(-4deg);pointer-events:none}
+.n1{top:9%;right:3.5%;width:20%}.n2{top:12%;left:3.5%;width:19%;transform:rotate(3deg)}.n3{bottom:39%;left:2.5%;width:15%;color:var(--amber);transform:rotate(-6deg)}
+.sticky{position:absolute;top:50%;right:4%;background:var(--amber);color:#2a1600;padding:10px 14px 12px;border-radius:4px;transform:rotate(5deg);box-shadow:0 10px 20px #0007;text-align:center;font-family:"Aref Ruqaa",serif;font-size:clamp(14px,1.5vw,19px);line-height:1.1}
+.sticky b{display:block;font:800 clamp(22px,2.6vw,34px) Tajawal,sans-serif;letter-spacing:.12em;direction:ltr}
+/* sadu strip */
+.sadu{height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='34'%3E%3Crect width='68' height='34' fill='%23d62839'/%3E%3Crect y='0' width='68' height='5' fill='%231a1210'/%3E%3Crect y='29' width='68' height='5' fill='%231a1210'/%3E%3Cpath d='M0 29 17 8 34 29 51 8 68 29' fill='none' stroke='%23f6efe1' stroke-width='4'/%3E%3Cpath d='M17 22 21 17 17 12 13 17Z M51 22 55 17 51 12 47 17Z' fill='%231a1210'/%3E%3C/svg%3E") repeat-x;background-size:68px 34px}
+/* games — polaroids on the table */
+.games{background:linear-gradient(#2a1a12,#1e130d);position:relative}
+.games .wrap>p{color:#e8d9c4}
+.table-top{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px 6px 30px;margin-top:10px;scrollbar-width:none}
+.table-top::-webkit-scrollbar{display:none}
+.pol{flex:0 0 232px;scroll-snap-align:center;background:var(--paper);color:#2a1a12;padding:12px 12px 14px;border-radius:4px;box-shadow:0 14px 26px #0009;position:relative;transition:transform .25s}
+.pol:nth-child(odd){transform:rotate(-3deg)}.pol:nth-child(even){transform:rotate(2.5deg) translateY(10px)}.pol:nth-child(3n){transform:rotate(-1deg) translateY(-6px)}
+.pol:hover{transform:rotate(0) translateY(-8px) scale(1.03);z-index:2}
+.pol img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:2px;background:#222}
+.pol b{display:block;font-family:"Aref Ruqaa",serif;font-size:24px;margin-top:8px;line-height:1.1}
+.pol span{font-size:14px;color:#6b5546;line-height:1.5;display:block}
+.pol::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:24px;transform:translateX(-50%) rotate(-3deg);background:#ffc94d99}
+.arrows{display:flex;gap:10px;justify-content:flex-end}
+.arrows button{width:48px;height:48px;border-radius:50%;border:2px solid #ffffff33;background:#ffffff12;color:#fff;font-size:22px;cursor:pointer}
+/* how */
+.how-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:34px;position:relative}
+.step{background:#ffffff0a;border:1px solid #ffffff18;border-radius:26px;padding:20px;position:relative}
+.step .num{font-family:"Aref Ruqaa",serif;font-size:64px;line-height:.8;color:var(--amber)}
+.step h3{font-size:22px;margin:8px 0 4px}
+.step p{margin:0;color:var(--dim);font-size:16px}
+.step svg{display:block;width:100%;height:150px;margin-bottom:10px}
+.doodle{position:absolute;top:70px;width:13%;height:60px;color:var(--amber)}
+.d1{right:31.5%}.d2{right:65%}
+/* notebook */
+.note-band{background:var(--bg2)}
+.book-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px;align-items:center}
+.book{background:var(--paper);color:#2a1a12;border-radius:6px 18px 18px 6px;padding:28px 30px 28px 26px;box-shadow:0 24px 40px #0008;transform:rotate(-1.5deg);
+  background-image:repeating-linear-gradient(transparent 0 39px,#9ec1e6 39px 40px);background-position:0 18px;position:relative;line-height:40px}
+.book::before{content:"";position:absolute;top:0;bottom:0;right:58px;border-right:2px solid #e8a3a3}
+.book h3{font-family:"Aref Ruqaa",serif;font-size:32px;margin:0;line-height:40px;padding-right:50px}
+.book ul{list-style:none;margin:0;padding:0 50px 0 0;font-family:"Aref Ruqaa",serif;font-size:22px}
+.book li::before{content:"✓ ";color:var(--red);font-family:Tajawal}
+.score{width:100%;border-collapse:collapse;font-family:"Aref Ruqaa",serif;font-size:22px;margin-top:4px}
+.score td{padding:0 6px;border-bottom:0}.score td:last-child{text-align:left;white-space:nowrap}
+.tally{font-family:Tajawal;letter-spacing:-2px;color:#333}
+/* tickets */
+.tix{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:34px}
+.tk{position:relative;background:linear-gradient(160deg,#2b1f5c,#1a1240);border-radius:22px;padding:22px 22px 18px;border:2px solid #ffffff1c;overflow:hidden}
+.tk::before,.tk::after{content:"";position:absolute;top:58%;width:28px;height:28px;border-radius:50%;background:var(--bg)}
+.tk::before{right:-15px}.tk::after{left:-15px}
+.tk .cut{border-top:3px dashed #ffffff30;margin:16px -22px 12px}
+.tk h3{font-size:21px;margin:0}.tk p{margin:4px 0 0;color:var(--dim);font-size:15px}
+.tk .pr{font:900 46px Tajawal,sans-serif;white-space:nowrap}.tk .pr small{font-size:16px;color:var(--dim);font-weight:700}
+.tk s{color:#8d84b8;font-size:18px;margin-inline-start:8px}
+.tk.best{border-color:var(--amber);box-shadow:0 0 0 4px #ffc94d22}
+.tk .tag{position:absolute;top:16px;left:16px;font-family:"Aref Ruqaa",serif;color:var(--amber);font-size:20px;transform:rotate(-8deg)}
+.small{font-size:14px;color:#8d84b8;margin-top:14px}
+/* get it */
+.get{background:var(--amber);color:#2a1600}
+.get-row{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:34px;align-items:center}
+.get h2{color:#2a1600}.get .lead{color:#5a3a06}
+.codebox{background:#2a1600;color:var(--amber);border-radius:24px;padding:22px;text-align:center;transform:rotate(2deg);box-shadow:0 18px 30px #0004}
+.codebox b{display:block;font:900 clamp(44px,7vw,72px) Tajawal,sans-serif;letter-spacing:.08em;direction:ltr;color:#fff}
+.codebox span{font-family:"Aref Ruqaa",serif;font-size:22px}
+.get .btn.go{background:#2a1600;color:var(--amber);box-shadow:0 6px 0 #000}
+footer{background:var(--bg2);padding:34px max(5vw,16px);color:var(--dim);font-size:15px}
+footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+@keyframes glow{0%,100%{opacity:.55}50%{opacity:.85}}
+.tvglow{animation:glow 3.2s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.tvglow{animation:none}.pol{transition:none}}
+@media(max-width:900px){.hero-top,.book-row,.get-row{grid-template-columns:minmax(0,1fr)}.how-grid,.tix{grid-template-columns:minmax(0,1fr)}.doodle{display:none}}
+@media(max-width:720px){nav .links{display:none}.scene{aspect-ratio:auto;height:420px;border-radius:24px 24px 0 0}.n1,.n2{display:none}.n3{bottom:44%;left:4%;width:40%}.sticky{top:auto;bottom:40%;right:4%}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="#top"><img src="icon-192.png" alt="">جَمعة</a>
+  <div class="links"><a href="#games">الألعاب</a><a href="#how">كيف تلعب</a><a href="#plans">الباقات</a><a href="/store.html">المتجر</a><a href="#get">حمّل</a></div>
+  <a class="btn go" href="/tv">ابدأ السهرة</a>
+</div></nav>
+
+<header class="band hero" id="top"><div class="wrap">
+  <div class="hero-top">
+    <h1>التلفزيون يسأل…<br>والمجلس <em>كله</em> يجاوب</h1>
+    <div class="hero-side">
+      <p>جَمعة تحوّل تلفزيونك لمقدّم مسابقات، وجوال كل واحد منكم لزر إجابته. عشر ألعاب للعايلة والشلة، بدون تحميل شي على الجوال.</p>
+      <div class="cta"><a class="btn go" href="#get">📺 شغّلها على التلفزيون</a><a class="btn ghost" href="#games">شوف الألعاب</a></div>
+    </div>
+  </div>
+  <div class="scene" role="img" aria-label="مجلس فيه عائلة من الخلف يلعبون جمعة على التلفزيون بجوالاتهم">
+    <svg viewBox="0 0 1200 640" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <pattern id="shm" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="14" height="14" fill="#f6efe1"/><path d="M0 0H14M0 7H14M0 0V14M7 0V14" stroke="#d62839" stroke-width="2.6"/></pattern>
+        <radialGradient id="tvl" cx="50%" cy="20%" r="70%"><stop offset="0" stop-color="#ffc94d" stop-opacity=".55"/><stop offset=".5" stop-color="#7b61ff" stop-opacity=".18"/><stop offset="1" stop-color="#120c2e" stop-opacity="0"/></radialGradient>
+        <linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1342"/><stop offset="1" stop-color="#0e0a24"/></linearGradient>
+        <clipPath id="scr"><rect x="390" y="78" width="420" height="236" rx="10"/></clipPath>
+        <g id="phone"><rect x="-17" y="-30" width="34" height="60" rx="7" fill="#0b0720"/><rect x="-13" y="-25" width="26" height="50" rx="4" fill="#ffc94d"/><rect x="-9" y="-6" width="8" height="12" rx="2" fill="#e8476a"/><rect x="1" y="-6" width="8" height="12" rx="2" fill="#3f7bf5"/><rect x="-9" y="8" width="8" height="12" rx="2" fill="#f0a21a"/><rect x="1" y="8" width="8" height="12" rx="2" fill="#1fb488"/></g>
+      </defs>
+      <rect width="1200" height="640" fill="url(#wall)"/>
+      <!-- مشربية خفيفة على الجدار -->
+      <g opacity=".07" fill="none" stroke="#fff" stroke-width="2">
+        <g id="mash"><path d="M60 40l40 40-40 40-40-40z"/><circle cx="60" cy="80" r="12"/></g>
+        <use href="#mash" x="80"/><use href="#mash" x="960"/><use href="#mash" x="1040"/><use href="#mash" y="80"/><use href="#mash" x="1040" y="80"/>
+      </g>
+      <ellipse class="tvglow" cx="600" cy="330" rx="620" ry="340" fill="url(#tvl)"/>
+      <!-- التلفزيون -->
+      <rect x="376" y="64" width="448" height="264" rx="18" fill="#05030d"/>
+      <image id="heroArt" href="" x="390" y="78" width="420" height="236" preserveAspectRatio="xMidYMid slice" clip-path="url(#scr)"/>
+      <rect x="390" y="78" width="420" height="236" rx="10" fill="none" stroke="#ffffff22"/>
+      <path d="M560 328h80l14 26h-108z" fill="#0b0720"/>
+      <!-- طاولة التلفزيون الخشبية -->
+      <rect x="300" y="352" width="600" height="38" rx="8" fill="#4a2c1a"/><rect x="300" y="352" width="600" height="8" rx="4" fill="#6b4126"/>
+      <!-- أرضية وسجادة -->
+      <rect y="390" width="1200" height="250" fill="#1d1238"/>
+      <path d="M0 470 L1200 470 L1200 640 L0 640Z" fill="#5a1520"/>
+      <path d="M0 470h1200" stroke="#f6efe1" stroke-width="6" stroke-dasharray="26 14"/>
+      <!-- صينية الشاي -->
+      <g transform="translate(150 455)"><ellipse rx="92" ry="22" fill="#c9a24a"/><ellipse rx="80" ry="16" fill="#e0bb5e"/>
+        <g fill="#ffffffcc"><path d="M-48-24h22l-4 22h-14z"/><path d="M-10-24h22l-4 22h-14z"/><path d="M28-24h22l-4 22h-14z"/></g>
+        <g fill="#c2410c"><path d="M-46-14h18l-3 12h-12z"/><path d="M-8-14h18l-3 12h-12z"/><path d="M30-14h18l-3 12h-12z"/></g></g>
+      <!-- دلة -->
+      <g transform="translate(1040 420)"><path d="M-22 40 L-16 -10 Q0 -30 16 -10 L22 40Z" fill="#c9a24a"/><path d="M-16-10 Q0-48 16-10" fill="#e0bb5e"/><path d="M16 0 Q46 -6 52 -30" stroke="#c9a24a" stroke-width="7" fill="none" stroke-linecap="round"/><circle cy="-34" r="6" fill="#e0bb5e"/></g>
+      <!-- الناس من الخلف -->
+      <g transform="translate(250 560)"><path d="M-95 90 Q-90 0 0 -10 Q90 0 95 90Z" fill="#f2f2ee"/><path d="M-70 -40 Q0 -120 70 -40 L82 60 Q0 20 -82 60Z" fill="url(#shm)"/><ellipse cy="-86" rx="48" ry="12" fill="none" stroke="#111" stroke-width="9"/>
+        <use href="#phone" x="96" y="-70" transform="rotate(12 96 -70)"/></g>
+      <g transform="translate(500 585)"><path d="M-85 90 Q-80 5 0 -5 Q80 5 85 90Z" fill="#1b1b22"/><path d="M-58 -30 Q-62 -118 0 -122 Q62 -118 58 -30 Q60 40 72 70 L-72 70 Q-60 40 -58 -30Z" fill="#0f0f14"/>
+        <use href="#phone" x="-82" y="-80" transform="rotate(-10 -82 -80)"/></g>
+      <g transform="translate(720 600)"><path d="M-60 60 Q-56 0 0 -6 Q56 0 60 60Z" fill="#3f7bf5"/><circle cy="-48" r="40" fill="#3b2418"/><path d="M-42 -62 Q0 -110 42 -62 Q0 -72 -42 -62Z" fill="#ff6b6b"/><path d="M-6 -66 Q40 -72 66 -58 L40 -54Z" fill="#ff6b6b"/>
+        <use href="#phone" x="62" y="-96" transform="rotate(18 62 -96)"/></g>
+      <g transform="translate(950 565)"><path d="M-95 90 Q-90 0 0 -10 Q90 0 95 90Z" fill="#f2f2ee"/><path d="M-70 -40 Q0 -120 70 -40 L82 60 Q0 20 -82 60Z" fill="url(#shm)"/><ellipse cy="-86" rx="48" ry="12" fill="none" stroke="#111" stroke-width="9"/>
+        <path d="M-60 -30 L-120 -110" stroke="#f2f2ee" stroke-width="26" stroke-linecap="round"/><use href="#phone" x="-124" y="-128" transform="rotate(-22 -124 -128)"/></g>
+      <!-- فقاعات الكلام -->
+      <g font-family="Aref Ruqaa, serif" font-size="30" text-anchor="middle">
+        <path d="M120 300 q0-44 70-44 h40 q70 0 70 44 q0 42-70 42 h-26 l-24 26 4-26 q-64 0-64-42z" fill="#f6efe1"/><text x="215" y="312" fill="#2a1600">طوكيو!!</text>
+        <path d="M870 330 q0-44 70-44 h60 q70 0 70 44 q0 42-70 42 h-40 l14 28 -40-28 q-64 0-64-42z" fill="#f6efe1"/><text x="975" y="342" fill="#2a1600">لا… كيوتو 🤔</text>
+      </g>
+      <!-- أسهم مرسومة باليد -->
+      <g fill="none" stroke="#f6efe1" stroke-width="3" stroke-linecap="round" opacity=".85">
+        <path d="M1010 96 C 940 70, 880 90, 836 130"/><path d="M836 130 l18-4 M836 130 l2-18"/>
+        <path d="M190 120 C 250 160, 260 330, 280 420"/><path d="M280 420 l-12-14 M280 420 l14-10"/>
+      </g>
+    </svg>
+    <div class="note n1">هذا التلفزيون…<br>صار المقدّم 🎤</div>
+    <div class="note n2">وجوالك؟<br>صار زر إجابتك</div>
+    <div class="sticky">رمز الغرفة<b>NPWM</b>امسح وادخل</div>
+  </div>
+</div></header>
+<div class="sadu" aria-hidden="true"></div>
+
+<section class="band games" id="games"><div class="wrap">
+  <h2>عشر ألعاب على الطاولة</h2>
+  <p class="lead">من الأسئلة لين المافيا. كل لعبة لها شخصيتها، وكلها تنلعب بالجوال.</p>
+  <div class="table-top" id="tt"></div>
+  <div class="arrows"><button type="button" id="prev" aria-label="السابق">→</button><button type="button" id="next" aria-label="التالي">←</button></div>
+</div></section>
+<div class="sadu" aria-hidden="true"></div>
+
+<section class="band" id="how"><div class="wrap">
+  <h2>ثلاث خطوات… وتبدأ السهرة</h2>
+  <p class="lead">ما يحتاج حساب ولا تطبيق على الجوال. التلفزيون يعطيك الرمز، والباقي عليكم.</p>
+  <div class="how-grid">
+    <svg class="doodle d1" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M115 30 C 85 6, 45 54, 10 28"/><path d="M10 28 l14-2 M10 28 l8 12"/></svg>
+    <svg class="doodle d2" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M115 34 C 80 58, 40 4, 10 30"/><path d="M10 30 l13-6 M10 30 l11 9"/></svg>
+    <div class="step"><svg viewBox="0 0 240 150"><rect x="30" y="10" width="180" height="104" rx="10" fill="#05030d"/><rect x="38" y="18" width="164" height="88" rx="6" fill="#2b1f5c"/><text x="120" y="56" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="28" fill="#fff" letter-spacing="4">NPWM</text><rect x="96" y="66" width="48" height="32" rx="4" fill="#fff"/><path d="M100 70h10v10h-10zM130 70h10v10h-10zM100 86h10v8h-10zM116 78h8v8h-8zM130 86h10v8h-10z" fill="#2b1f5c"/><path d="M110 114h20l6 14h-32z" fill="#05030d"/></svg>
+      <div class="num">١</div><h3>شغّل جَمعة على التلفزيون</h3><p>يطلع لك رمز الغرفة وباركود على الشاشة.</p></div>
+    <div class="step"><svg viewBox="0 0 240 150"><rect x="84" y="8" width="72" height="134" rx="14" fill="#05030d"/><rect x="90" y="16" width="60" height="118" rx="9" fill="#2b1f5c"/><rect x="100" y="40" width="40" height="40" rx="4" fill="#fff"/><path d="M104 44h10v10h-10zM126 44h10v10h-10zM104 66h10v10h-10zM118 58h6v6h-6z" fill="#2b1f5c"/><rect x="98" y="96" width="44" height="14" rx="7" fill="#ffc94d"/><path d="M60 70h18M162 70h18" stroke="#ffc94d" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 8"/></svg>
+      <div class="num">٢</div><h3>كل واحد يمسح بجواله</h3><p>يكتب اسمه ويختار شخصيته. يدخلون لين 15 لاعب.</p></div>
+    <div class="step"><svg viewBox="0 0 240 150"><rect x="20" y="20" width="96" height="52" rx="12" fill="#e8476a"/><rect x="124" y="20" width="96" height="52" rx="12" fill="#3f7bf5"/><rect x="20" y="80" width="96" height="52" rx="12" fill="#f0a21a"/><rect x="124" y="80" width="96" height="52" rx="12" fill="#1fb488" stroke="#fff" stroke-width="5"/><text x="172" y="114" text-anchor="middle" font-size="26" fill="#fff" font-weight="900" font-family="Tajawal">✓</text></svg>
+      <div class="num">٣</div><h3>العبوا… والتلفزيون يحسب</h3><p>النقاط والوقت والفائز. أنتم بس اضحكوا وجاوبوا.</p></div>
+  </div>
+</div></section>
+
+<section class="band note-band"><div class="wrap book-row">
+  <div>
+    <h2>ليش جَمعة؟</h2>
+    <p class="lead">لأن السهرة الحلوة ما تحتاج أكثر من تلفزيون وجوالات وناس تحبهم. كتبناها لكم بخط اليد مثل دفتر النقاط اللي كان ينضاع كل مرة.</p>
+    <div class="book" style="margin-top:26px;transform:rotate(1.5deg)">
+      <h3>سجل نقاط الجمعة الماضية</h3>
+      <table class="score"><tr><td>أم خالد 👑</td><td class="tally">𝍸𝍸𝍸 ||</td></tr><tr><td>فهد</td><td class="tally">𝍸𝍸 |||</td></tr><tr><td>نورة</td><td class="tally">𝍸𝍸 |</td></tr><tr><td>خالد (يقول ظلم)</td><td class="tally">𝍸 ||</td></tr></table>
+    </div>
+  </div>
+  <div class="book">
+    <h3>اللي بيعجبكم فيها</h3>
+    <ul>
+      <li>عربية من أول حرف لآخر سؤال</li>
+      <li>أسئلة تتجدد وما تتكرر عليكم</li>
+      <li>للكبار والصغار، من 2 إلى 15 لاعب</li>
+      <li>بدون إعلانات تقطع الحماس</li>
+      <li>تشتغل على أي تلفزيون أندرويد أو متصفح</li>
+      <li>تحديثات توصل وأنتم تلعبون</li>
+    </ul>
+  </div>
+</div></section>
+<div class="sadu" aria-hidden="true"></div>
+
+<section class="band" id="plans"><div class="wrap">
+  <h2>تذكرة السهرة</h2>
+  <p class="lead">ادفع مرة وحدة، بدون تجديد تلقائي. والرصيد يتفعل على تلفزيونك مباشرة.</p>
+  <div class="tix" id="tix"></div>
+  <div class="cta" style="margin-top:26px;justify-content:center"><a class="btn go" href="/store.html">🎟️ اختر باقتك من المتجر</a></div>
+</div></section>
+
+<section class="band get" id="get"><div class="wrap get-row">
+  <div>
+    <h2>جاهزين للجَمعة؟</h2>
+    <p class="lead">على تلفزيون أندرويد: افتح تطبيق Downloader واكتب الرقم <b dir="ltr">2120585</b> ويتحمل تطبيق جَمعة، أو افتح الرابط من متصفح التلفزيون. الجوالات تدخل من الباركود اللي يطلع على الشاشة.</p>
+    <div class="cta" style="margin-top:20px"><a class="btn go" href="/tv">📺 افتح جَمعة الآن</a><a class="btn ghost" style="color:#2a1a05;border-color:#2a1a0566;background:#ffffff55" href="https://github.com/waelapp/jamaa/releases/latest/download/jamaa.apk">⬇️ تطبيق التلفزيون (APK)</a></div>
+  </div>
+  <div class="codebox"><span>رقم Downloader</span><b dir="ltr">2120585</b><span>أو اكتب في المتصفح: <b dir="ltr" style="font:900 1em Tajawal,sans-serif;letter-spacing:0">jamaaplay.com/tv</b></span></div>
+</div></section>
+
+<footer><div class="wrap">
+  <span>© 2026 WAEL · جَمعة — ألعاب الجَمعات</span>
+  <span><a href="https://x.com/iWAEL_DE">𝕏 @iWAEL_DE</a> · <a href="/store.html">المتجر</a> · <a href="#top">فوق ↑</a></span>
+</div></footer>
+
+<script>
+{
+  const G = [
+    ["qa", "سؤال وجواب", "أسرع إجابة صحيحة من الجوال تاخذ النقاط"],
+    ["board", "لوحة التحدي", "فريقين، ست فئات، ولوحة 200 و400 و600"],
+    ["salfa", "برا السالفة", "الكل يعرف الكلمة إلا واحد… اكشفوه"],
+    ["mafia", "المافيا", "الليل للمافيا والنهار للتصويت"],
+    ["charades", "بدون كلام", "مثّل الكلمة وخلّ الباقين يخمنونها"],
+    ["fib", "اكذب صح", "اكتب كذبة مقنعة ولا تنخدع بكذبات غيرك"],
+    ["draw", "ارسم وخمّن", "ارسم بجوالك والرسمة تطلع على التلفزيون"],
+    ["letters", "الحروف", "فريقين على لوحة الحروف… أول واحد يوصل يفوز"],
+    ["pics", "تحدي الصور", "صورتين أو ثلاث… وش يجمعها؟"],
+    ["odd", "مين المختلف", "الكل يجاوب نفس السؤال إلا واحد"]
+  ];
+  const BOARD = "board.webp";
+  const pic = k => k === "board" ? BOARD : ((window.ART && window.ART[k]) || "");
+  const tt = document.getElementById("tt");
+  const paint = () => {
+    tt.innerHTML = G.map(([k, n, d]) => `<figure class="pol" style="margin:0"><img src="${pic(k)}" alt="${n}"><b>${n}</b><span>${d}</span></figure>`).join("");
+    const h = document.getElementById("heroArt"); if (h && pic("qa")) h.setAttribute("href", pic("qa"));
+  };
+  paint();
+  const sc = document.createElement("script"); sc.src = "art.js"; sc.async = true; sc.onload = paint; document.head.appendChild(sc);
+  // الباقات الحقيقية من لوحة التحكم
+  const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  fetch("https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/bank/_store.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(st => {
+    st = st || {}; const cur = (st.cfg && st.cfg.cur) || "ر.س";
+    const plans = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0)).slice(0, 3);
+    const box = document.getElementById("tix"); if (!box) return;
+    if (!plans.length) { box.style.display = "none"; return; }
+    box.innerHTML = plans.map(x => `<a class="tk${x.badge ? " best" : ""}" href="/store.html" style="color:inherit;text-decoration:none">${x.badge ? `<span class="tag">${esc(x.badge)}</span>` : ""}<h3>${esc(x.name)}</h3><p>${esc(x.desc || (x.kind === "days" ? "لعب مفتوح " + x.value + " يوم" : x.value + " لعبة"))}</p><div class="cut"></div><div class="pr">${(+x.price).toLocaleString("en-US")} <small>${esc(cur)}</small>${+x.old > +x.price ? `<s>${(+x.old).toLocaleString("en-US")}</s>` : ""}</div></a>`).join("");
+  }).catch(() => {});
+  const step = dir => tt.scrollBy({left: dir * 260, behavior: "smooth"});
+  document.getElementById("prev").addEventListener("click", () => step(1));
+  document.getElementById("next").addEventListener("click", () => step(-1));
+  tt.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
+  tt.tabIndex = 0;
+}
+</script>
+</body>
+</html>
