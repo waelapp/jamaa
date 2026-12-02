@@ -795,8 +795,10 @@ function updCard() {
   if (!relInfo) { relInfo = {}; fetch("https://api.github.com/repos/waelapp/jamaa/releases/latest", {cache: "no-store"}).then(r => r.json()).then(j => { relInfo = {v: +String(j.tag_name || "").replace(/\D/g, ""), t: j.published_at}; if (view === "devices") renderAdmin(); }).catch(() => { }); }
   const sw = (a, on, l, d) => `<div class="upd-row"><label class="vis"><button class="switch ${on ? "on" : ""}" data-a="${a}"></button><b>${l}</b></label><span class="muted">${d}</span></div>`;
   return `<div class="card2"><h4>⬆️ التحديثات</h4>
-    <p class="muted" style="margin:0 0 10px">أي تحديث جديد يظهر على التلفزيونات وهي شغالة، بدون ما يطلعون من التطبيق. يطلع لهم «حدّث الآن» و«لاحقاً»، واللي يختار لاحقاً تنعاد له النافذة بعد نص ساعة، إلا إذا خليته إجباري.
+    <p class="muted" style="margin:0 0 10px">نافذة التحديث ما تطلع على التلفزيونات إلا لما تنشر تحديث من هنا. التعديلات العادية توصلهم بهدوء أول ما يفتحون اللعبة من جديد. واللي يضغط «لاحقاً» ما ينسأل مرة ثانية عن نفس التحديث.
       ${relInfo && relInfo.v ? `<br>📦 آخر نسخة للتطبيق: <b>v${relInfo.v}</b>${relInfo.t ? " · " + fmtDate(Date.parse(relInfo.t)) : ""}` : ""}</p>
+    <div class="form-row" style="margin:4px 0 10px"><button class="btn ok" data-a="updPub">📣 انشر تحديث للعبة</button><span class="muted">يطلع لكل الشاشات «حدّث الآن / لاحقاً»${u.ver ? " · آخر نشر: " + fmtAgo(u.ver) : ""}</span></div>
+    ${sw("updApkOn", u.apkOn, "اعرض تحديث التطبيق على التلفزيونات", "إذا مطفي ما يطلع لهم أي إشعار بنسخة تطبيق جديدة")}
     ${sw("updForce", u.force, "تحديث اللعبة إجباري", "التلفزيون يتحدث تلقائياً بعد 15 ثانية (مو وسط اللعب) وبدون زر «لاحقاً»")}
     ${sw("updApkForce", u.apkForce, "تحديث التطبيق إجباري", "نافذة تحديث التطبيق تبقى لين يثبتونه")}
     <div class="form-row" style="margin-top:10px"><button class="btn pri" data-a="updAll">🔄 حدّث كل الشاشات الآن</button>
@@ -1539,6 +1541,8 @@ $("#editor").addEventListener("click", async e => {
     return;
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
+  if (a0 === "updPub") { try { await fdb.ref("bank/_upd").update({ver: Date.now()}); setMsg("📣 انتشر التحديث — يطلع للشاشات «حدّث الآن / لاحقاً»"); } catch (err) { setMsg("تعذّر النشر"); } renderAdmin(); return; }
+  if (a0 === "updApkOn") { const u = Bank.upd || {}; try { await fdb.ref("bank/_upd/apkOn").set(!u.apkOn); setMsg(!u.apkOn ? "صار يطلع إشعار تحديث التطبيق" : "وقف إشعار تحديث التطبيق"); } catch (err) { setMsg("تعذّر الحفظ"); } return; }
   if (a0 === "updForce" || a0 === "updApkForce" || a0 === "updAll") {
     const u = Bank.upd || {};
     try {
