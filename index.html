@@ -70,6 +70,7 @@ nav .btn{margin-inline-start:auto;padding:10px 18px;font-size:16px;min-height:44
 .pol{flex:0 0 232px;scroll-snap-align:center;background:var(--paper);color:#2a1a12;padding:12px 12px 14px;border-radius:4px;box-shadow:0 14px 26px #0009;position:relative;transition:transform .25s}
 .pol:nth-child(odd){transform:rotate(-3deg)}.pol:nth-child(even){transform:rotate(2.5deg) translateY(10px)}.pol:nth-child(3n){transform:rotate(-1deg) translateY(-6px)}
 .pol:hover{transform:rotate(0) translateY(-8px) scale(1.03);z-index:2}
+.pol .pimg{display:block;width:100%;aspect-ratio:3/2;border-radius:2px;overflow:hidden;background:#120c2e}.pol .pimg svg{display:block;width:100%;height:100%}
 .pol img{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:2px;background:#222}
 .pol b{display:block;font-family:"Aref Ruqaa",serif;font-size:24px;margin-top:8px;line-height:1.1}
 .pol span{font-size:14px;color:#6b5546;line-height:1.5;display:block}
@@ -160,7 +161,7 @@ nav .wrap,footer .wrap{max-width:none}
       <ellipse class="tvglow" cx="600" cy="330" rx="620" ry="340" fill="url(#tvl)"/>
       <!-- التلفزيون -->
       <rect x="376" y="64" width="448" height="264" rx="18" fill="#05030d"/>
-      <image id="heroArt" href="" x="390" y="78" width="420" height="236" preserveAspectRatio="xMidYMid slice" clip-path="url(#scr)"/>
+      <g id="heroArt" clip-path="url(#scr)"></g>
       <rect x="390" y="78" width="420" height="236" rx="10" fill="none" stroke="#ffffff22"/>
       <path d="M560 328h80l14 26h-108z" fill="#0b0720"/>
       <!-- طاولة التلفزيون الخشبية -->
@@ -270,6 +271,7 @@ nav .wrap,footer .wrap{max-width:none}
   <span><a href="/store.html">المتجر</a> · <a href="#top">فوق ↑</a></span>
 </div></footer>
 
+<script src="banner.js"></script>
 <script>
 {
   const G = [
@@ -284,15 +286,15 @@ nav .wrap,footer .wrap{max-width:none}
     ["pics", "تحدي الصور", "صورتين أو ثلاث… وش يجمعها؟"],
     ["odd", "مين المختلف", "الكل يجاوب نفس السؤال إلا واحد"]
   ];
-  const BOARD = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 600 400'%3E%3Crect width='600' height='400' fill='%23120c2e'/%3E%3Crect x='40' y='40' width='520' height='290' rx='18' fill='%2305030d'/%3E%3Crect x='58' y='58' width='72' height='30' rx='6' fill='%23e8476a'/%3E%3Crect x='58' y='96' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='94' y='126' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E200%3C/text%3E%3Crect x='58' y='148' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='94' y='178' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E400%3C/text%3E%3Crect x='58' y='200' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='94' y='230' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E600%3C/text%3E%3Crect x='140' y='58' width='72' height='30' rx='6' fill='%233f7bf5'/%3E%3Crect x='140' y='96' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='176' y='126' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E200%3C/text%3E%3Crect x='140' y='148' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='176' y='178' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E400%3C/text%3E%3Crect x='140' y='200' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='176' y='230' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E600%3C/text%3E%3Crect x='222' y='58' width='72' height='30' rx='6' fill='%23f0a21a'/%3E%3Crect x='222' y='96' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='258' y='126' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E200%3C/text%3E%3Crect x='222' y='148' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='258' y='178' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E400%3C/text%3E%3Crect x='222' y='200' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='258' y='230' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E600%3C/text%3E%3Crect x='304' y='58' width='72' height='30' rx='6' fill='%231fb488'/%3E%3Crect x='304' y='96' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='340' y='126' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E200%3C/text%3E%3Crect x='304' y='148' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='340' y='178' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E400%3C/text%3E%3Crect x='304' y='200' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='340' y='230' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E600%3C/text%3E%3Crect x='386' y='58' width='72' height='30' rx='6' fill='%239b5cf6'/%3E%3Crect x='386' y='96' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='422' y='126' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E200%3C/text%3E%3Crect x='386' y='148' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='422' y='178' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E400%3C/text%3E%3Crect x='386' y='200' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='422' y='230' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E600%3C/text%3E%3Crect x='468' y='58' width='72' height='30' rx='6' fill='%23ff6b6b'/%3E%3Crect x='468' y='96' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='504' y='126' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E200%3C/text%3E%3Crect x='468' y='148' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='504' y='178' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E400%3C/text%3E%3Crect x='468' y='200' width='72' height='44' rx='8' fill='%232b1f5c' stroke='%23ffc94d55'/%3E%3Ctext x='504' y='230' font-size='20' font-weight='900' fill='%23ffc94d' text-anchor='middle' font-family='Tajawal,sans-serif'%3E600%3C/text%3E%3Crect y='350' width='600' height='50' fill='%23d62839'/%3E%3Cpath d='M0 350h600M0 400h600' stroke='%231a1210' stroke-width='8'/%3E%3Cpath d='M0 395 25 358 50 395 75 358 100 395 125 358 150 395 175 358 200 395 225 358 250 395 275 358 300 395 325 358 350 395 375 358 400 395 425 358 450 395 475 358 500 395 525 358 550 395 575 358 600 395' fill='none' stroke='%23f6efe1' stroke-width='4'/%3E%3C/svg%3E";
-  const pic = k => k === "board" ? BOARD : ((window.ART && window.ART[k]) || "");
-  const tt = document.getElementById("tt");
+  // نفس بنرات اللعبة (banner.js) — ثيم المجلس المعتمد
+  const JB = window.JBanner, tt = document.getElementById("tt");
   const paint = () => {
-    tt.innerHTML = G.map(([k, n, d]) => `<figure class="pol" style="margin:0"><img src="${pic(k)}" alt="${n}"><b>${n}</b><span>${d}</span></figure>`).join("");
-    const h = document.getElementById("heroArt"); if (h && pic("qa")) h.setAttribute("href", pic("qa"));
+    if (!JB) return;
+    tt.innerHTML = G.map(([k, n, d]) => `<figure class="pol" style="margin:0"><span class="pimg" role="img" aria-label="${n}">${JB.game(k)}</span><b>${n}</b><span>${d}</span></figure>`).join("");
+    const h = document.getElementById("heroArt");
+    if (h) h.innerHTML = JB.game("qa").replace('<svg viewBox="0 0 600 400"', '<svg x="390" y="78" width="420" height="236" viewBox="0 0 600 400" preserveAspectRatio="xMidYMid slice"');
   };
   paint();
-  const sc = document.createElement("script"); sc.src = "art.js"; sc.async = true; sc.onload = paint; document.head.appendChild(sc);
   // الباقات الحقيقية من لوحة التحكم
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   fetch("https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/bank/_store.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(st => {
