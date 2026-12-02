@@ -164,13 +164,16 @@ nav .wrap,footer .wrap{max-width:none}
 @media(max-width:720px){.tab:nth-child(n+6){display:none}}
 @media(max-width:480px){.tab:nth-child(n+4){display:none}}
 /* أزرار تطبيقات الجوال — في قسم «حمّل» تحت تطبيق التلفزيون */
-.apps{display:flex;gap:14px;flex-wrap:wrap;margin-top:22px}
-.apps .ttl{width:100%;font:400 22px "Aref Ruqaa",serif;color:#5a3a06;margin-bottom:-4px}
-.app{display:inline-flex;align-items:center;gap:14px;background:#1b1030;border:2px solid #2a1600;border-radius:18px;padding:12px 22px 12px 18px;color:#fff;text-decoration:none;min-height:72px;position:relative;box-shadow:0 6px 0 #000}
-.app svg{width:42px;height:42px;flex:none}
-.app small{display:block;font-size:13px;color:#b9b0de;line-height:1.2}.app b{display:block;font-size:22px;line-height:1.2;font-family:system-ui,sans-serif}
-.app.soon{opacity:.75;cursor:default}
-.app .soon-t{position:absolute;top:-10px;left:-8px;background:var(--amber);color:#2a1600;font:800 12px Tajawal,sans-serif;padding:2px 9px;border-radius:999px;transform:rotate(-6deg)}
+.apps{display:flex;gap:18px;flex-wrap:wrap;margin-top:26px;align-items:flex-end}
+.apps .ttl{width:100%;font:700 clamp(30px,3.4vw,42px)/1.3 "Aref Ruqaa",serif;color:#4a1a22;margin-bottom:6px;text-shadow:0 2px 0 rgba(255,255,255,.35)}
+.app{display:inline-flex;align-items:center;gap:16px;background:#1b1030;border:2px solid #2a1600;border-radius:22px;padding:16px 28px 16px 22px;color:#fff;text-decoration:none;min-height:96px;min-width:min(100%,290px);position:relative;box-shadow:0 7px 0 #000}
+.app svg{width:58px;height:58px;flex:none}
+.app small{display:block;font-size:15px;color:#b9b0de;line-height:1.2}.app b{display:block;font-size:clamp(24px,2.4vw,30px);line-height:1.2;font-family:system-ui,sans-serif}
+.app.soon{cursor:default}.app.soon svg,.app.soon small,.app.soon b{opacity:.6}
+.app .soon-t{position:absolute;top:-22px;left:-14px;background:#7c2230;color:#ffc94d;font:700 24px/1 "Aref Ruqaa",serif;padding:8px 16px 12px;border-radius:12px;transform:rotate(-8deg);border:2px dashed #ffc94d;box-shadow:0 0 0 3px #7c2230,0 6px 14px rgba(0,0,0,.35);animation:soonWob 3s ease-in-out infinite}
+@keyframes soonWob{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(-3deg) scale(1.05)}}
+@media (prefers-reduced-motion:reduce){.app .soon-t{animation:none}}
+@media(max-width:600px){.apps{gap:30px;padding-inline-end:10px}.app{width:100%}.app .soon-t{left:-6px;font-size:21px}}
 .app:not(.soon):hover{border-color:var(--amber)}
 /* ===== وضع «قريباً» (يتفعّل من لوحة التحكم) */
 #soon{display:none}
