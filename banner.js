@@ -76,8 +76,8 @@ function banner({key, title, quip, accent, emoji}) {
     <text x="470" y="${243 + (58 - fs) * .25}" text-anchor="middle" font-family="Lalezar, Tajawal" font-size="${fs}" fill="#2a1600">${esc(t)}</text></g>
   ${(() => { const q = String(quip), fz = q.length > 13 ? 34 : 40, w = Math.min(300, Math.max(170, q.length * fz * .5 + 64)), x0 = Math.min(592 - w, Math.max(296, 470 - w / 2));
     return `<g font-family="'Aref Ruqaa', serif" font-weight="700" font-size="${fz}" text-anchor="middle"><rect x="${x0}" y="28" width="${w}" height="88" rx="44" fill="#f6efe1"/><path d="M${x0 + 40} 110 l-20 32 46-28z" fill="#f6efe1"/><text x="${x0 + w / 2}" y="${q.length > 13 ? 84 : 87}" fill="#2a1600">${esc(q)}</text></g>`; })()}
-  <rect y="348" width="600" height="52" fill="#d62839"/><rect y="348" width="600" height="7" fill="#1a1210"/><rect y="393" width="600" height="7" fill="#1a1210"/>
-  <path d="M${Array.from({length: 25}, (_, k) => `${k * 25} ${k % 2 ? 360 : 390}`).join(" ")}" fill="none" stroke="#f6efe1" stroke-width="4"/>
+  <defs><pattern id="${id}d" width="69.33" height="52" patternUnits="userSpaceOnUse" y="348"><rect width="69.33" height="52" fill="#7c2230"/><path d="M0 39 L34.67 13 L69.33 39" fill="none" stroke="#fff3ea" stroke-width="5.63"/><path d="M22.75 44.42H46.58L34.67 28.17Z M-11.92 7.58H11.92L0 23.83Z M57.42 7.58H81.25L69.33 23.83Z" fill="#ffc94d"/></pattern></defs>
+  <rect y="344" width="600" height="4" fill="#ffc94d"/><rect y="348" width="600" height="52" fill="url(#${id}d)"/>
 </svg>`;
 }
 const GAMES = [
