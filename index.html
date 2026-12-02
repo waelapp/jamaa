@@ -643,6 +643,15 @@ html{touch-action:manipulation}
 /* ============================================================
    جَمعة · W-Party — © 2026 WAEL. All rights reserved.
    ============================================================ */
+// نقل بيانات هذا الجهاز (الرخصة والإعدادات) مع تغيير الدومين: التطبيق يحفظ نسخة ويرجعها على الرابط الجديد
+(() => { try {
+  const A = window.JamaaApp; if (!A || !A.kvGet) return;
+  const mine = k => /^jamaa/i.test(k || "");
+  if (!localStorage.getItem("jamaa_dev")) { const o = JSON.parse(A.kvGet() || "{}"); for (const k in o) if (mine(k) && localStorage.getItem(k) == null) localStorage.setItem(k, o[k]); }
+  const save = () => { try { const o = {}; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (mine(k)) o[k] = localStorage.getItem(k); } A.kvSet(JSON.stringify(o)); } catch (e) { } };
+  setTimeout(save, 3000); setInterval(save, 120000); addEventListener("pagehide", save);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+} catch (e) { } })();
 
 // ---------------------------------------------------------- helpers
 const $ = (s, r = document) => r.querySelector(s);
