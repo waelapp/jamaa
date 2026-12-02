@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>جَمعة — انضم للعبة</title>
-<meta name="theme-color" content="#0d0a1d">
+<meta name="theme-color" content="#120c2e">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,13 +121,31 @@ canvas[data-ph-canvas]{touch-action:none!important}
 .mf-card span{display:block;font-size:64px;line-height:1.1}.mf-card b{font-size:30px;font-family:'Lalezar',sans-serif;font-weight:400}
 .mini-role{text-align:center;font-size:14px;color:var(--dim);margin-bottom:4px}
 .plist small{font-size:13px}
+/* ===== هوية جَمعة الجديدة (نفس الشعار والسدو والألوان في الموقع والتلفزيون) */
+:root{--bg:#120c2e;--paper:#f6efe1;--maroon:#7c2230;--sadu:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='45.3333' height='34'%3E%3Crect width='45.3333' height='34' fill='%237c2230'/%3E%3Cpath d='M0 25.5 L22.6667 8.5 L45.3333 25.5' fill='none' stroke='%23fff3ea' stroke-width='3.68333'/%3E%3Cpath d='M14.875 29.0417H30.4583L22.6667 18.4167Z M-7.79167 4.95833H7.79167L0 15.5833Z M37.5417 4.95833H53.125L45.3333 15.5833Z' fill='%23ffc94d'/%3E%3C/svg%3E")}
+body{background:radial-gradient(700px 420px at 50% -8%,#3a2a8c 0%,transparent 62%),radial-gradient(520px 420px at -10% 112%,#4a1530 0%,transparent 58%),var(--bg)}
+header{gap:8px;margin-bottom:0;padding-bottom:10px}
+header .bmk{display:block;flex:none}header img.bm{width:48px;height:auto;border-radius:0;display:block;filter:drop-shadow(0 4px 10px rgba(255,201,77,.25))}
+header img.bw{width:auto;height:34px;border-radius:0;display:block}
+header .r{background:rgba(255,201,77,.12);color:var(--amber);border:1px solid rgba(255,201,77,.35);font-weight:800;letter-spacing:1px}
+.hsadu{height:16px;margin:0 -16px 14px;background:var(--sadu) repeat-x;background-size:21.33px 16px;border-top:1.5px solid var(--amber);flex:none}
+.card{background:linear-gradient(180deg,rgba(58,42,140,.28),rgba(27,16,48,.55));border:1px solid rgba(255,201,77,.18);box-shadow:0 14px 34px rgba(0,0,0,.35)}
+.in,.ptext{background:#0b0720;border-color:rgba(246,239,225,.16)}
+.go,.pbtn{background:var(--amber);color:#2a1600;box-shadow:0 5px 0 #b8862a}
+.go:active,.pbtn:active{transform:translateY(4px);box-shadow:0 1px 0 #b8862a}
+.pbtn.ghost{box-shadow:none}
+h2{color:#fff;text-shadow:0 3px 0 var(--maroon)}
+footer{display:flex;align-items:center;justify-content:center;gap:8px;opacity:.85}footer img{height:18px;width:auto}
+@media (min-width:700px){header img.bm{width:62px;height:auto}header img.bw{height:44px}.hsadu{margin:0 0 18px;width:100%;max-width:640px;border-radius:4px}}
+@media (orientation:landscape) and (max-height:520px){header img.bm{width:36px;height:auto}header img.bw{height:26px}.hsadu{height:10px;background-size:13.33px 10px;margin-bottom:8px}}
 </style>
 </head>
 <body>
-<header><img src="logo.webp" alt=""><div class="t">جَمعة</div><div class="r" id="roomTag"></div></header>
+<header><span class="bmk"><img class="bm" src="mark.webp" alt=""></span><img class="bw" src="word.webp" alt="جَمعة"><div class="r" id="roomTag"></div></header>
+<div class="hsadu" aria-hidden="true"></div>
 <div id="app"></div>
 <div class="offline" id="offline">انقطع الاتصال… نحاول نرجع</div>
-<footer dir="ltr">© 2026 WAEL — Jamaa</footer>
+<footer dir="ltr"><img src="jamaaplay.webp" alt="JamaaPlay"><span>© 2026 WAEL</span></footer>
 <script>
 "use strict";
 /* جَمعة · W-Party — phone controller — © 2026 WAEL. All rights reserved. */
