@@ -915,7 +915,9 @@ const NEW_TEMPLATES = [["qa:mcq", "❓ سؤال وجواب — اختيارات 
 let relInfo = null;
 function updCard() {
   const u = Bank.upd || {};
-  if (!relInfo) { relInfo = {}; fetch("https://api.github.com/repos/waelapp/jamaa/releases/latest", {cache: "no-store"}).then(r => r.json()).then(j => { relInfo = {v: +String(j.tag_name || "").replace(/\D/g, ""), t: j.published_at}; if (view === "devices" || view === "updates") renderAdmin(); }).catch(() => { }); }
+  if (!relInfo) { relInfo = {}; const done = x => { relInfo = x; if (view === "devices" || view === "updates") renderAdmin(); };
+    fetch("/app.json?t=" + Date.now(), {cache: "no-store"}).then(r => r.json()).then(d => { if (!d || !+d.v) throw 0; done({v: +d.v, t: d.t}); })
+      .catch(() => fetch("https://api.github.com/repos/waelapp/jamaa/releases/latest", {cache: "no-store"}).then(r => r.json()).then(j => done({v: +String(j.tag_name || "").replace(/\D/g, ""), t: j.published_at})).catch(() => { })); }
   const sw = (a, on, l, d) => `<div class="upd-row"><label class="vis"><button class="switch ${on ? "on" : ""}" data-a="${a}"></button><b>${l}</b></label><span class="muted">${d}</span></div>`;
   return `<div class="card2"><h4>⬆️ التحديثات</h4>
     <p class="muted" style="margin:0 0 10px">نافذة التحديث ما تطلع على التلفزيونات إلا لما تنشر تحديث من هنا. التعديلات العادية توصلهم بهدوء أول ما يفتحون اللعبة من جديد. واللي يضغط «لاحقاً» ما ينسأل مرة ثانية عن نفس التحديث.
