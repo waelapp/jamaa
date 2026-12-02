@@ -578,6 +578,8 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 /* طرق الدفع: نعرض فقط الحقول اللي يحتاجها النوع المختار */
 .pay-form:not([data-pt="moyasar"]) .pf-mysr,.pay-form[data-pt="moyasar"] .pf-num,.pay-form:not([data-pt="link"]) .pf-link,.pay-form:not([data-pt="bank"]) .pf-bank,.pay-form[data-pt="link"] .pf-num,.pay-form[data-pt="bank"] .pf-num{display:none}
 .pay-form:not([data-pt="link"]) ~ .pf-tip{display:none}
+.site-grp summary{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.site-grp .sg-meta{font-size:13px;color:var(--dim,#b9b0de);font-weight:400}
+.site-fields{margin-top:10px}.site-fields label.wide{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -1204,25 +1206,32 @@ function themeVars(c, ang) { return `--ta:${c.a};--tb:${c.b};--tc1:${c.c1};--tc2
 // ================================================================ 🌐 الموقع (jamaaplay.com)
 const SITE_FX = [["stars", "✨ نجوم تلمع في الخلفية"], ["float", "◆ أشكال طايرة (نقاط الخط وعلامات الاستفهام)"], ["tilt", "🖱️ الشعار يميل مع حركة الماوس"], ["glow", "📡 توهّج الشعار ووميض الهوائي"], ["burst", "🎉 انفجار ألوان السدو عند الضغط على الشعار"]];
 const SITE_SECS = [["games", "🎮 الألعاب (البطاقات)"], ["scene", "🛋️ مشهد المجلس"], ["how", "1️⃣ كيف تلعب"], ["why", "📒 ليش جَمعة"], ["plans", "🎟️ الباقات"], ["get", "📺 حمّل التطبيق"]];
-const SITE_TXT = [["nav_cta", "زر أعلى الصفحة", "ابدأ السهرة"], ["hero_tag", "العنوان تحت الشعار", "التلفزيون يسأل… والمجلس كله يجاوب"], ["hero_sub", "الوصف تحت العنوان", "عشر ألعاب جماعية للعايلة والشلة. التلفزيون يصير المقدّم، وجوال كل واحد يصير زر إجابته — بدون تحميل شي على الجوال.", 1], ["hero_cta1", "الزر الأول", "📺 شغّلها على التلفزيون"], ["hero_cta2", "الزر الثاني", "شوف الألعاب"],
-  ["games_title", "عنوان قسم الألعاب", "عشر ألعاب على الطاولة"], ["games_lead", "وصف قسم الألعاب", "من الأسئلة لين المافيا. كل لعبة لها شخصيتها، وكلها تنلعب بالجوال.", 1], ["scene_title", "عنوان المشهد", "كذا تصير السهرة"], ["scene_lead", "وصف المشهد", "التلفزيون يسأل، والجوالات مرفوعة، والكل يصارخ بالجواب.", 1],
-  ["how_title", "عنوان كيف تلعب", "ثلاث خطوات… وتبدأ السهرة"], ["how_lead", "وصف كيف تلعب", "ما يحتاج حساب ولا تطبيق على الجوال. التلفزيون يعطيك الرمز، والباقي عليكم.", 1], ["why_title", "عنوان ليش جَمعة", "ليش جَمعة؟"], ["plans_title", "عنوان الباقات", "تذكرة السهرة"], ["plans_lead", "وصف الباقات", "ادفع مرة وحدة، بدون تجديد تلقائي. والرصيد يتفعل على تلفزيونك مباشرة.", 1],
-  ["app_title", "عنوان أزرار التطبيقات", "قريباً على الجوال"],
-  ["get_title", "عنوان قسم التحميل", "جاهزين للجَمعة؟"], ["get_code", "رقم داونلودر", "2447366"], ["foot_copy", "نص الحقوق أسفل الصفحة", "© JamaaPlay"]];
-const SITE_LNK = [["hero_cta1Link", "رابط الزر الأول", "#get"], ["hero_cta2Link", "رابط الزر الثاني", "#games"], ["links_x", "حساب إكس", "https://x.com/jamaaplay"], ["links_ig", "حساب إنستقرام", "https://www.instagram.com/jamaaplay"], ["links_tt", "حساب تيك توك", "https://www.tiktok.com/@jamaaplay"], ["links_android", "🤖 رابط تطبيق أندرويد (Google Play) — إذا حطيته تختفي «قريباً»", ""], ["links_ios", "🍎 رابط تطبيق آيفون (App Store) — إذا حطيته تختفي «قريباً»", ""]];
+// كل قسم من الصفحة بنفس ترتيبه في الموقع: [المفتاح, العنوان, النص الأصلي, النوع] — النوع: t نص قصير، a نص طويل، l رابط
+const SITE_GROUPS = [
+  {k: "hero", t: "🏠 أعلى الصفحة — الشعار والأزرار", f: [["nav_cta", "زر أعلى الصفحة (الشريط العلوي)", "ابدأ السهرة"], ["hero_tag", "العنوان تحت الشعار", "التلفزيون يسأل… والمجلس كله يجاوب"], ["hero_sub", "الوصف تحت العنوان", "عشر ألعاب جماعية للعايلة والشلة. التلفزيون يصير المقدّم، وجوال كل واحد يصير زر إجابته — بدون تحميل شي على الجوال.", "a"], ["hero_cta1", "الزر الأول", "📺 شغّلها على التلفزيون"], ["hero_cta1Link", "رابط الزر الأول", "#get", "l"], ["hero_cta2", "الزر الثاني", "شوف الألعاب"], ["hero_cta2Link", "رابط الزر الثاني", "#games", "l"]]},
+  {k: "games", sec: 1, t: "🎮 الألعاب", f: [["games_title", "العنوان", "عشر ألعاب على الطاولة"], ["games_lead", "الوصف", "من الأسئلة لين المافيا. كل لعبة لها شخصيتها، وكلها تنلعب بالجوال.", "a"]]},
+  {k: "scene", sec: 1, t: "🛋️ مشهد المجلس", f: [["scene_title", "العنوان", "كذا تصير السهرة"], ["scene_lead", "الوصف", "التلفزيون يسأل، والجوالات مرفوعة، والكل يصارخ بالجواب.", "a"]]},
+  {k: "how", sec: 1, t: "1️⃣ كيف تلعب", f: [["how_title", "العنوان", "ثلاث خطوات… وتبدأ السهرة"], ["how_lead", "الوصف", "ما يحتاج حساب ولا تطبيق على الجوال. التلفزيون يعطيك الرمز، والباقي عليكم.", "a"], ["how_s1t", "الخطوة ١ — العنوان", "شغّل جَمعة على التلفزيون"], ["how_s1d", "الخطوة ١ — الشرح", "يطلع لك رمز الغرفة وباركود على الشاشة."], ["how_s2t", "الخطوة ٢ — العنوان", "كل واحد يمسح بجواله"], ["how_s2d", "الخطوة ٢ — الشرح", "يكتب اسمه ويختار شخصيته. يدخلون لين 15 لاعب."], ["how_s3t", "الخطوة ٣ — العنوان", "العبوا… والتلفزيون يحسب"], ["how_s3d", "الخطوة ٣ — الشرح", "النقاط والوقت والفائز. أنتم بس اضحكوا وجاوبوا."]]},
+  {k: "why", sec: 1, t: "📒 ليش جَمعة", f: [["why_title", "العنوان", "ليش جَمعة؟"], ["why_lead", "الوصف تحت العنوان", "لأن السهرة الحلوة ما تحتاج أكثر من تلفزيون وجوالات وناس تحبهم. كتبناها لكم بخط اليد مثل دفتر النقاط اللي كان ينضاع كل مرة.", "a"], ["why_list", "عنوان الدفتر", "اللي بيعجبكم فيها"]]},
+  {k: "plans", sec: 1, t: "🎟️ الباقات", f: [["plans_title", "العنوان", "تذكرة السهرة"], ["plans_lead", "الوصف", "ادفع مرة وحدة، بدون تجديد تلقائي. والرصيد يتفعل على تلفزيونك مباشرة.", "a"]]},
+  {k: "get", sec: 1, t: "📺 حمّل التطبيق", f: [["get_title", "العنوان", "جاهزين للجَمعة؟"], ["get_lead", "الشرح", "على تلفزيون أندرويد: افتح تطبيق Downloader واكتب الرقم اللي جنبك ويتحمل تطبيق جَمعة، أو افتح الرابط من متصفح التلفزيون. الجوالات تدخل من الباركود اللي يطلع على الشاشة.", "a"], ["get_code", "رقم Downloader", "2447366"], ["get_cta", "زر فتح جَمعة", "📺 افتح جَمعة الآن"], ["app_title", "عنوان تطبيقات الجوال", "قريباً على الجوال"], ["links_android", "🤖 رابط Google Play — إذا حطيته تختفي «قريباً»", "", "l"], ["links_ios", "🍎 رابط App Store — إذا حطيته تختفي «قريباً»", "", "l"]]},
+  {k: "foot", t: "⬇️ أسفل الصفحة", f: [["foot_copy", "نص الحقوق", "© JamaaPlay"], ["links_x", "حساب إكس", "https://x.com/jamaaplay", "l"], ["links_ig", "حساب إنستقرام", "https://www.instagram.com/jamaaplay", "l"], ["links_tt", "حساب تيك توك", "https://www.tiktok.com/@jamaaplay", "l"]]}];
+const SITE_TXT = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] !== "l"));
+const SITE_LNK = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] === "l"));
 function sitePage() {
   const st = Bank.site || {}, fx = st.fx || {}, secs = st.secs || {}, T = st.text || {}, L = st.links || {};
   const sw = (on, a, k, label) => `<div class="upd-row"><label class="vis"><button class="switch ${on ? "on" : ""}" data-a="${a}" data-k="${k}"></button><b>${label}</b></label></div>`;
-  return `<div class="card2"><h4 style="margin:0 0 6px">✨ المؤثرات التفاعلية في أعلى الصفحة</h4><p class="muted" style="margin:0 0 8px">تتطبق مباشرة على الموقع أول ما تضغط</p>
+  const field = ([k, l, d, ty]) => ty === "l" ? `<label><span>${l}</span><input class="in" id="sl-${k}" data-keep value="${esc(L[k] || d)}" placeholder="${esc(d || "https://…")}" style="direction:ltr"></label>`
+    : ty === "a" ? `<label class="wide"><span>${l}</span><textarea class="in" id="st-${k}" data-keep rows="3">${esc(T[k] || d)}</textarea></label>` : `<label><span>${l}</span><input class="in" id="st-${k}" data-keep value="${esc(T[k] || d)}"></label>`;
+  const order = g => (secs[g.k] || {}).order ?? SITE_GROUPS.filter(x => x.sec).indexOf(g);
+  return `<div class="card2"><h4 style="margin:0 0 6px">✨ المؤثرات التفاعلية</h4><p class="muted" style="margin:0 0 8px">تتطبق على الموقع مباشرة أول ما تضغط</p>
       ${SITE_FX.map(([k, l]) => sw(fx[k] !== false, "siteFx", k, l)).join("")}</div>
-    <div class="card2"><h4 style="margin:0 0 6px">🧩 أقسام الصفحة</h4><p class="muted" style="margin:0 0 8px">شغّل أو أخفِ أي قسم، وغيّر ترتيبه بالرقم (الأصغر يطلع أول)</p>
-      ${sw(st.tabsOn !== false, "siteTabs", "tabs", "🗂️ بطاقات الألعاب على الانحناءة تحت الشعار")}
-      ${SITE_SECS.map(([k, l], i) => `<div class="upd-row"><label class="vis"><button class="switch ${(secs[k] || {}).on === false ? "" : "on"}" data-a="siteSec" data-k="${k}"></button><b>${l}</b></label><label class="muted">الترتيب <input class="in" id="so-${k}" data-keep type="number" min="0" max="20" value="${(secs[k] || {}).order ?? i}" style="width:70px;display:inline-block"></label></div>`).join("")}</div>
-    <div class="card2"><h4 style="margin:0 0 6px">✍️ النصوص</h4><p class="muted" style="margin:0 0 8px">عدّل النص مباشرة واضغط حفظ — وإذا مسحته يرجع النص الأصلي</p><div class="qa-set">
-      ${SITE_TXT.map(([k, l, d, big]) => `<label><span>${l}</span>${big ? `<textarea class="in" id="st-${k}" data-keep rows="3" placeholder="${esc(d)}">${esc(T[k] || d)}</textarea>` : `<input class="in" id="st-${k}" data-keep value="${esc(T[k] || d)}" placeholder="${esc(d)}">`}</label>`).join("")}</div></div>
-    <div class="card2"><h4 style="margin:0 0 6px">🔗 الروابط</h4><div class="qa-set">
-      ${SITE_LNK.map(([k, l, d]) => `<label><span>${l}</span><input class="in" id="sl-${k}" data-keep value="${esc(L[k] || "")}" placeholder="${esc(d)}" style="direction:ltr"></label>`).join("")}</div></div>
-    <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="siteSave">💾 حفظ النصوص والروابط والترتيب</button><a class="btn" href="/" target="_blank" rel="noopener">👁️ شوف الموقع</a><button class="btn danger" data-a="siteReset">↺ رجّع كل شي للأصل</button></div>`;
+    <p class="muted" style="margin:14px 4px 6px">📄 أقسام الصفحة بنفس ترتيبها في الموقع — افتح أي قسم وعدّل نصوصه، أو أخفه، أو غيّر ترتيبه</p>
+    ${SITE_GROUPS.map(g => `<details class="card2 site-grp" ${g.k === "hero" ? "open" : ""}><summary><b>${g.t}</b>${g.sec ? `<span class="sg-meta">${(secs[g.k] || {}).on === false ? "🙈 مخفي" : "👁️ ظاهر"}</span>` : ""}</summary>
+      ${g.sec ? `<div class="upd-row"><label class="vis"><button class="switch ${(secs[g.k] || {}).on === false ? "" : "on"}" data-a="siteSec" data-k="${g.k}"></button><b>إظهار القسم</b></label><label class="muted">الترتيب <input class="in" id="so-${g.k}" data-keep type="number" min="0" max="20" value="${order(g)}" style="width:70px;display:inline-block"></label></div>` : ""}
+      ${g.k === "hero" ? sw(st.tabsOn !== false, "siteTabs", "tabs", "🗂️ بطاقات الألعاب على الانحناءة تحت الشعار") : ""}
+      <div class="qa-set site-fields">${g.f.map(field).join("")}</div></details>`).join("")}
+    <div class="form-row" style="margin-top:12px;position:sticky;bottom:8px;z-index:5"><button class="btn ok" data-a="siteSave">💾 حفظ كل التعديلات</button><a class="btn" href="/" target="_blank" rel="noopener">👁️ شوف الموقع</a><button class="btn danger" data-a="siteReset">↺ رجّع كل شي للأصل</button></div>`;
 }
 async function siteAction(a0, b0) {
   const st = Bank.site || {};
@@ -1234,8 +1243,8 @@ async function siteAction(a0, b0) {
     if (a0 === "siteSave") {
       const v = id => { const el = $("#" + id); return el ? el.value.trim() : ""; }, text = {}, links = {}, secs = {};
       SITE_TXT.forEach(([k, , d]) => { const x = v("st-" + k); text[k] = x && x !== d ? x : null; });
-      SITE_LNK.forEach(([k]) => { const x = v("sl-" + k); links[k] = x || null; });
-      SITE_SECS.forEach(([k], i) => { const n = parseInt(v("so-" + k), 10); secs[k + "/order"] = isNaN(n) ? i : n; });
+      SITE_LNK.forEach(([k, , d]) => { const x = v("sl-" + k); links[k] = x && x !== d ? x : null; });
+      SITE_GROUPS.filter(g => g.sec).forEach((g, i) => { const n = parseInt(v("so-" + g.k), 10); secs[g.k + "/order"] = isNaN(n) ? i : n; });
       const upd = {}; Object.entries(text).forEach(([k, x]) => upd["text/" + k] = x); Object.entries(links).forEach(([k, x]) => upd["links/" + k] = x); Object.entries(secs).forEach(([k, x]) => upd["secs/" + k] = x);
       await fdb.ref("bank/_site").update(upd);
       document.querySelectorAll("#editor [data-keep]").forEach(el => el.defaultValue = el.value); setMsg("✅ انحفظ — افتح الموقع وشوف التغيير"); return;
