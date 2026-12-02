@@ -559,7 +559,7 @@ html{touch-action:manipulation}
 /* ---------- لوحة التحدي ---------- */
 .game-card .art-lab{position:absolute;left:auto;right:5%;top:20%;width:44%;padding:8px 6px;border-radius:14px;background:linear-gradient(160deg,#141a3a,#07091a);border:3px solid #fbbf24;box-shadow:0 0 16px #f59e0b99,inset 0 0 12px #f59e0b33;color:#fde68a;font-weight:900;font-size:26px;line-height:1.15;text-align:center;text-shadow:0 2px 0 #92400e,0 0 12px #f59e0b88}
 .game-card .art-img{position:relative}
-.game-card.art .art-img.svg{background:#120c2e}.game-card.art .art-img.svg svg{display:block;width:100%;height:100%}
+.game-card.art .art-img.svg{background:#120c2e;border-radius:16px}.game-card.svgc p{display:none!important}.game-card.art .art-img.svg svg{display:block;width:100%;height:100%}
 .bp-screen{padding:36px 54px 20px}
 .bp-stat{background:#ffffff10;border-radius:14px;padding:8px 14px;font-size:17px;color:var(--dim)}.bp-stat b{color:#fff;font-size:20px;margin-inline-start:4px}
 .bp-scroll{flex:1;min-height:0;overflow-y:auto;margin:10px -12px 0;padding:6px 12px 20px;scrollbar-width:none}
@@ -1929,25 +1929,28 @@ const Upd = {
     if (location.protocol === "file:") return null;
     try { const r = await fetch(location.pathname + "?_u=" + Date.now(), {method: "HEAD", cache: "no-store"}); if (!r.ok) return null; return r.headers.get("etag") || r.headers.get("last-modified") || ""; } catch (e) { return null; }
   },
+  // تحديث اللعبة يطلع بس لما تنشره من لوحة التحكم (bank/_upd/ver) — ما نراقب تغيّر الملف عشان ما تزعج النافذة مع كل تعديل
   async check() {
     if (navigator.onLine === false) return;
-    const s = await this.sig();
-    if (s) { if (this.sig0 === null) this.sig0 = s; else if (s !== this.sig0) this.web = true; }
-    if (window.JamaaApp && APP_VER && Date.now() - this.lastApk > 25 * 60000) {
+    const c = this.cfg || {};
+    if (window.JamaaApp && APP_VER && (c.apkOn || c.apkForce) && Date.now() - this.lastApk > 25 * 60000) {
       this.lastApk = Date.now();
       try {
         const r = await fetch("https://api.github.com/repos/waelapp/jamaa/releases/latest", {cache: "no-store"}); const j = await r.json();
         const v = +String(j.tag_name || "").replace(/\D/g, ""), a = (j.assets || []).find(x => /\.apk$/.test(x.name || ""));
-        if (v > APP_VER && a) this.apk = {v, url: a.browser_download_url, notes: String(j.body || "").slice(0, 200)};
+        let skip = 0; try { skip = +localStorage.getItem("jamaa-apk-skip") || 0; } catch (e) { }
+        if (v > APP_VER && a && (v > skip || c.apkForce)) this.apk = {v, url: a.browser_download_url, notes: String(j.body || "").slice(0, 200)};
       } catch (e) { }
     }
     this.maybeShow();
   },
-  fa0: null, faHit: false,
+  fa0: null, faHit: false, ver0: null,
   forced(k) { const c = this.cfg || {}; return k === "apk" ? !!c.apkForce : !!c.force || this.faHit; },
   setCfg(c) {   // «حدّث كل الشاشات الآن»: أي تغيير في forceAt بعد ما فتحت الصفحة = تحديث إجباري
-    this.cfg = c || {}; const fa = +this.cfg.forceAt || 0;
+    this.cfg = c || {}; const fa = +this.cfg.forceAt || 0, ver = +this.cfg.ver || 0;
     if (this.fa0 === null) this.fa0 = fa; else if (fa !== this.fa0) { this.web = true; this.faHit = true; }
+    if (this.ver0 === null) this.ver0 = ver; else if (ver !== this.ver0) { this.ver0 = ver; this.web = true; }
+    if (!this.cfg.apkOn && !this.cfg.apkForce) this.apk = null;
     this.maybeShow();
   },
   maybeShow() {
@@ -1967,7 +1970,10 @@ const Upd = {
     try { await fetch(location.pathname, {cache: "reload"}); } catch (e) { }
     location.reload();
   },
-  later() { if (this.forced(this.kind)) return; clearInterval(this.timer); this.snooze = Date.now() + 30 * 60000; S.modal = null; render(true); }
+  later() {   // «لاحقاً» = ما يرجع يسأل عن نفس التحديث (يرجع بس لو نشرت تحديث جديد أو صار إجباري)
+    if (this.forced(this.kind)) return; clearInterval(this.timer);
+    if (this.kind === "apk" && this.apk) { try { localStorage.setItem("jamaa-apk-skip", String(this.apk.v)); } catch (e) { } this.apk = null; } else this.web = false;
+    S.modal = null; render(true); }
 };
 function modalUpd() {
   const k = Upd.kind, f = Upd.forced(k);
@@ -2023,7 +2029,7 @@ function screenHome() {
   // بنرات المجلس (banner.js): رسمة SVG بثيم الموقع — والقسم اللي له صورة مرفوعة يبقى على صورته
   const JB = window.JBanner, svgArt = s => s ? "svg:" + s : "";
   const card = (cls, key, act, v, icon, title, desc, img, lab) => { const sv = img && img.startsWith("svg:");
-    return `<button class="game-card ${cls}${img ? " art" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${sv ? `<span class="art-img svg">${img.slice(4)}</span>` : img ? `<span class="art-img" style="background-image:url(${img})">${lab ? `<span class="art-lab">${lab}</span>` : ""}</span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`; };
+    return `<button class="game-card ${cls}${img ? " art" : ""}${sv ? " svgc" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${sv ? `<span class="art-img svg">${img.slice(4)}</span>` : img ? `<span class="art-img" style="background-image:url(${img})">${lab ? `<span class="art-lab">${lab}</span>` : ""}</span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`; };
   const vis = [["gc1", "charades"], ["gc2", "qa"], ["gc5", "salfa"], ["gc6", "fib"], ["gc7", "draw"], ["gc8", "pics"], ["gc9", "letters"], ["gc10", "mafia"], ["gc11", "odd"], ["gc12", "board"]].filter(([, t]) => !(((Bank.games[t] || {}).draft ?? t === "board") && !isDemo()) && !(Bank.games[t] && Bank.games[t].hidden));
   const secs = Bank.sections.filter(x => x.enabled !== false && secVisible(x));
   return `<div class="screen">
