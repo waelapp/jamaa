@@ -112,13 +112,14 @@ jobs:
             --title "جمعة للتلفزيون — نسخة ${{ github.run_number }}" \
             --notes "تحسينات وإصلاحات." --latest
 
-      - name: Copy APK to site (jamaaplay.com/jamaa-tv.apk)
+      - name: Copy APK to site (jamaaplay.com/jamaa-tv.apk + app.json)
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           cp android/app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/jamaa-tv.apk"
           git fetch origin main && git reset --hard origin/main
           cp "$RUNNER_TEMP/jamaa-tv.apk" jamaa-tv.apk
-          git add jamaa-tv.apk
-          git commit -m "APK v${{ github.run_number }} على الدومين [skip ci]" || exit 0
+          printf '{"v":%s,"url":"https://jamaaplay.com/jamaa-tv.apk","t":"%s","notes":"تحسينات وإصلاحات."}\n' "${{ github.run_number }}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > app.json
+          git add jamaa-tv.apk app.json
+          git commit -m "APK v${{ github.run_number }} على الدومين" || exit 0
           git push origin HEAD:main
