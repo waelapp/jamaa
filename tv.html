@@ -2089,6 +2089,8 @@ function screenHome() {
   const art = t => (window.ART_ON && window.ART && window.ART[t]) || "";
   // بنرات المجلس (banner.js): رسمة SVG بثيم الموقع — والقسم اللي له صورة مرفوعة يبقى على صورته
   const JB = window.JBanner, svgArt = s => s ? "svg:" + s : "";
+  // نحفظ رسم البنر مرة وحدة: أسرع، وتبقى الشاشة نفسها فما تنبني من جديد مع كل تحديث
+  const BM = window.__bm || (window.__bm = new Map()), mg = (k, f) => { if (!BM.has(k)) BM.set(k, f()); return BM.get(k); };
   const card = (cls, key, act, v, icon, title, desc, img, lab) => { const sv = img && img.startsWith("svg:");
     return `<button class="game-card ${cls}${img ? " art" : ""}${sv ? " svgc" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${sv ? `<span class="art-img svg">${img.slice(4)}</span>` : img ? `<span class="art-img" style="background-image:url(${img})">${lab ? `<span class="art-lab">${lab}</span>` : ""}</span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`; };
   // ما نعرض البطاقات قبل ما نعرف وش المخفي (من لوحة التحكم أو آخر نسخة محفوظة) — عشان ما تطلع الأقسام المخفية لحظة ثم تختفي
@@ -2102,8 +2104,8 @@ function screenHome() {
       <div><p class="tv-sub" style="font-size:24px;color:#fff;font-weight:800;margin:0">ألعاب الجَمعات 🎉</p><p class="tv-sub" style="font-size:18px"><span class="live-dot"></span> ${Bank.mode === "db" ? "الأسئلة متزامنة أونلاين" : ONLINE ? "متصل" : "بدون إنترنت"}</p></div></div>
       <div class="tv-row">${Bank.storeOn ? `<button class="hbtn credit f" data-f="h-cr" data-act="credit" aria-label="إضافة رصيد لعب"><span class="cr-gem">💎</span> رصيد اللعب</button>` : ""}<button class="hbtn ic f" data-f="h-pl" data-act="choose" data-v="" aria-label="اللاعبين">👥<b>${n}</b></button></div>${topAd()}</div>
     <div class="home-grid ${vis.length + secs.length > 8 ? "c5" : ""}" style="margin-top:22px">
-      ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, JB ? svgArt(JB.game(t)) : t === "board" ? BOARD_ART : art(t), JB ? "" : t === "board" ? "لوحة<br>التحدي" : "")).join("")}
-      ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), (x.draft ? "🧪 تجريبي · " : "") + (x.desc ? esc(x.desc) : GAMES[x.type].icon + " " + GAMES[x.type].name), /^data:image\//.test(x.img || "") ? x.img : JB ? svgArt(JB.section(x)) : (x.type === "board" ? BOARD_ART : ""), /^data:image\//.test(x.img || "") || JB ? "" : x.type === "board" ? esc(x.name) : "")).join("")}
+      ${vis.map(([cl, t]) => card(cl, "g-" + t, "choose", t, GAMES[t].icon, GAMES[t].name, GAMES[t].desc, JB ? svgArt(mg("g" + t, () => JB.game(t))) : t === "board" ? BOARD_ART : art(t), JB ? "" : t === "board" ? "لوحة<br>التحدي" : "")).join("")}
+      ${secs.map(x => card("gcx gt-" + x.type, "sec-" + esc(x.id), "choose", x.type + "|" + esc(x.id), esc(x.emoji || GAMES[x.type].icon), esc(x.name), (x.draft ? "🧪 تجريبي · " : "") + (x.desc ? esc(x.desc) : GAMES[x.type].icon + " " + GAMES[x.type].name), /^data:image\//.test(x.img || "") ? x.img : JB ? svgArt(mg("s" + JSON.stringify([x.id, x.name, x.type, x.bicon, x.bcolor, x.bquip, x.emoji]), () => JB.section(x))) : (x.type === "board" ? BOARD_ART : ""), /^data:image\//.test(x.img || "") || JB ? "" : x.type === "board" ? esc(x.name) : "")).join("")}
     </div>
     <div class="home-foot" style="margin-top:auto"><span>رمز الغرفة: <b style="direction:ltr;display:inline-block">${ROOM}</b></span>${trialChip()}<span dir="ltr">© JamaaPlay</span></div>
   </div>`;
