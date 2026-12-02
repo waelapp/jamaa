@@ -646,6 +646,9 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 
 
 <div class="gate" id="gate"><div class="card2"><img src="logo.webp" alt=""><h2 style="font-family:var(--display);font-weight:400;font-size:32px;margin:10px 0">لوحة تحكم جَمعة</h2><p class="hand-note">أهلاً فيك في المجلس 👋</p>
+<div class="gate" id="admBoot" style="display:none"><div style="display:grid;justify-items:center;gap:14px"><img src="logo.webp" alt="" style="width:110px;animation:bootP 1.2s ease-in-out infinite"><span class="muted">جاري فتح لوحة التحكم…</span></div></div>
+<style>@keyframes bootP{50%{transform:scale(1.06);opacity:.75}}</style>
+<script>/* إذا كنت داخل من قبل: لا تطلع شاشة الدخول لحظة التحديث */ try { if (localStorage.getItem("jamaa-adm-in") === "1") { document.getElementById("gate").style.display = "none"; document.getElementById("admBoot").style.display = "grid"; setTimeout(function () { var b = document.getElementById("admBoot"); if (b && b.style.display !== "none") { b.style.display = "none"; if (!document.getElementById("admin").classList.contains("open")) document.getElementById("gate").style.display = "grid"; } }, 8000); } } catch (e) { }</script>
   <p class="muted">سجّل دخول بحساب Google صاحب اللعبة عشان تعدّل الأقسام والأسئلة. أي تعديل يوصل للتلفزيون فوراً.</p>
   <button class="btn pri" id="signIn" style="font-size:16px;padding:12px 22px">تسجيل الدخول بـ Google</button><div class="status-line" id="gateMsg"></div></div></div>
 <script>
@@ -1298,7 +1301,7 @@ function sitePage() {
     : ty === "a" ? `<label class="wide"><span>${l}</span><textarea class="in" id="st-${k}" data-keep rows="3">${esc(T[k] || d)}</textarea></label>` : `<label><span>${l}</span><input class="in" id="st-${k}" data-keep value="${esc(T[k] || d)}"></label>`;
   const order = g => (secs[g.k] || {}).order ?? SITE_GROUPS.filter(x => x.sec).indexOf(g);
   try { localStorage.setItem("jamaa-soon-skip", "1"); } catch (e) { }
-  return `<div class="card2" style="${st.soon ? "border-color:#ffc94d;box-shadow:0 0 0 2px rgba(255,201,77,.35)" : ""}"><h4 style="margin:0 0 6px">🚧 وضع «قريباً»</h4><p class="muted" style="margin:0 0 8px">لما تفعّله: الموقع كله يتغبّش وتظهر كلمة «قريباً» تحت السدو على كامل الشاشة، والزائر ما يقدر يضغط أو يقرأ أي شي (حتى رقم Downloader). أنت كمدير تشوف الموقع عادي مع شريط صغير ينبّهك.</p>
+  return `<div class="card2" style="${st.soon ? "border-color:#ffc94d;box-shadow:0 0 0 2px rgba(255,201,77,.35)" : ""}"><h4 style="margin:0 0 6px">🚧 وضع «قريباً»</h4><p class="muted" style="margin:0 0 8px">لما تفعّله: كل صفحات الموقع (الرئيسية والمتجر وأي صفحة جديدة) تتغبّش وتطلع فوقها سماء نجوم والشعار وكلمة «قريباً»، والزائر ما يقدر يضغط أو يقرأ أي شي (حتى رقم Downloader). اللعبة نفسها على التلفزيون والجوال تشتغل عادي. أنت كمدير تشوف الموقع عادي مع شريط صغير ينبّهك.</p>
       ${sw(!!st.soon, "siteSoon", "soon", st.soon ? "🔒 مفعّل — الزوار يشوفون «قريباً»" : "🔓 مطفّي — الموقع ظاهر للكل")}
       <div class="qa-set site-fields">${SITE_SOON.map(field).join("")}</div></div>
     <div class="card2"><h4 style="margin:0 0 6px">✨ المؤثرات التفاعلية</h4><p class="muted" style="margin:0 0 8px">تتطبق على الموقع مباشرة أول ما تضغط</p>
@@ -2154,6 +2157,8 @@ $("#signIn").onclick = async () => {
 };
 $("#signOut").onclick = () => auth.signOut();
 auth.onAuthStateChanged(u => {
+  const boot = document.getElementById("admBoot"); if (boot) boot.style.display = "none";
+  try { if (u && u.email === OWNER) localStorage.setItem("jamaa-adm-in", "1"); else localStorage.removeItem("jamaa-adm-in"); } catch (e) { }
   if (u && u.email === OWNER) {
     $("#gate").style.display = "none"; Bank.canWrite = true;
     $("#admin").classList.add("open"); renderAdmin();
