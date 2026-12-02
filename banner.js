@@ -101,5 +101,39 @@ function section(x) {
   if (x.type === "board" && !x.bicon) return banner({key: "board", title: x.name, quip: x.bquip || GAME.board.quip, accent: x.bcolor || GAME.board.accent});
   return banner({key: "icon", emoji: ICONS[x.bicon] ? x.bicon : (TYPE_ICON[x.type] || "bulb"), title: x.name, quip: x.bquip || "يلا نلعب!", accent: /^#[0-9a-f]{6}$/i.test(x.bcolor || "") ? x.bcolor : "#3f7bf5"});
 }
-window.JBanner = {banner, game: t => GAME[t] ? banner(GAME[t]) : "", section, ICONS, ICON_LIST, COLORS, GAMES};
+// -------- شخصيات اللاعبين (بدون ملامح وجه) — نفس ستايل المجلس
+let AN = 0;
+const SK = ["#f2c48d", "#d9a06b", "#b8794a", "#8a5634"];
+const body = (c, extra = "") => `<path d="M12 104 Q14 72 50 68 Q86 72 88 104Z" fill="${c}"/>${extra}`;
+const head = (sk, cy = 46, r = 19) => `<circle cx="50" cy="${cy}" r="${r}" fill="${sk}"/>`;
+const ghutra = (id, red) => `${red ? `<pattern id="${id}" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#f6efe1"/><path d="M0 0H7M0 3.5H7M0 0V7M3.5 0V7" stroke="#d62839" stroke-width="1.4"/></pattern>` : ""}
+  <path d="M27 50 Q26 20 50 19 Q74 20 73 50 L80 84 Q64 74 60 62 L40 62 Q36 74 20 84Z" fill="${red ? `url(#${id})` : "#f6efe1"}"/>`;
+const igal = `<ellipse cx="50" cy="27" rx="21" ry="5.5" fill="none" stroke="#141414" stroke-width="4.5"/>`;
+const hijab = c => `<path d="M16 104 Q18 70 50 64 Q82 70 84 104Z" fill="${c}"/><path d="M28 58 Q50 86 72 58 L76 78 Q50 92 24 78Z" fill="${c}"/><circle cx="50" cy="45" r="24" fill="${c}"/><path d="M50 21 a24 24 0 0 1 22 14" stroke="#ffffff22" stroke-width="3" fill="none"/>`;
+const AV = {
+  m1: () => { const id = "av" + (++AN); return body("#f2f2ee") + ghutra(id, true) + head(SK[1], 44, 16) + igal; },
+  m2: () => body("#f2f2ee") + ghutra("", false) + head(SK[0], 44, 16) + igal,
+  m3: () => { const id = "av" + (++AN); return body("#e9e4d8") + ghutra(id, true) + head(SK[2], 44, 16) + igal; },
+  m4: () => body("#3f7bf5") + head(SK[1]) + `<path d="M31 42 Q30 24 50 24 Q70 24 69 42 Q60 32 50 33 Q40 32 31 42Z" fill="#1a1210"/>`,
+  m5: () => body("#f2f2ee") + ghutra("", false) + head(SK[0], 44, 16) + `<path d="M35 50 Q50 76 65 50 Q62 64 50 66 Q38 64 35 50Z" fill="#d9d9d9"/>` + igal,
+  w1: () => hijab("#1a1622") + `<circle cx="50" cy="46" r="15" fill="${SK[0]}"/>`,
+  w2: () => hijab("#ff5fa2") + `<circle cx="50" cy="46" r="15" fill="${SK[1]}"/>`,
+  w3: () => hijab("#1fb488") + `<circle cx="50" cy="46" r="15" fill="${SK[2]}"/>`,
+  w4: () => hijab("#f6efe1") + `<circle cx="50" cy="46" r="15" fill="${SK[0]}"/><path d="M40 52 h20" stroke="#c9b8a0" stroke-width="0"/>`,
+  b1: () => body("#1fb488") + head(SK[0], 50, 17) + `<path d="M33 46 Q32 30 50 30 Q68 30 67 46 Q50 38 33 46Z" fill="#e8476a"/><path d="M48 40 Q72 38 80 46 L64 48Z" fill="#e8476a"/>`,
+  b2: () => body("#f0a21a") + head(SK[2], 50, 17) + `<path d="M33 48 Q31 30 50 31 Q69 30 67 48 Q62 38 50 39 Q38 38 33 48Z" fill="#2a1a12"/>`,
+  b3: () => body("#f2f2ee") + head(SK[1], 50, 16) + `<path d="M33 52 Q32 30 50 30 Q68 30 67 52 L72 76 Q58 70 56 62 L44 62 Q42 70 28 76Z" fill="#f6efe1"/><ellipse cx="50" cy="35" rx="17" ry="4.5" fill="none" stroke="#141414" stroke-width="4"/>`,
+  g1: () => body("#9b5cf6") + `<circle cx="27" cy="50" r="8" fill="#3b2418"/><circle cx="73" cy="50" r="8" fill="#3b2418"/>` + head(SK[0], 50, 17) + `<path d="M33 48 Q32 31 50 31 Q68 31 67 48 Q58 40 50 41 Q42 40 33 48Z" fill="#3b2418"/><circle cx="27" cy="50" r="3" fill="#ffc94d"/><circle cx="73" cy="50" r="3" fill="#ffc94d"/>`,
+  g2: () => body("#22b8cf") + head(SK[1], 52, 17) + `<path d="M33 50 Q32 33 50 33 Q68 33 67 50 Q58 42 50 43 Q42 42 33 50Z" fill="#1a1210"/><circle cx="50" cy="28" r="9" fill="#1a1210"/><path d="M38 26 l8 4 -8 4z M62 26 l-8 4 8 4z" fill="#e8476a"/><circle cx="50" cy="30" r="3" fill="#e8476a"/>`,
+  k1: () => `<path d="M24 104 Q26 80 50 77 Q74 80 76 104Z" fill="#ffc94d"/>` + head(SK[0], 58, 20) + `<path d="M46 38 q6 -10 12 -2 q-6 -2 -6 6" fill="none" stroke="#3b2418" stroke-width="4" stroke-linecap="round"/>`
+};
+const AV_KEYS = ["@m1", "@m2", "@w1", "@w2", "@b1", "@g1", "@m3", "@w3", "@b2", "@g2", "@m4", "@w4", "@b3", "@m5", "@k1"];
+const AV_BG = {m: "#3a2a8c", w: "#5a1e5e", b: "#1e4d6b", g: "#6b2a4d", k: "#5a4a12"};
+function isAv(a) { return typeof a === "string" && a[0] === "@" && !!AV[a.slice(1)]; }
+function av(a) {
+  if (!isAv(a)) return esc(a);
+  const k = a.slice(1);
+  return `<svg viewBox="0 0 100 100" aria-hidden="true" style="display:block;width:100%;height:100%"><circle cx="50" cy="50" r="50" fill="${AV_BG[k[0]] || "#3a2a8c"}"/><circle cx="50" cy="36" r="34" fill="#ffc94d" opacity=".18"/><g clip-path="circle(50px at 50px 50px)">${AV[k]()}</g></svg>`;
+}
+window.JBanner = {banner, game: t => GAME[t] ? banner(GAME[t]) : "", section, ICONS, ICON_LIST, COLORS, GAMES, AV_KEYS, av, isAv};
 })();
