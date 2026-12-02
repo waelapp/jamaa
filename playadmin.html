@@ -629,6 +629,23 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 @keyframes jdIn{from{opacity:0}}@keyframes jdPop{from{opacity:0;transform:translateY(10px) scale(.96)}}
 .jd-gone{animation:jdGone .28s ease forwards!important}@keyframes jdGone{to{opacity:0;transform:translateX(-14px)}}
 .upd-vers{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 14px}.upd-vers>div{background:#ffffff0d;border:1px solid #ffffff1f;border-radius:14px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}.upd-vers span{font-size:13px;opacity:.75}.upd-vers b{font-size:26px;color:#ffc94d}.upd-vers small{font-size:12px;opacity:.6}@media(max-width:700px){.upd-vers{grid-template-columns:1fr}}
+.dev-folders{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.dfold{display:inline-flex;align-items:center;gap:6px;border:1px solid #ffffff1f;background:#ffffff0a;color:var(--dim);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.dfold i{font-style:normal;background:#ffffff1a;border-radius:999px;padding:0 8px;font-size:12px;min-width:22px;text-align:center}
+.dfold.on{background:#ffc94d;color:#1b1540;border-color:#ffc94d}.dfold.on i{background:#1b154022}
+.dfold.col s{width:12px;height:12px;border-radius:50%;background:var(--dc);display:inline-block}
+.dev-row{border-inline-start:5px solid var(--dc,#ffffff14)!important}
+.dev-row.pinned{background:linear-gradient(90deg,#ffc94d0f,#ffffff05)}
+.dev-sep{font-size:12px;color:var(--dim);margin:14px 4px 8px;display:flex;align-items:center;gap:10px}.dev-sep::after{content:"";flex:1;height:1px;background:#ffffff1a}
+.dev-title{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}.dev-title b{font-size:16px;color:var(--dc,#fff)}
+.dev-note{display:inline-flex;align-items:center;gap:6px;background:#ffc94d;color:#1b1540;font-weight:800;font-size:14px;border-radius:10px;padding:4px 12px;box-shadow:0 2px 0 #c99a2a}
+.dev-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+.dev-chips .chip{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:8px;background:#ffffff10;border:1px solid #ffffff1a;color:var(--dim);font-size:12px;line-height:1;unicode-bidi:isolate;white-space:nowrap}
+.dev-cols{display:inline-flex;align-items:center;gap:5px;padding:0 6px;border-inline:1px solid #ffffff14}
+.cdot{width:20px;height:20px;border-radius:50%;background:var(--dc);border:2px solid transparent;cursor:pointer;padding:0}.cdot.on{border-color:#fff;box-shadow:0 0 0 2px var(--dc)}
+.cdot.none{background:#ffffff14;color:var(--dim);font-size:11px;line-height:16px}
+.sub-pan{margin-top:10px;padding:12px;border-radius:12px;background:#0000002e;border:1px solid #ffc94d55;display:flex;flex-direction:column;gap:8px}
+.sub-now{font-size:14px}.sub-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.sub-row>span{font-size:13px;color:var(--dim);min-width:150px}.sub-row .btn{padding:6px 12px;font-size:12px}.sub-row .in{max-width:170px;padding:6px 10px}
 </style>
 </head>
 <body>
@@ -1515,45 +1532,84 @@ const ccFlag = c => /^[A-Z]{2}$/.test(c || "") ? String.fromCodePoint(...[...c].
 const ccName = c => { try { return new Intl.DisplayNames(["ar"], {type: "region"}).of(c) || c; } catch (e) { return c; } };
 const devRes = d => { const rw = +d.rw || 0, rh = +d.rh || 0, k = rw >= 3800 ? "4K" : rw >= 2500 ? "2K" : rw >= 1900 ? "Full HD" : rw >= 1270 ? "HD" : ""; return (k ? k + " " : "") + `(${+d.w || "?"}×${+d.h || "?"})`; };
 const devPaid = d => d && (d.mode === "unlimited" || (d.subUntil && d.subUntil > Date.now()) || (d.mode === "limited" && +d.plays > (+d.used || 0)) || d.account);
+const DEV_COLORS = {red: ["#ff5f6d", "أحمر"], orange: ["#ff9f43", "برتقالي"], yellow: ["#ffd23f", "أصفر"], green: ["#2ecc71", "أخضر"], blue: ["#3fa7ff", "أزرق"], purple: ["#a66bff", "بنفسجي"], pink: ["#ff6bcb", "وردي"]};
+const DEV_FOLDERS = [["all", "📁 الكل"], ["pin", "📌 المثبتة"], ["active", "✅ المفعّلة"], ["free", "🆓 بدون رصيد"], ["online", "🟢 شغالة الحين"], ["blocked", "⛔ الموقوفة"]];
+let devFolder = (() => { try { return sessionStorage.getItem("jamaa-devf") || "all"; } catch (e) { return "all"; } })(), devEdit = null;
+const devIn = (f, id, d, now) => f === "all" ? true : f === "pin" ? !!d.pin : f === "active" ? !!devPaid(d) && d.mode !== "blocked" : f === "free" ? !devPaid(d) && d.mode !== "blocked"
+  : f === "online" ? now - (d.seen || 0) < 180000 : f === "blocked" ? d.mode === "blocked" : f.startsWith("c:") ? d.color === f.slice(2) : true;
+function subPanel(id, d) {
+  const now = Date.now(), on = d.subUntil && d.subUntil > now, days = on ? Math.ceil((d.subUntil - now) / 86400000) : 0;
+  const iso = t => new Date(t - new Date(t).getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  const b = (k, t, cls = "") => `<button class="btn ${cls}" data-dev="${esc(id)}" data-dact="${k}">${t}</button>`;
+  return `<div class="sub-pan">
+    <div class="sub-now">${on ? `⭐ مشترك حتى <b>${fmtDate(d.subUntil)}</b> — باقي <b>${days}</b> يوم` : "بدون اشتراك حالياً"}</div>
+    <div class="sub-row"><span>اجعل الاشتراك من اليوم:</span>${b("s=30", "شهر")}${b("s=90", "3 أشهر")}${b("s=180", "6 أشهر")}${b("s=365", "سنة")}</div>
+    ${on ? `<div class="sub-row"><span>عدّل المدة الحالية:</span>${b("a=30", "+ شهر")}${b("a=365", "+ سنة")}${b("a=-30", "− شهر")}${b("a=-365", "− سنة")}</div>` : ""}
+    <div class="sub-row"><span>أو حدد تاريخ الانتهاء:</span><input type="date" class="in" id="subDate-${esc(id)}" data-keep value="${on ? iso(d.subUntil) : ""}" min="${iso(now)}">${b("subDate", "💾 حفظ التاريخ", "ok")}</div>
+    <div class="sub-row">${on ? b("subClear", "🗑 إلغاء الاشتراك", "danger") : ""}${b("subClose", "إغلاق")}</div></div>`;
+}
 function devicesCard() {
-  const now = Date.now(), list = Object.entries(Bank.devices || {}).filter(([, d]) => d && d.seen).sort((a, b) => (b[1].seen || 0) - (a[1].seen || 0));
+  const now = Date.now(), all = Object.entries(Bank.devices || {}).filter(([, d]) => d && d.seen);
+  if (!DEV_FOLDERS.some(([k]) => k === devFolder) && !(devFolder.startsWith("c:") && DEV_COLORS[devFolder.slice(2)])) devFolder = "all";
+  const list = all.filter(([id, d]) => devIn(devFolder, id, d, now))
+    .sort((a, b) => (+!!b[1].pin - +!!a[1].pin) || ((b[1].pin || 0) - (a[1].pin || 0)) || ((b[1].seen || 0) - (a[1].seen || 0)));
+  const cnt = k => all.filter(([id, d]) => devIn(k, id, d, now)).length;
+  const usedCols = Object.keys(DEV_COLORS).filter(c => all.some(([, d]) => d.color === c));
+  const folders = `<div class="dev-folders">${DEV_FOLDERS.map(([k, t]) => `<button class="dfold ${devFolder === k ? "on" : ""}" data-a="devF" data-f="${k}">${t} <i>${cnt(k)}</i></button>`).join("")}
+    ${usedCols.map(c => `<button class="dfold col ${devFolder === "c:" + c ? "on" : ""}" data-a="devF" data-f="c:${c}" style="--dc:${DEV_COLORS[c][0]}"><s></s>${DEV_COLORS[c][1]} <i>${cnt("c:" + c)}</i></button>`).join("")}</div>`;
+  let lastPin = null;
   const rows = list.map(([id, d]) => {
-    const on = now - (d.seen || 0) < 180000, pl = devPlan(d);
-    return `<div class="dev-row ${devSel.has(id) ? "dsel" : ""}"><div class="dev-main"><input type="checkbox" class="dev-ck" data-devsel="${esc(id)}" ${devSel.has(id) ? "checked" : ""} aria-label="تحديد"><span class="dot ${on ? "on" : ""}"></span>
-        <div><b>غرفة ${esc(d.room || "—")}</b> <span class="tag">${d.app && d.app !== "web" ? "📱 تطبيق v" + esc(d.app) : "🌐 متصفح"}</span> ${d.model || d.os ? `<span class="tag">📟 ${esc([d.model, d.os].filter(Boolean).join(" · "))}</span>` : ""}<span class="tag">${devRes(d)}</span>${d.cc ? `<span class="tag">${ccFlag(d.cc)} ${esc(ccName(d.cc))}</span>` : ""}${d.note ? ` <span class="tag">📝 ${esc(d.note)}</span>` : ""}
+    const on = now - (d.seen || 0) < 180000, pl = devPlan(d), col = DEV_COLORS[d.color] ? DEV_COLORS[d.color][0] : "";
+    const sep = devFolder === "all" && lastPin !== null && lastPin && !d.pin ? `<div class="dev-sep">باقي التلفزيونات</div>` : ""; lastPin = !!d.pin;
+    const chips = [d.app && d.app !== "web" ? "📱 تطبيق v" + d.app : "🌐 متصفح", [d.model, d.os].filter(Boolean).join(" · "), devRes(d), d.cc ? ccName(d.cc) : ""].filter(Boolean);
+    return `${sep}<div class="dev-row ${devSel.has(id) ? "dsel" : ""} ${d.pin ? "pinned" : ""}" ${col ? `style="--dc:${col}"` : ""}><div class="dev-main"><input type="checkbox" class="dev-ck" data-devsel="${esc(id)}" ${devSel.has(id) ? "checked" : ""} aria-label="تحديد"><span class="dot ${on ? "on" : ""}"></span>
+        <div><div class="dev-title"><b>${d.pin ? "📌 " : ""}غرفة ${esc(d.room || "—")}</b>${d.note ? `<span class="dev-note">📝 ${esc(d.note)}</span>` : ""}</div>
+        <div class="dev-chips">${chips.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>
         <div class="muted">جهاز ${esc(id)} · آخر ظهور ${fmtAgo(d.seen)} · لعب ${+d.total || 0} مرة</div></div>
         <span class="plan ${pl.cls}">${d.demo ? "🎬 تجربة · " : ""}${pl.txt}</span></div>
       <div class="dev-acts">
-        <button class="btn ${d.demo ? "ok" : ""}" data-dev="${esc(id)}" data-dact="demo">${d.demo ? "🎬 إلغاء صلاحية التجربة" : "🎬 صلاحية التجربة"}</button>
+        <button class="btn ${d.pin ? "ok" : ""}" data-dev="${esc(id)}" data-dact="pin">${d.pin ? "📍 إلغاء التثبيت" : "📌 تثبيت فوق"}</button>
+        <span class="dev-cols">${Object.entries(DEV_COLORS).map(([k, [c, n]]) => `<button class="cdot ${d.color === k ? "on" : ""}" style="--dc:${c}" data-dev="${esc(id)}" data-dact="col=${k}" title="${n}" aria-label="لون ${n}"></button>`).join("")}${d.color ? `<button class="cdot none" data-dev="${esc(id)}" data-dact="col=" title="بدون لون" aria-label="بدون لون">✕</button>` : ""}</span>
+        <button class="btn ${devEdit === id ? "ok" : ""}" data-dev="${esc(id)}" data-dact="subEdit">⭐ الاشتراك</button>
         <button class="btn" data-dev="${esc(id)}" data-dact="unl">♾️ لا نهائي</button>
-        <button class="btn" data-dev="${esc(id)}" data-dact="sub30">⭐ شهر</button>
-        <button class="btn" data-dev="${esc(id)}" data-dact="sub365">⭐ سنة</button>
         <button class="btn" data-dev="${esc(id)}" data-dact="lim">🎟️ عدد محدد</button>
         <button class="btn" data-dev="${esc(id)}" data-dact="reset">↺ تصفير العداد</button>
         <button class="btn" data-dev="${esc(id)}" data-dact="def">↩︎ الافتراضي</button>
-        <button class="btn" data-dev="${esc(id)}" data-dact="msg">✉️ رسالة</button>
+        <button class="btn ${d.demo ? "ok" : ""}" data-dev="${esc(id)}" data-dact="demo">${d.demo ? "🎬 إلغاء التجربة" : "🎬 صلاحية التجربة"}</button>
         <button class="btn" data-dev="${esc(id)}" data-dact="note">📝 ملاحظة</button>
+        <button class="btn" data-dev="${esc(id)}" data-dact="msg">✉️ رسالة</button>
         <button class="btn danger" data-dev="${esc(id)}" data-dact="block">${d.mode === "blocked" ? "✅ إلغاء الإيقاف" : "⛔ إيقاف"}</button>
         <button class="btn danger" data-dev="${esc(id)}" data-dact="del">🗑 حذف</button>
-      </div></div>`;
+      </div>${devEdit === id ? subPanel(id, d) : ""}</div>`;
   }).join("");
-  return `<div class="card2"><h4>📺 التلفزيونات (${list.length})</h4>
-    <p class="muted" style="margin:0 0 10px">كل تلفزيون يفتح اللعبة يظهر هنا مع رمز غرفته. خصص له اشتراك أو عدد لعب أو أرسل له رسالة خاصة.</p>
-    ${list.length ? `<div class="dev-bulk"><button class="btn sm" data-a="devSelAll">☑️ تحديد الكل</button><button class="btn sm" data-a="devSelOld">🕸 تحديد اللي ما ظهرت من أسبوع</button><button class="btn sm" data-a="devSelFree">🆓 تحديد اللي بدون رصيد</button>${devSel.size ? `<button class="btn sm" data-a="devSelNone">✖ إلغاء التحديد</button><button class="btn sm danger" data-a="devDelSel">🗑 حذف المحددة (${devSel.size})</button>` : ""}</div>` : ""}
-    ${rows || '<p class="muted">لسا ما ظهر أي تلفزيون — يظهر هنا أول ما يفتح أحد اللعبة بعد التحديث.</p>'}</div>`;
+  return `<div class="card2"><h4>📺 التلفزيونات (${all.length})</h4>
+    <p class="muted" style="margin:0 0 10px">كل تلفزيون يفتح اللعبة يظهر هنا مع رمز غرفته. ثبّت المهم فوق، ولوّن الغرف عشان تميزها، وخصص لكل واحد اشتراك أو عدد لعب.</p>
+    ${all.length ? folders : ""}
+    ${all.length ? `<div class="dev-bulk"><button class="btn sm" data-a="devSelAll">☑️ تحديد الكل</button><button class="btn sm" data-a="devSelOld">🕸 تحديد اللي ما ظهرت من أسبوع</button><button class="btn sm" data-a="devSelFree">🆓 تحديد اللي بدون رصيد</button>${devSel.size ? `<button class="btn sm" data-a="devPinSel">📌 تثبيت المحددة</button><button class="btn sm" data-a="devUnpinSel">📍 إلغاء تثبيتها</button><button class="btn sm" data-a="devSelNone">✖ إلغاء التحديد</button><button class="btn sm danger" data-a="devDelSel">🗑 حذف المحددة (${devSel.size})</button>` : ""}</div>` : ""}
+    ${rows || (all.length ? '<p class="muted">ما فيه تلفزيونات في هذا المجلد.</p>' : '<p class="muted">لسا ما ظهر أي تلفزيون — يظهر هنا أول ما يفتح أحد اللعبة بعد التحديث.</p>')}</div>`;
 }
 async function devAction(id, a) {
   const ref = fdb.ref("rooms/LICENSES/" + id), d = (Bank.devices || {})[id] || {};
   try {
     if (a === "del") { if (!await jConfirm((devPaid(d) ? "⚠️ هذا التلفزيون عليه رصيد أو اشتراك وبيروح!\n" : "") + "تحذف هذا التلفزيون من القائمة؟ لو فتح اللعبة مرة ثانية يرجع يظهر كجهاز جديد.")) return; await ref.remove(); devSel.delete(id); setMsg("🗑 انحذف التلفزيون"); renderAdmin(); return; }
-    if (a === "unl") { await ref.update({mode: "unlimited", subUntil: null}); setMsg("♾️ صار لعب لا نهائي لهذا التلفزيون"); }
-    else if (a === "sub30" || a === "sub365") { const base = d.subUntil && d.subUntil > Date.now() ? d.subUntil : Date.now(); await ref.update({subUntil: base + (a === "sub30" ? 30 : 365) * 86400000, mode: null}); setMsg("⭐ تم تفعيل الاشتراك"); }
+    if (a === "pin") { await ref.update({pin: d.pin ? null : Date.now()}); setMsg(d.pin ? "📍 انلغى التثبيت" : "📌 انثبّت التلفزيون فوق"); }
+    else if (a.startsWith("col=")) { const c = a.slice(4); await ref.update({color: DEV_COLORS[c] ? c : null}); }
+    else if (a === "subEdit") { devEdit = devEdit === id ? null : id; renderAdmin(); return; }
+    else if (a === "subClose") { devEdit = null; renderAdmin(); return; }
+    else if (a.startsWith("s=")) { const n = +a.slice(2); await ref.update({subUntil: Date.now() + n * 86400000, mode: d.mode === "blocked" ? "blocked" : null}); setMsg("⭐ صار الاشتراك " + n + " يوم من اليوم"); }
+    else if (a.startsWith("a=")) { const n = +a.slice(2), base = d.subUntil && d.subUntil > Date.now() ? d.subUntil : Date.now(), t = base + n * 86400000;
+      if (t <= Date.now()) { if (!await jConfirm("المدة بتخلص — تلغي الاشتراك؟")) return; await ref.update({subUntil: null}); setMsg("🗑 انلغى الاشتراك"); }
+      else { await ref.update({subUntil: t, mode: d.mode === "unlimited" ? null : d.mode || null}); setMsg("⭐ صار الاشتراك حتى " + fmtDate(t)); } }
+    else if (a === "subDate") { const v = ($("#subDate-" + id) || {}).value; if (!v) { setMsg("اختر تاريخ أول"); return; } const t = new Date(v + "T23:59:59").getTime(); if (!(t > Date.now())) { setMsg("التاريخ لازم يكون بعد اليوم"); return; }
+      await ref.update({subUntil: t, mode: d.mode === "unlimited" ? null : d.mode || null}); setMsg("⭐ صار الاشتراك حتى " + fmtDate(t)); }
+    else if (a === "subClear") { if (!await jConfirm("تلغي اشتراك هذا التلفزيون؟ يرجع لرصيده العادي.")) return; await ref.update({subUntil: null}); setMsg("🗑 انلغى الاشتراك"); }
+    else if (a === "unl") { await ref.update({mode: "unlimited", subUntil: null}); setMsg("♾️ صار لعب لا نهائي لهذا التلفزيون"); }
     else if (a === "lim") { const n = parseInt(await jPrompt("كم مرة يقدر يلعب هذا التلفزيون؟", d.plays || 5), 10); if (!(n > 0)) return; await ref.update({mode: "limited", plays: n, used: 0, subUntil: null}); setMsg("🎟️ صار له " + n + " مرات لعب"); }
     else if (a === "demo") { await ref.update({demo: d.demo ? null : true}); setMsg(d.demo ? "انلغت صلاحية التجربة" : "🎬 هذا التلفزيون صار يشوف الألعاب التجريبية، ويتخطى شروط عدد اللاعبين والجوالات وحدود اللعب"); }
     else if (a === "reset") { await ref.update({used: 0}); setMsg("↺ تصفّر العداد"); }
     else if (a === "def") { await ref.update({mode: null, plays: null, subUntil: null}); setMsg("↩︎ رجع للخطة الافتراضية"); }
     else if (a === "block") { await ref.update({mode: d.mode === "blocked" ? null : "blocked"}); setMsg(d.mode === "blocked" ? "✅ انلغى الإيقاف" : "⛔ انوقف التلفزيون"); }
-    else if (a === "note") { const t = await jPrompt("ملاحظة لهذا التلفزيون (مثلاً اسم صاحبه):", d.note || ""); if (t == null) return; await ref.update({note: t.trim().slice(0, 40) || null}); }
+    else if (a === "note") { const t = await jPrompt("ملاحظة لهذا التلفزيون (مثلاً اسم صاحبه):", d.note || ""); if (t == null) return; await ref.update({note: t.trim().slice(0, 60) || null}); }
     else if (a === "msg") {
       const title = await jPrompt("عنوان الرسالة لهذا التلفزيون:", ""); if (!title) return;
       const text = await jPrompt("نص الرسالة (اختياري):", "") || "";
@@ -1955,6 +2011,9 @@ $("#editor").addEventListener("click", async e => {
     catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
     renderAdmin(); return;
   }
+  if (a0 === "devF") { devFolder = b0.dataset.f || "all"; try { sessionStorage.setItem("jamaa-devf", devFolder); } catch (e) { } renderAdmin(); return; }
+  if (a0 === "devPinSel" || a0 === "devUnpinSel") { const upd = {}; [...devSel].filter(id => (Bank.devices || {})[id]).forEach(id => upd[id + "/pin"] = a0 === "devPinSel" ? Date.now() : null);
+    try { await fdb.ref("rooms/LICENSES").update(upd); setMsg(a0 === "devPinSel" ? "📌 تثبّتت المحددة" : "📍 انلغى تثبيت المحددة"); devSel = new Set(); } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); } renderAdmin(); return; }
   if (["devSelAll", "devSelOld", "devSelFree", "devSelNone", "devDelSel"].includes(a0)) {
     const all = Object.entries(Bank.devices || {}).filter(([, d]) => d && d.seen), wk = Date.now() - 7 * 86400000;
     if (a0 === "devSelAll") devSel = new Set(all.map(([id]) => id));
