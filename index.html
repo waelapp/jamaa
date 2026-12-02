@@ -2046,7 +2046,7 @@ function screenLobby() {
       ${!ONLINE ? `<div class="tv-join"><div style="font-size:80px">🎮</div><h3 class="tv-title" style="font-size:36px">أضيفوا أسماءكم بالريموت</h3>
         <div class="small" style="color:var(--dim);font-size:19px;line-height:1.7">الانضمام بالجوال يحتاج اتصال بالإنترنت<br>تأكد من اتصال التلفزيون 📶</div></div>` : `<div class="join-card">
         <div class="qr" id="qr"></div>
-        <div class="small">امسح الباركود أو افتح<br><b style="direction:ltr;display:inline-block">waelapp.github.io/jamaa</b> واكتب الرمز</div>
+        <div class="small">امسح الباركود أو افتح<br><b style="direction:ltr;display:inline-block">jamaaplay.com</b> واكتب الرمز</div>
         <div class="room-code">${ROOM}</div>
       </div>`}
       <div class="players-area">
@@ -2475,7 +2475,7 @@ function act(name, v, el) {
     case "toCats": if (gameReady(S.next).ok) { if (GAMES[S.next].nobank) { S.pendingCat = {id: "_" + S.next, name: GAMES[S.next].name, emoji: GAMES[S.next].icon, type: S.next, items: [{}]}; go("setup"); } else go("cats"); } break;
     case "addRemote": S.modal = "addPlayer"; render(true); break;
     case "updNow": Upd.now(); break;
-    case "credit": S.modal = "credit"; render(true); setTimeout(() => { const el = $("#crQr"); if (el) try { new QRCode(el, {text: storeUrl(), width: 220, height: 220, colorDark: "#1b1540", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M}); } catch (e) { el.textContent = "waelapp.github.io/jamaa/store.html"; } }, 30); break;
+    case "credit": S.modal = "credit"; render(true); setTimeout(() => { const el = $("#crQr"); if (el) try { new QRCode(el, {text: storeUrl(), width: 220, height: 220, colorDark: "#1b1540", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M}); } catch (e) { el.textContent = "jamaaplay.com/store.html"; } }, 30); break;
     case "scoresM": S.modal = "scoresM"; render(true); break;
     case "updLater": Upd.later(); break;
     case "demoPlayers": ["سارة", "خالد", "نورة", "فهد"].forEach((n, i) => { if (!S.players.some(p => p.name === n + " 🎬")) addPlayer(n + " 🎬", AVATARS[i + 3], false); }); render(true); break;
@@ -2817,7 +2817,7 @@ function drawFromPhone(ph, a) {
 
 // ---------------------------------------------------------- online: Firebase room + live question bank
 const FB_CONFIG = {apiKey: "AIzaSyCS4Ma_0YzpzDxoXVqNpY71ZVJjCJQpaUU", authDomain: "jamaa-3b3e9.firebaseapp.com", databaseURL: "https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app", projectId: "jamaa-3b3e9", storageBucket: "jamaa-3b3e9.firebasestorage.app", messagingSenderId: "186594515809", appId: "1:186594515809:web:48a3133bd4a4b37fe74320"};
-const SITE = "https://waelapp.github.io/jamaa/";
+const SITE = "https://jamaaplay.com/";
 let fdb = null, roomRef = null, ONLINE = false;
 function newCode() { return Array.from({length: 4}, () => "ABCDEFGHJKLMNPQRSTUVWXYZ"[Math.floor(Math.random() * 24)]).join(""); }
 function onPhoneJoin(pid, d) {
