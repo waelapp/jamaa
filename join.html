@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="banner.js"></script>
 <style>
 /* جَمعة · W-Party — © 2026 WAEL. All rights reserved. */
 :root{--bg:#0d0a1d;--text:#f4f1ff;--dim:#a79fd0;--faint:#6d65a0;--coral:#ff6b6b;--amber:#ffc94d;--teal:#2ec4b6;--violet:#7b61ff;--pink:#ff5fa2;--green:#3ddc84}
@@ -31,7 +32,9 @@ h2{font-family:'Lalezar',sans-serif;font-weight:400;font-size:30px;margin:6px 0 
 .in{width:100%;border-radius:14px;border:2px solid #ffffff24;background:#0b0918;color:#fff;padding:14px;font-size:20px;text-align:center}
 .in:focus{outline:none;border-color:var(--amber)}
 .avs{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0}
-.avs button{border:none;border-radius:14px;background:#ffffff10;font-size:28px;padding:8px 0}
+.avs button{border:none;border-radius:50%;background:#ffffff10;font-size:28px;padding:3px;aspect-ratio:1;border:3px solid transparent}
+.avs button.sel{border-color:#ffc94d}
+.avi{display:inline-block;width:1.5em;height:1.5em;vertical-align:middle;border-radius:50%;overflow:hidden}.avc{display:block;width:1.6em;height:1.6em;margin:0 auto;border-radius:50%;overflow:hidden}.avs button svg{width:100%;height:auto;aspect-ratio:1;border-radius:50%}
 .avs button.sel{background:var(--violet);box-shadow:0 0 0 3px #fff3}
 .go{border:none;border-radius:16px;padding:16px;font-size:20px;font-weight:800;width:100%;background:linear-gradient(90deg,var(--coral),var(--amber));color:#2a1200}
 .err{color:var(--coral);text-align:center;margin-top:10px;min-height:20px;font-weight:700}
@@ -124,7 +127,8 @@ canvas[data-ph-canvas]{touch-action:none!important}
 "use strict";
 /* جَمعة · W-Party — phone controller — © 2026 WAEL. All rights reserved. */
 const FB_CONFIG = {apiKey: "AIzaSyCS4Ma_0YzpzDxoXVqNpY71ZVJjCJQpaUU", authDomain: "jamaa-3b3e9.firebaseapp.com", databaseURL: "https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app", projectId: "jamaa-3b3e9", storageBucket: "jamaa-3b3e9.firebasestorage.app", messagingSenderId: "186594515809", appId: "1:186594515809:web:48a3133bd4a4b37fe74320"};
-const AVATARS = ["🦊","🐼","🐯","🦁","🐸","🐵","🦄","🐙","🐧","🐨"];
+const AVATARS = window.JBanner ? window.JBanner.AV_KEYS : ["🦊","🐼","🐯","🦁","🐸","🐵","🦄","🐙","🐧","🐨"];   // شخصيات مرسومة بثيم المجلس
+const avH = a => window.JBanner && window.JBanner.isAv(a) ? window.JBanner.av(a) : a;
 const $ = (s, r = document) => r.querySelector(s);
 const app = $("#app");
 let db, roomRef, ROOM = "", pid = "", avatar = AVATARS[Math.floor(Math.random() * AVATARS.length)];
@@ -169,7 +173,7 @@ function joinForm() {
   const last = store("jamaa-name") || "";
   app.innerHTML = `<div class="card" style="margin:auto 0"><h2>أهلاً بك في جَمعة 🎉</h2><p class="sub">اكتب اسمك واختر شخصيتك</p>
     <input class="in" id="nm" maxlength="14" placeholder="اسمك" value="${last.replace(/"/g, "")}">
-    <div class="avs">${AVATARS.map(a => `<button data-av="${a}" class="${a === avatar ? "sel" : ""}">${a}</button>`).join("")}</div>
+    <div class="avs">${AVATARS.map(a => `<button data-av="${a}" class="${a === avatar ? "sel" : ""}">${avH(a)}</button>`).join("")}</div>
     <button class="go" id="join">انضم للعبة</button><div class="err" id="err"></div></div>`;
   app.querySelectorAll("[data-av]").forEach(b => b.onclick = () => { avatar = b.dataset.av; app.querySelectorAll("[data-av]").forEach(x => x.classList.toggle("sel", x === b)); });
   const join = async () => {
@@ -208,7 +212,7 @@ function listen() {
     joinForm();
     const e = $("#err"); if (e) e.textContent = "تم حذفك من اللاعبين — تقدر تنضم من جديد";
   });
-  app.innerHTML = `<div id="view"><div class="center"><div class="big">${avatar}</div><div class="ph-title">أنت في الغرفة ✅</div><div class="ph-dim">انتظر التلفزيون…</div></div></div>`;
+  app.innerHTML = `<div id="view"><div class="center"><div class="big"><span class="avc">${avH(avatar)}</span></div><div class="ph-title">أنت في الغرفة ✅</div><div class="ph-dim">انتظر التلفزيون…</div></div></div>`;
   roomRef.child("views/" + pid).on("value", s => { const v = s.val(); if (v && typeof v.h === "string") show(v.h); });
 }
 function send(a, v, extra) {
