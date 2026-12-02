@@ -605,6 +605,7 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 .adi-list{display:flex;flex-direction:column;gap:10px}.adi{background:#ffffff08;border:1px solid #ffffff18;border-radius:14px;padding:12px}.adi-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}.adi-h b{margin-inline-end:auto}.btn.sm{padding:6px 12px;font-size:13px}
 .dev-bulk{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px;position:sticky;top:0;z-index:4;background:#1a1240;padding:8px;border-radius:12px}
 .dev-ck{width:20px;height:20px;accent-color:#ffc94d;flex:none;cursor:pointer}.dev-row.dsel{outline:2px solid #ffc94d;border-radius:14px}
+.st-grid{grid-template-columns:repeat(auto-fit,minmax(280px,1fr))!important}.st-row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) auto;gap:10px;align-items:center;margin:7px 0;font-size:14px}.st-l{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.st-b{height:10px;border-radius:99px;background:#ffffff12;overflow:hidden}.st-b i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffc94d,#ff6b6b)}.st-row b{color:#ffc94d;font-size:13px;white-space:nowrap}
 .adt{margin-top:16px;border-top:1px dashed #ffffff22;padding-top:14px}
 .adt-now{background:rgba(255,201,77,.12);border:1px solid rgba(255,201,77,.4);color:#ffc94d;border-radius:12px;padding:8px 12px;font-weight:800;margin-bottom:10px}
 .adt-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px}
@@ -694,7 +695,7 @@ const Bank = {
       autoSeed(snap.val());
       seedOdd(snap.val());
       this.sections = Object.entries(v._sections || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.type && GAMES[x.type]).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
-      this.games = v._games || {}; 
+      this.games = v._games || {}; this.appSoon = v._appSoon || null; 
       this.ad = v._ad || {};
       this.adB = v._adB || {};
       this.adTest = v._adTest || null;
@@ -1299,6 +1300,20 @@ const SITE_GROUPS = [
 const SITE_SOON = [["soon_word", "الكلمة الكبيرة", "قريباً"], ["soon_sub", "السطر تحتها (اكتب - لإخفائه)", "نجهّز لكم سهرة ما تنتسى… ترقّبونا"]];
 const SITE_TXT = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] !== "l")).concat(SITE_SOON);
 const SITE_LNK = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] === "l"));
+// ===== قفل التطبيق «قريباً» على التلفزيونات (مع السماح لشاشات معينة)
+function appSoonCard() {
+  const a = Bank.appSoon || {}, allow = a.allow || {}, now = Date.now();
+  const list = Object.entries(Bank.devices || {}).filter(([, x]) => x && x.seen).sort((p, q) => (q[1].seen || 0) - (p[1].seen || 0)).slice(0, 60);
+  const row = ([id, x]) => { const on = now - (x.seen || 0) < 180000, nm = x.note || (x.model ? x.model + " · " : "") + (x.room ? "غرفة " + x.room : id.slice(0, 10));
+    return `<label class="adt-dev ${allow[id] ? "sel" : ""}"><input type="checkbox" data-asallow="${esc(id)}" ${allow[id] ? "checked" : ""}><i class="${on ? "on" : ""}"></i><b>${esc(nm)}</b><small>${on ? "متصل الحين" : fmtAgo(x.seen)}</small></label>`; };
+  return `<div class="card2" style="${a.on ? "border-color:#ff6b6b;box-shadow:0 0 0 2px rgba(255,107,107,.35)" : ""}"><h4 style="margin:0 0 6px">📺 قفل التطبيق على التلفزيونات («قريباً»)</h4>
+    <p class="muted" style="margin:0 0 8px">لما تفعّله: أي تلفزيون يفتح جَمعة (التطبيق أو المتصفح) يطلع له نفس شاشة «قريباً» حقت الموقع — الشعار والنجوم — وما يقدر يلعب. الشاشات اللي تختارها تحت تشتغل عادي (عشان تجرّب أنت).</p>
+    <div class="upd-row"><label class="vis"><button class="switch ${a.on ? "on" : ""}" data-a="appSoon"></button><b>${a.on ? "🔒 التطبيق مقفول — يطلع «قريباً»" : "🔓 التطبيق شغّال للكل"}</b></label></div>
+    <div class="qa-set site-fields"><label><span>الكلمة الكبيرة</span><input class="in" id="asWord" data-keep value="${esc(a.word || "")}" placeholder="قريباً"></label><label class="wide"><span>السطر تحتها (اكتب - لإخفائه)</span><input class="in" id="asSub" data-keep value="${esc(a.sub || "")}" placeholder="نجهّز لكم سهرة ما تنتسى… ترقّبونا"></label></div>
+    <p class="muted" style="margin:10px 0 6px">✅ شاشات مسموح لها تلعب وهو مقفول:</p>
+    <div class="adt-list">${list.length ? list.map(row).join("") : '<p class="muted">لسا ما فيه تلفزيونات</p>'}</div>
+    <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="appSoonSave">💾 حفظ النص والشاشات المسموحة</button></div></div>`;
+}
 function sitePage() {
   const st = Bank.site || {}, fx = st.fx || {}, secs = st.secs || {}, T = st.text || {}, L = st.links || {};
   const sw = (on, a, k, label) => `<div class="upd-row"><label class="vis"><button class="switch ${on ? "on" : ""}" data-a="${a}" data-k="${k}"></button><b>${label}</b></label></div>`;
@@ -1309,6 +1324,7 @@ function sitePage() {
   return `<div class="card2" style="${st.soon ? "border-color:#ffc94d;box-shadow:0 0 0 2px rgba(255,201,77,.35)" : ""}"><h4 style="margin:0 0 6px">🚧 وضع «قريباً»</h4><p class="muted" style="margin:0 0 8px">لما تفعّله: كل صفحات الموقع (الرئيسية والمتجر وأي صفحة جديدة) تتغبّش وتطلع فوقها سماء نجوم والشعار وكلمة «قريباً»، والزائر ما يقدر يضغط أو يقرأ أي شي (حتى رقم Downloader). اللعبة نفسها على التلفزيون والجوال تشتغل عادي. أنت كمدير تشوف الموقع عادي مع شريط صغير ينبّهك.</p>
       ${sw(!!st.soon, "siteSoon", "soon", st.soon ? "🔒 مفعّل — الزوار يشوفون «قريباً»" : "🔓 مطفّي — الموقع ظاهر للكل")}
       <div class="qa-set site-fields">${SITE_SOON.map(field).join("")}</div></div>
+    ${appSoonCard()}
     <div class="card2"><h4 style="margin:0 0 6px">✨ المؤثرات التفاعلية</h4><p class="muted" style="margin:0 0 8px">تتطبق على الموقع مباشرة أول ما تضغط</p>
       ${SITE_FX.map(([k, l]) => sw(fx[k] !== false, "siteFx", k, l)).join("")}</div>
     <p class="muted" style="margin:14px 4px 6px">📄 أقسام الصفحة بنفس ترتيبها في الموقع — افتح أي قسم وعدّل نصوصه، أو أخفه، أو غيّر ترتيبه</p>
@@ -1412,6 +1428,18 @@ function sideNav() {
     + grp("الشكل", it("site", "🌐", "الموقع") + it("theme", "🎨", "مظهر الشاشة"))
     + `<div class="side-foot"><a href="/tv" target="_blank" rel="noopener">📺 اللعبة</a><a href="/store.html" target="_blank" rel="noopener">🛒 المتجر</a><a href="/" target="_blank" rel="noopener">🌐 الموقع</a><span dir="ltr">JamaaPlay</span></div>`;
 }
+// إحصائيات مجهولة: أكثر الدول، أكثر الأجهزة، أكثر الألعاب
+function dashStats(ds) {
+  const top = (m, n) => Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, n);
+  const cc = {}, mdl = {}, gm = {};
+  ds.forEach(d => { if (d.cc) cc[d.cc] = (cc[d.cc] || 0) + 1; const m = (d.model || d.os || "").trim(); if (m) mdl[m] = (mdl[m] || 0) + 1; Object.entries(d.games || {}).forEach(([k, v]) => gm[k] = (gm[k] || 0) + (+v || 0)); });
+  const gName = k => { const g = window.JBanner && window.JBanner.GAMES.find(x => x.key === k); return g ? g.title.replace(/\n/g, " ") : k; };
+  const bars = (rows, lab, unit) => { const mx = Math.max(1, ...rows.map(r => r[1])); return rows.length ? rows.map(([k, v]) => `<div class="st-row"><span class="st-l">${lab(k)}</span><span class="st-b"><i style="width:${Math.round(v / mx * 100)}%"></i></span><b>${v.toLocaleString("en-US")}${unit}</b></div>`).join("") : '<p class="muted">لسا ما فيه بيانات — تتجمع من التلفزيونات أول ما تفتح اللعبة</p>'; };
+  return `<div class="dash-row st-grid">
+    <div class="card2"><h4>🌍 أكثر الدول</h4>${bars(top(cc, 8), k => ccFlag(k) + " " + esc(ccName(k)), " جهاز")}</div>
+    <div class="card2"><h4>📟 أكثر الأجهزة</h4>${bars(top(mdl, 8), k => esc(k), " جهاز")}</div>
+    <div class="card2"><h4>🎮 أكثر لعبة انلعبت</h4>${bars(top(gm, 8), k => esc(gName(k)), " مرة")}</div></div>`;
+}
 function dashPage() {
   const now = Date.now(), ds = Object.values(Bank.devices || {}).filter(Boolean);
   const online = ds.filter(d => now - (d.seen || 0) < 180000).length, day = ds.filter(d => now - (d.seen || 0) < 86400000).length, week = ds.filter(d => now - (d.seen || 0) < 7 * 86400000).length;
@@ -1424,6 +1452,7 @@ function dashPage() {
   return `<div class="kpis">${k(online, "🟢 تلفزيونات شغالة الحين", day + " آخر 24 ساعة · " + week + " هالأسبوع", "devices")}${k(ds.length, "📺 كل الأجهزة", subs + " مشترك · " + demo + " تجربة", "devices")}${k(plays, "🎮 مرات اللعب", "من كل الأجهزة", "devices")}
       ${k(pend.length, "🧾 طلبات تنتظر", ords.length + " طلب بالكامل", "store")}${k(money.toLocaleString("en-US"), "💰 المبيعات المؤكدة", month.toLocaleString("en-US") + " آخر 30 يوم", "store")}${k(open, "⚠️ بلاغات مفتوحة", "على الأسئلة", "reports")}
       ${k(secs, "🗂️ أقسام مضافة", hidden + " مخفي", "home")}${k(cats, "📁 تصنيفات", "", "home")}${k(qs.toLocaleString("en-US"), "❓ أسئلة وعناصر", "في كل التصنيفات", "home")}</div>
+    ${dashStats(ds)}
     <div class="dash-row"><div class="card2"><h4>⚡ إجراءات سريعة</h4><div class="quick">
       <button class="btn ok" data-a="updPub">📣 انشر تحديث للعبة</button><button class="btn" data-nav="home">➕ قسم أو سؤال جديد</button><button class="btn" data-nav="msg">✉️ رسالة لكل الشاشات</button>
       <button class="btn" data-nav="ads">📢 إعلان</button><button class="btn" data-nav="store">🎟️ كود خصم</button><button class="btn" data-nav="theme">🎨 غيّر المظهر</button></div>
@@ -1476,13 +1505,17 @@ function planCard() {
     <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="planSave">💾 حفظ الخطة</button></div></div>`;
 }
 let devSel = new Set();
+// الدولة ودقة الشاشة الحقيقية (بدون آي بي — رمز الدولة بس)
+const ccFlag = c => /^[A-Z]{2}$/.test(c || "") ? String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0))) : "🌐";
+const ccName = c => { try { return new Intl.DisplayNames(["ar"], {type: "region"}).of(c) || c; } catch (e) { return c; } };
+const devRes = d => { const rw = +d.rw || 0, rh = +d.rh || 0, k = rw >= 3800 ? "4K" : rw >= 2500 ? "2K" : rw >= 1900 ? "Full HD" : rw >= 1270 ? "HD" : ""; return (k ? k + " " : "") + `(${+d.w || "?"}×${+d.h || "?"})`; };
 const devPaid = d => d && (d.mode === "unlimited" || (d.subUntil && d.subUntil > Date.now()) || (d.mode === "limited" && +d.plays > (+d.used || 0)) || d.account);
 function devicesCard() {
   const now = Date.now(), list = Object.entries(Bank.devices || {}).filter(([, d]) => d && d.seen).sort((a, b) => (b[1].seen || 0) - (a[1].seen || 0));
   const rows = list.map(([id, d]) => {
     const on = now - (d.seen || 0) < 180000, pl = devPlan(d);
     return `<div class="dev-row ${devSel.has(id) ? "dsel" : ""}"><div class="dev-main"><input type="checkbox" class="dev-ck" data-devsel="${esc(id)}" ${devSel.has(id) ? "checked" : ""} aria-label="تحديد"><span class="dot ${on ? "on" : ""}"></span>
-        <div><b>غرفة ${esc(d.room || "—")}</b> <span class="tag">${d.app && d.app !== "web" ? "📱 تطبيق v" + esc(d.app) : "🌐 متصفح"}</span> <span class="tag">${+d.w || "?"}×${+d.h || "?"}</span>${d.note ? ` <span class="tag">📝 ${esc(d.note)}</span>` : ""}
+        <div><b>غرفة ${esc(d.room || "—")}</b> <span class="tag">${d.app && d.app !== "web" ? "📱 تطبيق v" + esc(d.app) : "🌐 متصفح"}</span> ${d.model || d.os ? `<span class="tag">📟 ${esc([d.model, d.os].filter(Boolean).join(" · "))}</span>` : ""}<span class="tag">${devRes(d)}</span>${d.cc ? `<span class="tag">${ccFlag(d.cc)} ${esc(ccName(d.cc))}</span>` : ""}${d.note ? ` <span class="tag">📝 ${esc(d.note)}</span>` : ""}
         <div class="muted">جهاز ${esc(id)} · آخر ظهور ${fmtAgo(d.seen)} · لعب ${+d.total || 0} مرة</div></div>
         <span class="plan ${pl.cls}">${d.demo ? "🎬 تجربة · " : ""}${pl.txt}</span></div>
       <div class="dev-acts">
@@ -1858,6 +1891,7 @@ $("#editor").addEventListener("input", e => {   // تحريك المنزلقات
   const st = $("#bnrStage"); if (st) st.innerHTML = adRow(d, adSlot);
 });
 $("#editor").addEventListener("change", async e => {
+  if (e.target.dataset && e.target.dataset.asallow !== undefined) { e.target.closest(".adt-dev").classList.toggle("sel", e.target.checked); return; }
   if (e.target.dataset && e.target.dataset.devsel !== undefined) { const id = e.target.dataset.devsel; e.target.checked ? devSel.add(id) : devSel.delete(id); renderAdmin(); return; }
   if (e.target.dataset && e.target.dataset.adpick !== undefined) { const id = e.target.dataset.adpick; adPick = adPick || new Set(); e.target.checked ? adPick.add(id) : adPick.delete(id); renderAdmin(); return; }
   if (e.target.dataset && e.target.dataset.adfile !== undefined && e.target.files && e.target.files[0]) {
@@ -1899,7 +1933,15 @@ $("#editor").addEventListener("click", async e => {
     return;
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
-  if (["siteFx", "siteSec", "siteTabs", "siteSoon", "siteSave", "siteReset"].includes(a0)) { await siteAction(a0, b0); return; }
+  if (["siteFx", "siteSec", "siteTabs", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
+  if (a0 === "appSoon" || a0 === "appSoonSave") {
+    const a = Bank.appSoon || {};
+    try {
+      if (a0 === "appSoon") { const nv = !a.on; if (nv && !await jConfirm("تقفل التطبيق على كل التلفزيونات (إلا المسموح لها) ويطلع لهم «قريباً»؟")) return; await fdb.ref("bank/_appSoon/on").set(nv); setMsg(nv ? "🔒 التطبيق صار مقفول — يطلع «قريباً»" : "🔓 التطبيق رجع شغّال للكل"); }
+      else { const allow = {}; document.querySelectorAll("[data-asallow]").forEach(c => { if (c.checked) allow[c.dataset.asallow] = true; }); await fdb.ref("bank/_appSoon").update({word: ($("#asWord").value || "").trim().slice(0, 20) || null, sub: ($("#asSub").value || "").trim().slice(0, 80) || null, allow: Object.keys(allow).length ? allow : null}); setMsg("✅ انحفظ"); }
+    } catch (err) { setMsg("تعذّر: " + (err.message || err.code || "")); }
+    renderAdmin(); return;
+  }
   if (a0 === "saveGameArt" || a0 === "resetGameArt") {
     const sec = Bank.secOf(selSec); if (!sec || !sec.builtin) return;
     const a = a0 === "resetGameArt" ? {} : artOf(sec);
