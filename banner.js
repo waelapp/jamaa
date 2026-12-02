@@ -74,8 +74,8 @@ function banner({key, title, quip, accent, emoji}) {
   <g transform="translate(205 196)">${OBJ[key](accent, id, emoji)}</g>
   <g transform="rotate(-5 470 230)"><rect x="352" y="178" width="236" height="104" rx="8" fill="#ffc94d"/><rect x="352" y="274" width="236" height="8" fill="#00000022"/><rect x="430" y="166" width="80" height="22" fill="#f6efe1aa" transform="rotate(4 470 177)"/>
     <text x="470" y="${243 + (58 - fs) * .25}" text-anchor="middle" font-family="Lalezar, Tajawal" font-size="${fs}" fill="#2a1600">${esc(t)}</text></g>
-  ${(() => { const q = String(quip), w = Math.min(250, Math.max(150, q.length * 14 + 50)), x0 = 470 - w / 2;
-    return `<g font-family="'Aref Ruqaa', serif" font-size="${q.length > 13 ? 23 : 26}" text-anchor="middle"><rect x="${x0}" y="40" width="${w}" height="70" rx="35" fill="#f6efe1"/><path d="M${x0 + 34} 104 l-18 30 40-26z" fill="#f6efe1"/><text x="470" y="84" fill="#2a1600">${esc(q)}</text></g>`; })()}
+  ${(() => { const q = String(quip), fz = q.length > 13 ? 34 : 40, w = Math.min(300, Math.max(170, q.length * fz * .5 + 64)), x0 = Math.min(592 - w, Math.max(296, 470 - w / 2));
+    return `<g font-family="'Aref Ruqaa', serif" font-weight="700" font-size="${fz}" text-anchor="middle"><rect x="${x0}" y="28" width="${w}" height="88" rx="44" fill="#f6efe1"/><path d="M${x0 + 40} 110 l-20 32 46-28z" fill="#f6efe1"/><text x="${x0 + w / 2}" y="${q.length > 13 ? 84 : 87}" fill="#2a1600">${esc(q)}</text></g>`; })()}
   <rect y="348" width="600" height="52" fill="#d62839"/><rect y="348" width="600" height="7" fill="#1a1210"/><rect y="393" width="600" height="7" fill="#1a1210"/>
   <path d="M${Array.from({length: 25}, (_, k) => `${k * 25} ${k % 2 ? 360 : 390}`).join(" ")}" fill="none" stroke="#f6efe1" stroke-width="4"/>
 </svg>`;
