@@ -1114,18 +1114,21 @@ function bannerImage(file) {   // بنر القسم/الفئة: 640×427 بال�
 function draftImg(key, cur) { return imgDraft && imgDraft.key === key ? imgDraft.img : (cur || ""); }
 // بنر مرسوم بثيم المجلس (banner.js) — يظهر للقسم إذا ما له صورة مرفوعة
 let artDraft = null;   // {id, bicon, bcolor, bquip}
-function artOf(sec) { return artDraft && artDraft.id === sec.id ? artDraft : {id: sec.id, bicon: sec.bicon || "", bcolor: sec.bcolor || "", bquip: sec.bquip || ""}; }
+const artId = sec => sec.id || sec.key;
+function artOf(sec) { return artDraft && artDraft.id === artId(sec) ? artDraft : {id: artId(sec), bicon: sec.bicon || "", bcolor: sec.bcolor || "", bquip: sec.bquip || ""}; }
+const artSvg = (sec, a, name) => sec.builtin ? window.JBanner.game(sec.type, a) : window.JBanner.section({type: sec.type, name: name || sec.name, bicon: a.bicon, bcolor: a.bcolor, bquip: a.bquip});
+const gameAccent = t => ((window.JBanner && window.JBanner.GAMES.find(g => g.key === t)) || {}).accent || "#3f7bf5";
 function artField(sec) {
   const B = window.JBanner; if (!B) return "";
-  const a = artOf(sec), ic = a.bicon || ({qa: "bulb", charades: "film", salfa: "camel", board: ""}[sec.type] || "bulb"), co = a.bcolor || "#3f7bf5";
+  const a = artOf(sec), ic = sec.builtin ? a.bicon : a.bicon || ({qa: "bulb", charades: "film", salfa: "camel", board: ""}[sec.type] || "bulb"), co = a.bcolor || (sec.builtin ? gameAccent(sec.type) : "#3f7bf5");
   const mini = k => `<svg viewBox="-130 -130 260 260" width="30" height="30" aria-hidden="true">${B.ICONS[k]("#ffc94d")}</svg>`;
-  return `<div class="art-f"><div class="art-prev" id="artPrev">${B.section({type: sec.type, name: sec.name, bicon: a.bicon, bcolor: a.bcolor, bquip: a.bquip})}</div>
+  return `<div class="art-f"><div class="art-prev" id="artPrev">${artSvg(sec, a)}</div>
     <div style="flex:1;min-width:240px;display:grid;gap:10px"><b>🎨 بنر مرسوم بثيم المجلس</b><span class="muted" style="margin-top:-6px">يظهر تلقائياً إذا ما رفعت صورة. اختر الرسمة واللون وجملة الفقاعة.</span>
-      <div class="art-ic">${sec.type === "board" ? `<button type="button" data-artic="" class="${a.bicon ? "" : "on"}"><b style="font-size:20px;line-height:30px">▦</b><span>لوحة</span></button>` : ""}${B.ICON_LIST.map(([k, n]) => `<button type="button" data-artic="${k}" class="${(a.bicon || (sec.type === "board" ? "" : ic)) === k ? "on" : ""}">${mini(k)}<span>${n}</span></button>`).join("")}</div>
-      <div class="art-sw">${B.COLORS.map(c => `<button type="button" data-artco="${c}" class="${co === c ? "on" : ""}" style="background:${c}" aria-label="لون"></button>`).join("")}</div>
+      <div class="art-ic">${sec.builtin ? `<button type="button" data-artic="" class="${a.bicon ? "" : "on"}"><b style="font-size:20px;line-height:30px">★</b><span>الأصلية</span></button>` : sec.type === "board" ? `<button type="button" data-artic="" class="${a.bicon ? "" : "on"}"><b style="font-size:20px;line-height:30px">▦</b><span>لوحة</span></button>` : ""}${B.ICON_LIST.map(([k, n]) => `<button type="button" data-artic="${k}" class="${(a.bicon || (sec.type === "board" ? "" : ic)) === k ? "on" : ""}">${mini(k)}<span>${n}</span></button>`).join("")}</div>
+      <div class="art-sw">${B.COLORS.map(c => `<button type="button" data-artco="${c}" class="${co === c ? "on" : ""}" style="background:${c}" aria-label="لون"></button>`).join("")}<label title="لون من اختيارك" style="display:inline-flex;align-items:center;gap:6px"><input type="color" id="artColor" value="${co}" style="width:38px;height:34px;border:0;background:none;padding:0;cursor:pointer"><span class="muted">لون آخر</span></label></div>
       <input class="in" id="artQuip" maxlength="22" placeholder="جملة الفقاعة (مثال: مين الهداف؟)" value="${esc(a.bquip)}"></div></div>`;
 }
-function artRefresh(sec) { const pv = $("#artPrev"); if (pv && window.JBanner) { const a = artOf(sec); pv.innerHTML = window.JBanner.section({type: sec.type, name: ($("#seName") && $("#seName").value.trim()) || sec.name, bicon: a.bicon, bcolor: a.bcolor, bquip: a.bquip}); } }
+function artRefresh(sec) { const pv = $("#artPrev"); if (pv && window.JBanner) { const a = artOf(sec); pv.innerHTML = artSvg(sec, a, $("#seName") && $("#seName").value.trim()); } }
 function bannerField(key, cur, hint) {
   const img = draftImg(key, cur), dirty = imgDraft && imgDraft.key === key;
   return `<div class="banner-f"><div class="banner-prev" ${img ? `style="background-image:url(${esc(img)})"` : ""}>${img ? "" : "🖼<br><small>بدون بنر</small>"}</div>
@@ -1726,6 +1729,9 @@ function renderAdmin0() {
       <label class="vis"><button class="switch ${sec.enabled ? "on" : ""}" data-a="toggleSec"></button>${sec.enabled ? "ظاهر في اللعبة" : "مخفي من اللعبة"}</label></div>
       <div class="pub-row ${sec.draft ? "draft" : ""}">${sec.draft ? `🧪 <b>تجريبي</b> — يظهر بس على التلفزيونات اللي عندها «🎬 صلاحية التجربة» (من تبويب الأجهزة). جرّبها وإذا عجبتك اعتمدها.<button class="btn ok" data-a="pubSec">✅ اعتماد لجميع الشاشات</button>`
         : `✅ <b>معتمد</b> — ظاهر لكل التلفزيونات.<button class="btn" data-a="pubSec">🧪 رجّعه تجريبي</button>`}</div>
+      ${sec.builtin ? `<details class="sec-set" data-open="sec" ${secSetOpen ? "open" : ""}><summary>🎨 بنر اللعبة المرسوم بثيم المجلس</summary>
+        ${artField(sec)}
+        <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="saveGameArt">💾 حفظ البنر</button><button class="btn" data-a="resetGameArt">↺ رجّع البنر الأصلي</button></div></details>` : ""}
       ${sec.builtin ? "" : `<details class="sec-set" data-open="sec" ${secSetOpen ? "open" : ""}><summary>⚙️ إعدادات القسم: البنر والوصف${sec.type === "qa" ? " وطريقة اللعب" : ""}</summary>
         ${bannerField("sec:" + sec.id, sec.img, "تظهر كبطاقة القسم في الصفحة الرئيسية للتلفزيون — الأنسب صورة عرضية 3:2 (مثلاً 600×400)، تنضغط تلقائياً. خلّ اسم القسم داخل الصورة.")}
         ${artField(sec)}
@@ -1886,6 +1892,14 @@ $("#editor").addEventListener("click", async e => {
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "siteSoon", "siteSave", "siteReset"].includes(a0)) { await siteAction(a0, b0); return; }
+  if (a0 === "saveGameArt" || a0 === "resetGameArt") {
+    const sec = Bank.secOf(selSec); if (!sec || !sec.builtin) return;
+    const a = a0 === "resetGameArt" ? {} : artOf(sec);
+    if (a0 === "resetGameArt" && !await jConfirm("ترجّع بنر «" + sec.name + "» لرسمته الأصلية؟")) return;
+    try { await fdb.ref("bank/_games/" + sec.type).update({bicon: a.bicon || null, bcolor: a.bcolor || null, bquip: (a.bquip || "").trim().slice(0, 22) || null}); artDraft = null; secSetOpen = true; setMsg(a0 === "resetGameArt" ? "↺ رجع البنر الأصلي" : "✅ انحفظ البنر — يتغير على التلفزيونات خلال ثواني"); }
+    catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
+    renderAdmin(); return;
+  }
   if (["devSelAll", "devSelOld", "devSelFree", "devSelNone", "devDelSel"].includes(a0)) {
     const all = Object.entries(Bank.devices || {}).filter(([, d]) => d && d.seen), wk = Date.now() - 7 * 86400000;
     if (a0 === "devSelAll") devSel = new Set(all.map(([id]) => id));
@@ -2187,14 +2201,15 @@ Bank.onChange(() => renderAdmin());
 
 $("#editor").addEventListener("click", e => {
   const b = e.target.closest("[data-artic],[data-artco]"); if (!b) return;
-  const sec = Bank.secOf(selSec); if (!sec || sec.builtin) return;
+  const sec = Bank.secOf(selSec); if (!sec) return;
   artDraft = Object.assign({}, artOf(sec));
   if (b.dataset.artic !== undefined) { artDraft.bicon = b.dataset.artic; document.querySelectorAll("[data-artic]").forEach(x => x.classList.toggle("on", x === b)); }
   else { artDraft.bcolor = b.dataset.artco; document.querySelectorAll("[data-artco]").forEach(x => x.classList.toggle("on", x === b)); }
   artRefresh(sec);
 });
 $("#editor").addEventListener("input", e => {
-  if (e.target.id === "artQuip" || e.target.id === "seName") { const sec = Bank.secOf(selSec); if (sec && !sec.builtin) { if (e.target.id === "artQuip") { artDraft = Object.assign({}, artOf(sec), {bquip: e.target.value}); } artRefresh(sec); } if (e.target.id === "artQuip") return; }
+  if (e.target.id === "artColor") { const sec = Bank.secOf(selSec); if (sec) { artDraft = Object.assign({}, artOf(sec), {bcolor: e.target.value}); document.querySelectorAll("[data-artco]").forEach(x => x.classList.remove("on")); artRefresh(sec); } return; }
+  if (e.target.id === "artQuip" || e.target.id === "seName") { const sec = Bank.secOf(selSec); if (sec && (!sec.builtin || e.target.id === "artQuip")) { if (e.target.id === "artQuip") { artDraft = Object.assign({}, artOf(sec), {bquip: e.target.value}); } artRefresh(sec); } if (e.target.id === "artQuip") return; }
   if (e.target.id === "bigImp") { const pv = $("#bigPrev"); if (pv) pv.innerHTML = bigSummary(bigParse(e.target.value)); const b = document.querySelector('[data-a="bigImport"]'); if (b && b.dataset.confirm) { delete b.dataset.confirm; b.textContent = "📥 استيراد الكل"; } return; }
   const ck = e.target.dataset && e.target.dataset.thc;
   if (ck || e.target.id === "thAng") {
