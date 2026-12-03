@@ -723,7 +723,7 @@ const GAMES = {
   letters:  {name: "الحروف", icon: "🔤", min: 2, minPhones: 0, unit: "سؤال", desc: "فريقين على لوحة الحروف السداسية"},
   odd:      {name: "مين المختلف", icon: "🧐", min: 3, minPhones: 3, unit: "سؤال", desc: "الكل يجاوب نفس السؤال إلا واحد… كشفوا المختلف!"},
   mafia:    {name: "المافيا", icon: "🔪", min: 4, minPhones: 4, unit: "", nobank: true, desc: "أدوار سرية في الجوال: مافيا، طبيب، محقق، مواطنين"},
-  board:    {name: "لوحة التحدي", icon: "🏆", min: 0, minPhones: 0, unit: "", nobank: true, desc: "فريقين يختارون الفئات ويتنافسون على لوحة نقاط 200 و400 و600"},
+  board:    {name: "لوحة التحدي", icon: "🏆", min: 0, minPhones: 0, unit: "سؤال", desc: "فريقين يختارون الفئات ويتنافسون على لوحة نقاط — أسئلة نص وصور وأصوات"},
 };
 const TYPE_LABEL = {board: "لوحة التحدي", mafia: "المافيا", qa: "سؤال وجواب", charades: "بدون كلام", salfa: "برا السالفة", fib: "اكذب صح", draw: "ارسم وخمّن", pics: "تحدي الصور", letters: "الحروف", odd: "مين المختلف"};
 
@@ -2512,6 +2512,7 @@ $("#editor").addEventListener("click", async e => {
       if (m.kind === "aud") { if (!m.aud) return setMsg("أضف ملف الصوت (رفع أو رابط)"); Object.assign(item, {kind: "aud", aud: m.aud}); if (+m.from > 0) item.from = +m.from; if (+m.to > 0) item.to = +m.to; }
       if (m.kind === "vid") return setMsg("أسئلة الفيديو تتفعل بعد الانتقال لاستضافة فيديو");
       if (m.imgA && m.kind !== "text") item.imgA = m.imgA;
+      const old = editIdx != null && c.items[editIdx]; if (old && old.cr && item.kind && (old.img === item.img || old.aud === item.aud)) item.cr = old.cr;   // حقوق الصورة/الصوت تبقى مع التعديل
       bdMed = null;
     } else if (c.type === "odd") {
       const q = $("#nq").value.trim(), d = $("#nd").value.trim();
