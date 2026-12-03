@@ -404,22 +404,22 @@ body.tvmode .screen.enter{animation-duration:.2s}
 .gt-qa{background:linear-gradient(150deg,#6366f1,#0ea5e9)}.gt-charades{background:linear-gradient(150deg,#fb7185,#f97316)}
 .gt-salfa{background:linear-gradient(150deg,#a855f7,#ec4899)}.gt-fib{background:linear-gradient(150deg,#f59e0b,#ef4444)}
 .gt-draw{background:linear-gradient(150deg,#06b6d4,#2563eb)}.gt-pics{background:linear-gradient(150deg,#10b981,#0e7490)}.gt-letters{background:linear-gradient(150deg,#e11d48,#ca8a04)}
-.lt-wrap{display:flex;gap:26px;align-items:flex-start;margin-top:10px;flex:1;min-height:0}
+.lt-wrap{display:flex;gap:18px;align-items:flex-start;margin-top:6px;flex:1;min-height:0}
 .lt-board{position:relative;direction:ltr;flex:none;background:#ffffff08;border-radius:22px}
 .lt-side{position:absolute;top:30px;bottom:30px;width:18px;border-radius:9px}
 .lt-top{position:absolute;left:30px;right:30px;height:16px;border-radius:8px}
-.hex{position:absolute;border:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-family:var(--display);font-size:40px;display:grid;place-items:center;padding:0;transition:transform .15s}
+.hex{position:absolute;border:none;clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);font-family:var(--display);font-size:52px;display:grid;place-items:center;padding:0;transition:transform .15s}
 .hex.f.focus{transform:scale(1.14);box-shadow:none;filter:drop-shadow(0 0 0 #fff) brightness(1.08);background:#ffd43b!important;z-index:3}
-.lt-panel{flex:1;display:flex;flex-direction:column;gap:12px;min-width:0;height:100%}
-.lt-team{border:2px solid;border-radius:18px;padding:10px 14px}
-.lt-tn{display:flex;gap:10px;align-items:center;font-size:20px}.lt-tn span{color:var(--dim);font-size:15px}.lt-w{margin-inline-start:auto;color:#fff!important;font-size:18px!important;font-weight:800}
-.lt-team .minis{margin-top:8px}.lt-team .mini{border:none;color:#fff}
-.lt-q{flex:1;background:#ffffff0c;border-radius:20px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;min-height:0}
-.lt-q h2{margin:0;font-size:30px}.lt-big{font-size:64px;text-align:center}
-.lt-letter{font-family:var(--display);font-size:56px;background:#ffd43b;color:#1b1540;border-radius:18px;padding:0 22px;line-height:1.3}
-.lt-qt{font-size:30px;font-weight:800;line-height:1.45}
-.lt-buzz{border:2px solid;border-radius:14px;padding:8px 12px;font-size:22px;font-weight:800}
-.lt-ans{background:#22c55e26;border-radius:14px;padding:8px 12px;font-size:24px;font-weight:800;color:#86efac}
+.lt-panel{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0;height:100%}
+.lt-team{border:2px solid;border-radius:14px;padding:6px 12px}
+.lt-tn{display:flex;gap:8px;align-items:center;font-size:17px}.lt-tn span{color:var(--dim);font-size:13px}.lt-w{margin-inline-start:auto;color:#fff!important;font-size:16px!important;font-weight:800}
+.lt-team .minis{margin-top:4px}.lt-team .mini{border:none;color:#fff;font-size:14px;padding:2px 8px 2px 4px}
+.lt-q{flex:1;background:#ffffff0c;border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;min-height:0}
+.lt-q h2{margin:0;font-size:24px}.lt-big{font-size:48px;text-align:center}
+.lt-letter{font-family:var(--display);font-size:44px;background:#ffd43b;color:#1b1540;border-radius:14px;padding:0 18px;line-height:1.3}
+.lt-qt{font-size:23px;font-weight:800;line-height:1.45}
+.lt-buzz{border:2px solid;border-radius:12px;padding:6px 10px;font-size:18px;font-weight:800}
+.lt-ans{background:#22c55e26;border-radius:12px;padding:6px 10px;font-size:20px;font-weight:800;color:#86efac}
 .lt-q .tv-btn{font-size:18px;padding:10px 16px}
 
 /* ---------- v6 ---------- */
@@ -1762,7 +1762,7 @@ function ltSwap(pid) {   // نقل لاعب للفريق الثاني
   g.teams[t] = g.teams[t].filter(x => x !== pid); g.teams[1 - t].push(pid); if (g.ready) g.ready = [false, false]; render();
 }
 function screenLetters() {
-  const g = S.game, left = timeLeft(), W = 88, H = Math.round(W * 1.1547), VY = Math.round(H * 0.75);
+  const g = S.game, left = timeLeft(), W = 110, H = Math.round(W * 1.1547), VY = Math.round(H * 0.75);
   const hexes = g.board.map((c, i) => {
     const r = Math.floor(i / 5), col = i % 5, x = col * W + (r % 2 ? W / 2 : 0) + 26, y = r * VY + 22;
     const own = c.o >= 0 ? LT_TEAMS[c.o].color : i === g.sel ? "#ffd43b" : "#f5f2ff";
@@ -1791,18 +1791,19 @@ function screenLetters() {
     else if (g.lock && lk > 0) status = `<div class="lt-buzz lock" style="border-color:${LT_TEAMS[1 - g.lock.team].color}">⏳ ${esc(ltName(g.lock.team))} ينتظر <b>${lk}</b> ثانية — الفرصة لـ<b style="color:${LT_TEAMS[1 - g.lock.team].color}">${esc(ltName(1 - g.lock.team))}</b></div>`;
     else if (g.open) status = `<div class="lt-buzz open">🔓 مفتوح للجميع — اللي يعرف يضغط الجرس!</div>`;
     else status = `<p class="tv-sub">📱 اللي يعرف يضغط الجرس في جواله</p>`;
-    const judge = b0 ? `<button class="tv-btn f" data-f="lt-ok" data-act="ltJudge" data-v="1" data-auto="1" style="background:#22c55e;color:#fff">✓ صح</button>
-        <button class="tv-btn f" data-f="lt-no" data-act="ltJudge" data-v="0" style="background:#ef4444;color:#fff">✗ خطأ</button>`
-      : `<button class="tv-btn f" data-f="lt-a0" data-act="ltAward" data-v="0" data-auto="1" style="background:${LT_TEAMS[0].color};color:#fff">✓ ${esc(ltName(0))}</button>
-        <button class="tv-btn f" data-f="lt-a1" data-act="ltAward" data-v="1" style="background:${LT_TEAMS[1].color};color:#fff">✓ ${esc(ltName(1))}</button>`;
+    const jb = "flex:1;font-size:26px;padding:14px 10px;color:#fff;border-radius:16px";
+    const judge = b0 ? `<button class="tv-btn f" data-f="lt-ok" data-act="ltJudge" data-v="1" data-auto="1" style="${jb};background:#22c55e">✓ صح</button>
+        <button class="tv-btn f" data-f="lt-no" data-act="ltJudge" data-v="0" style="${jb};background:#ef4444">✗ خطأ</button>`
+      : `<button class="tv-btn f" data-f="lt-a0" data-act="ltAward" data-v="0" data-auto="1" style="${jb};font-size:20px;background:${LT_TEAMS[0].color}">✓ ${esc(ltName(0))}</button>
+        <button class="tv-btn f" data-f="lt-a1" data-act="ltAward" data-v="1" style="${jb};font-size:20px;background:${LT_TEAMS[1].color}">✓ ${esc(ltName(1))}</button>`;
     panel = `<div class="lt-q"><div class="tv-row" style="justify-content:space-between"><span class="lt-letter">${L}</span><div class="timer ${timed() && left <= 5 ? "low" : ""}" id="tTimer">${tl(left)}</div></div>
-      ${hostP ? `<div class="lt-qt lt-hostq">🎤 ${av(hostP)} ${esc(hostP.name)} يقرأ السؤال…</div>` : `<div class="lt-qt">${esc(g.q.q)}</div>`}
+      ${hostP && !g.showQ ? `<div class="lt-qt lt-hostq">🎤 ${av(hostP)} ${esc(hostP.name)} يقرأ السؤال…</div>` : `<div class="lt-qt">${esc(g.q.q)}</div>`}
       ${status}
       ${g.showA ? `<div class="lt-ans">✓ ${esc(g.q.a)}</div>` : ""}
-      <div class="tv-row" style="flex-wrap:wrap;gap:10px;margin-top:auto">${judge}
-        ${hostP ? "" : `<button class="tv-btn ghost f" data-f="lt-sa" data-act="ltShow">👁 الجواب</button>`}
-        <button class="tv-btn ghost f" data-f="lt-nq" data-act="ltNewQ">🔄 سؤال ثاني</button>
-        <button class="tv-btn ghost f" data-f="lt-cx" data-act="ltCancel">↩ رجوع</button></div></div>`;
+      <div class="tv-row" style="gap:10px;margin-top:auto">${judge}</div>
+      <div class="tv-row" style="gap:8px;justify-content:center">${hostP ? "" : `<button class="tv-btn ghost f" data-f="lt-sa" data-act="ltShow" style="padding:6px 12px;font-size:15px">👁 الجواب</button>`}
+        <button class="tv-btn ghost f" data-f="lt-nq" data-act="ltNewQ" style="padding:6px 12px;font-size:15px">🔄 سؤال ثاني</button>
+        <button class="tv-btn ghost f" data-f="lt-cx" data-act="ltCancel" style="padding:6px 12px;font-size:15px">↩ رجوع</button></div></div>`;
   } else {
     panel = `<div class="lt-q" style="text-align:center;justify-content:center"><div class="lt-big">🏆</div><h2 style="color:${LT_TEAMS[g.winner].color}">${esc(ltName(g.winner))} فاز بالجولة!</h2>
       <p class="tv-sub">+150 لكل لاعب في الفريق · الجولات: ${esc(ltName(0))} ${g.wins[0]} — ${g.wins[1]} ${esc(ltName(1))}</p>
@@ -1813,6 +1814,21 @@ function screenLetters() {
     <div class="lt-wrap">${board}<div class="lt-panel">${teamBox(0)}${teamBox(1)}${panel}</div></div></div>`;
 }
 
+// 📱 نفس خلية التلفزيون بالضبط في جوال المقدّم (بالنِّسب عشان تناسب أي جوال)
+function ltPhoneBoard(can) {
+  const g = S.game, W = 110, H = Math.round(W * 1.1547), VY = Math.round(H * 0.75), bw = 5.5 * W + 52, bh = 4 * VY + H + 44;
+  const pc = (v, t) => (v / t * 100).toFixed(3) + "%";
+  const hx = g.board.map((c, i) => {
+    const r = Math.floor(i / 5), cl = i % 5, x = cl * W + (r % 2 ? W / 2 : 0) + 26, y = r * VY + 22;
+    const bg = c.o >= 0 ? LT_TEAMS[c.o].color : i === g.sel ? "#ffd43b" : "#f5f2ff", tap = can && c.o < 0;
+    const st = `position:absolute;left:${pc(x, bw)};top:${pc(y, bh)};width:${pc(W - 4, bw)};height:${pc(H - 4, bh)};background:${bg};color:${c.o >= 0 ? "#fff" : "#1b1540"};-webkit-clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%);border:0;margin:0;padding:0;display:flex;align-items:center;justify-content:center;font:800 min(6.4vw,28px) Tajawal,sans-serif;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent`;
+    return tap ? `<button data-ph-act="ltpick" data-v="${i}" style="${st}">${c.l}</button>` : `<span style="${st}">${c.l}</span>`;
+  }).join("");
+  const side = (pos, c) => `<i style="position:absolute;${pos};background:${c};border-radius:6px"></i>`;
+  return `<div style="position:relative;direction:ltr;width:100%;aspect-ratio:${bw}/${bh};margin:10px 0;background:#ffffff10;border-radius:16px">
+    ${side(`right:0;top:${pc(30, bh)};bottom:${pc(30, bh)};width:${pc(18, bw)}`, LT_TEAMS[0].color)}${side(`left:0;top:${pc(30, bh)};bottom:${pc(30, bh)};width:${pc(18, bw)}`, LT_TEAMS[0].color)}
+    ${side(`top:0;left:${pc(30, bw)};right:${pc(30, bw)};height:${pc(16, bh)}`, LT_TEAMS[1].color)}${side(`bottom:0;left:${pc(30, bw)};right:${pc(30, bw)};height:${pc(16, bh)}`, LT_TEAMS[1].color)}${hx}</div>`;
+}
 // 🎤 جوال المقدّم في الحروف: السؤال والجواب عنده بس
 function ltHostPhone(p, who, center) {
   const g = S.game, nm = t => esc(ltName(t)), col = t => LT_TEAMS[t].color;
@@ -1824,23 +1840,23 @@ function ltHostPhone(p, who, center) {
     return who + `<div class="lt-host-ph">${head}<div class="ph-title">جهّز الفرق</div>
       <div class="teams2">${[0, 1].map(k => `<button class="tbtn ${g.hostEdit === k ? "sel" : ""}" data-ph-act="ltedit" data-v="${k}" style="--c:${col(k)};min-height:110px"><span class="tname" style="font-size:18px">${nm(k)}</span><small>✏️ اضغط لتغيير الاسم</small>
         <span class="tlist">${g.teams[k].map(id => { const pp = playerById(id); return pp ? `<span class="tchip">${esc(pp.name)}</span>` : ""; }).join("") || '<span class="tempty">بدون لاعبين</span>'}</span></button>`).join("")}</div>
-      ${edit}${btn("ltstart", null, "▶ ابدأ اللعبة")}${btn("lthost", null, "🙋 ما أبي أكون المقدّم", "ghost")}</div>`;
+      ${edit}${btn("ltshowq", null, g.showQ ? "📺 السؤال يظهر على الشاشة ✓ (اضغط عشان تقرأه أنت)" : "🎤 أنت تقرأ السؤال ✓ (اضغط عشان يظهر على الشاشة)", "ghost", "font-size:15px")}
+      ${btn("ltstart", null, "▶ ابدأ اللعبة")}${btn("lthost", null, "🙋 ما أبي أكون المقدّم", "ghost")}</div>`;
   }
-  if (g.phase === "pick") return who + `<div class="lt-host-ph">${head}<div class="ph-title">اختاروا حرف</div><div class="ph-dim" style="text-align:center">الفريق يختار بصوته — اضغط الحرف هنا أو بالريموت</div>
-    <div class="lt-pgrid">${g.board.map((c, i) => c.o < 0 ? `<button data-ph-act="ltpick" data-v="${i}">${c.l}</button>` : `<span style="background:${col(c.o)}">${c.l}</span>`).join("")}</div></div>`;
+  if (g.phase === "pick") return who + `<div class="lt-host-ph">${head}<div class="ph-title">اختاروا حرف</div><div class="ph-dim" style="text-align:center">الفريق يختار بصوته — اضغط الحرف هنا أو بالريموت</div>${ltPhoneBoard(true)}</div>`;
   if (g.phase === "q") {
     const b0 = g.buzzer && playerById(g.buzzer), bt = b0 ? ltTeamOf(b0.id) : -1, lk = ltLockLeft();
     const st = b0 ? `<div class="lt-hst" style="border-color:${bt >= 0 ? col(bt) : "#fff"}">🔔 <b>${esc(b0.name)}</b> ${bt >= 0 ? "(" + nm(bt) + ")" : ""} ضغط الجرس</div>`
-      : g.lock && lk > 0 ? `<div class="lt-hst">⏳ ${nm(g.lock.team)} ينتظر ${lk} ثانية</div>`
+      : g.lock && lk > 0 ? `<div class="lt-hst" style="border-color:${col(1 - g.lock.team)}">❌ ${nm(g.lock.team)} غلط — الفرصة لـ«${nm(1 - g.lock.team)}» <b>${lk}</b> ثانية، بعدها يتفتح للجميع</div>`
       : g.open ? `<div class="lt-hst" style="border-color:#86efac">🔓 مفتوح للجميع</div>` : `<div class="lt-hst">⏱ ${timeLeft()} — اقرأ السؤال وانتظر الجرس</div>`;
     const judge = b0 ? `<div class="tools">${btn("ltjudge", 1, "✓ صح", "", "background:#22c55e;color:#fff;flex:1;margin:0")}${btn("ltjudge", 0, "✗ خطأ", "", "background:#ef4444;color:#fff;flex:1;margin:0")}</div>`
       : `<div class="tools">${[0, 1].map(t => btn("ltaward", t, "✓ صح: " + nm(t), "", `background:${col(t)};color:#fff;flex:1;margin:0;font-size:16px`)).join("")}</div>`;
     return who + `<div class="lt-host-ph">${head}<div class="ph-title" style="font-size:34px;margin:2px 0">حرف ${g.board[g.sel].l}</div>
       <div class="lt-hq">${esc(g.q.q)}</div><div class="lt-ha">✓ الجواب: ${esc(g.q.a)}</div>${st}${judge}
       <div class="tools">${btn("ltnewq", null, "🔄 بدّل السؤال", "ghost", "flex:1;margin:0;font-size:16px")}${btn("ltskip", null, "⏭ تخطي", "ghost", "flex:1;margin:0;font-size:16px")}</div>
-      ${g.showA ? '<div class="ph-dim" style="text-align:center">📺 الجواب ظاهر على الشاشة</div>' : btn("ltshow", null, "📺 اعرض الجواب على الشاشة", "ghost", "font-size:16px")}</div>`;
+      <div class="tools">${btn("ltshowq", null, g.showQ ? "📺 السؤال ظاهر — أخفه" : "📺 اعرض السؤال", "ghost", "flex:1;margin:0;font-size:15px")}${g.showA ? '<div class="ph-dim" style="flex:1;text-align:center;align-self:center">✓ الجواب ظاهر</div>' : btn("ltshow", null, "📺 اعرض الجواب", "ghost", "flex:1;margin:0;font-size:15px")}</div>${ltPhoneBoard(false)}</div>`;
   }
-  if (g.phase === "won") return who + `<div class="lt-host-ph">${head}` + center("🏆", nm(g.winner) + " فاز بالجولة!", nm(0) + " " + g.wins[0] + " — " + g.wins[1] + " " + nm(1)) + btn("ltnext", null, "🔄 جولة جديدة") + btn("ltend", null, "🏁 إنهاء وعرض النقاط", "ghost") + "</div>";
+  if (g.phase === "won") return who + `<div class="lt-host-ph">${head}` + center("🏆", nm(g.winner) + " فاز بالجولة!", nm(0) + " " + g.wins[0] + " — " + g.wins[1] + " " + nm(1)) + btn("ltnext", null, "🔄 جولة جديدة") + btn("ltend", null, "🏁 إنهاء وعرض النقاط", "ghost") + ltPhoneBoard(false) + "</div>";
   return who + head;
 }
 // ---------------------------------------------------------- المافيا
@@ -2934,7 +2950,7 @@ function phoneHTML(ph) {
       if (g.buzzer) return who + tm + center("✋", esc((playerById(g.buzzer) || {}).name || "") + " ضغط قبلك", "انتظر حكم المضيف");
       if ((g.wrong || []).includes(p.id)) return who + tm + center("❌", "جاوبت غلط", "انتظر السؤال الجاي");
       if (g.lock && lk > 0 && g.lock.team === t) return who + tm + center("⏳", "فريقكم ينتظر " + lk + " ثانية", "الفرصة للفريق الثاني");
-      return who + tm + `<div class="ph-title" style="font-size:40px">حرف ${g.board[g.sel].l}</div>${g.open ? '<div class="ph-dim" style="font-weight:800;color:#86efac">🔓 مفتوح للجميع</div>' : ""}<button class="buzz" data-ph-act="buzz">🔔<br>جرس</button>`;
+      return who + tm + `<div class="ph-title" style="font-size:40px">حرف ${g.board[g.sel].l}</div>${g.open ? '<div class="ph-dim" style="font-weight:800;color:#86efac">🔓 مفتوح للجميع</div>' : g.lock && lk > 0 && g.lock.team !== t ? `<div class="ph-dim" style="font-weight:800;color:#ffc94d">🎯 فرصتكم! الفريق الثاني غلط — باقي ${lk} ثانية</div>` : ""}<button class="buzz" data-ph-act="buzz">🔔<br>جرس</button>`;
     }
     if (g.phase === "won") return who + tm + center("🏆", esc(ltName(g.winner)) + " فاز!", "");
     return who + tm + center("🔤", "اختاروا حرف", hostP ? "🎤 " + esc(hostP.name) + " بيقرأ السؤال" : "انتظر السؤال على التلفزيون");
@@ -3063,6 +3079,7 @@ function phoneAct(ph, a, v) {
     if (a === "ltnewq") { if (g.phase === "q") ltQuestion(); return; }
     if (a === "ltskip") return ltCancel();
     if (a === "ltshow") { g.showA = true; render(); return; }
+    if (a === "ltshowq") { g.showQ = !g.showQ; beep("tick"); render(true); return; }
     if (a === "ltnext") { g.wonAt = 0; return ltNextRound(); }
     if (a === "ltend") { g.wonAt = 0; return ltFinish(); }
   }
