@@ -2132,7 +2132,7 @@ function bpToggle(id) {
   else if (sel.length >= o.max) { showToast("الحد " + o.max + " فئات"); return; } else sel.push(id);
   beep("tick"); render();
 }
-// أسماء الفرق: من الجوال (المتحكم) أو الافتراضية من لوحة التحكم
+// أسماء الفرق: من جوال المقدّم أو الافتراضية من لوحة التحكم
 function bdNames(o) { const n = S.bnames || []; return [String(n[0] || o.t1).slice(0, 18), String(n[1] || o.t2).slice(0, 18)]; }
 function bdHostP() { const p = S.bhost && playerById(S.bhost); return p && p.phone ? p : null; }
 function screenBPick() {
@@ -2142,7 +2142,7 @@ function screenBPick() {
     return `<button class="bp-card f ${on ? "on" : ""} ${low ? "low" : ""}" data-f="bp-${esc(c.id)}" data-act="bpToggle" data-v="${esc(c.id)}" ${low ? "disabled" : ""}>
       <span class="bp-img${img || !window.JBanner ? "" : " bp-art"}" ${img ? `style="background-image:url(${img})"` : ""}>${img ? "" : window.JBanner ? catTile(c, "qa") : `<i>${esc(c.emoji || "⭐")}</i>`}<span class="bp-n">${low ? "أسئلة قليلة · " : ""}${n} سؤال</span>${on ? `<span class="bp-ok">${sel.indexOf(c.id) + 1}</span>` : ""}</span>
       <b>${esc(c.name)}</b></button>`; };
-  const ctl = ONLINE ? `<div class="bp-ctl"><div class="qr" id="bqr"></div><div><b>${hp ? "🎤 المتحكم: " + esc(hp.name) : "📱 تحكّم من جوالك"}</b><small>${hp ? "يختار الفئات ويسمّي الفرق ويدير اللعبة من جواله" : "امسح الباركود وادخل، واضغط «أنا المتحكم» — أو كمّل بالريموت"}</small><small dir="ltr" style="font-weight:800">${ROOM}</small></div></div>` : "";
+  const ctl = ONLINE ? `<div class="bp-ctl"><div class="qr" id="bqr"></div><div><b>${hp ? "🎤 المقدّم: " + esc(hp.name) : "🎤 المقدّم من الجوال (اختياري)"}</b><small>${hp ? "يشوف الإجابات على جواله ويدير اللعبة: الفئات وأسماء الفرق والنقاط" : "امسح الباركود واضغط «أنا المقدّم» — تشوف الإجابات على جوالك وتدير اللعبة. أو كمّلوا بالريموت عادي"}</small><small dir="ltr" style="font-weight:800">${ROOM}</small></div></div>` : "";
   return `<div class="screen bp-screen">
     <div class="topline"><div><h1 class="tv-title">🏆 اختر فئات اللعب</h1><p class="tv-sub">${si ? esc(si.icon) + " " + esc(si.name) + " · " : ""}اختر حتى ${o.max} فئات — <b>${esc(nm[0])}</b> ضد <b>${esc(nm[1])}</b> · ${o.vals.join(" / ")} نقطة</p>
         <div class="tv-row" style="margin-top:10px"><span class="bp-stat">الفئات <b>${nCats}</b></span><span class="bp-stat on">المختارة <b>${sel.length}/${o.max}</b></span><span class="bp-stat">الأسئلة المتاحة <b>${total}</b></span></div></div>
@@ -2246,7 +2246,7 @@ function screenBoardQ() {
         ${g.help[g.ans].swap ? `<button class="tv-btn f" data-f="q-swap" data-act="bdSwap">🔄 تبديل السؤال</button>` : ""}
         ${g.help[oth].steal ? `<button class="tv-btn f" data-f="q-steal" data-act="bdSteal" style="--tc:${BD_COL[oth]}">↩ سحب لـ${tn(oth)}</button>` : ""}</div>`}</div>`;
 }
-// 📱 جوال المتحكم في لوحة التحدي: كل شي من الجوال والتلفزيون يعرض
+// 📱 جوال المقدّم في لوحة التحدي: كل شي من الجوال والتلفزيون يعرض
 function bdPhoneGrid(g, can) {
   return `<div class="bdp-grid" style="grid-template-columns:repeat(${g.cats.length},1fr)">${g.cats.map((cat, ci) => `<div class="bdp-col"><b>${esc(cat.name)}</b>${g.o.vals.map(v => `<div class="bdp-r">${g.cells.map((c, i) => c.c !== ci || c.v !== v ? "" : c.done
     ? `<span class="bdp-c d" style="${c.by >= 0 ? "background:" + BD_COL[c.by] : ""}">${c.by < 0 ? "✗" : c.pts}</span>`
@@ -2260,7 +2260,7 @@ const BDP_CSS = `<style>.bdp-grid{display:grid;gap:4px;margin:8px 0}.bdp-col{dis
 .bdp-q{background:#ffffff10;border-radius:14px;padding:12px;font-size:18px;line-height:1.6;text-align:center}.bdp-a{background:#22c55e22;border:2px solid #22c55e;border-radius:14px;padding:10px;text-align:center;font-weight:800;margin-top:8px}</style>`;
 function bdHostPhone(p, who, center) {
   const g = S.game, o = boardCfg(), btn = (a, v, txt, cls = "", st = "") => `<button class="pbtn ${cls}" data-ph-act="${a}" ${v != null ? `data-v="${v}"` : ""} style="${st}">${txt}</button>`;
-  const head = `<div class="ph-dim" style="text-align:center;font-weight:800;color:var(--amber)">🎤 أنت المتحكم</div>`;
+  const head = `<div class="ph-dim" style="text-align:center;font-weight:800;color:var(--amber)">🎤 أنت المقدّم — الإجابات تظهر لك هنا بس</div>`;
   if (!g || g.type !== "board") {   // اختيار الفئات وأسماء الفرق
     const nm = bdNames(o), sel = S.bsel || [], need = o.vals.length * o.per;
     const edit = S.bhEdit != null ? `<div class="ph-dim" style="text-align:center;margin-top:6px">الاسم الجديد لـ«${esc(nm[S.bhEdit])}»</div>
@@ -2269,7 +2269,7 @@ function bdHostPhone(p, who, center) {
       <div class="teams2">${[0, 1].map(k => `<button class="tbtn ${S.bhEdit === k ? "sel" : ""}" data-ph-act="bpedit" data-v="${k}" style="--c:${BD_COL[k]};min-height:76px"><span class="tname" style="font-size:18px">${esc(nm[k])}</span><small>✏️ اضغط لتغيير الاسم</small></button>`).join("")}</div>${edit}
       <div class="ph-dim" style="margin-top:10px">الفئات (${sel.length}/${o.max})</div>
       ${boardGroups(o).map(gr => `<div class="ph-dim" style="font-size:12px;margin-top:6px">${esc(gr.name)}</div><div class="bdp-cats">${gr.cats.map(c => `<button class="${sel.includes(c.id) ? "sel" : ""}" data-ph-act="bpt" data-v="${esc(c.id)}" ${c.items.length < need ? "disabled" : ""}>${sel.includes(c.id) ? sel.indexOf(c.id) + 1 + " · " : ""}${esc(c.name)}</button>`).join("")}</div>`).join("")}
-      ${btn("bpstart", null, sel.length >= 2 ? "🚀 ابدأ اللعبة" : "اختر فئتين على الأقل", "", sel.length >= 2 ? "" : "opacity:.5")}${btn("bdhostoff", null, "🙋 ما أبي أكون المتحكم", "ghost")}</div>`;
+      ${btn("bpstart", null, sel.length >= 2 ? "🚀 ابدأ اللعبة" : "اختر فئتين على الأقل", "", sel.length >= 2 ? "" : "opacity:.5")}${btn("bdhostoff", null, "🙋 ما أبي أكون المقدّم", "ghost")}</div>`;
   }
   const nm = i => esc(g.names[i]);
   const scores = `<div class="bdp-sc">${[0, 1].map(t => `<div class="bdp-t ${g.turn === t && g.phase === "board" ? "on" : ""}" style="--tc:${BD_COL[t]}"><span>${nm(t)}</span><b>${g.sc[t]}</b>${bdHelpTags(g, t)}
@@ -2294,8 +2294,8 @@ function bdHostPhone(p, who, center) {
 function bdPhone(p, who, center) {
   const g = S.game;
   if (S.bhost === p.id) return bdHostPhone(p, who, center);
-  const hostBtn = !bdHostP() ? `<button class="pbtn ghost" data-ph-act="bdhost" style="margin-top:10px">🎤 أنا المتحكم</button>` : "";
-  if (!g || g.type !== "board") return who + center("🏆", "لوحة التحدي", bdHostP() ? "المتحكم يجهّز الفئات…" : "الفئات تنختار على التلفزيون") + hostBtn;
+  const hostBtn = !bdHostP() ? `<div class="ph-dim" style="text-align:center;margin-top:14px;line-height:1.7">🎤 <b>المقدّم اختياري</b>: يشوف الإجابات على جواله ويدير اللعبة من مكانه — ويقدر يلعب بالريموت بدونه</div><button class="pbtn ghost" data-ph-act="bdhost" style="margin-top:8px">🎤 أنا المقدّم</button>` : "";
+  if (!g || g.type !== "board") return who + center("🏆", "لوحة التحدي", bdHostP() ? "المقدّم يجهّز الفئات…" : "الفئات تنختار على التلفزيون") + hostBtn;
   const nm = i => esc(g.names[i]);
   return who + center("🏆", "لوحة التحدي — تابع التلفزيون", `${nm(0)} ${g.sc[0]} · ${g.sc[1]} ${nm(1)}`) + hostBtn;
 }
@@ -3082,7 +3082,7 @@ function phoneHTML(ph) {
     return `<div class="ph-title">جَمعة · غرفة ${ROOM}</div><div class="ph-dim">اكتب اسمك واختر شخصيتك</div>
       <input data-phone-input="draft" data-enter="join" placeholder="اسمك" maxlength="14">
       <div class="avs">${AVATARS.map(a => `<button data-ph-act="av" data-v="${a}" class="${ph.avatar === a ? "sel" : ""}">${avHtml(a)}</button>`).join("")}</div>
-      <button class="pbtn" data-ph-act="join">انضم للعبة</button>`;
+      <button class="pbtn" data-ph-act="join">انضم للعبة</button>${S.screen === "bpick" || S.game && S.game.type === "board" ? `<div class="ph-dim" style="text-align:center;margin-top:12px;line-height:1.7">🏆 لوحة التحدي: بعد ما تنضم تقدر تصير <b>المقدّم</b> (اختياري) — تشوف الإجابات على جوالك وتدير اللعبة</div>` : ""}`;
   }
   const who = `<div class="who">${av(p)}<b>${esc(p.name)}</b> · ${p.score} نقطة</div>`;
   const center = (big, title, dim = "") => `<div class="center"><div class="big">${big}</div><div class="ph-title">${title}</div><div class="ph-dim">${dim}</div></div>`;
