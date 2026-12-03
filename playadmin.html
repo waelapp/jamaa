@@ -528,6 +528,8 @@ details.card2 summary{cursor:pointer}
 .pr-name{min-width:84px}.pr-modes{display:inline-flex;border:1px solid #ffffff26;border-radius:999px;overflow:hidden}.pr-modes button{border:0;background:none;color:#fff;padding:5px 10px;font:700 13px inherit;font-family:inherit;cursor:pointer}.pr-modes button.on{background:#ffc94d;color:#2a1600}
 .pr-txt{max-width:170px;padding:6px 10px!important}.pr-logo{display:inline-flex;align-items:center;gap:6px}.pr-logo img{height:30px;max-width:90px;object-fit:contain;background:#f6efe1;border-radius:6px;padding:3px 6px}
 .pay-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}.pay-pick button{border:1px solid #ffffff26;background:#ffffff0a;color:#fff;border-radius:999px;padding:6px 14px;font:700 14px inherit;font-family:inherit;cursor:pointer}.pay-pick button.on{background:#3ddc84;border-color:#3ddc84;color:#062}
+.item.draft{border-inline-start:3px solid #ffc94d;background:#ffc94d0d}.item.draft .q::before{content:"📝 مسودة · ";color:#ffc94d;font-size:12px;font-weight:800}
+.draft-box{margin-top:12px;border:1px dashed #ffc94d88;border-radius:14px;padding:10px 12px;background:#ffc94d0a}
 .rv-adm-list{display:flex;flex-direction:column;gap:10px}
 .rv-it{border:1px solid #ffffff1c;border-inline-start:4px solid #ffc94d;background:#ffffff08;border-radius:14px;padding:10px 12px}
 .rv-it.pub{border-inline-start-color:#3ddc84}.rv-it.off{opacity:.6;border-inline-start-color:#8d84b8}
@@ -903,7 +905,7 @@ function itemFields(type, it, st) {
 }
 function itemRow(type, it, i) {
   const tools = `<button class="x ed" data-edit="${i}" title="تعديل">✎</button><button class="x" data-del="${i}" title="حذف">✕</button>`;
-  const cls = `item ${editIdx === i ? "editing" : ""}`;
+  const cls = `item ${editIdx === i ? "editing" : ""} ${it && it.st === "draft" ? "draft" : ""}`;
   if (type === "qa") return `<div class="${cls}"><span class="q">${it.lv ? ["", "🟢 ", "🟡 ", "🔴 "][it.lv] || "" : ""}${esc(it.q)}<div class="a">✓ ${esc(it.a)}${(it.w || []).length ? ` <span style="color:var(--faint)">· ✗ ${(it.w || []).map(esc).join(" · ")}</span>` : ""}</div></span>${tools}</div>`;
   if (type === "fib") return `<div class="${cls}"><span class="q">${esc(it.q)}<div class="a">✓ ${esc(it.a)}</div></span>${tools}</div>`;
   if (type === "odd") return `<div class="${cls}"><span class="q">${esc(it.q)}<div class="a" style="color:var(--amber)">🎯 ${esc(it.d)}</div></span>${tools}</div>`;
@@ -1270,9 +1272,10 @@ function bigSummary(r) {
     <div class="big-tree">${r.secs.map(x => `<div>${esc(x.emoji)} <b>${esc(x.name)}</b> <span class="tag">${GAMES[x.type].icon} ${TYPE_LABEL[x.type]}${x.type === "qa" && x.style ? " · " + QA_STYLE_NAME[x.style] : ""}</span>${Bank.sections.some(z => z.name === x.name && z.type === x.type) || x.builtin ? ' <span class="tag">موجود — بيضيف عليه</span>' : ' <span class="tag" style="color:var(--green)">جديد</span>'}
       <div class="muted" style="padding-inline-start:18px">${x.cats.map(c => `${esc(c.emoji)} ${esc(c.name)} (${c.items.length})`).join(" · ") || "بدون فئات"}</div></div>`).join("")}</div>`;
 }
-async function bigImport(r) {
+async function bigImport(r, draft) {
   const upd = {}, now = Date.now(); let order = Math.max(0, ...Bank.cats.map(c => c.order || 0)), sorder = Math.max(0, ...Bank.sections.map(x => x.order || 0)), nCat = 0, nIt = 0;
   const key = it => JSON.stringify([it.l, it.q, it.w, it.a, it.d, it.t]);
+  if (draft) r.secs.forEach(x => x.cats.forEach(c => { c.items = c.items.map(it => Object.assign({}, it, {st: "draft"})); }));
   for (const x of r.secs) {
     let secId = null;
     if (!x.builtin) {
@@ -1288,18 +1291,35 @@ async function bigImport(r) {
   }
   if (!Object.keys(upd).length) return "ما فيه شي جديد — كل العناصر موجودة";
   await fdb.ref("bank").update(upd);
-  return `✅ تم الاستيراد: ${nCat} فئة جديدة و${nIt} عنصر`;
+  return `✅ تم الاستيراد: ${nCat} فئة جديدة و${nIt} عنصر${draft ? " — كمسودة 📝 (ما تطلع للاعبين لين تنشرها)" : ""}`;
 }
 function bigCard() {
   return `<details class="card2" id="bigBox" ${bigOpen ? "open" : ""}><summary><b>📦 استيراد جماعي كامل — أقسام + فئات + أسئلة مرة وحدة</b></summary>
     <p class="muted" style="margin:8px 0">اكتب أو الصق مجموعة كبيرة بالصيغة: <b># قسم: الاسم | إيموجي | نوع اللعبة | طريقة اللعب | وصف</b> ثم <b>## فئة: الاسم | إيموجي | طريقة اللعب</b> ثم الأسئلة سطر سطر.
       أنواع اللعب: ${Object.keys(TYPE_LABEL).filter(k => !GAMES[k].nobank).map(k => `<code>${k}</code>=${TYPE_LABEL[k]}`).join(" · ")} — طرق سؤال وجواب: <code>mcq</code> اختيارات · <code>single</code> جواب واحد · <code>multi</code> عدة إجابات · <code>buzz</code> أسرع ضغطة.
       لو القسم أو الفئة موجودة بنفس الاسم تنضاف الأسئلة الجديدة عليها بدون تكرار. يقبل JSON بعد.</p>
+    <div class="form-row" style="margin:0 0 8px;align-items:center"><label class="btn" style="cursor:pointer">📁 رفع ملف (.txt أو .json)<input type="file" id="bigFile" accept=".txt,.json,.md,text/plain,application/json" hidden></label>
+      <label class="muted" style="display:flex;gap:6px;align-items:center"><input type="checkbox" id="bigDraft" ${bigDraft ? "checked" : ""}> 📝 استيراد كمسودة — ما تطلع للاعبين لين تنشرها</label></div>
     <textarea class="in" id="bigImp" style="min-height:200px;direction:rtl" placeholder="${esc(BIG_SAMPLE)}"></textarea>
     <div class="big-prev" id="bigPrev">${bigSummary(bigParse(""))}</div>
-    <div class="form-row" style="margin-top:8px"><button class="btn pri" data-a="bigImport">📥 استيراد الكل</button><button class="btn" data-a="bigSample">📄 حط مثال</button><button class="btn" data-a="bigExport">📤 نسخ كل البنك بنفس الصيغة</button></div></details>`;
+    <div class="form-row" style="margin-top:8px"><button class="btn pri" data-a="bigImport">📥 استيراد الكل</button><button class="btn" data-a="bigSample">📄 حط مثال</button><button class="btn" data-a="bigExport">📤 نسخ كل البنك بنفس الصيغة</button></div>${draftPanel()}</details>`;
 }
-let bigOpen = false, secSetOpen = false, catSetOpen = false;
+let bigOpen = false, secSetOpen = false, catSetOpen = false, bigDraft = true;
+// 📝 المسودات: أسئلة مستوردة ما تطلع للاعبين لين تراجعها وتنشرها
+function draftCount(c) { return (c.items || []).filter(it => it && it.st === "draft").length; }
+function draftPanel() {
+  const cs = Bank.cats.filter(c => draftCount(c)), n = cs.reduce((t, c) => t + draftCount(c), 0);
+  if (!n) return `<p class="muted" style="margin:10px 0 0">📝 ما فيه مسودات حالياً.</p>`;
+  return `<div class="draft-box"><b>📝 مسودات بانتظار المراجعة: ${n} عنصر في ${cs.length} فئة</b>
+    <div class="muted" style="margin:4px 0 8px">${cs.map(c => `${esc(c.emoji || "")} ${esc(c.name)} (${draftCount(c)})`).join(" · ")}</div>
+    <div class="form-row"><button class="btn ok" data-a="draftPubAll">✅ نشر كل المسودات</button><button class="btn danger" data-a="draftDelAll">🗑 حذف كل المسودات</button></div></div>`;
+}
+async function draftApply(cats, publish) {
+  const upd = {}; let n = 0;
+  cats.forEach(c => { const items = (c.items || []).filter(Boolean); const out = publish ? items.map(it => { if (it.st !== "draft") return it; n++; const x = Object.assign({}, it); delete x.st; return x; }) : items.filter(it => { if (it.st === "draft") { n++; return false; } return true; }); if (n) upd[c.id + "/items"] = out; });
+  if (!Object.keys(upd).length) return 0;
+  await fdb.ref("bank").update(upd); return n;
+}
 function bigExport() {
   const line = (type, st, it) => type === "qa" ? (st === "multi" ? [it.q, ...splitMulti(it.a)] : [it.q, it.a, ...(it.w || [])]) : type === "fib" ? [it.q, it.a] : type === "odd" ? [it.q, it.d] : type === "salfa" ? [it.w, it.t].filter(Boolean) : type === "letters" ? [it.l, it.q, it.a] : type === "pics" ? [(it.e || []).join(" ") || "🖼️ 🖼️", it.a, ...(it.w || [])] : [it.w];
   const out = [];
@@ -1993,7 +2013,7 @@ function renderAdmin0() {
         <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="saveMeta">💾 حفظ</button></div></details></div>
     <div class="card2 ${editIdx != null ? "edit-card" : ""}" id="formCard"><h4>${editIdx != null ? "✎ تعديل رقم " + (editIdx + 1) : "➕ إضافة " + (GAMES[c.type].unit === "سؤال" ? "سؤال" : GAMES[c.type].unit)}</h4>${itemFields(c.type, editIdx != null ? c.items[editIdx] : null, catStyle(c))}</div>
     <div class="card2"><h4>العناصر (${(c.items || []).length}) <span class="tag">🔁 التلفزيون ما يكرر أي عنصر انلعب</span>
-      ${(c.items || []).length ? `<button class="btn danger" data-a="delAllItems" style="margin-inline-start:auto;padding:6px 12px;font-size:13px">🗑 حذف كل العناصر</button>` : ""}</h4><div class="items">${items || '<p class="muted">فاضي — أضف من الأعلى.</p>'}</div></div>
+      ${draftCount(c) ? `<button class="btn ok" data-a="draftPubCat" data-id="${esc(c.id)}" style="padding:6px 12px;font-size:13px">✅ نشر ${draftCount(c)} مسودة</button>` : ""}${(c.items || []).length ? `<button class="btn danger" data-a="delAllItems" style="margin-inline-start:auto;padding:6px 12px;font-size:13px">🗑 حذف كل العناصر</button>` : ""}</h4><div class="items">${items || '<p class="muted">فاضي — أضف من الأعلى.</p>'}</div></div>
     <details class="card2"><summary><b>📋 استيراد جماعي (لصق)</b></summary><p class="muted">${bulkHint(c.type, catStyle(c))}</p>
       <textarea class="in" id="bulk"></textarea>
       <div class="form-row" style="margin-top:8px"><button class="btn pri" data-a="bulkAdd">استيراد</button><button class="btn" data-a="copyJson">نسخ JSON</button></div></details>
@@ -2073,6 +2093,12 @@ $("#editor").addEventListener("input", e => {   // تحريك المنزلقات
   const st = $("#bnrStage"); if (st) st.innerHTML = adRow(d, adSlot);
 });
 $("#editor").addEventListener("change", async e => {
+  if (e.target.id === "bigDraft") { bigDraft = e.target.checked; return; }
+  if (e.target.id === "bigFile" && e.target.files && e.target.files[0]) {
+    const f = e.target.files[0]; if (f.size > 8e6) { setMsg("الملف كبير (أكثر من 8 ميجا)"); return; }
+    const t = await f.text(), ta = $("#bigImp"); if (ta) { ta.value = t; const pv = $("#bigPrev"); if (pv) pv.innerHTML = bigSummary(bigParse(t)); }
+    setMsg("📁 انقرأ الملف: " + f.name + " — راجع المعاينة واضغط «استيراد الكل»"); e.target.value = ""; return;
+  }
   if (e.target.dataset && e.target.dataset.asallow !== undefined) { e.target.closest(".adt-dev").classList.toggle("sel", e.target.checked); return; }
   if (e.target.dataset && e.target.dataset.devsel !== undefined) { const id = e.target.dataset.devsel; e.target.checked ? devSel.add(id) : devSel.delete(id); renderAdmin(); return; }
   if (e.target.dataset && e.target.dataset.adpick !== undefined) { const id = e.target.dataset.adpick; adPick = adPick || new Set(); e.target.checked ? adPick.add(id) : adPick.delete(id); renderAdmin(); return; }
@@ -2231,12 +2257,19 @@ $("#editor").addEventListener("click", async e => {
   }
   if (a0 === "bigSample") { $("#bigImp").value = BIG_SAMPLE; $("#bigPrev").innerHTML = bigSummary(bigParse(BIG_SAMPLE)); return; }
   if (a0 === "bigExport") { try { await navigator.clipboard.writeText(bigExport()); setMsg("📋 انتسخ كل البنك — تقدر تعدّله وتستورده"); } catch (err) { $("#bigImp").value = bigExport(); setMsg("المتصفح منع النسخ — حطيته في الخانة"); } return; }
+  if (a0 === "draftPubAll" || a0 === "draftDelAll" || a0 === "draftPubCat") {
+    if (!Bank.canWrite) return setMsg("ما عندك صلاحية.");
+    const cats = a0 === "draftPubCat" ? Bank.cats.filter(c => c.id === b0.dataset.id) : Bank.cats.filter(c => draftCount(c));
+    if (a0 === "draftDelAll" && !await jConfirm("تحذف كل المسودات؟ ما تقدر ترجعها.")) return;
+    try { const n = await draftApply(cats, a0 !== "draftDelAll"); setMsg(a0 === "draftDelAll" ? `🗑 انحذف ${n} عنصر` : `✅ انتشر ${n} عنصر — صار يطلع للاعبين`); } catch (err) { setMsg("تعذّر: " + (err.message || err.code || "")); }
+    renderAdmin(); return;
+  }
   if (a0 === "bigImport") {
     if (!Bank.canWrite) return setMsg("ما عندك صلاحية.");
     const r = bigParse($("#bigImp").value);
     if (r.err || !r.items && !r.secs.length) return setMsg(r.err || "اكتب المحتوى أول — أو اضغط «حط مثال»");
     if (b0.dataset.confirm !== "1") { b0.dataset.confirm = "1"; b0.textContent = `متأكد؟ ${r.secs.length} قسم و${r.items} عنصر — اضغط مرة ثانية`; return; }
-    try { const m = await bigImport(r); $("#bigImp").value = ""; setMsg(m); } catch (err) { setMsg("تعذّر الاستيراد: " + (err.message || err.code || "")); }
+    try { const m = await bigImport(r, bigDraft); $("#bigImp").value = ""; setMsg(m); } catch (err) { setMsg("تعذّر الاستيراد: " + (err.message || err.code || "")); }
     renderAdmin(); return;
   }
   if (a0 === "openNewCat") { newCatOpen = !newCatOpen; renderAdmin(); if (newCatOpen) $("#ncatName").focus(); return; }
