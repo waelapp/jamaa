@@ -176,6 +176,8 @@ kbd{background:#ffffff14;border:1px solid #ffffff22;border-bottom-width:2px;bord
 .rv-qr{display:inline-block;background:#fff;border-radius:14px;padding:10px;line-height:0;box-shadow:0 0 0 3px #ffc94d}
 .rv-t{font:400 34px/1.2 Lalezar,Tajawal,sans-serif;color:#7c2230;margin-top:10px}
 .rv-tx p{margin:4px 0;font-size:20px;line-height:1.4}.rv-tx p b{color:#c2410c}.rv-tx small{color:#6b5546;font-size:15px}
+.rv-rbox{display:flex!important;gap:26px;align-items:center;max-width:820px;text-align:right}
+.rv-rtx p{font-size:24px;line-height:1.6;margin:8px 0;white-space:pre-line}.rv-rtx small{color:#b9b0de;font-size:17px}
 .rv-lim{display:flex;align-items:center;gap:16px;justify-content:center;background:#ffffff10;border:2px dashed #ffc94d88;border-radius:18px;padding:10px 14px;margin:0 auto 12px;max-width:560px;text-align:right}
 .rv-lim p{margin:0;font-size:19px;line-height:1.5}.rv-lim b{color:#ffc94d}
 .row{display:grid;grid-template-columns:56px 60px 220px 1fr 110px;align-items:center;gap:14px;font-size:26px;font-weight:800}
@@ -1015,6 +1017,7 @@ const License = {
     try { if (!sessionStorage.getItem("jamaa-geo")) fetch("https://pay.jamaaplay.com/geo", {cache: "no-store"}).then(r => r.json()).then(g => { sessionStorage.setItem("jamaa-geo", "1"); if (g && /^[A-Z]{2}$/.test(g.cc || "")) this.ref.update({cc: g.cc}); }).catch(() => { }); } catch (e) { }
     const ping = () => { try { this.ref.update(Object.assign({room: ROOM, seen: Date.now(), app: (ua.match(/JamaaApp\/(\d+)/) || [])[1] || "web", w: screen.width, h: screen.height}, info)); } catch (e) { } };
     ping(); setInterval(ping, 60000);
+    try { fdb.ref("rooms/REVIEWS/" + DEV + "/reply").on("value", s => { rvReply = s.val(); setTimeout(maybeShowMsg, 500); }, () => { }); } catch (e) { }
   },
   mode() {
     const m = this.mine;
@@ -1061,7 +1064,7 @@ function rvGames(n) { return n === 1 ? "لعبة وحدة" : n === 2 ? "لعبت
 function rvBonusN() { return Math.max(0, Math.round(+((Bank.rv || {}).bonus) || 0)); }
 function rvCan() { const m = License.mine || {}; return !!(Bank.rv && Bank.rv.on && License.got && m.rvBonus == null && +m.total >= 1 && !isDemo()); }
 function rvUrl() { return SITE + "review.html?d=" + encodeURIComponent(DEV); }
-function drawRvQR() { ["#rvQr", "#rvQrM"].forEach(id => { const el = $(id); if (!el || el.firstChild) return; const w = +el.dataset.w || 170; try { new QRCode(el, {text: rvUrl(), width: w, height: w, colorDark: "#1b1540", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M}); } catch (e) { el.textContent = "jamaaplay.com/review"; } }); }
+function drawRvQR() { ["#rvQr", "#rvQrM", "#rvQrR"].forEach(id => { const el = $(id); if (!el || el.firstChild) return; const w = +el.dataset.w || 170; try { new QRCode(el, {text: rvUrl(), width: w, height: w, colorDark: "#1b1540", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M}); } catch (e) { el.textContent = "jamaaplay.com/review"; } }); }
 function rvCard() {
   if (!rvCan()) return ""; const n = rvBonusN();
   return `<div class="rv-card"><div class="rv-qr" id="rvQr" data-w="150"></div><div class="rv-tx"><div class="rv-t">⭐ عطنا رأيك</div>
@@ -1095,8 +1098,20 @@ function pendingMsg() {
 }
 function maybeShowMsg() {
   if (S.modal || S.game) return;
-  const m = pendingMsg(); if (!m) return;
+  const m = pendingMsg(); if (!m) { rvReplyCheck(); return; }
   S.bmsg = m; S.modal = "bmsg"; beep("open"); render(true);
+}
+// 💬 رد صاحب اللعبة على رأي هذا التلفزيون — يطلع مرة وحدة في الشاشة الرئيسية، ويقدر يرد من جواله
+let rvReply = null;
+function rvReplySeen() { try { return +localStorage.getItem("jamaa-rvseen") || 0; } catch (e) { return 0; } }
+function rvReplyCheck() {
+  if (!rvReply || !rvReply.m || !(+rvReply.t > rvReplySeen()) || S.modal || S.game || S.screen !== "home") return;
+  S.modal = "rvReply"; beep("open"); render(true);
+}
+function modalRvReply() {
+  return `<div class="tv-modal confirm"><div class="box rv-rbox"><div class="rv-qr" id="rvQrR" data-w="150"></div><div class="rv-rtx">
+    <div class="rv-t" style="color:#ffc94d">💬 رد جَمعة على رأيكم</div><p>${esc(rvReply.m)}</p><small>📱 تبون تردون؟ امسحوا الباركود بالجوال</small>
+    <div class="tv-row" style="margin-top:14px"><button class="tv-btn go f" data-f="rvr-ok" data-act="rvReplyOk" data-auto="1">تمام 👍</button></div></div></div></div>`;
 }
 function bmsgSeen() { if (S.bmsg) MsgSeen.add(S.bmsg.id); S.bmsg = null; S.modal = null; render(true); setTimeout(maybeShowMsg, 400); }
 function modalBmsg() {
@@ -2686,7 +2701,7 @@ function render(resetFocus) {
   if (S.game && !map[S.screen]) S.screen = "home";
   const keep = focusKey();
   const html = (map[S.screen] || screenHome)()
-    + (S.modal === "addPlayer" ? modalAddPlayer() : S.modal === "quit" ? modalQuit() : S.modal === "report" ? modalReport() : S.modal === "reply" ? modalReply() : S.modal === "limit" ? modalLimit() : S.modal === "bmsg" ? modalBmsg() : S.modal === "upd" ? modalUpd() : S.modal === "credit" ? modalCredit() : S.modal === "scoresM" ? scoresModal() : "")
+    + (S.modal === "addPlayer" ? modalAddPlayer() : S.modal === "quit" ? modalQuit() : S.modal === "report" ? modalReport() : S.modal === "reply" ? modalReply() : S.modal === "limit" ? modalLimit() : S.modal === "bmsg" ? modalBmsg() : S.modal === "rvReply" ? modalRvReply() : S.modal === "upd" ? modalUpd() : S.modal === "credit" ? modalCredit() : S.modal === "scoresM" ? scoresModal() : "")
     + (S.toast ? `<div class="toast">${esc(S.toast.text)}</div>` : "")
     + (S.banner ? `<div class="banner">${esc(S.banner)}</div>` : "");
   // أسرع: إذا ما تغيّر شي في الشاشة لا نعيد بناءها (كانت تنبني كاملة مع كل تحديث من الجوالات)
@@ -2797,6 +2812,7 @@ function act(name, v, el) {
   switch (name) {
     case "choose": { const [t, sec] = String(v || "").split("|"); if (t && !License.canPlay()) { showLimit(); break; } chooseGame(t || null, sec); break; }
     case "limitOk": S.modal = null; render(true); break;
+    case "rvReplyOk": try { localStorage.setItem("jamaa-rvseen", String(+(rvReply || {}).t || Date.now())); } catch (e) { } S.modal = null; render(true); break;
     case "bmsgOk": bmsgSeen(); break;
     case "go": go(v); break;
     case "toCats": if (gameReady(S.next).ok) { if (GAMES[S.next].nobank) { S.pendingCat = {id: "_" + S.next, name: GAMES[S.next].name, emoji: GAMES[S.next].icon, type: S.next, items: [{}]}; go("setup"); } else go("cats"); } break;
