@@ -1050,7 +1050,7 @@ function modalLimit() {
   return `<div class="tv-modal confirm"><div class="box" style="text-align:center"><div style="font-size:64px">${blocked ? "⛔" : "🎟️"}</div>
     <h3>${blocked ? "الجهاز موقوف" : "انتهت الفترة التجريبية"}</h3><p>${esc(License.endMsg())}</p>
     ${Bank.storeOn && !blocked ? `<div class="cr-qr" id="crQr" style="margin:6px auto 4px"></div><p style="margin:4px 0 10px">📱 امسح الباركود بجوالك واشترك — يتفعّل على هذا التلفزيون تلقائياً</p>` : ""}
-    ${!blocked && rvCan() && rvBonusN() ? `<div class="rv-lim"><div class="rv-qr" id="rvQr" data-w="110"></div><p>🎁 أو <b>قيّمنا</b> واحصل على <b>${rvGames(rvBonusN())} مجاناً</b> — امسح هذا الباركود</p></div>` : ""}
+    ${!blocked && rvCan() && rvBonusN() ? `<div class="rv-lim"><div class="rv-qr" id="rvQrM" data-w="110"></div><p>🎁 أو <b>قيّمنا</b> واحصل على <b>${rvGames(rvBonusN())} مجاناً</b> — امسح هذا الباركود</p></div>` : ""}
     <div class="tv-row" style="justify-content:center;gap:14px">${Bank.storeOn && !blocked ? `<button class="tv-btn go f" data-f="lim-cr" data-act="credit" data-auto="1">💎 أضف رصيد</button>` : ""}<button class="tv-btn f ${Bank.storeOn && !blocked ? "" : "go"}" data-f="lim-ok" data-act="limitOk" ${Bank.storeOn && !blocked ? "" : 'data-auto="1"'}>تمام 👍</button></div></div></div>`;
 }
 // 💎 رصيد اللعب: باركود يفتح صفحة الاشتراكات على الجوال (مربوطة بهذا التلفزيون)
@@ -1061,7 +1061,7 @@ function rvGames(n) { return n === 1 ? "لعبة وحدة" : n === 2 ? "لعبت
 function rvBonusN() { return Math.max(0, Math.round(+((Bank.rv || {}).bonus) || 0)); }
 function rvCan() { const m = License.mine || {}; return !!(Bank.rv && Bank.rv.on && License.got && m.rvBonus == null && +m.total >= 1 && !isDemo()); }
 function rvUrl() { return SITE + "review.html?d=" + encodeURIComponent(DEV); }
-function drawRvQR() { const el = $("#rvQr"); if (!el || el.firstChild) return; const w = +el.dataset.w || 170; try { new QRCode(el, {text: rvUrl(), width: w, height: w, colorDark: "#1b1540", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M}); } catch (e) { el.textContent = "jamaaplay.com/review"; } }
+function drawRvQR() { ["#rvQr", "#rvQrM"].forEach(id => { const el = $(id); if (!el || el.firstChild) return; const w = +el.dataset.w || 170; try { new QRCode(el, {text: rvUrl(), width: w, height: w, colorDark: "#1b1540", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M}); } catch (e) { el.textContent = "jamaaplay.com/review"; } }); }
 function rvCard() {
   if (!rvCan()) return ""; const n = rvBonusN();
   return `<div class="rv-card"><div class="rv-qr" id="rvQr" data-w="150"></div><div class="rv-tx"><div class="rv-t">⭐ عطنا رأيك</div>
