@@ -1091,12 +1091,12 @@ const License = {
     return this.plan.mode === "limited" ? "limited" : "unlimited";
   },
   limit() { return (this.mine.mode === "limited" && +this.mine.plays > 0 ? +this.mine.plays : (+this.plan.plays || 5)) + Math.max(0, +this.mine.rvBonus || 0); },
-  left() { const md = this.mode(); if (md === "sub") { const cap = +this.plan.daily || 0; return cap ? Math.max(0, cap - this.today()) : Infinity; }
+  left() { const md = this.mode(); if (md === "sub") return Infinity;   // ♾️ الاشتراكات والتذاكر: لعب مفتوح بدون حد يومي
     return md === "unlimited" ? Infinity : md === "blocked" ? 0 : Math.max(0, this.limit() - (+this.mine.used || 0)); },
-  // ⚖️ الاستخدام العادل: عدد ألعاب اليوم للاشتراكات والتذاكر المفتوحة (الحد من لوحة التحكم)
+  // 📊 عدد ألعاب اليوم (إحصائية بس — ما فيه حد أقصى)
   dayKey() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); },
   today() { const x = this.mine.day; return x && x.k === this.dayKey() ? +x.n || 0 : 0; },
-  capped() { return this.mode() === "sub" && +this.plan.daily > 0 && this.today() >= +this.plan.daily; },
+  capped() { return false; },
   canPlay() { return isDemo() || this.left() > 0; },
   use(type) {
     if (!this.ref || isDemo()) return;
@@ -1108,7 +1108,7 @@ const License = {
     }
     try { this.ref.child("total").transaction(x => (x || 0) + 1); if (this.mode() !== "sub" && this.left() !== Infinity) this.ref.child("used").transaction(x => (x || 0) + 1); } catch (e) { }
   },
-  endMsg() { if (this.capped()) return "وصلتم الحد اليومي للاستخدام العادل (" + this.plan.daily + " لعبة) — يتجدد بكرة إن شاء الله 🌙"; return this.mode() === "blocked" ? (this.plan.blockMsg || "هذا الجهاز موقوف — تواصل مع صاحب اللعبة") : (this.plan.endMsg || "انتهت الفترة التجريبية للعب — تواصل معنا للاشتراك"); }
+  endMsg() { return this.mode() === "blocked" ? (this.plan.blockMsg || "هذا الجهاز موقوف — تواصل مع صاحب اللعبة") : (this.plan.endMsg || "انتهت الفترة التجريبية للعب — تواصل معنا للاشتراك"); }
 };
 function isDemo() { return !!(License.mine && License.mine.demo); }
 function secVisible(x) { return !x.draft || isDemo(); }
