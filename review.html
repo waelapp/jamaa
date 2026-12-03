@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>جَمعة — عطنا رأيك</title>
+<script src="soon.js"></script>
+<meta name="description" content="جَمعة: قيّم تجربتك واحصل على ألعاب مجانية على تلفزيونك">
+<meta name="theme-color" content="#120c2e">
+<meta name="robots" content="noindex">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* جَمعة · عطنا رأيك — © 2026 WAEL. All rights reserved.
+   نفس ثيم الموقع: ليل المجلس البنفسجي، كهرماني ضوء التلفزيون، أحمر السدو، ورق الملاحظات، وخط اليد */
+:root{--bg:#120c2e;--bg2:#0b0720;--text:#f6f1ff;--dim:#b9b0de;--faint:#8d84b8;--amber:#ffc94d;--red:#d62839;--paper:#f6efe1;--coral:#ff6b6b;--green:#3ddc84}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;font:17px/1.7 Tajawal,system-ui,sans-serif;color:var(--text);background:var(--bg);min-height:100vh;display:flex;flex-direction:column;overflow-x:clip}
+button,input,textarea{font-family:inherit;color:inherit}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:20;background:#120c2ee6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid #ffffff12}
+.top .bar{display:flex;align-items:center;gap:14px;padding:10px max(5vw,16px)}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo img{width:42px;height:42px;object-fit:contain}.logo .lw{height:30px;width:auto}
+.sadu{height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='%237c2230'/%3E%3Cpath d='M0 22.5 L20 7.5 L40 22.5' fill='none' stroke='%23fff3ea' stroke-width='3.25'/%3E%3Cpath d='M13.125 25.625H26.875L20 16.25Z M-6.875 4.375H6.875L0 13.75Z M33.125 4.375H46.875L40 13.75Z' fill='%23ffc94d'/%3E%3C/svg%3E") repeat-x;background-size:40px 30px}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:34px 16px 40px;position:relative}
+main::before{content:"";position:absolute;inset:-20px 0 auto;height:320px;z-index:-1;background:radial-gradient(farthest-side at 50% 30%,#ffc94d26,transparent)}
+.tag{display:block;text-align:center;font-family:"Aref Ruqaa",serif;font-size:22px;color:var(--amber);transform:rotate(-3deg)}
+h1{font:400 clamp(38px,9vw,54px)/1.1 Lalezar,sans-serif;margin:6px 0 8px;text-align:center;color:#fff;text-shadow:0 4px 0 #7c2230}
+.lead{color:var(--dim);text-align:center;margin:0 auto 22px;max-width:44ch}
+.gift{display:flex;align-items:center;gap:12px;background:#2a1600;color:var(--amber);border-radius:18px;padding:12px 16px;margin:0 auto 22px;transform:rotate(-1.2deg);box-shadow:0 12px 24px #0006}
+.gift i{font-style:normal;font-size:34px}.gift b{display:block;font:400 24px/1.2 Lalezar,sans-serif;color:#fff}.gift small{color:#e9c98a;font-size:14px}
+/* الورقة */
+.note{position:relative;background:var(--paper);color:#2a1a12;border-radius:6px;padding:26px 20px 22px;box-shadow:0 18px 34px #0009;transform:rotate(.6deg)}
+.note::before{content:"";position:absolute;top:-12px;left:50%;width:110px;height:26px;transform:translateX(-50%) rotate(-2deg);background:#ffc94dcc;box-shadow:0 2px 6px #0003}
+.note h2{font:700 26px/1.2 "Aref Ruqaa",serif;margin:0 0 6px;text-align:center}
+.stars{display:flex;justify-content:center;gap:6px;margin:6px 0 4px}
+.stars button{border:0;background:none;padding:2px;cursor:pointer;line-height:0}
+.stars svg{width:48px;height:48px;transition:transform .15s}
+.stars button:active svg{transform:scale(.88)}
+.stars path{fill:#e2d6bd;stroke:#c9b896;stroke-width:1}
+.stars .on path{fill:var(--amber);stroke:#c48a12}
+.sl{text-align:center;font:700 19px "Aref Ruqaa",serif;color:#7c2230;min-height:28px}
+label{display:block;font-weight:800;font-size:15px;margin:14px 2px 6px;color:#4a3426}
+.in{width:100%;border:2px solid #d9cbb0;background:#fffaf0;border-radius:14px;padding:12px 14px;font-size:18px;color:#2a1a12;outline:none}
+.in:focus{border-color:var(--amber);box-shadow:0 0 0 4px #ffc94d44}
+textarea.in{min-height:120px;resize:vertical;line-height:1.6}
+.cnt{font-size:13px;color:#8a7560;text-align:left;margin-top:2px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:15px;font:800 20px Tajawal,sans-serif;color:#2a1600;background:var(--amber);box-shadow:0 6px 0 #c48a12;cursor:pointer;margin-top:18px;text-decoration:none}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c48a12}
+.btn[disabled]{opacity:.55;pointer-events:none}
+.btn.ghost{background:#ffffff14;color:#fff;box-shadow:none;border:2px solid #ffffff2a}
+.err{color:#b4231f;font-weight:800;text-align:center;margin-top:10px;min-height:1em}
+.fine{color:var(--faint);font-size:13px;text-align:center;margin-top:16px}
+.done{text-align:center;padding:10px 0}
+.done .big{font-size:84px;line-height:1.1}
+.done h2{font:400 36px/1.2 Lalezar,sans-serif;color:#fff;margin:8px 0}
+.done p{color:var(--dim);margin:0 0 10px}
+.skel{height:300px;border-radius:18px;background:linear-gradient(90deg,#ffffff08,#ffffff14,#ffffff08);background-size:200% 100%;animation:sk 1.2s infinite}
+@keyframes sk{to{background-position:-200% 0}}
+footer{background:var(--bg2);color:var(--dim);font-size:14px;padding:22px 16px;text-align:center}
+footer a{text-decoration:none}
+</style>
+</head>
+<body>
+<div class="top"><div class="bar"><a class="logo" href="/" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a></div></div>
+<main id="app"><div class="skel"></div></main>
+<div class="sadu" aria-hidden="true"></div>
+<footer><span dir="ltr">© JamaaPlay</span> · <a href="/">الرئيسية</a> · <a href="/store.html">المتجر</a></footer>
+<script>
+"use strict";
+/* جَمعة · عطنا رأيك — © 2026 WAEL. رأي واحد لكل تلفزيون، والمكافأة تنضاف على نفس التلفزيون */
+const DB = "https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/";
+const qs = new URLSearchParams(location.search), DEV = (qs.get("d") || "").replace(/[^\w-]/g, "").slice(0, 40);
+const $ = s => document.querySelector(s), app = $("#app");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const get = p => fetch(DB + p + ".json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
+const games = n => n === 1 ? "لعبة وحدة" : n === 2 ? "لعبتين" : n <= 10 ? n + " ألعاب" : n + " لعبة";
+const LABELS = ["", "ما عجبتنا 😕", "تحتاج شغل 🤔", "حلوة 🙂", "حلوة مرة 😍", "أسطورية 🔥"];
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>';
+let stars = 0, cfg = {};
+
+function msg(big, title, text, extra = "") { app.innerHTML = `<div class="done"><div class="big">${big}</div><h2>${title}</h2><p>${text}</p>${extra}</div>`; }
+
+async function boot() {
+  if (!DEV) return msg("📺", "افتح الصفحة من التلفزيون", "امسح باركود «عطنا رأيك» اللي يطلع على شاشة جَمعة بعد اللعب — عشان المكافأة توصل لتلفزيونك.", '<a class="btn" href="/">الصفحة الرئيسية</a>');
+  const [c, lic] = await Promise.all([get("bank/_rv"), get("rooms/LICENSES/" + DEV)]);
+  cfg = c || {};
+  if (!cfg.on) return msg("🛠️", "التقييم متوقف حالياً", "شكراً على اهتمامك! جرّب مرة ثانية بعدين.", '<a class="btn" href="/">الصفحة الرئيسية</a>');
+  if (lic && lic.rvBonus != null) return msg("💛", "وصلنا رأيك من قبل", "شكراً لك! كل تلفزيون يقدر يقيّم مرة وحدة.", '<a class="btn" href="/">الصفحة الرئيسية</a>');
+  if (!lic || !(+lic.total >= 1)) return msg("🎮", "العب أول لعبة وبعدين قيّمنا", "نبي رأيك بعد ما تجرّب — شغّل أي لعبة على التلفزيون وارجع لهذا الباركود.", "");
+  const bonus = Math.max(0, Math.round(+cfg.bonus || 0));
+  app.innerHTML = `<span class="tag">رأيك يهمنا</span><h1>عطنا رأيك 💬</h1>
+    <p class="lead">كيف كانت السهرة مع جَمعة؟ كلمتين منك تفرق معنا كثير.</p>
+    ${bonus ? `<div class="gift"><i>🎁</i><div><b>واحصل على ${games(bonus)} مجاناً</b><small>تنضاف على تلفزيونك أول ما ترسل رأيك</small></div></div>` : ""}
+    <div class="note"><h2>كم تعطينا؟</h2>
+      <div class="stars" id="stars">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-s="${i}" aria-label="${i} من 5">${STAR}</button>`).join("")}</div>
+      <div class="sl" id="sl"></div>
+      <label for="nm">اسمك</label><input class="in" id="nm" maxlength="30" placeholder="مثال: أبو فهد" autocomplete="nickname">
+      <label for="tx">وش رأيك؟</label><textarea class="in" id="tx" maxlength="400" placeholder="وش أكثر لعبة عجبتكم؟ وش تبون نضيف؟"></textarea><div class="cnt" id="cnt" dir="ltr">0 / 400</div>
+      <button class="btn" id="send" disabled>✉️ أرسل رأيي${bonus ? " واستلم الهدية" : ""}</button>
+      <div class="err" id="err"></div></div>
+    <p class="fine">ممكن ننشر رأيك واسمك في موقعنا بعد مراجعته · رأي واحد لكل تلفزيون</p>`;
+  const paint = () => { document.querySelectorAll("#stars button").forEach(b => b.classList.toggle("on", +b.dataset.s <= stars)); $("#sl").textContent = LABELS[stars] || ""; check(); };
+  const check = () => { $("#send").disabled = !(stars && $("#nm").value.trim() && $("#tx").value.trim().length >= 3); };
+  $("#stars").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) { stars = +b.dataset.s; paint(); } });
+  $("#nm").addEventListener("input", check);
+  $("#tx").addEventListener("input", () => { $("#cnt").textContent = $("#tx").value.length + " / 400"; check(); });
+  $("#send").addEventListener("click", () => send(bonus));
+}
+
+async function send(bonus) {
+  const b = $("#send"), n = $("#nm").value.trim().slice(0, 30), m = $("#tx").value.trim().slice(0, 400);
+  b.disabled = true; b.textContent = "⏳ جاري الإرسال…"; $("#err").textContent = "";
+  const body = {["rooms/REVIEWS/" + DEV]: {s: stars, n, m, t: {".sv": "timestamp"}}, ["rooms/LICENSES/" + DEV + "/rvBonus"]: bonus};
+  let ok = false;
+  try { const r = await fetch(DB + ".json", {method: "PATCH", body: JSON.stringify(body)}); ok = r.ok; } catch (e) { }
+  if (!ok) { b.disabled = false; b.textContent = "✉️ حاول مرة ثانية"; $("#err").textContent = "ما قدرنا نرسل رأيك — تأكد من النت أو يمكن هذا التلفزيون قيّم من قبل"; return; }
+  msg("🎉", "شكراً لك!", bonus ? `انضافت <b style="color:var(--amber)">${games(bonus)}</b> مجاناً على تلفزيونك — ارجع للشاشة وكمّل السهرة 🎮` : "وصلنا رأيك — نقدّره كثير 💛", '<a class="btn ghost" href="/">الصفحة الرئيسية</a>');
+}
+boot();
+</script>
+</body>
+</html>
