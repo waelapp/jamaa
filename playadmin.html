@@ -1886,7 +1886,6 @@ function planCard() {
       <label class="muted">عدد مرات اللعب:</label><input class="in" id="plPlays" data-keep type="number" min="1" max="999" value="${+p.plays || 5}" style="max-width:90px"></div>
     <input class="in" id="plEnd" data-keep maxlength="120" value="${esc(p.endMsg || "انتهت الفترة التجريبية للعب — تواصل معنا للاشتراك")}" style="width:100%;margin-top:8px" placeholder="رسالة انتهاء الفترة التجريبية">
     <input class="in" id="plBlock" data-keep maxlength="120" value="${esc(p.blockMsg || "هذا الجهاز موقوف — تواصل مع صاحب اللعبة")}" style="width:100%;margin-top:8px" placeholder="رسالة الجهاز الموقوف">
-    <div class="form-row" style="align-items:center;flex-wrap:wrap;margin-top:12px"><label class="muted">⚖️ الاستخدام العادل: أقصى عدد ألعاب يومياً للاشتراكات والتذاكر المفتوحة</label><input class="in" id="plDaily" data-keep type="number" min="0" max="999" value="${p.daily ?? 25}" style="max-width:90px"><span class="muted">(0 = بدون حد)</span></div>
     <div class="form-row" style="align-items:center;flex-wrap:wrap;margin-top:8px"><label class="muted">✉️ بريد الدعم الرسمي (يظهر في صفحة الشروط والخصوصية)</label><input class="in" id="plMail" data-keep type="email" maxlength="80" value="${esc(p.mail || "")}" style="max-width:260px" placeholder="support@jamaaplay.com"></div>
     <p class="muted" style="margin:6px 0 0">📜 صفحة <a href="/legal.html" target="_blank" style="color:#ffc94d">الشروط والخصوصية</a> تقرأ الباقات وهذي الإعدادات تلقائياً — أي باقة تضيفها أو تحذفها تتغير فيها مباشرة.</p>
     <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="planSave">💾 حفظ الخطة</button></div></div>`;
@@ -2429,7 +2428,7 @@ $("#editor").addEventListener("click", async e => {
     return;
   }
   if (a0 === "planSave") {
-    try { await fdb.ref("bank/_plan").set({mode: $("#plMode").value, plays: Math.max(1, parseInt($("#plPlays").value, 10) || 5), endMsg: $("#plEnd").value.trim().slice(0, 120), blockMsg: $("#plBlock").value.trim().slice(0, 120), daily: Math.max(0, parseInt($("#plDaily").value, 10) || 0), mail: ($("#plMail").value || "").trim().slice(0, 80) || null, t: Date.now()});
+    try { await fdb.ref("bank/_plan").set({mode: $("#plMode").value, plays: Math.max(1, parseInt($("#plPlays").value, 10) || 5), endMsg: $("#plEnd").value.trim().slice(0, 120), blockMsg: $("#plBlock").value.trim().slice(0, 120), daily: null, mail: ($("#plMail").value || "").trim().slice(0, 80) || null, t: Date.now()});
       document.querySelectorAll("#editor [data-keep]").forEach(el => el.defaultValue = el.value); setMsg("✅ انحفظت الخطة — تنطبق على التلفزيونات خلال ثواني"); }
     catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
     return;
