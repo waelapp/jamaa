@@ -945,14 +945,31 @@ const Qs = {
     if (this.busy) { this.again = true; return; } this.busy = true;
     try {
       await this.flush();
-      const r = await fetch(QS_URL + "/qs?dev=" + encodeURIComponent(DEV), {cache: "no-store"}), j = await r.json();
+      const r = await fetch(QS_URL + "/qs?n=8&dev=" + encodeURIComponent(DEV), {cache: "no-store"}), j = await r.json();   // ⚡ خفيف: أسئلة قليلة من كل فئة، والباقي يتحمّل لما تنفتح اللعبة
       if (j && j.ok && j.cats) {
+        const old = this.cats || {}, keep = t => this.full[t] && Date.now() - this.full[t] < 30 * 60000;
+        for (const [k, c] of Object.entries(j.cats)) { const o = old[k]; if (o && keep(c.type) && (o.items || []).length > (c.items || []).length) c.items = o.items; }
         this.cats = j.cats; this.gotQs = true; this.last = Date.now();
         try { localStorage.setItem("jamaa-qs", JSON.stringify(j.cats)); } catch (e) { }
         this.push();
       } else if (j && j.error === "nolicense" && tries < 8) setTimeout(() => this.fetch(tries + 1), 5000);   // أول تشغيل: الجهاز لسا ينسجّل
     } catch (e) { console.warn("qs", e); if (tries < 3) setTimeout(() => this.fetch(tries + 1), 8000 * (tries + 1)); }
     this.busy = false; if (this.again) { this.again = false; this.fetch(); }
+  },
+  full: {}, moreBusy: {},
+  // ⚡ لما تنفتح لعبة: نحمّل أسئلة كافية لفئاتها بس (بدل ما نحمّل البنك كله عند التشغيل)
+  async more(types) {
+    types = types.filter(t => !this.moreBusy[t] && !(this.full[t] && Date.now() - this.full[t] < 10 * 60000)); if (!types.length) return;
+    types.forEach(t => this.moreBusy[t] = true);
+    try {
+      const r = await fetch(QS_URL + "/qs?n=60&types=" + types.join(",") + "&dev=" + encodeURIComponent(DEV), {cache: "no-store"}), j = await r.json();
+      if (j && j.ok && j.cats) {
+        Object.assign(this.cats, j.cats); types.forEach(t => this.full[t] = Date.now());
+        try { localStorage.setItem("jamaa-qs", JSON.stringify(this.cats)); } catch (e) { }
+        this.push();
+      }
+    } catch (e) { console.warn("qs more", e); }
+    types.forEach(t => this.moreBusy[t] = false);
   },
   mark(id) { this.q.push(id); clearTimeout(this.t); this.t = setTimeout(() => this.flush(), this.q.length >= 40 ? 0 : 5000); },
   async flush() {
@@ -1186,7 +1203,7 @@ function modalReport() {
 }
 function freshItems(cat, type, n) {
   let pool = cat.items.filter(it => !Used.has(type, it) && !Reported.has(it));
-  if (!pool.length) { Used.forget(type, cat.items); pool = cat.items.filter(it => !Reported.has(it)); if (cat.left > cat.items.length) Qs.fetch(); else setTimeout(() => showBanner("🔁 خلصت كل عناصر «" + cat.name + "» — بدأنا من جديد"), 400); }
+  if (!pool.length) { Used.forget(type, cat.items); pool = cat.items.filter(it => !Reported.has(it)); if (cat.left > cat.items.length) { Qs.full[cat.type] = 0; Qs.more([cat.type]); } else setTimeout(() => showBanner("🔁 خلصت كل عناصر «" + cat.name + "» — بدأنا من جديد"), 400); }
   pool = shuffle(pool);
   return n ? pool.slice(0, n) : pool;
 }
@@ -1257,6 +1274,7 @@ function back() {
   else if (S.game) openQuit();
 }
 function chooseGame(type, sec) {
+  Qs.more(type === "board" ? ["board", "qa"] : [type]);   // ⚡ حمّل أسئلة هاللعبة من الحين (اللاعبين لسا يدخلون)
   S.next = type; if (type === "board" && S.sec !== (sec || null)) S.bsel = []; S.sec = sec || null;
   if (type === "board") { S.bsel = S.bsel || []; go("bpick"); return; }
   go("lobby");
