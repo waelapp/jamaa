@@ -522,6 +522,11 @@ details.card2 summary{cursor:pointer}
 .bd-ck{display:inline-flex;gap:6px;align-items:center;font-size:14px;background:#ffffff0a;border-radius:10px;padding:6px 10px}
 
 .upd-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:6px 0}
+.pay-list{display:flex;flex-direction:column;gap:8px;margin:8px 0}
+.pay-row{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;padding:8px 10px;border-radius:14px;border:1px solid #ffffff1c;background:#ffffff06;opacity:.65}.pay-row.on{opacity:1;border-color:#3ddc8455}
+.pr-tog{border:1px solid #ffffff26;background:#ffffff0a;color:#fff;border-radius:999px;padding:5px 12px;font:700 13px inherit;font-family:inherit;cursor:pointer;min-width:74px}.pay-row.on .pr-tog{background:#3ddc84;border-color:#3ddc84;color:#062}
+.pr-name{min-width:84px}.pr-modes{display:inline-flex;border:1px solid #ffffff26;border-radius:999px;overflow:hidden}.pr-modes button{border:0;background:none;color:#fff;padding:5px 10px;font:700 13px inherit;font-family:inherit;cursor:pointer}.pr-modes button.on{background:#ffc94d;color:#2a1600}
+.pr-txt{max-width:170px;padding:6px 10px!important}.pr-logo{display:inline-flex;align-items:center;gap:6px}.pr-logo img{height:30px;max-width:90px;object-fit:contain;background:#f6efe1;border-radius:6px;padding:3px 6px}
 .pay-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}.pay-pick button{border:1px solid #ffffff26;background:#ffffff0a;color:#fff;border-radius:999px;padding:6px 14px;font:700 14px inherit;font-family:inherit;cursor:pointer}.pay-pick button.on{background:#3ddc84;border-color:#3ddc84;color:#062}
 .rv-adm-list{display:flex;flex-direction:column;gap:10px}
 .rv-it{border:1px solid #ffffff1c;border-inline-start:4px solid #ffc94d;background:#ffffff08;border-radius:14px;padding:10px 12px}
@@ -1442,8 +1447,29 @@ async function rvAction(a0, b0) {
 const PAY_SHOW = [["mada", "مدى"], ["visa", "VISA"], ["mc", "Mastercard"], ["applepay", "Apple Pay"], ["stcpay", "STC Pay"], ["bank", "تحويل بنكي"], ["tabby", "تابي"], ["tamara", "تمارا"]];
 const PAY_SHOW_DEF = {mada: true, visa: true, mc: true, applepay: true, stcpay: true};
 function payPick(st) {
-  const cur = st.payShow && typeof st.payShow === "object" ? st.payShow : PAY_SHOW_DEF;
-  return `<div class="pay-pick"><span class="muted">اضغط على الطريقة عشان تظهر أو تختفي:</span>${PAY_SHOW.map(([k, l]) => `<button class="${cur[k] ? "on" : ""}" data-a="sitePayM" data-id="${k}">${cur[k] ? "✓ " : ""}${l}</button>`).join("")}</div>`;
+  const cur = st.payShow && typeof st.payShow === "object" ? st.payShow : PAY_SHOW_DEF, cfg = st.payCfg || {};
+  const MODES = [["both", "شعار + نص"], ["logo", "شعار بس"], ["text", "نص بس"]];
+  return `<div class="pay-list"><p class="muted" style="margin:4px 0 8px">لكل طريقة: اختر تظهر أو لا، وطريقة العرض، وتقدر ترفع شعارها وتكتب النص اللي تبيه. لو اخترت «شعار بس» وما رفعت شعار يطلع النص.</p>
+    ${PAY_SHOW.map(([k, l]) => { const c = cfg[k] || {}, mode = c.mode || "both", on = !!cur[k];
+      return `<div class="pay-row ${on ? "on" : ""}">
+        <button class="pr-tog" data-a="sitePayM" data-id="${k}">${on ? "✓ ظاهرة" : "مخفية"}</button><b class="pr-name">${l}</b>
+        <span class="pr-modes">${MODES.map(([m, ml]) => `<button class="${mode === m ? "on" : ""}" data-a="sitePayMode" data-id="${k}" data-v="${m}">${ml}</button>`).join("")}</span>
+        <input class="in pr-txt" id="pyt-${k}" data-keep maxlength="24" placeholder="النص (فاضي = ${l})" value="${esc(c.t || "")}">
+        <span class="pr-logo">${c.img ? `<img src="${esc(c.img)}" alt=""><button class="btn sm danger" data-a="sitePayImgDel" data-id="${k}" title="شيل الشعار">✕</button>` : ""}<label class="btn sm" style="cursor:pointer">🖼 ${c.img ? "غيّر" : "ارفع"} الشعار<input type="file" accept="image/*" hidden data-payimg="${k}"></label></span>
+      </div>`; }).join("")}
+    <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="sitePayTxt">💾 حفظ نصوص طرق الدفع</button></div></div>`;
+}
+function payLogoImage(file) {   // شعار صغير شفاف: ارتفاع 64 بالأكثر
+  return new Promise((res, rej) => {
+    const r = new FileReader(); r.onerror = rej;
+    r.onload = () => { const im = new Image(); im.onerror = rej; im.onload = () => {
+      const k = Math.min(1, 64 / im.height, 240 / im.width), c = document.createElement("canvas");
+      c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      let u = c.toDataURL("image/webp", 0.9); if (!u.startsWith("data:image/webp")) u = c.toDataURL("image/png");
+      res(u); }; im.src = r.result; };
+    r.readAsDataURL(file);
+  });
 }
 async function siteAction(a0, b0) {
   const st = Bank.site || {};
@@ -1451,6 +1477,9 @@ async function siteAction(a0, b0) {
     if (a0 === "siteFx") { const k = b0.dataset.k; await fdb.ref("bank/_site/fx/" + k).set((st.fx || {})[k] === false); Bank.site = Object.assign({}, st, {fx: Object.assign({}, st.fx, {[k]: (st.fx || {})[k] === false})}); renderAdmin(); setMsg("✅ تم"); return; }
     if (a0 === "siteSec") { const k = b0.dataset.k; const nv = ((st.secs || {})[k] || {}).on === false; await fdb.ref("bank/_site/secs/" + k + "/on").set(nv); Bank.site = Object.assign({}, st, {secs: Object.assign({}, st.secs, {[k]: Object.assign({}, (st.secs || {})[k], {on: nv})})}); renderAdmin(); setMsg(nv ? "✅ القسم ظاهر" : "🙈 القسم مخفي"); return; }
     if (a0 === "siteSoon") { const nv = !st.soon; if (nv && !await jConfirm("تفعّل وضع «قريباً»؟ الزوار ما راح يشوفون الموقع لين تطفّيه.")) return; await fdb.ref("bank/_site/soon").set(nv); Bank.site = Object.assign({}, st, {soon: nv}); renderAdmin(); setMsg(nv ? "🔒 وضع «قريباً» مفعّل" : "🔓 الموقع ظاهر للكل"); return; }
+    if (a0 === "sitePayMode") { const k = b0.dataset.id, v = b0.dataset.v; await fdb.ref("bank/_site/payCfg/" + k + "/mode").set(v); const cfg = Object.assign({}, st.payCfg); cfg[k] = Object.assign({}, cfg[k], {mode: v}); Bank.site = Object.assign({}, st, {payCfg: cfg}); renderAdmin(); setMsg("💳 تم"); return; }
+    if (a0 === "sitePayImgDel") { const k = b0.dataset.id; await fdb.ref("bank/_site/payCfg/" + k + "/img").remove(); const cfg = Object.assign({}, st.payCfg); cfg[k] = Object.assign({}, cfg[k]); delete cfg[k].img; Bank.site = Object.assign({}, st, {payCfg: cfg}); renderAdmin(); setMsg("🗑 انشال الشعار"); return; }
+    if (a0 === "sitePayTxt") { const up = {}, cfg = Object.assign({}, st.payCfg); PAY_SHOW.forEach(([k]) => { const el = $("#pyt-" + k); if (!el) return; const t = el.value.trim().slice(0, 24); up["bank/_site/payCfg/" + k + "/t"] = t || null; cfg[k] = Object.assign({}, cfg[k], {t: t || undefined}); el.defaultValue = el.value; }); await fdb.ref().update(up); Bank.site = Object.assign({}, st, {payCfg: cfg}); renderAdmin(); setMsg("💾 انحفظت نصوص طرق الدفع"); return; }
     if (a0 === "sitePayM") { const cur = Object.assign({}, st.payShow && typeof st.payShow === "object" ? st.payShow : PAY_SHOW_DEF), k = b0.dataset.id; cur[k] = !cur[k]; Object.keys(cur).forEach(x => { if (!cur[x]) delete cur[x]; }); await fdb.ref("bank/_site/payShow").set(Object.keys(cur).length ? cur : {none: true}); Bank.site = Object.assign({}, st, {payShow: Object.keys(cur).length ? cur : {none: true}}); renderAdmin(); setMsg("💳 تم تحديث طرق الدفع"); return; }
     if (a0 === "sitePayFoot") { const nv = st.payFoot === false; await fdb.ref("bank/_site/payFoot").set(nv); Bank.site = Object.assign({}, st, {payFoot: nv}); renderAdmin(); setMsg(nv ? "💳 طرق الدفع ظاهرة أسفل الموقع" : "🙈 طرق الدفع مخفية"); return; }
     if (a0 === "siteTabs") { const nv = st.tabsOn === false; await fdb.ref("bank/_site/tabsOn").set(nv); Bank.site = Object.assign({}, st, {tabsOn: nv}); renderAdmin(); setMsg(nv ? "✅ البطاقات ظاهرة" : "🙈 البطاقات مخفية"); return; }
@@ -2052,6 +2081,13 @@ $("#editor").addEventListener("change", async e => {
     catch (err) { setMsg("تعذّر قراءة الصورة"); }
     return;
   }
+  const pk = e.target.dataset && e.target.dataset.payimg;
+  if (pk && e.target.files && e.target.files[0]) {
+    try { const img = await payLogoImage(e.target.files[0]); if (img.length > 60000) { setMsg("الشعار كبير — جرّب صورة أصغر"); return; }
+      await fdb.ref("bank/_site/payCfg/" + pk + "/img").set(img); const st = Bank.site || {}, cfg = Object.assign({}, st.payCfg); cfg[pk] = Object.assign({}, cfg[pk], {img}); Bank.site = Object.assign({}, st, {payCfg: cfg}); renderAdmin(); setMsg("🖼 انرفع الشعار"); }
+    catch (err) { setMsg("تعذّر رفع الشعار: " + (err.message || "")); }
+    return;
+  }
   const bf = e.target.dataset && e.target.dataset.bannerf;
   if (bf && e.target.files && e.target.files[0]) {
     try { imgDraft = {key: bf, img: await bannerImage(e.target.files[0])}; if (bf.startsWith("sec:")) secSetOpen = true; else catSetOpen = true; renderAdmin(); setMsg("🖼 البنر جاهز — اضغط «حفظ» لتثبيته"); }
@@ -2086,7 +2122,7 @@ $("#editor").addEventListener("click", async e => {
     return;
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
-  if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
+  if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["rvOn", "rvSave", "rvF", "rvReply", "rvSeen", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
   if (a0 === "appSoon" || a0 === "appSoonSave") {
     const a = Bank.appSoon || {};
