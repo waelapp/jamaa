@@ -1081,17 +1081,20 @@ function storePage() {
       <p class="muted" style="margin:8px 0 0">«فعّل الرصيد» يضيف الباقة على التلفزيون تلقائياً (عدد ألعاب أو أيام اشتراك) ويرسل له رسالة تهنئة.</p></div>
 
     <details class="card2" ${spEdit && spEdit.k === "plan" ? "open" : ""}><summary><b>🎟️ الباقات (${plans.length})</b></summary>
-      <div class="sp-list">${plans.map(x => `<div class="sp-item ${x.on === false ? "off" : ""}"><b>${esc(x.name)}</b>${x.badge ? ` <span class="tag">${esc(x.badge)}</span>` : ""}
+      <div class="sp-list">${plans.map(x => `<div class="sp-item ${x.on === false ? "off" : ""}"><b>${esc(x.name)}</b>${x.badge ? ` <span class="tag">${esc((x.bemoji ? x.bemoji + " " : "") + x.badge)}</span>` : ""}
         <span class="muted">${x.kind === "days" ? x.value + " يوم اشتراك" : x.value + " لعبة"} · <b style="color:#fff">${x.price} ${esc(cur)}</b>${+x.old > +x.price ? ` <s>${x.old}</s>` : ""}</span>
         <span class="sp-act"><button class="switch ${x.on === false ? "" : "on"}" data-sp="plan" data-id="${esc(x.id)}" data-spa="tog"></button><button class="btn" data-sp="plan" data-id="${esc(x.id)}" data-spa="edit">✎</button><button class="btn danger" data-sp="plan" data-id="${esc(x.id)}" data-spa="del">🗑</button></span></div>`).join("") || '<p class="muted">أضف أول باقة</p>'}</div>
       <h4 style="margin-top:14px">${spEdit && spEdit.k === "plan" ? "✎ تعديل الباقة" : "➕ باقة جديدة"}</h4>
       <div class="qa-set">
         <label><span>اسم الباقة</span><input class="in" id="plName" data-keep maxlength="30" value="${esc(ep.name || "")}" placeholder="مثال: باقة السهرة"></label>
         <label><span>النوع</span>${sel("plKind", [["plays", "🎟️ عدد ألعاب"], ["days", "⭐ اشتراك بالأيام (لعب مفتوح)"]], ep.kind || "plays")}</label>
+        <label><span>بداية مدة الاشتراك (للأيام فقط)</span>${sel("plStart", [["act", "من لحظة التفعيل (مثل الشهري)"], ["first", "من أول لعبة بعد الشراء (تذكرة)"]], ep.start || "act")}</label>
         <label><span>العدد / الأيام</span><input class="in" id="plValue" data-keep type="number" min="1" value="${esc(ep.value || "")}" placeholder="مثال: 20"></label>
         <label><span>السعر (${esc(cur)})</span><input class="in" id="plPrice" data-keep type="number" min="0" step="0.01" value="${esc(ep.price ?? "")}" placeholder="مثال: 19"></label>
         <label><span>السعر قبل الخصم (اختياري)</span><input class="in" id="plOld" data-keep type="number" min="0" step="0.01" value="${esc(ep.old || "")}" placeholder="يظهر مشطوب"></label>
-        <label><span>شارة مميزة (اختياري)</span><input class="in" id="plBadge" data-keep maxlength="20" value="${esc(ep.badge || "")}" placeholder="مثال: الأكثر طلباً 🔥"></label>
+        <label><span>ختم مميز (اختياري)</span><input class="in" id="plBadge" data-keep maxlength="40" value="${esc(ep.badge || "")}" placeholder="مثال: سعر الانطلاق لفترة محدودة"></label>
+        <label><span>إيموجي الختم</span>${sel("plEmoji", [["", "بدون"], ["🔥", "🔥 الأكثر طلباً"], ["⏳", "⏳ لفترة محدودة"], ["⭐", "⭐ مميزة"], ["🎉", "🎉 عرض"], ["👑", "👑 الأفضل"], ["💎", "💎 قيمة"], ["🎁", "🎁 هدية"], ["🆕", "🆕 جديدة"], ["⚡", "⚡ سريعة"], ["🌙", "🌙 سهرة"], ["📅", "📅 الويكند"]], ep.bemoji || "")}</label>
+        <label><span>لون الختم</span>${sel("plTone", [["red", "🟥 أحمر عنابي"], ["amber", "🟨 ذهبي"], ["green", "🟩 أخضر"], ["purple", "🟪 بنفسجي"], ["blue", "🟦 أزرق"]], ep.btone || "red")}</label>
         <label><span>وصف قصير</span><input class="in" id="plDesc" data-keep maxlength="70" value="${esc(ep.desc || "")}" placeholder="مثال: تكفي سهرة كاملة مع الشلة"></label>
         <label><span>الترتيب</span><input class="in" id="plOrder" data-keep type="number" value="${esc(ep.order ?? plans.length + 1)}"></label></div>
       <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="plSave">💾 ${spEdit && spEdit.k === "plan" ? "حفظ التعديل" : "إضافة الباقة"}</button>${spEdit && spEdit.k === "plan" ? `<button class="btn" data-a="spCancel">إلغاء</button>` : ""}</div></details>
@@ -1166,7 +1169,9 @@ async function orderAction(id, a) {
   if (!dev && o.r) dev = (Object.entries(devs).filter(([, d]) => d && d.room === o.r).sort((x, y) => (y[1].seen || 0) - (x[1].seen || 0))[0] || [])[0] || null;
   if (!dev) { setMsg("ما لقيت التلفزيون — تأكد من رمز الغرفة (" + (o.r || "—") + ") أو فعّله يدوياً من تبويب الأجهزة"); return; }
   const d = devs[dev] || {}, p = Bank.plan || {}, upd = {};
-  if (o.kind === "days") { const base = d.subUntil && d.subUntil > Date.now() ? d.subUntil : Date.now(); upd.subUntil = base + (+o.value || 0) * 86400000; if (d.mode === "blocked" || d.mode === "limited") upd.mode = null; }
+  if (o.kind === "days") { const ms = (+o.value || 0) * 86400000, pl = ((Bank.store || {}).plans || {})[o.plan] || {}, active = d.subUntil && d.subUntil > Date.now();
+    if (pl.start === "first" && !active) upd.subPend = (+d.subPend || 0) + ms; else upd.subUntil = (active ? d.subUntil : Date.now()) + ms;   // ⏳ التذكرة تبدأ مع أول لعبة
+    if (d.mode === "blocked" || d.mode === "limited") upd.mode = null; }
   else {
     const lim = d.mode === "limited" && d.plays > 0 ? +d.plays : p.mode === "limited" ? (+p.plays || 5) : 0, used = +d.used || 0, left = lim ? Math.max(0, lim - used) : 0;
     upd.mode = "limited"; upd.plays = used + left + (+o.value || 0);
@@ -1192,7 +1197,7 @@ async function storeAction(a0, b0) {
       const name = g("plName"), value = +g("plValue"), price = +g("plPrice");
       if (!name || !(value > 0) || !(price >= 0) || g("plPrice") === "") return setMsg("اكتب اسم الباقة والعدد والسعر");
       const id = spEdit && spEdit.k === "plan" ? spEdit.id : uid("p");
-      await fdb.ref("bank/_store/plans/" + id).update({name, kind: g("plKind"), value, price, old: +g("plOld") || null, badge: g("plBadge") || null, desc: g("plDesc") || null, order: +g("plOrder") || 0, on: true});
+      await fdb.ref("bank/_store/plans/" + id).update({name, kind: g("plKind"), value, price, old: +g("plOld") || null, badge: g("plBadge") || null, bemoji: g("plEmoji") || null, btone: g("plTone") || null, start: g("plKind") === "days" && g("plStart") === "first" ? "first" : null, desc: g("plDesc") || null, order: +g("plOrder") || 0, on: true});
       spEdit = null; done(); setMsg("✅ انحفظت الباقة — ظاهرة في الصفحة"); renderAdmin(); return;
     }
     if (a0 === "cdSave") {
@@ -1822,6 +1827,9 @@ function planCard() {
       <label class="muted">عدد مرات اللعب:</label><input class="in" id="plPlays" data-keep type="number" min="1" max="999" value="${+p.plays || 5}" style="max-width:90px"></div>
     <input class="in" id="plEnd" data-keep maxlength="120" value="${esc(p.endMsg || "انتهت الفترة التجريبية للعب — تواصل معنا للاشتراك")}" style="width:100%;margin-top:8px" placeholder="رسالة انتهاء الفترة التجريبية">
     <input class="in" id="plBlock" data-keep maxlength="120" value="${esc(p.blockMsg || "هذا الجهاز موقوف — تواصل مع صاحب اللعبة")}" style="width:100%;margin-top:8px" placeholder="رسالة الجهاز الموقوف">
+    <div class="form-row" style="align-items:center;flex-wrap:wrap;margin-top:12px"><label class="muted">⚖️ الاستخدام العادل: أقصى عدد ألعاب يومياً للاشتراكات والتذاكر المفتوحة</label><input class="in" id="plDaily" data-keep type="number" min="0" max="999" value="${p.daily ?? 25}" style="max-width:90px"><span class="muted">(0 = بدون حد)</span></div>
+    <div class="form-row" style="align-items:center;flex-wrap:wrap;margin-top:8px"><label class="muted">✉️ بريد الدعم الرسمي (يظهر في صفحة الشروط والخصوصية)</label><input class="in" id="plMail" data-keep type="email" maxlength="80" value="${esc(p.mail || "")}" style="max-width:260px" placeholder="support@jamaaplay.com"></div>
+    <p class="muted" style="margin:6px 0 0">📜 صفحة <a href="/legal.html" target="_blank" style="color:#ffc94d">الشروط والخصوصية</a> تقرأ الباقات وهذي الإعدادات تلقائياً — أي باقة تضيفها أو تحذفها تتغير فيها مباشرة.</p>
     <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="planSave">💾 حفظ الخطة</button></div></div>`;
 }
 let devSel = new Set();
@@ -2360,7 +2368,7 @@ $("#editor").addEventListener("click", async e => {
     return;
   }
   if (a0 === "planSave") {
-    try { await fdb.ref("bank/_plan").set({mode: $("#plMode").value, plays: Math.max(1, parseInt($("#plPlays").value, 10) || 5), endMsg: $("#plEnd").value.trim().slice(0, 120), blockMsg: $("#plBlock").value.trim().slice(0, 120), t: Date.now()});
+    try { await fdb.ref("bank/_plan").set({mode: $("#plMode").value, plays: Math.max(1, parseInt($("#plPlays").value, 10) || 5), endMsg: $("#plEnd").value.trim().slice(0, 120), blockMsg: $("#plBlock").value.trim().slice(0, 120), daily: Math.max(0, parseInt($("#plDaily").value, 10) || 0), mail: ($("#plMail").value || "").trim().slice(0, 80) || null, t: Date.now()});
       document.querySelectorAll("#editor [data-keep]").forEach(el => el.defaultValue = el.value); setMsg("✅ انحفظت الخطة — تنطبق على التلفزيونات خلال ثواني"); }
     catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
     return;
