@@ -66,7 +66,10 @@ section{padding:30px 0}
 .plan::before{right:-15px}.plan::after{left:-15px}
 .plan:hover{transform:translateY(-3px) rotate(-.5deg)}
 .plan.on{border-color:var(--amber);box-shadow:0 0 0 4px #ffc94d2a,0 16px 40px #00000066}
-.plan .badge{position:absolute;top:16px;left:50px;font-family:"Aref Ruqaa",serif;color:var(--amber);font-size:21px;transform:rotate(-8deg);font-weight:700}
+.stamp{position:absolute;top:14px;left:52px;z-index:2;display:inline-flex;align-items:center;gap:6px;max-width:62%;background:var(--st-bg,#7c2230);color:var(--st-fg,#ffc94d);font:700 17px/1.25 "Aref Ruqaa",serif;padding:5px 12px 8px;border-radius:10px;border:2px dashed var(--st-fg,#ffc94d);box-shadow:0 0 0 3px var(--st-bg,#7c2230),0 6px 14px rgba(0,0,0,.35);transform:rotate(-6deg);animation:stWob 3s ease-in-out infinite;text-align:center}
+.stamp i{font-style:normal;font-size:18px;line-height:1}.stamp.t-amber{--st-bg:#ffc94d;--st-fg:#3b1d00}.stamp.t-green{--st-bg:#14532d;--st-fg:#86efac}.stamp.t-purple{--st-bg:#4c1d95;--st-fg:#f0abfc}.stamp.t-blue{--st-bg:#0c4a6e;--st-fg:#7dd3fc}
+@keyframes stWob{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(-2deg) scale(1.04)}}
+@media (prefers-reduced-motion:reduce){.stamp{animation:none}}
 .plan .nm{font-size:21px;font-weight:800}
 .plan .ds{color:var(--dim);font-size:15px;margin:4px 0 0;min-height:22px;line-height:1.6;padding-bottom:16px;border-bottom:3px dashed #ffffff30;margin-inline:-20px;padding-inline:20px}
 .plan .pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -164,7 +167,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 <main class="wrap" id="app"><div style="padding:60px 0"><div class="skel"></div></div></main>
 <div class="sadu" aria-hidden="true"></div>
 <script src="foot.js?v=6"></script>
-<footer><div class="bar"><span dir="ltr">© JamaaPlay</span><span><a href="/">الرئيسية</a> · <a href="/tv">العب الآن</a> · <a href="https://x.com/jamaaplay">𝕏 jamaaplay</a> · <a href="https://www.instagram.com/jamaaplay">إنستقرام</a> · <a href="https://www.tiktok.com/@jamaaplay">تيك توك</a></span></div></footer>
+<footer><div class="bar"><span dir="ltr">© JamaaPlay</span><span><a href="/">الرئيسية</a> · <a href="/tv">العب الآن</a> · <a href="/legal.html">الشروط والخصوصية</a> · <a href="https://x.com/jamaaplay">𝕏 jamaaplay</a> · <a href="https://www.instagram.com/jamaaplay">إنستقرام</a> · <a href="https://www.tiktok.com/@jamaaplay">تيك توك</a></span></div></footer>
 <script>
 "use strict";
 /* جَمعة · المتجر — © 2026 WAEL. يقرأ الباقات والأكواد وطرق الدفع من لوحة التحكم ويرسل الطلب لها */
@@ -198,9 +201,10 @@ function render() {
   if (c.on === false) { $("#app").innerHTML = `<div class="off"><div style="font-size:64px">🛠️</div><h2 class="h2">المتجر مغلق مؤقتاً</h2><p class="lead">${esc(c.offMsg || "نرجع قريب إن شاء الله")}</p></div>`; return; }
   const feats = (c.feats ? String(c.feats).split("\n") : FEATS).map(l => l.split("|")).filter(x => x[0] && x[1]);
   const bal = balText(), p = priceOf();
+  const stamp = x => x.badge ? `<span class="stamp t-${["red", "amber", "green", "purple", "blue"].includes(x.btone) ? x.btone : "red"}">${x.bemoji ? `<i>${esc(x.bemoji)}</i>` : ""}<span>${esc(x.badge)}</span></span>` : "";
   const planCard = x => { const on = S.plan && S.plan.id === x.id, per = x.kind === "days" ? (x.value ? (x.price / x.value) : 0) : (x.value ? x.price / x.value : 0);
-    return `<button class="plan ${on ? "on" : ""}" data-plan="${esc(x.id)}">${x.badge ? `<span class="badge">${esc(x.badge)}</span>` : ""}<span class="ck">${on ? "✓" : ""}</span>
-      <div class="nm">${esc(x.name)}</div><div class="ds">${esc(x.desc || (x.kind === "days" ? "لعب مفتوح " + x.value + " يوم" : x.value + " لعبة"))}</div>
+    return `<button class="plan ${on ? "on" : ""}" data-plan="${esc(x.id)}">${stamp(x)}<span class="ck">${on ? "✓" : ""}</span>
+      <div class="nm" style="${x.badge ? "padding-left:min(48%,200px)" : ""}">${esc(x.name)}</div><div class="ds">${esc(x.desc || (x.kind === "days" ? "لعب مفتوح " + x.value + " يوم" : x.value + " لعبة"))}</div>
       <div class="pr"><b>${(+x.price).toLocaleString("en-US")}</b><small>${esc(cur())}</small>${+x.old > +x.price ? `<s>${(+x.old).toLocaleString("en-US")}</s>` : ""}</div>
       ${per ? `<span class="val">${x.kind === "days" ? "≈ " + money(per) + " لليوم" : "≈ " + money(per) + " للعبة"}</span>` : ""}</button>`; };
   const payCard = x => `<button class="pay ${S.pay && S.pay.id === x.id ? "on" : ""}" data-pay="${esc(x.id)}"><i>${esc(x.icon || {link: "💳", bank: "🏦", wallet: "📱", whatsapp: "💬", moyasar: "⚡"}[x.type] || "💳")}</i><span><b>${esc(x.name)}</b><span>${esc(x.hint || {moyasar: "مدى · فيزا · Apple Pay — يتفعل فوراً", link: "دفع إلكتروني مباشر", bank: "تحويل بنكي", wallet: "محفظة إلكترونية", whatsapp: "الدفع عن طريق واتساب"}[x.type] || "")}</span></span></button>`;
