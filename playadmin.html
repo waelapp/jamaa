@@ -782,7 +782,7 @@ const Bank = {
     fdb.ref("rooms/LICENSES").on("value", snap => { this.devices = snap.val() || {}; if (view === "devices" || view === "dash") this.emit("devices"); }, e => console.warn(e));
     fdb.ref("rooms/EMAILS").on("value", snap => { this.emails = snap.val() || {}; if (view === "emails") this.emit("devices"); }, e => console.warn(e));
     fdb.ref("rooms/REVIEWS").on("value", snap => { this.reviews = snap.val() || {}; this.emit("reviews"); }, e => console.warn(e));
-    fdb.ref("rooms/SUPPORT").on("value", snap => { this.support = snap.val() || {}; this.emit("support"); }, e => console.warn("support", e));
+    supLoad(); setInterval(() => supLoad(), 90000);   // 📨 رسائل الدعم تجي من الخادم (كل دقيقة ونص)
   },
   sections: [], games: {}, reports: [], devices: {}, plan: {}, msg: {}, store: {}, orders: {},
   secOf(key) {   // "g:qa" = لعبة أساسية · "s:<id>" = قسم رئيسي مضاف
@@ -1606,21 +1606,26 @@ function supportPage() {
     <div style="display:grid;gap:12px;margin-top:12px">${shown.length ? shown.map(card).join("") : '<p class="muted">ما فيه رسائل هنا 🌙</p>'}</div>
     <p class="muted" style="margin:10px 0 0">لما يرد العميل على إيميلك يوصلك على info@jamaaplay.com. وكل رسالة جديدة يوصلك عنها تنبيه على إيميلك.</p></div>`;
 }
+async function supApi(path, body) {
+  const tk = await auth.currentUser.getIdToken();
+  return fetch("https://pay.jamaaplay.com/support/" + path, {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: JSON.stringify(body)}).then(x => x.json()).catch(() => ({}));
+}
+async function supLoad() {
+  try { if (!auth.currentUser) return; const r = await supApi("admin", {op: "list"}); if (!r.ok) return; Bank.support = r.list || {}; Bank.emit("support"); } catch (e) { }
+}
 async function supAction(a0, b0) {
   const id = b0.dataset.id;
   try {
-    if (a0 === "supF") { supFilter = id; renderAdmin(); return; }
+    if (a0 === "supF") { supFilter = id; renderAdmin(); supLoad(); return; }
     if (!/^s[a-z0-9]+$/.test(id || "")) return;
-    if (a0 === "supDone") { await fdb.ref("rooms/SUPPORT/" + id + "/st").set("done"); return; }
-    if (a0 === "supOpen") { await fdb.ref("rooms/SUPPORT/" + id + "/st").set("new"); return; }
-    if (a0 === "supDel") { if (!confirm("حذف الرسالة نهائياً؟")) return; await fdb.ref("rooms/SUPPORT/" + id).remove(); setMsg("🗑 انحذفت"); return; }
+    if (a0 === "supDone" || a0 === "supOpen") { const r = await supApi("admin", {op: a0 === "supDone" ? "done" : "open", id}); if (!r.ok) return setMsg("⚠️ ما تم — تأكد إن ملف الخادم الجديد منشور"); await supLoad(); return; }
+    if (a0 === "supDel") { if (!confirm("حذف الرسالة نهائياً؟")) return; const r = await supApi("admin", {op: "del", id}); if (!r.ok) return setMsg("⚠️ ما انحذفت"); setMsg("🗑 انحذفت"); await supLoad(); return; }
     if (a0 === "supReply") {
       const ta = $("#sr-" + id), text = (ta && ta.value || "").trim(); if (text.length < 2) return setMsg("اكتب الرد أول");
       b0.disabled = true; b0.textContent = "⏳ جاري الإرسال…";
-      const tk = await auth.currentUser.getIdToken();
-      const r = await fetch("https://pay.jamaaplay.com/support/reply", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: JSON.stringify({id, text})}).then(x => x.json()).catch(() => ({}));
+      const r = await supApi("reply", {id, text});
       if (!r.ok) { b0.disabled = false; b0.textContent = "📨 أرسل الرد"; return setMsg(r.error === "auth" ? "⚠️ سجّل دخولك من جديد" : "⚠️ ما انرسل الرد — تأكد إن ملف الخادم الجديد منشور"); }
-      if (ta) { ta.defaultValue = ta.value = ""; } setMsg(r.sent ? "✅ انرسل الرد على إيميله" : "⚠️ انحفظ الرد، لكن الإيميل ما انرسل (تأكد من مفتاح Resend)"); return;
+      if (ta) { ta.defaultValue = ta.value = ""; } setMsg(r.sent ? "✅ انرسل الرد على إيميله" : "⚠️ انحفظ الرد، لكن الإيميل ما انرسل (تأكد من مفتاح Resend)"); await supLoad(); return;
     }
   } catch (e) { setMsg("تعذّر: " + (e.message || e.code || "")); }
 }
