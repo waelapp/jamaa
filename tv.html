@@ -653,7 +653,18 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .bdq-cat{color:#c4b5fd;font-weight:900;font-size:22px;display:flex;align-items:center;gap:8px}
 .bdq-pts{background:linear-gradient(90deg,#f59e0b,#ffc94d);color:#2a1600;border-radius:999px;padding:8px 26px;font-weight:900;font-size:24px;box-shadow:0 6px 22px #f59e0b55}
 .bdq-ans{border:2px solid var(--tc);color:#fff;border-radius:999px;padding:5px 14px;font-size:17px}.bdq-ans b{color:var(--tc)}
-.bdq-q{margin:26px 0 18px!important;font-size:46px;line-height:1.6;max-width:1100px}
+.bdq-q{margin:26px 0 18px!important;font-size:46px;line-height:1.6;max-width:1100px}.bdq-q.sm{font-size:34px;margin:54px 0 12px!important}
+.bdm{position:relative;height:270px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:4px solid #ffc94d;background:#0b0820;box-shadow:0 14px 34px #0009;margin-bottom:14px;flex:none}
+.bdm img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s ease,filter 1s ease}
+.bdm.blur img{filter:blur(28px);transform:scale(1.1);animation:bdBlur var(--t) linear var(--d) forwards;animation-play-state:var(--play,running)}
+.bdm.zoom img{transform-origin:var(--fx) var(--fy);transform:scale(var(--z));animation:bdZoom var(--t) linear var(--d) forwards;animation-play-state:var(--play,running)}
+.bdm.rev img{filter:none;transform:none}
+@keyframes bdBlur{to{filter:blur(7px);transform:scale(1.04)}}
+@keyframes bdZoom{to{transform:scale(calc(var(--z) * .45 + .55))}}
+.bdm-aud{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:14px}
+.bdm-eq{display:flex;gap:8px;align-items:flex-end;height:110px;font-size:80px}.bdm-eq i{width:18px;border-radius:9px;background:linear-gradient(#ffc94d,#7c5cff);animation:bdEq .9s ease-in-out infinite alternate}
+.bdm-eq i:nth-child(2){animation-delay:-.3s}.bdm-eq i:nth-child(3){animation-delay:-.6s}.bdm-eq i:nth-child(4){animation-delay:-.15s}.bdm-eq i:nth-child(5){animation-delay:-.45s}
+@keyframes bdEq{from{height:22px}to{height:110px}}
 .bdq-bar{position:relative;width:min(620px,70%);height:30px;border-radius:999px;background:#0b0820;border:1px solid #ffffff14;overflow:hidden;margin-bottom:20px}.bdq-bar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7c5cff,#ffc94d);transition:width 1s linear}
 .bdq-bar span{position:relative;font-weight:900;font-size:17px;line-height:30px}.bdq-bar span.low{color:#fca5a5}.bdq-bar.off{opacity:.25}
 .bdq-card{position:relative;background:#ffc94d;color:#2a1600;border-radius:12px;padding:18px 56px 22px;transform:rotate(-1.5deg);box-shadow:0 14px 30px #0008;margin:4px 0 16px;min-width:460px;max-width:960px}
@@ -2122,6 +2133,7 @@ function boardCfg() {
 function boardGroups(o) {
   const groups = [], ok = id => !o.srcs.length || o.srcs.includes(id);
   const mk = (id, name, emoji, cats) => { cats = cats.filter(c => c.enabled && (c.items || []).length); if (cats.length && ok(id)) groups.push({id, name, emoji, cats}); };
+  { const bc = Bank.cats.filter(c => c.type === "board" && c.enabled && (c.items || []).length && (!c.sec || c.sec === S.sec)); if (bc.length) groups.push({id: "_board", name: "لوحة التحدي", emoji: "🏆", cats: bc}); }   // تصنيفات اللوحة (صور وأصوات) دايماً أول
   mk("_qa", GAMES.qa.name, GAMES.qa.icon, Bank.cats.filter(c => c.type === "qa" && !c.sec));
   Bank.sections.filter(x => x.type === "qa" && x.enabled !== false && secVisible(x)).forEach(x => mk(x.id, x.name, x.emoji || "❓", Bank.cats.filter(c => c.type === "qa" && c.sec === x.id)));
   return groups;
@@ -2174,15 +2186,36 @@ function bdDbl(t) { const g = S.game; if (!bdOk("board") || g.turn !== t || !g.h
 function bdOpen(i) {
   const g = S.game, c = g && g.cells[i]; if (!c || c.done || !bdOk("board")) return;
   g.q = i; g.phase = "q"; g.ans = g.turn; g.dblQ = g.dblOn === g.turn; if (g.dblQ) g.help[g.turn].dbl = false; g.dblOn = null; g.total = 0; g.pausedMs = null;
-  Used.add("qa", c.it); startTimer(g.o.secs, bdReveal); render(true);
+  Used.add("qa", c.it); startTimer(g.o.secs, bdReveal); render(true); bdAudStop(); if (c.it.kind === "aud") setTimeout(bdPlay, 500);
 }
 function bdReveal() { const g = S.game; if (!bdOk("q")) return; stopTimer(); g.phase = "rev"; beep("ok"); render(true); }
+// 🔊 أسئلة الصوت: مشغّل واحد خارج الشاشة عشان ما ينقطع الصوت مع إعادة الرسم
+let bdAud = null;
+function bdAudStop() { if (bdAud) { try { bdAud.pause(); } catch (e) { } bdAud = null; } }
+function bdPlay() {
+  const g = S.game, c = g && g.type === "board" && g.q != null && g.cells[g.q], it = c && c.it; if (!it || it.kind !== "aud" || !it.aud) return;
+  bdAudStop(); const a = bdAud = new Audio(it.aud), from = +it.from || 0, to = +it.to || 0;
+  a.addEventListener("loadedmetadata", () => { try { a.currentTime = from; } catch (e) { } }, {once: true});
+  if (to > from) a.addEventListener("timeupdate", () => { if (a.currentTime >= to) a.pause(); });
+  a.play().catch(() => showToast("اضغط «🔊 تشغيل الصوت»"));
+}
+// 🖼 وسائط السؤال على التلفزيون: الصورة تبدأ مغبشة أو مقرّبة وتتوضح شوي شوي، وعند الإجابة تنكشف كاملة
+function bdMedia(it, rev, g) {
+  if (it.kind === "img" && it.img) {
+    const src = rev && it.imgA ? it.imgA : it.img, fx = rev ? "rev" : it.fx || "none", f = it.focus || {}, t = g.o.secs || 0, el = t && g.total ? Math.max(0, g.total - timeLeft()) : 0;
+    return `<div class="bdm ${fx}" style="--fx:${+f.x || 50}%;--fy:${+f.y || 50}%;--z:${+it.zoom || 4};--t:${t || 1}s;--d:-${el}s;${t ? "" : "--play:paused"}"><img src="${esc(src)}" alt=""></div>`;
+  }
+  if (it.kind === "aud") return `<div class="bdm-aud">${rev && it.imgA ? `<div class="bdm rev" style="height:220px"><img src="${esc(it.imgA)}" alt=""></div>` : `<div class="bdm-eq"><i></i><i></i><i></i><i></i><i></i></div>`}
+    <button class="tv-btn f" data-f="q-play" data-act="bdPlay">🔊 ${rev ? "اسمع مرة ثانية" : "تشغيل الصوت"}</button></div>`;
+  if (it.kind === "vid") return `<div class="bdm-aud"><div class="bdm-eq">🎬</div><p class="tv-sub">أسئلة الفيديو قريباً</p></div>`;
+  return "";
+}
 // 🔄 تبديل: سؤال بديل من نفس الفئة — للفريق اللي يجاوب، مرة وحدة
 function bdSwap() {
   const g = S.game; if (!bdOk("q") || !g.help[g.ans].swap) return; const c = g.cells[g.q], pool = g.spare[c.c] || [], lv = bdLv(g.o.vals.indexOf(c.v), g.o.vals.length);
   if (!pool.length) { showToast("ما فيه أسئلة بديلة في هالفئة"); return; }
   let i = pool.findIndex(it => +it.lv === lv); if (i < 0) i = 0;
-  c.it = pool.splice(i, 1)[0]; c.ord = null; Used.add("qa", c.it); g.help[g.ans].swap = false; g.total = 0; startTimer(g.o.secs, bdReveal); beep("tick"); render(true);
+  c.it = pool.splice(i, 1)[0]; c.ord = null; Used.add("qa", c.it); g.help[g.ans].swap = false; g.total = 0; startTimer(g.o.secs, bdReveal); beep("tick"); render(true); bdAudStop(); if (c.it.kind === "aud") setTimeout(bdPlay, 400);
 }
 // ↩ سحب: الفريق الثاني ياخذ السؤال المفتوح ويجاوب هو — مرة وحدة لكل فريق
 function bdSteal() {
@@ -2190,7 +2223,7 @@ function bdSteal() {
   g.help[t].steal = false; g.ans = t; beep("join"); showToast("↩ " + g.names[t] + " سحب السؤال"); render(true);
 }
 function bdWin(t) {
-  const g = S.game; if (!bdOk("rev")) return; const c = g.cells[g.q], pts = c.v * (g.dblQ ? 2 : 1);
+  const g = S.game; if (!bdOk("rev")) return; bdAudStop(); const c = g.cells[g.q], pts = c.v * (g.dblQ ? 2 : 1);
   g.hist.push({q: g.q, sc: g.sc.slice(), turn: g.turn, it: c.it});
   if (t === 0 || t === 1) { g.sc[t] += pts; beep("ok"); } else beep("bad");
   c.done = true; c.by = t === 0 || t === 1 ? t : -1; c.pts = pts; g.q = null; g.dblQ = false; g.turn = 1 - g.turn;
@@ -2203,7 +2236,7 @@ function bdUndo() {
   const h = g.hist.pop(), c = g.cells[h.q]; c.done = false; c.by = null; c.pts = 0; g.sc = h.sc; g.turn = h.turn; g.phase = "board"; beep("tick"); render(true);
 }
 function bdAdj(t, s) { const g = S.game; if (!g || g.type !== "board" || !(t === 0 || t === 1)) return; g.sc[t] += (s > 0 ? 1 : -1) * Math.min(...g.o.vals); beep("tick"); render(); }
-function bdEnd() { const g = S.game; if (!g || g.type !== "board") return; stopTimer(); g.phase = "end"; beep("end"); render(true); }
+function bdEnd() { const g = S.game; if (!g || g.type !== "board") return; stopTimer(); bdAudStop(); g.phase = "end"; beep("end"); render(true); }
 const BD_COL = ["#38bdf8", "#f472b6"];
 function bdHelpTags(g, i) {
   const h = g.help[i], tag = (on, t) => `<span class="bd-tag ${on ? "" : "used"}">${t}</span>`;
@@ -2236,8 +2269,8 @@ function screenBoardQ() {
   return `<div class="screen bdq">
     <div class="bdq-top"><span class="bdq-cat">${catIco(cat, "qa", 30)} ${esc(cat.name)}</span><span class="bdq-pts">${pts} نقطة${g.dblQ ? " · ✖2" : ""}</span>
       <span class="bdq-ans" style="--tc:${BD_COL[g.ans]}">يجاوب: <b>${tn(g.ans)}</b></span><button class="quit f" data-f="x-quit" data-act="openQuit">✕</button></div>
-    <div class="question bdq-q">${esc(it.q)}</div>${opts}
-    <div class="bdq-bar ${rev ? "off" : ""}"><i id="tBar" style="width:${rev ? 0 : barW(left)}%"></i><span id="tTimer" class="${timed() && left <= 5 && !rev ? "low" : ""}">${rev ? "" : tl(left)}</span></div>
+    <div class="question bdq-q ${it.kind === "img" || it.kind === "aud" || it.kind === "vid" ? "sm" : ""}">${esc(it.q)}</div>${bdMedia(it, rev, g)}${opts}
+    ${rev && it.kind && it.kind !== "text" ? "" : `<div class="bdq-bar ${rev ? "off" : ""}"><i id="tBar" style="width:${rev ? 0 : barW(left)}%"></i><span id="tTimer" class="${timed() && left <= 5 && !rev ? "low" : ""}">${rev ? "" : tl(left)}</span></div>`}
     ${rev ? `<div class="bdq-card"><span class="tape"></span><small>الإجابة</small><div>${esc(it.a)}</div></div>
       <p class="bdq-who">مين جاوب صح؟</p>
       <div class="tv-row" style="justify-content:center;gap:14px">${[0, 1].map(t => `<button class="tv-btn go f bd-w${t}" data-f="bw-${t}" data-act="bdWin" data-v="${t}" ${t === g.ans ? 'data-auto="1"' : ""}>${tn(t)} +${pts}</button>`).join("")}
@@ -2279,7 +2312,8 @@ function bdHostPhone(p, who, center) {
     <div class="tools">${g.hist.length ? btn("bdundo", null, "↶ تراجع", "ghost", "flex:1;margin:0") : ""}${btn("bdend", null, "🏁 إنهاء", "ghost", "flex:1;margin:0")}</div></div>`;
   if (g.phase === "q" || g.phase === "rev") {
     const c = g.cells[g.q], it = c.it, pts = c.v * (g.dblQ ? 2 : 1), oth = 1 - g.ans;
-    const top = `<div class="ph-dim" style="text-align:center">${esc(g.cats[c.c].name)} · <b style="color:var(--amber)">${pts} نقطة</b> · يجاوب <b style="color:${BD_COL[g.ans]}">${nm(g.ans)}</b></div><div class="bdp-q">${esc(it.q)}</div><div class="bdp-a">✓ ${esc(it.a)}</div>`;
+    const med = it.kind === "img" && it.img ? `<img src="${esc(it.imgA || it.img)}" alt="" style="width:100%;border-radius:12px;margin-top:8px;max-height:200px;object-fit:cover">` : it.kind === "aud" ? btn("bdplay", null, "🔊 شغّل الصوت على الشاشة", "ghost") : "";
+    const top = `<div class="ph-dim" style="text-align:center">${esc(g.cats[c.c].name)} · <b style="color:var(--amber)">${pts} نقطة</b> · يجاوب <b style="color:${BD_COL[g.ans]}">${nm(g.ans)}</b></div><div class="bdp-q">${esc(it.q)}</div>${med}<div class="bdp-a">✓ ${esc(it.a)}</div>`;
     if (g.phase === "q") return BDP_CSS + who + `<div class="lt-host-ph">${head}${top}${timed() ? `<div class="ph-dim" style="text-align:center">⏱ ${timeLeft()}</div>` : ""}
       ${btn("bdrev", null, "👁 عرض الإجابة على الشاشة")}
       <div class="tools">${g.help[g.ans].swap ? btn("bdswap", null, "🔄 تبديل", "ghost", "flex:1;margin:0") : ""}${g.help[oth].steal ? btn("bdsteal", null, "↩ سحب لـ" + nm(oth), "ghost", "flex:1;margin:0") : ""}</div></div>`;
@@ -2312,7 +2346,7 @@ function bdPhoneAct(ph, a, v) {
     return true;
   }
   const n = String(v || "").split(",");
-  ({bdopen: () => bdOpen(+v), bdrev: bdReveal, bdswap: bdSwap, bdsteal: bdSteal, bdwin: () => bdWin(+v), bdundo: bdUndo, bdadj: () => bdAdj(+n[0], +n[1]), bddbl: () => bdDbl(+v), bdend: bdEnd,
+  ({bdopen: () => bdOpen(+v), bdrev: bdReveal, bdplay: bdPlay, bdswap: bdSwap, bdsteal: bdSteal, bdwin: () => bdWin(+v), bdundo: bdUndo, bdadj: () => bdAdj(+n[0], +n[1]), bddbl: () => bdDbl(+v), bdend: bdEnd,
     bdagain: () => { S.game = null; go("bpick"); }, bdhome: () => { S.game = null; go("home"); }}[a] || (() => { }))();
   return true;
 }
@@ -2959,6 +2993,7 @@ function act(name, v, el) {
     case "bdSwap": bdSwap(); break;
     case "bdWin": bdWin(+v); break;
     case "bdSteal": bdSteal(); break;
+    case "bdPlay": bdPlay(); break;
     case "bdUndo": bdUndo(); break;
     case "bdEnd": bdEnd(); break;
     case "bdAdj": { const n = String(v).split(","); bdAdj(+n[0], +n[1]); break; }
