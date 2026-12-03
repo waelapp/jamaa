@@ -889,16 +889,17 @@ const MEDIA_UP = "https://pay.jamaaplay.com/up";   // رفع الوسائط إل
 function bdMedOf(it) {
   const key = selCat + "|" + editIdx; if (bdMed && bdMed.key === key) return bdMed;
   it = it || {}; const f = it.focus || {};
-  return bdMed = {key, kind: it.kind || "text", img: it.img || "", fx: it.fx || "blur", x: f.x ?? 50, y: f.y ?? 50, z: it.zoom || 4, imgA: it.imgA || "", aud: it.aud || "", from: it.from || "", to: it.to || "", vid: it.vid || ""};
+  const cb = +((Bank.get(selCat) || {}).blur) || 40;
+  return bdMed = {key, b: +(it.blur ?? cb) || cb, kind: it.kind || "text", img: it.img || "", fx: it.fx || "blur", x: f.x ?? 50, y: f.y ?? 50, z: it.zoom || 4, imgA: it.imgA || "", aud: it.aud || "", from: it.from || "", to: it.to || "", vid: it.vid || ""};
 }
 function bdSyncUrls() { const m = bdMed; if (!m) return; const u = id => { const el = $("#" + id); return el ? el.value.trim() : null; };
-  const iu = u("bdImgU"), au = u("bdAudU"), aa = u("bdImgAU"), fr = u("bdFrom"), to = u("bdTo"), z = u("bdZ");
+  const iu = u("bdImgU"), au = u("bdAudU"), aa = u("bdImgAU"), fr = u("bdFrom"), to = u("bdTo"), z = u("bdZ"), bl = u("bdBl"); if (bl != null) m.b = +bl;
   if (iu != null && (iu || !/^data:/.test(m.img))) m.img = iu; if (aa != null && (aa || !/^data:/.test(m.imgA))) m.imgA = aa; if (au != null && (au || !/^data:/.test(m.aud))) m.aud = au;
   if (fr != null) m.from = fr; if (to != null) m.to = to; if (z != null) m.z = +z; }
 function bdRerender() { const k = {}; ["nq", "na", "nlv"].forEach(id => { const el = $("#" + id); if (el) k[id] = el.value; }); bdSyncUrls(); renderAdmin(); Object.entries(k).forEach(([id, v]) => { const el = $("#" + id); if (el) el.value = v; }); }
 function bdPrevHtml(m) {
   if (!m.img) return `<div class="bdp-empty">ارفع صورة أو حط رابطها</div>`;
-  const st = m.fx === "blur" ? "filter:blur(14px);transform:scale(1.08)" : m.fx === "zoom" ? `transform-origin:${m.x}% ${m.y}%;transform:scale(${m.z})` : "";
+  const st = m.fx === "blur" ? `filter:blur(${(17 * (m.b || 40) / 100).toFixed(1)}px);transform:scale(1.06)` : m.fx === "zoom" ? `transform-origin:${m.x}% ${m.y}%;transform:scale(${m.z})` : "";
   return `<div class="bdp-two"><div><small>📺 في السؤال${m.fx === "zoom" ? " — اضغط على الصورة تحت لتحديد النقطة" : ""}</small><div class="bdp-box"><img src="${esc(m.img)}" alt="" style="${st}"></div></div>
     <div><small>✅ عند الإجابة${m.fx === "zoom" ? " — ⊕ نقطة التكبير" : ""}</small><div class="bdp-box pick" data-bdfocus="1"><img src="${esc(m.imgA || m.img)}" alt="">${m.fx === "zoom" && !m.imgA ? `<i class="bdp-dot" style="left:${m.x}%;top:${m.y}%"></i>` : ""}</div></div></div>`;
 }
@@ -910,6 +911,7 @@ function bdFields(it, lvSel, btn) {
   let media = "";
   if (m.kind === "img") media = `<div class="bdm-ed"><div class="form-row">${up("bdImgF", "image/*", "📷 رفع صورة")}<input class="in" id="bdImgU" placeholder="أو رابط الصورة https://…" value="${urlv(m.img)}" style="flex:3">${/^data:/.test(m.img) ? '<span class="tag">📷 صورة مرفوعة</span>' : ""}</div>
       <div class="bdk" style="margin-top:8px">${[["blur", "🌫 مغبشة — تتوضح شوي شوي"], ["zoom", "🔍 مقرّبة — تبتعد شوي شوي"], ["none", "🖼 واضحة"]].map(([k, l]) => `<button type="button" class="${m.fx === k ? "on" : ""}" data-bdfx="${k}">${l}</button>`).join("")}</div>
+      ${m.fx === "blur" ? `<div class="form-row" style="margin-top:8px;align-items:center"><span class="muted">شدة الغبش</span><input type="range" id="bdBl" min="5" max="100" step="5" value="${m.b || 40}" style="flex:1"><b id="bdBlv">${m.b || 40}٪</b></div><p class="muted" style="margin:4px 0 0">تبدأ الصورة بهذي الشدة وتتوضح شوي شوي مع الوقت. 100٪ = أقوى غبش.</p>` : ""}
       ${m.fx === "zoom" ? `<div class="form-row" style="margin-top:8px;align-items:center"><span class="muted">درجة التكبير</span><input type="range" id="bdZ" min="2" max="10" step="0.5" value="${m.z}" style="flex:1"><b id="bdZv">×${m.z}</b></div>` : ""}
       <div id="bdPrev">${bdPrevHtml(m)}</div>
       <div class="form-row" style="margin-top:8px">${up("bdImgAF", "image/*", "🖼 صورة للإجابة (اختياري)")}<input class="in" id="bdImgAU" placeholder="رابط صورة الإجابة (اختياري) — لو ما حطيت تنكشف نفس الصورة" value="${urlv(m.imgA)}" style="flex:3"></div></div>`;
@@ -1217,7 +1219,7 @@ async function storeAction(a0, b0) {
   } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
 }
 let bdRulesOpen = false;
-const CAT_EXTRA = ["style", "pts", "count", "secs", "img", "desc", "bicon", "bcolor"];
+const CAT_EXTRA = ["style", "pts", "count", "secs", "img", "desc", "bicon", "bcolor", "blur"];
 const QA_STYLES = [["mcq", "🔤 اختيارات (4 خيارات من الجوال)"], ["single", "💬 سؤال وجواب واحد (المقدم يعطي النقاط)"], ["multi", "📋 عدة إجابات (كشف الخانات واحدة واحدة)"], ["buzz", "🔔 أسرع من يضغط يجاوب"]];
 const QA_STYLE_NAME = {mcq: "اختيارات", single: "جواب واحد", multi: "عدة إجابات", buzz: "أسرع ضغطة"};
 let imgDraft = null;   // {key, img} صورة بنر قبل الحفظ
@@ -2156,6 +2158,7 @@ function renderAdmin0() {
       ${catArtField(c)}
       <details class="sec-set" data-open="cat" ${catSetOpen ? "open" : ""}><summary>⚙️ إعدادات متقدمة: بنر الفئة${c.type === "qa" ? " وطريقة اللعب والنقاط والوقت" : ""}</summary>
         ${bannerField("cat:" + c.id, c.img, "تظهر كخلفية لبطاقة الفئة في شاشة «اختر الفئة» على التلفزيون.")}
+        ${c.type === "board" ? `<div class="form-row" style="margin-top:10px;align-items:center"><span>🌫 شدة الغبش الافتراضية لصور هذا التصنيف</span><input type="range" id="ceBlur" min="5" max="100" step="5" value="${+c.blur || 40}" style="flex:1" oninput="this.nextElementSibling.textContent=this.value+'٪'"><b>${+c.blur || 40}٪</b></div><p class="muted" style="margin:4px 0 0">تنطبق على كل سؤال صورة «مغبشة» ما حددت له شدة خاصة. اضغط «حفظ» فوق.</p><div class="form-row" style="margin-top:6px"><button class="btn" data-a="blurAll">طبّقها على كل صور التصنيف (حتى اللي لها شدة خاصة)</button></div>` : ""}
         ${c.type === "qa" ? qaSetFields("ce", c, sec.builtin ? "الافتراضي" : "حسب القسم") + `<p class="muted" style="margin:6px 0 0">الطريقة الحالية: <b>${QA_STYLE_NAME[catStyle(c)]}</b></p>` : ""}
         <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="saveMeta">💾 حفظ</button></div></details></div>
     <div class="card2 ${editIdx != null ? "edit-card" : ""}" id="formCard"><h4>${editIdx != null ? "✎ تعديل رقم " + (editIdx + 1) : "➕ إضافة " + (GAMES[c.type].unit === "سؤال" ? "سؤال" : GAMES[c.type].unit)}</h4>${itemFields(c.type, editIdx != null ? c.items[editIdx] : null, catStyle(c))}</div>
@@ -2475,7 +2478,8 @@ $("#editor").addEventListener("click", async e => {
   if (del) { const i = +del.dataset.del; copy.items.splice(i, 1); if (editIdx === i) { editIdx = null; picImgs = []; } else if (editIdx != null && editIdx > i) editIdx--; return save("تم الحذف"); }
   if (a === "delAllItems") { if (!await jConfirm("تحذف كل العناصر (" + copy.items.length + " عنصر)؟")) return;
     copy.items = []; editIdx = null; picImgs = []; return save("تم حذف كل العناصر — أضف عناصر جديدة"); }
-  if (a === "saveMeta") { copy.name = $("#ceName").value.trim() || c.name;
+  if (a === "blurAll") { const v = +($("#ceBlur") || {}).value || 40; let n = 0; copy.blur = v; copy.items = (copy.items || []).map(it => it && it.kind === "img" && it.fx === "blur" ? (n++, Object.assign({}, it, {blur: v})) : it); await save("✅ صارت شدة الغبش " + v + "٪ لـ" + n + " صورة"); renderAdmin(); return; }
+  if (a === "saveMeta") { copy.name = $("#ceName").value.trim() || c.name; if ($("#ceBlur")) copy.blur = +$("#ceBlur").value || 40;
     if (catArt && catArt.id === c.id) { copy.bicon = catArt.bicon || ""; copy.bcolor = catArt.bcolor || ""; catArt = null; }
     if (imgDraft && imgDraft.key === "cat:" + c.id) { copy.img = imgDraft.img || null; imgDraft = null; }
     if (c.type === "qa" && $("#ceStyle")) Object.assign(copy, readQaSet("ce"));
@@ -2508,7 +2512,7 @@ $("#editor").addEventListener("click", async e => {
       const q = $("#nq").value.trim(), ans = $("#na").value.trim(), m = bdMedOf(c.items[editIdx]); bdSyncUrls();
       if (!q || !ans) return setMsg("اكتب السؤال والإجابة");
       item = {q, a: ans}; const lv = $("#nlv") ? +$("#nlv").value : 0; if (lv) item.lv = lv;
-      if (m.kind === "img") { if (!m.img) return setMsg("أضف الصورة (رفع أو رابط)"); Object.assign(item, {kind: "img", img: m.img, fx: m.fx || "blur"}); if (m.fx === "zoom") Object.assign(item, {focus: {x: Math.round(m.x), y: Math.round(m.y)}, zoom: +m.z || 4}); }
+      if (m.kind === "img") { if (!m.img) return setMsg("أضف الصورة (رفع أو رابط)"); Object.assign(item, {kind: "img", img: m.img, fx: m.fx || "blur"}); if (item.fx === "blur") item.blur = Math.max(5, Math.min(100, +m.b || 40)); if (m.fx === "zoom") Object.assign(item, {focus: {x: Math.round(m.x), y: Math.round(m.y)}, zoom: +m.z || 4}); }
       if (m.kind === "aud") { if (!m.aud) return setMsg("أضف ملف الصوت (رفع أو رابط)"); Object.assign(item, {kind: "aud", aud: m.aud}); if (+m.from > 0) item.from = +m.from; if (+m.to > 0) item.to = +m.to; }
       if (m.kind === "vid") return setMsg("أسئلة الفيديو تتفعل بعد الانتقال لاستضافة فيديو");
       if (m.imgA && m.kind !== "text") item.imgA = m.imgA;
@@ -2612,6 +2616,7 @@ $("#editor").addEventListener("click", e => {
 });
 $("#editor").addEventListener("input", e => {
   if (!bdMed) return; const id = e.target.id;
+  if (id === "bdBl") { bdMed.b = +e.target.value; const b = $("#bdBlv"); if (b) b.textContent = bdMed.b + "٪"; const pv = $("#bdPrev"); if (pv) pv.innerHTML = bdPrevHtml(bdMed); }
   if (id === "bdZ") { bdMed.z = +e.target.value; const b = $("#bdZv"); if (b) b.textContent = "×" + bdMed.z; const pv = $("#bdPrev"); if (pv) pv.innerHTML = bdPrevHtml(bdMed); }
   if (id === "bdImgU" || id === "bdImgAU") { bdSyncUrls(); const pv = $("#bdPrev"); if (pv) pv.innerHTML = bdPrevHtml(bdMed); }
 });
