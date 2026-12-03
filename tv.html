@@ -1843,7 +1843,9 @@ function ltHostPhone(p, who, center) {
       ${edit}${btn("ltshowq", null, g.showQ ? "📺 السؤال يظهر على الشاشة ✓ (اضغط عشان تقرأه أنت)" : "🎤 أنت تقرأ السؤال ✓ (اضغط عشان يظهر على الشاشة)", "ghost", "font-size:15px")}
       ${btn("ltstart", null, "▶ ابدأ اللعبة")}${btn("lthost", null, "🙋 ما أبي أكون المقدّم", "ghost")}</div>`;
   }
-  if (g.phase === "pick") return who + `<div class="lt-host-ph">${head}<div class="ph-title">اختاروا حرف</div><div class="ph-dim" style="text-align:center">الفريق يختار بصوته — اضغط الحرف هنا أو بالريموت</div>${ltPhoneBoard(true)}</div>`;
+  if (g.phase === "pick") return who + `<div class="lt-host-ph">${head}<div class="ph-title">اختاروا حرف</div><div class="ph-dim" style="text-align:center">الفريق يختار بصوته — اضغط الحرف هنا أو بالريموت</div>${ltPhoneBoard(true)}
+    ${btn("ltshowq", null, g.showQ ? "📺 السؤال يظهر على الشاشة ✓ — اضغط لإخفائه" : "🎤 السؤال مخفي (أنت تقرأه) — اضغط لعرضه على الشاشة", "", `font-size:16px;background:${g.showQ ? "#22c55e" : "#3b2f6b"};color:#fff`)}
+    <div class="ph-dim" style="text-align:center;font-size:13px">الخيار يبقى ثابت طوال اللعبة لين تغيّره</div></div>`;
   if (g.phase === "q") {
     const b0 = g.buzzer && playerById(g.buzzer), bt = b0 ? ltTeamOf(b0.id) : -1, lk = ltLockLeft();
     const st = b0 ? `<div class="lt-hst" style="border-color:${bt >= 0 ? col(bt) : "#fff"}">🔔 <b>${esc(b0.name)}</b> ${bt >= 0 ? "(" + nm(bt) + ")" : ""} ضغط الجرس</div>`
