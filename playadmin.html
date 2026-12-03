@@ -225,6 +225,10 @@ kbd{background:#ffffff14;border:1px solid #ffffff22;border-bottom-width:2px;bord
 .editor{overflow:auto;padding:20px 26px}
 .card2{background:#ffffff08;border:1px solid #ffffff14;border-radius:18px;padding:16px;margin-bottom:16px}
 .card2 h4{margin:0 0 10px;font-size:16px}
+.cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.cs-opt{display:flex;flex-direction:column;gap:4px;background:#ffffff06;border:2px solid #ffffff14;border-radius:16px;padding:14px}
+.cs-opt.on{border-color:#ffc94d;background:#ffc94d0d}.cs-opt .cs-ic{font-size:26px}.cs-opt small{color:#a99fd0;line-height:1.5}
+.cs-opt .cs-act{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:8px;flex-wrap:wrap}.cs-opt .cs-act .btn{text-decoration:none}
 .form-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .form-row > *{flex:1;min-width:120px}
 .in{background:#0d0a1d;border:1px solid #ffffff22;border-radius:10px;color:#fff;padding:9px 12px;font-size:14px}
@@ -778,6 +782,7 @@ const Bank = {
     fdb.ref("rooms/LICENSES").on("value", snap => { this.devices = snap.val() || {}; if (view === "devices" || view === "dash") this.emit("devices"); }, e => console.warn(e));
     fdb.ref("rooms/EMAILS").on("value", snap => { this.emails = snap.val() || {}; if (view === "emails") this.emit("devices"); }, e => console.warn(e));
     fdb.ref("rooms/REVIEWS").on("value", snap => { this.reviews = snap.val() || {}; this.emit("reviews"); }, e => console.warn(e));
+    fdb.ref("rooms/SUPPORT").on("value", snap => { this.support = snap.val() || {}; this.emit("support"); }, e => console.warn("support", e));
   },
   sections: [], games: {}, reports: [], devices: {}, plan: {}, msg: {}, store: {}, orders: {},
   secOf(key) {   // "g:qa" = لعبة أساسية · "s:<id>" = قسم رئيسي مضاف
@@ -1080,6 +1085,12 @@ function storePage() {
       ${ol.length ? ol.slice(0, 60).map(ordRow).join("") : '<p class="muted">ما فيه طلبات هنا</p>'}
       <p class="muted" style="margin:8px 0 0">«فعّل الرصيد» يضيف الباقة على التلفزيون تلقائياً (عدد ألعاب أو أيام اشتراك) ويرسل له رسالة تهنئة.</p></div>
 
+    <div class="card2"><h4>🎨 ستايل بطاقات «تذكرة السهرة» في الصفحة الرئيسية</h4>
+      <p class="muted" style="margin:0 0 10px">اختر النموذج ويتطبق على الموقع فوراً. «👁️ معاينة» تفتح الصفحة بالنموذج قبل ما تعتمده.</p>
+      <div class="cs-grid">${[["classic", "🎟️", "التذكرة الكلاسيكية", "الافتراضي: خط متقطع وفتحات جانبية ونقاط مزايا"], ["compact", "📇", "مدمجة وأنيقة", "أقصر ارتفاعاً، المزايا كوسوم صغيرة وإبراز خفيف للمميزة"], ["check", "✅", "قائمة مزايا بأيقونات", "أيقونات صغيرة لكل ميزة وشارة قيمة ذهبية"], ["vip", "👑", "VIP فخمة", "توهج ذهبي ولمعة متحركة على الباقة المميزة"]]
+        .map(([k, ic, n, d]) => { const on = (c.cardStyle || "classic") === k; return `<div class="cs-opt${on ? " on" : ""}"><span class="cs-ic">${ic}</span><b>${n}</b><small>${d}</small>
+          <div class="cs-act">${on ? `<span class="tag" style="background:#3ddc8433;color:#86efac">✓ المفعّل</span>` : `<button class="btn ok" data-a="csPick" data-v="${k}">اعتماد</button>`}<a class="btn" href="https://jamaaplay.com/?cards=${k}#plans" target="_blank" rel="noopener">👁️ معاينة</a></div></div>`; }).join("")}</div></div>
+
     <details class="card2" ${spEdit && spEdit.k === "plan" ? "open" : ""}><summary><b>🎟️ الباقات (${plans.length})</b></summary>
       <div class="sp-list">${plans.map(x => `<div class="sp-item ${x.on === false ? "off" : ""}"><b>${esc(x.name)}</b>${x.badge ? ` <span class="tag">${esc((x.bemoji ? x.bemoji + " " : "") + x.badge)}</span>` : ""}
         <span class="muted">${x.kind === "days" ? x.value + " يوم اشتراك" : x.value + " لعبة"} · <b style="color:#fff">${x.price} ${esc(cur)}</b>${+x.old > +x.price ? ` <s>${x.old}</s>` : ""}</span>
@@ -1096,6 +1107,8 @@ function storePage() {
         <label><span>إيموجي الختم</span>${sel("plEmoji", [["", "بدون"], ["🔥", "🔥 الأكثر طلباً"], ["⏳", "⏳ لفترة محدودة"], ["⭐", "⭐ مميزة"], ["🎉", "🎉 عرض"], ["👑", "👑 الأفضل"], ["💎", "💎 قيمة"], ["🎁", "🎁 هدية"], ["🆕", "🆕 جديدة"], ["⚡", "⚡ سريعة"], ["🌙", "🌙 سهرة"], ["📅", "📅 الويكند"]], ep.bemoji || "")}</label>
         <label><span>لون الختم</span>${sel("plTone", [["red", "🟥 أحمر عنابي"], ["amber", "🟨 ذهبي"], ["green", "🟩 أخضر"], ["purple", "🟪 بنفسجي"], ["blue", "🟦 أزرق"]], ep.btone || "red")}</label>
         <label><span>وصف قصير</span><input class="in" id="plDesc" data-keep maxlength="70" value="${esc(ep.desc || "")}" placeholder="مثال: تكفي سهرة كاملة مع الشلة"></label>
+        <label><span>وسم مقابل السعر (اختياري — فاضي = تلقائي مثل «أرخص لعبة 3.75»)</span><input class="in" id="plTag" data-keep maxlength="30" value="${esc(ep.tag || "")}" placeholder="مثال: رصيد محفوظ"></label>
+        <label style="grid-column:1/-1"><span>نقاط المزايا — سطر لكل ميزة، 3 بالكثير (فاضي = تلقائي حسب نوع الباقة)</span><textarea class="in" id="plFeats" data-keep rows="3" placeholder="لعب مفتوح 72 ساعة&#10;تبدأ مع أول لعبة&#10;كل الألعاب والفئات">${esc((ep.feats || []).join("\n"))}</textarea></label>
         <label><span>الترتيب</span><input class="in" id="plOrder" data-keep type="number" value="${esc(ep.order ?? plans.length + 1)}"></label></div>
       <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="plSave">💾 ${spEdit && spEdit.k === "plan" ? "حفظ التعديل" : "إضافة الباقة"}</button>${spEdit && spEdit.k === "plan" ? `<button class="btn" data-a="spCancel">إلغاء</button>` : ""}</div></details>
 
@@ -1188,6 +1201,7 @@ async function storeAction(a0, b0) {
   const g = id => { const el = $("#" + id); return el ? el.value.trim() : ""; }, done = () => document.querySelectorAll("#editor [data-keep]").forEach(el => { el.defaultValue = el.value = ""; });
   try {
     if (a0 === "spCancel") { spEdit = null; done(); renderAdmin(); return; }
+    if (a0 === "csPick") { const v = b0.dataset.v; if (!["classic", "compact", "check", "vip"].includes(v)) return; await fdb.ref("bank/_store/cfg/cardStyle").set(v); Bank.store.cfg = Object.assign({}, Bank.store.cfg, {cardStyle: v}); setMsg("✅ تغيّر ستايل البطاقات في الموقع"); renderAdmin(); return; }
     if (a0 === "spOn") { const on = (Bank.store.cfg || {}).on === false; await fdb.ref("bank/_store/cfg/on").set(on); setMsg(on ? "🟢 المتجر مفتوح" : "🔴 المتجر مغلق"); return; }
     if (a0 === "scSave") {
       await fdb.ref("bank/_store/cfg").update({cta: g("scCta") || null, featsTitle: g("scFT") || null, featsLead: g("scFL") || null, plansTitle: g("scPT") || null, statsOn: g("scStatsOn") !== "0", featsOn: g("scFeatsOn") !== "0", faqOn: g("scFaqOn") !== "0", stats: $("#scStats").value.trim() || null, faq: $("#scFaq").value.trim() || null, payApi: g("scPayApi") || null, title: g("scTitle"), tag: g("scTag"), cur: g("scCur") || "ر.س", wa: g("scWa").replace(/[^\d]/g, ""), plansNote: g("scNote"), needPhone: g("scPhone") === "1", sub: g("scSub"), feats: $("#scFeats").value.trim()});
@@ -1197,7 +1211,7 @@ async function storeAction(a0, b0) {
       const name = g("plName"), value = +g("plValue"), price = +g("plPrice");
       if (!name || !(value > 0) || !(price >= 0) || g("plPrice") === "") return setMsg("اكتب اسم الباقة والعدد والسعر");
       const id = spEdit && spEdit.k === "plan" ? spEdit.id : uid("p");
-      await fdb.ref("bank/_store/plans/" + id).update({name, kind: g("plKind"), value, price, old: +g("plOld") || null, badge: g("plBadge") || null, bemoji: g("plEmoji") || null, btone: g("plTone") || null, start: g("plKind") === "days" && g("plStart") === "first" ? "first" : null, desc: g("plDesc") || null, order: +g("plOrder") || 0, on: true});
+      await fdb.ref("bank/_store/plans/" + id).update({name, kind: g("plKind"), value, price, old: +g("plOld") || null, badge: g("plBadge") || null, bemoji: g("plEmoji") || null, btone: g("plTone") || null, start: g("plKind") === "days" && g("plStart") === "first" ? "first" : null, desc: g("plDesc") || null, tag: g("plTag") || null, feats: (() => { const f = ($("#plFeats").value || "").split("\n").map(x => x.trim().slice(0, 40)).filter(Boolean).slice(0, 3); return f.length ? f : null; })(), order: +g("plOrder") || 0, on: true});
       spEdit = null; done(); setMsg("✅ انحفظت الباقة — ظاهرة في الصفحة"); renderAdmin(); return;
     }
     if (a0 === "cdSave") {
@@ -1570,6 +1584,46 @@ function sitePage() {
 let rvFilter = "all";
 function rvList() { return Object.entries(Bank.reviews || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.m).sort((a, b) => Math.max(b.t || 0, b.fuT || 0) - Math.max(a.t || 0, a.fuT || 0)); }
 function rvNeeds(x) { const pub = !!((Bank.rv || {}).list || {})[x.id]; return (!pub && x.ok == null) || (!!x.fu && !x.fuSeen); }
+// ===== 📨 رسائل الدعم (rooms/SUPPORT): الرد يمر على الخادم عشان يوصل العميل بإيميل الموقع
+let supFilter = "new";
+const SUP_K = {pay: "💳 الدفع والاشتراك", tech: "🛠️ مشكلة تقنية", idea: "💡 اقتراح", other: "✉️ أخرى"};
+function supList() { return Object.entries(Bank.support || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.msg).sort((a, b) => (b.t || 0) - (a.t || 0)); }
+function supNew() { return supList().filter(x => x.st === "new").length; }
+function supportPage() {
+  const all = supList(), F = {new: ["🆕 تنتظر ردّك", all.filter(x => x.st === "new")], done: ["✅ تم الرد", all.filter(x => x.st !== "new")], all: ["الكل", all]};
+  const shown = (F[supFilter] || F.new)[1];
+  const card = x => { const reps = Object.values(x.replies || {}).sort((a, b) => a.t - b.t), wa = x.phone ? String(x.phone).replace(/\D/g, "").replace(/^0/, "966") : "";
+    return `<div class="rv-it ${x.st === "new" ? "new" : "pub"}">
+      <div class="rv-h"><b>${esc(x.sub)}</b><span class="rv-chip">${SUP_K[x.kind] || SUP_K.other}</span><small class="muted">#${esc(x.no || "")} · ${fmtAgo(x.t)}${x.cc ? " · " + esc(x.cc) : ""}</small></div>
+      <div class="muted" style="margin:4px 0 6px;display:flex;gap:14px;flex-wrap:wrap"><a href="mailto:${esc(x.email)}" dir="ltr" style="color:#ffc94d">✉️ ${esc(x.email)}</a>${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener" dir="ltr" style="color:#86efac">📞 ${esc(x.phone)}</a>` : ""}</div>
+      <p style="white-space:pre-wrap">${esc(x.msg)}</p>
+      ${reps.map(r => `<div class="rv-rep us"><small>💬 ردّك · ${fmtAgo(r.t)} · ${r.sent ? "📧 وصل إيميله" : "⚠️ انحفظ بس — الإيميل ما انرسل"}</small>${esc(r.m)}</div>`).join("")}
+      <textarea class="in" id="sr-${esc(x.id)}" data-keep rows="3" maxlength="4000" placeholder="اكتب ردّك… يوصله على إيميله" style="margin-top:8px;width:100%"></textarea>
+      <div class="form-row" style="margin-top:6px"><button class="btn ok" data-a="supReply" data-id="${esc(x.id)}">📨 أرسل الرد</button>
+        ${x.st === "new" ? `<button class="btn" data-a="supDone" data-id="${esc(x.id)}">✓ انتهت بدون رد</button>` : `<button class="btn" data-a="supOpen" data-id="${esc(x.id)}">↩︎ رجّعها للانتظار</button>`}
+        <button class="btn danger" data-a="supDel" data-id="${esc(x.id)}">🗑 حذف</button></div></div>`; };
+  return `<div class="card2"><div class="rep-tabs">${Object.entries(F).map(([k, [l, a]]) => `<button class="${supFilter === k ? "on" : ""}" data-a="supF" data-id="${k}">${l} (${a.length})</button>`).join("")}</div>
+    <div style="display:grid;gap:12px;margin-top:12px">${shown.length ? shown.map(card).join("") : '<p class="muted">ما فيه رسائل هنا 🌙</p>'}</div>
+    <p class="muted" style="margin:10px 0 0">لما يرد العميل على إيميلك يوصلك على info@jamaaplay.com. وكل رسالة جديدة يوصلك عنها تنبيه على إيميلك.</p></div>`;
+}
+async function supAction(a0, b0) {
+  const id = b0.dataset.id;
+  try {
+    if (a0 === "supF") { supFilter = id; renderAdmin(); return; }
+    if (!/^s[a-z0-9]+$/.test(id || "")) return;
+    if (a0 === "supDone") { await fdb.ref("rooms/SUPPORT/" + id + "/st").set("done"); return; }
+    if (a0 === "supOpen") { await fdb.ref("rooms/SUPPORT/" + id + "/st").set("new"); return; }
+    if (a0 === "supDel") { if (!confirm("حذف الرسالة نهائياً؟")) return; await fdb.ref("rooms/SUPPORT/" + id).remove(); setMsg("🗑 انحذفت"); return; }
+    if (a0 === "supReply") {
+      const ta = $("#sr-" + id), text = (ta && ta.value || "").trim(); if (text.length < 2) return setMsg("اكتب الرد أول");
+      b0.disabled = true; b0.textContent = "⏳ جاري الإرسال…";
+      const tk = await auth.currentUser.getIdToken();
+      const r = await fetch("https://pay.jamaaplay.com/support/reply", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: JSON.stringify({id, text})}).then(x => x.json()).catch(() => ({}));
+      if (!r.ok) { b0.disabled = false; b0.textContent = "📨 أرسل الرد"; return setMsg(r.error === "auth" ? "⚠️ سجّل دخولك من جديد" : "⚠️ ما انرسل الرد — تأكد إن ملف الخادم الجديد منشور"); }
+      if (ta) { ta.defaultValue = ta.value = ""; } setMsg(r.sent ? "✅ انرسل الرد على إيميله" : "⚠️ انحفظ الرد، لكن الإيميل ما انرسل (تأكد من مفتاح Resend)"); return;
+    }
+  } catch (e) { setMsg("تعذّر: " + (e.message || e.code || "")); }
+}
 function rvNew() { return rvList().filter(rvNeeds).length; }
 function reviewsPage() {
   const r = Bank.rv || {}, list = r.list || {}, all = rvList(), st = n => "★".repeat(n | 0) + "☆".repeat(5 - (n | 0));
@@ -1747,7 +1801,7 @@ function sideNav() {
   return grp("الرئيسية", it("dash", "📊", "نظرة عامة"))
     + grp("المحتوى", it("home", "🗂️", "الأقسام والأسئلة") + it("imports", "📥", "سجل الاستيراد", impDraftN() || "") + it("reports", "⚠️", "البلاغات", open, true))
     + grp("التلفزيونات", it("devices", "📺", "الأجهزة", online ? online + " 🟢" : "") + it("plan", "🎟️", "الخطة والتجربة") + it("updates", "⬆️", "التحديثات"))
-    + grp("التواصل", it("msg", "✉️", "رسائل الشاشات") + it("emails", "📧", "الإيميلات والحملات", Object.keys(Bank.emails || {}).length || "") + it("ads", "📢", "الإعلانات") + it("reviews", "⭐", "آراء العملاء", rvNew() || "", true))
+    + grp("التواصل", it("msg", "✉️", "رسائل الشاشات") + it("emails", "📧", "الإيميلات والحملات", Object.keys(Bank.emails || {}).length || "") + it("ads", "📢", "الإعلانات") + it("reviews", "⭐", "آراء العملاء", rvNew() || "", true) + it("support", "📨", "رسائل الدعم", supNew() || "", true))
     + grp("المبيعات", it("store", "💳", "المتجر والطلبات", pend, true))
     + grp("الشكل", it("site", "🌐", "الموقع") + it("theme", "🎨", "مظهر الشاشة"))
     + `<div class="side-foot"><a href="/tv" target="_blank" rel="noopener">📺 اللعبة</a><a href="/store.html" target="_blank" rel="noopener">🛒 المتجر</a><a href="/" target="_blank" rel="noopener">🌐 الموقع</a><span dir="ltr">JamaaPlay</span></div>`;
@@ -2094,7 +2148,7 @@ function renderAdmin0() {
   let sec = Bank.secOf(selSec);
   const side = $("#side"); if (side) side.innerHTML = sideNav();
   if (!sec && !Bank.bankLoaded && ["sec", "cat"].includes(view)) { ed.innerHTML = '<p class="muted" style="padding:30px">⏳ جاري التحميل…</p>'; return; }
-  if (!sec && !["dash", "reports", "ads", "msg", "devices", "updates", "plan", "theme", "store", "site", "emails", "reviews"].includes(view)) { view = "home"; selSec = null; }
+  if (!sec && !["dash", "reports", "ads", "msg", "devices", "updates", "plan", "theme", "store", "site", "emails", "reviews", "support"].includes(view)) { view = "home"; selSec = null; }
   if (view === "dash") { ed.innerHTML = pageHead("📊 نظرة عامة", "كل شي عن جَمعة في صفحة وحدة") + dashPage() + msg; return; }
   if (view === "msg") { ed.innerHTML = pageHead("✉️ رسائل التلفزيونات", "رسالة تطلع على كل الشاشات مرة وحدة") + msgCard() + msg; return; }
   if (view === "updates") { ed.innerHTML = pageHead("⬆️ التحديثات", "انشر تحديث للعبة أو التطبيق، وتحكم بالإجباري") + updCard() + msg; return; }
@@ -2102,6 +2156,7 @@ function renderAdmin0() {
   if (view === "store") { ed.innerHTML = pageHead("💳 المتجر", "الطلبات والباقات وأكواد الخصم وطرق الدفع وصفحة المتجر") + storePage() + msg; return; }
   if (view === "imports") { ed.innerHTML = pageHead("📥 سجل الاستيراد", "كل دفعة أسئلة انضافت: متى، كم عنصر، ولأي لعبة وتصنيف — وحالتها الحين (منشور أو مسودة)") + impPage() + msg; return; }
   if (view === "reviews") { ed.innerHTML = pageHead("⭐ آراء العملاء — وش قالوا عننا", "اللي يقيّمون بعد اللعب: اقبل الحلو وانشره في الموقع، ورد على الانتقاد واعرف السبب") + reviewsPage() + msg; return; }
+  if (view === "support") { ed.innerHTML = pageHead("📨 رسائل الدعم", "اللي يكتبونها من صندوق «الدعم والتواصل» في الموقع — ردّك يوصلهم على إيميلهم من info@jamaaplay.com") + supportPage() + msg; return; }
   if (view === "emails") { ed.innerHTML = pageHead("📧 الإيميلات والحملات", "عملاؤك اللي سجّلوا بإيميلهم — وأرسل لهم إعلان أو عرض متى ما تبي") + emailsPage() + msg; return; }
   if (view === "site") { ed.innerHTML = pageHead("🌐 الموقع", "الصفحة الرئيسية jamaaplay.com: المؤثرات والأقسام والنصوص والروابط") + sitePage() + msg; return; }
   if (view === "theme") { ed.innerHTML = pageHead("🎨 مظهر الشاشة", "ألوان وخلفيات التلفزيون") + themeCard() + msg; return; }
@@ -2318,9 +2373,10 @@ $("#editor").addEventListener("click", async e => {
     } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
     return;
   }
-  if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
+  if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["impPub", "impDel", "impLegacy"].includes(a0)) { await impAction(a0, b0); return; }
+  if (["supF", "supDone", "supOpen", "supDel", "supReply"].includes(a0)) { await supAction(a0, b0); return; }
   if (["rvOn", "rvSave", "rvF", "rvReply", "rvSeen", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
   if (a0 === "appSoon" || a0 === "appSoonSave") {
     const a = Bank.appSoon || {};
