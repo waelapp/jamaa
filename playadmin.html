@@ -1219,7 +1219,20 @@ async function storeAction(a0, b0) {
   } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
 }
 let bdRulesOpen = false;
-const CAT_EXTRA = ["style", "pts", "count", "secs", "img", "desc", "bicon", "bcolor", "blur"];
+const CAT_EXTRA = ["style", "pts", "count", "secs", "img", "desc", "bicon", "bcolor", "blur", "bsec", "mode", "src"];
+// 🗂 أقسام لوحة التحدي وأنماطها (نفس اللي في التلفزيون)
+const BD_SECS = [["saudi", "السعودية"], ["general", "عام"], ["islamic", "إسلامي"], ["countries", "دول"], ["think", "تفكير"], ["letters", "حروف"], ["girls", "بنات"]];
+const BD_MODES = [["", "عادي"], ["nodots", "بدون نقاط"], ["reverse", "كلمات معكوسة"], ["scramble", "حروف متحركة (الجواب يتلخبط على الشاشة)"]];
+function bdSecField(c) {
+  const src = Array.isArray(c.src) ? c.src : [], pool = Bank.cats.filter(x => (x.type === "qa" || x.type === "letters") && x.id !== c.id);
+  const opt = (arr, v) => arr.map(([k, n]) => `<option value="${k}" ${k === (v || "") ? "selected" : ""}>${esc(n)}</option>`).join("");
+  return `<div class="card2" style="margin:10px 0 0;padding:12px;background:#7c5cff10"><h4 style="margin:0 0 8px">🗂 مكانها في لوحة التحدي</h4>
+    <div class="form-row" style="align-items:center;flex-wrap:wrap;gap:10px"><label>القسم <select class="in" id="ceBsec" style="width:auto"><option value="">— بدون قسم —</option>${opt(BD_SECS, c.bsec)}</select></label>
+      <label>النمط <select class="in" id="ceMode" style="width:auto">${opt(BD_MODES, c.mode)}</select></label></div>
+    <p class="muted" style="margin:8px 0 4px">📥 تسحب أسئلتها من فئات البنك (أي سؤال تضيفه هناك يظهر هنا تلقائياً) — اختر فئة أو أكثر. ومعها أسئلتها الخاصة (صور وأصوات) لو فيه.</p>
+    <input class="in" placeholder="🔍 ابحث عن فئة" oninput="const t=this.value.trim();this.nextElementSibling.querySelectorAll('label').forEach(l=>l.style.display=!t||l.textContent.includes(t)?'':'none')">
+    <div id="ceSrc" style="max-height:220px;overflow:auto;display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${pool.map(x => `<label class="tag" style="cursor:pointer;${src.includes(x.id) ? "background:#7c5cff33;border-color:#7c5cff" : ""}"><input type="checkbox" value="${esc(x.id)}" ${src.includes(x.id) ? "checked" : ""}> ${x.type === "letters" ? "🔤 " : ""}${esc(x.name)} <small>(${(x.items || []).length})</small></label>`).join("")}</div></div>`;
+}
 const QA_STYLES = [["mcq", "🔤 اختيارات (4 خيارات من الجوال)"], ["single", "💬 سؤال وجواب واحد (المقدم يعطي النقاط)"], ["multi", "📋 عدة إجابات (كشف الخانات واحدة واحدة)"], ["buzz", "🔔 أسرع من يضغط يجاوب"]];
 const QA_STYLE_NAME = {mcq: "اختيارات", single: "جواب واحد", multi: "عدة إجابات", buzz: "أسرع ضغطة"};
 let imgDraft = null;   // {key, img} صورة بنر قبل الحفظ
@@ -2155,7 +2168,7 @@ function renderAdmin0() {
         <span class="mv" title="الترتيب"><button data-a="catUp" ${ci === 0 ? "disabled" : ""}>▶</button><button data-a="catDown" ${ci === cats.length - 1 ? "disabled" : ""}>◀</button></span>
         <label class="vis"><button class="switch ${c.enabled ? "on" : ""}" data-a="toggleCat"></button>${c.enabled ? "ظاهر" : "مخفي"}</label>
         <button class="btn ok" data-a="saveMeta">حفظ</button><button class="btn danger" data-a="delCat">حذف التصنيف</button></div>
-      ${catArtField(c)}
+      ${catArtField(c)}${c.type === "board" ? bdSecField(c) : ""}
       <details class="sec-set" data-open="cat" ${catSetOpen ? "open" : ""}><summary>⚙️ إعدادات متقدمة: بنر الفئة${c.type === "qa" ? " وطريقة اللعب والنقاط والوقت" : ""}</summary>
         ${bannerField("cat:" + c.id, c.img, "تظهر كخلفية لبطاقة الفئة في شاشة «اختر الفئة» على التلفزيون.")}
         ${c.type === "board" ? `<div class="form-row" style="margin-top:10px;align-items:center"><span>🌫 شدة الغبش الافتراضية لصور هذا التصنيف</span><input type="range" id="ceBlur" min="5" max="100" step="5" value="${+c.blur || 40}" style="flex:1" oninput="this.nextElementSibling.textContent=this.value+'٪'"><b>${+c.blur || 40}٪</b></div><p class="muted" style="margin:4px 0 0">تنطبق على كل سؤال صورة «مغبشة» ما حددت له شدة خاصة. اضغط «حفظ» فوق.</p><div class="form-row" style="margin-top:6px"><button class="btn" data-a="blurAll">طبّقها على كل صور التصنيف (حتى اللي لها شدة خاصة)</button></div>` : ""}
@@ -2480,6 +2493,7 @@ $("#editor").addEventListener("click", async e => {
     copy.items = []; editIdx = null; picImgs = []; return save("تم حذف كل العناصر — أضف عناصر جديدة"); }
   if (a === "blurAll") { const v = +($("#ceBlur") || {}).value || 40; let n = 0; copy.blur = v; copy.items = (copy.items || []).map(it => it && it.kind === "img" && it.fx === "blur" ? (n++, Object.assign({}, it, {blur: v})) : it); await save("✅ صارت شدة الغبش " + v + "٪ لـ" + n + " صورة"); renderAdmin(); return; }
   if (a === "saveMeta") { copy.name = $("#ceName").value.trim() || c.name; if ($("#ceBlur")) copy.blur = +$("#ceBlur").value || 40;
+    if ($("#ceBsec")) { copy.bsec = $("#ceBsec").value || null; copy.mode = $("#ceMode").value || null; copy.src = [...document.querySelectorAll("#ceSrc input:checked")].map(x => x.value); }
     if (catArt && catArt.id === c.id) { copy.bicon = catArt.bicon || ""; copy.bcolor = catArt.bcolor || ""; catArt = null; }
     if (imgDraft && imgDraft.key === "cat:" + c.id) { copy.img = imgDraft.img || null; imgDraft = null; }
     if (c.type === "qa" && $("#ceStyle")) Object.assign(copy, readQaSet("ce"));
