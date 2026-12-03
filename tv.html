@@ -648,12 +648,15 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .bd-h{border:2px solid #fbbf24;background:#fbbf2418;color:#fde68a;border-radius:999px;padding:5px 12px;font-weight:800;font-size:15px;white-space:nowrap}.bd-h.on{background:#fbbf24;color:#1a1203}
 .bd-mid{display:flex;align-items:center;gap:8px;flex:none}.bd-left{color:var(--dim);font-size:15px;white-space:nowrap}
 .bd-btn{border:2px solid #ffffff22;background:#ffffff10;color:#fff;border-radius:12px;padding:8px 14px;font-weight:800;font-size:16px;white-space:nowrap}.bd-btn.x{color:#fca5a5}.bd-btn.focus{border-color:#ffc94d!important}
-.bdq{padding:24px 60px 26px;align-items:center;text-align:center;justify-content:center}.bdq-top{position:absolute!important;top:24px;left:60px;right:60px;width:auto!important}
-.bdq-top{display:flex;align-items:center;gap:14px;justify-content:center;width:100%;position:relative}.bdq-top .quit{position:absolute;left:0;top:0}
+.bdq{padding:20px 50px 20px;align-items:center;text-align:center;justify-content:flex-start}
+.bdq-main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden}
+.bdq-top{display:flex;align-items:center;gap:14px;justify-content:center;width:100%;position:relative;flex:none;min-height:52px}.bdq-top .quit{position:absolute;left:0;top:0}
 .bdq-cat{color:#c4b5fd;font-weight:900;font-size:22px;display:flex;align-items:center;gap:8px}
 .bdq-pts{background:linear-gradient(90deg,#f59e0b,#ffc94d);color:#2a1600;border-radius:999px;padding:8px 26px;font-weight:900;font-size:24px;box-shadow:0 6px 22px #f59e0b55}
 .bdq-ans{border:2px solid var(--tc);color:#fff;border-radius:999px;padding:5px 14px;font-size:17px}.bdq-ans b{color:var(--tc)}
-.bdq-q{margin:26px 0 18px!important;font-size:46px;line-height:1.6;max-width:1100px}.bdq-q.sm{font-size:32px;margin:60px 0 10px!important}.bdq.rv{justify-content:flex-start}.bdq.rv .bdq-q.sm{font-size:24px;margin:64px 0 8px!important}.bdq.rv .bdm{height:180px!important;margin-bottom:6px}.bdq.rv .bdm-aud{gap:6px;margin-bottom:4px}.bdq.rv .bdm-aud .tv-btn{padding:8px 18px;font-size:17px}.bdq.rv .bdm-cr{margin:0 0 6px}.bdq.rv .bdq-card{padding:8px 40px 10px!important;margin:2px 0 8px!important}.bdq.rv .bdq-card div{font-size:36px!important}.bdq.rv .bdq-who{margin:0 0 6px!important;font-size:18px}.bdm.rev{height:220px}.bdq .bdm.rev + .bdq-card{padding:10px 40px 12px;margin-bottom:10px}.bdq .bdm.rev + .bdq-card div{font-size:40px}.bdq .bdm.rev ~ .bdq-who{margin:0 0 8px}
+.bdq-q{margin:0 0 16px!important;font-size:46px;line-height:1.5;max-width:1120px}.bdq-q.qm{font-size:40px}.bdq-q.ql{font-size:33px}.bdq-q.sm{font-size:32px;margin:0 0 10px!important}
+.bdq.ch .bdq-q{font-size:34px;margin-bottom:10px!important}.bdq.ch .bdq-q.ql{font-size:29px}.bdq.ch .opts{width:min(840px,100%);gap:12px;margin:2px 0 12px!important}.bdq.ch .opt{min-height:0;padding:11px 20px;font-size:26px;border-radius:16px}.bdq.ch .opt .k{width:40px;height:40px;font-size:22px;border-radius:11px}
+.bdq.ch .bdq-card{padding:8px 44px 10px!important;margin:0 0 8px!important}.bdq.ch .bdq-card div{font-size:36px!important}.bdq.ch .bdq-who{margin:0 0 6px!important;font-size:18px}.bdq.rv .bdq-q.sm{font-size:24px;margin:0 0 8px!important}.bdq.rv .bdm{height:180px!important;margin-bottom:6px}.bdq.rv .bdm-aud{gap:6px;margin-bottom:4px}.bdq.rv .bdm-aud .tv-btn{padding:8px 18px;font-size:17px}.bdq.rv .bdm-cr{margin:0 0 6px}.bdq.rv .bdq-card{padding:8px 40px 10px!important;margin:2px 0 8px!important}.bdq.rv .bdq-card div{font-size:36px!important}.bdq.rv .bdq-who{margin:0 0 6px!important;font-size:18px}.bdm.rev{height:220px}.bdq .bdm.rev + .bdq-card{padding:10px 40px 12px;margin-bottom:10px}.bdq .bdm.rev + .bdq-card div{font-size:40px}.bdq .bdm.rev ~ .bdq-who{margin:0 0 8px}
 .bdm{position:relative;height:270px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:4px solid #ffc94d;background:#0b0820;box-shadow:0 14px 34px #0009;margin-bottom:14px;flex:none}
 .bdm img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s ease,filter 1s ease}
 .bdm.blur img{filter:blur(28px);transform:scale(1.1);animation:bdBlur var(--t) linear var(--d) forwards;animation-play-state:var(--play,running)}
@@ -2268,18 +2271,19 @@ function screenBoard() {
 function screenBoardQ() {
   const g = S.game, o = g.o, c = g.cells[g.q], cat = g.cats[c.c], it = c.it, rev = g.phase === "rev", left = timeLeft(), pts = c.v * (g.dblQ ? 2 : 1), tn = i => esc(g.names[i]), oth = 1 - g.ans;
   const opts = o.choices && (it.w || []).length ? `<div class="opts" style="margin:6px 0 10px">${shuffleOnce(c, [it.a, ...it.w.slice(0, 3)]).map((x, i) => `<div class="opt o${i} ${rev ? (x === it.a ? "right" : "dim") : ""}"><span class="k">${LETTERS[i]}</span><span>${esc(x)}</span></div>`).join("")}</div>` : "";
-  return `<div class="screen bdq${rev && it.kind && it.kind !== "text" ? " rv" : ""}">
+  const med = it.kind === "img" || it.kind === "aud" || it.kind === "vid", qn = String(it.q || "").length, qc = med ? "sm" : qn > 70 ? "ql" : qn > 38 ? "qm" : "";
+  return `<div class="screen bdq${rev && med ? " rv" : ""}${opts ? " ch" : ""}">
     <div class="bdq-top"><span class="bdq-cat">${catIco(cat, "qa", 30)} ${esc(cat.name)}</span><span class="bdq-pts">${pts} نقطة${g.dblQ ? " · ✖2" : ""}</span>
       <span class="bdq-ans" style="--tc:${BD_COL[g.ans]}">يجاوب: <b>${tn(g.ans)}</b></span><button class="quit f" data-f="x-quit" data-act="openQuit">✕</button></div>
-    <div class="question bdq-q ${it.kind === "img" || it.kind === "aud" || it.kind === "vid" ? "sm" : ""}">${esc(it.q)}</div>${bdMedia(it, rev, g)}${opts}
-    ${rev && it.kind && it.kind !== "text" ? "" : `<div class="bdq-bar ${rev ? "off" : ""}"><i id="tBar" style="width:${rev ? 0 : barW(left)}%"></i><span id="tTimer" class="${timed() && left <= 5 && !rev ? "low" : ""}">${rev ? "" : tl(left)}</span></div>`}
+    <div class="bdq-main"><div class="question bdq-q ${qc}">${esc(it.q)}</div>${bdMedia(it, rev, g)}${opts}
+    ${rev && (med || opts) ? "" : `<div class="bdq-bar ${rev ? "off" : ""}"><i id="tBar" style="width:${rev ? 0 : barW(left)}%"></i><span id="tTimer" class="${timed() && left <= 5 && !rev ? "low" : ""}">${rev ? "" : tl(left)}</span></div>`}
     ${rev ? `<div class="bdq-card"><span class="tape"></span><small>الإجابة</small><div>${esc(it.a)}</div></div>
       <p class="bdq-who">مين جاوب صح؟</p>
       <div class="tv-row" style="justify-content:center;gap:14px">${[0, 1].map(t => `<button class="tv-btn go f bd-w${t}" data-f="bw-${t}" data-act="bdWin" data-v="${t}" ${t === g.ans ? 'data-auto="1"' : ""}>${tn(t)} +${pts}</button>`).join("")}
         <button class="tv-btn f" data-f="bw-x" data-act="bdWin" data-v="-1">⏭ لا أحد</button></div>`
     : `<div class="tv-row" style="justify-content:center;gap:14px;margin-top:6px"><button class="tv-btn alt f" data-f="q-rev" data-act="bdReveal" data-auto="1">👁 عرض الإجابة</button>
         ${g.help[g.ans].swap ? `<button class="tv-btn f" data-f="q-swap" data-act="bdSwap">🔄 تبديل السؤال</button>` : ""}
-        ${g.help[oth].steal ? `<button class="tv-btn f" data-f="q-steal" data-act="bdSteal" style="--tc:${BD_COL[oth]}">↩ سحب لـ${tn(oth)}</button>` : ""}</div>`}</div>`;
+        ${g.help[oth].steal ? `<button class="tv-btn f" data-f="q-steal" data-act="bdSteal" style="--tc:${BD_COL[oth]}">↩ سحب لـ${tn(oth)}</button>` : ""}</div>`}</div></div>`;
 }
 // 📱 جوال المقدّم في لوحة التحدي: كل شي من الجوال والتلفزيون يعرض
 function bdPhoneGrid(g, can) {
