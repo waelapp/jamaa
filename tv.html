@@ -659,10 +659,12 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .bdq.ch .bdq-card{padding:8px 44px 10px!important;margin:0 0 8px!important}.bdq.ch .bdq-card div{font-size:36px!important}.bdq.ch .bdq-who{margin:0 0 6px!important;font-size:18px}.bdq.rv .bdq-q.sm{font-size:24px;margin:0 0 8px!important}.bdq.rv .bdm{height:180px!important;margin-bottom:6px}.bdq.rv .bdm-aud{gap:6px;margin-bottom:4px}.bdq.rv .bdm-aud .tv-btn{padding:8px 18px;font-size:17px}.bdq.rv .bdm-cr{margin:0 0 6px}.bdq.rv .bdq-card{padding:8px 40px 10px!important;margin:2px 0 8px!important}.bdq.rv .bdq-card div{font-size:36px!important}.bdq.rv .bdq-who{margin:0 0 6px!important;font-size:18px}.bdm.rev{height:220px}.bdq .bdm.rev + .bdq-card{padding:10px 40px 12px;margin-bottom:10px}.bdq .bdm.rev + .bdq-card div{font-size:40px}.bdq .bdm.rev ~ .bdq-who{margin:0 0 8px}
 .bdm{position:relative;height:270px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:4px solid #ffc94d;background:#0b0820;box-shadow:0 14px 34px #0009;margin-bottom:14px;flex:none}
 .bdm img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s ease,filter 1s ease}
-.bdm.blur img{filter:blur(28px);transform:scale(1.1);animation:bdBlur var(--t) linear var(--d) forwards;animation-play-state:var(--play,running)}
+.bdm-btn{border:0;padding:0;background:none;border-radius:20px;flex:none}.bdm-btn.focus .bdm{border-color:#fff;box-shadow:0 0 0 4px #ffc94d,0 14px 34px #0009}.bdm-btn .bdm-zm{position:absolute;bottom:8px;left:8px;font-style:normal;background:#000a;border-radius:10px;padding:2px 8px;font-size:18px}
+.bdm-full{position:absolute;inset:0;z-index:40;background:#0b0820f5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}.bdm-full .bdm-btn{pointer-events:none}.bdm-full .bdm{height:590px!important;max-width:96%;margin:0}.bdm-full .bdm-zm{display:none}
+.bdm.blur img{filter:blur(var(--b,11px));transform:scale(1.1);animation:bdBlur var(--t) linear var(--d) forwards;animation-play-state:var(--play,running)}
 .bdm.zoom img{transform-origin:var(--fx) var(--fy);transform:scale(var(--z));animation:bdZoom var(--t) linear var(--d) forwards;animation-play-state:var(--play,running)}
 .bdm.rev img{filter:none;transform:none}
-@keyframes bdBlur{to{filter:blur(7px);transform:scale(1.04)}}
+@keyframes bdBlur{to{filter:blur(calc(var(--b,11px) * .3));transform:scale(1.04)}}
 @keyframes bdZoom{to{transform:scale(calc(var(--z) * .45 + .55))}}
 .bdm-cr{font-size:12px;color:#ffffff80;margin:-10px 0 8px;max-width:760px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bdm-aud{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:14px}
@@ -2174,7 +2176,7 @@ function boardStart() {
   if (sel.length < 2) { showToast("اختر فئتين على الأقل"); return; }
   if (!License.canPlay()) { go("home"); showLimit(); return; }
   License.use("board");
-  const cats = sel.map(c => ({id: c.id, name: c.name, emoji: c.emoji || "⭐", bicon: c.bicon, bcolor: c.bcolor, img: /^data:image\//.test(c.img || "") ? c.img : ""})), cells = [], spare = {};
+  const cats = sel.map(c => ({id: c.id, name: c.name, emoji: c.emoji || "⭐", bicon: c.bicon, bcolor: c.bcolor, blur: c.blur, img: /^data:image\//.test(c.img || "") ? c.img : ""})), cells = [], spare = {};
   sel.forEach((c, ci) => {
     const pool = freshItems(c, "qa", 0);
     const take = lv => { let i = pool.findIndex(it => +it.lv === lv); if (i < 0) i = pool.findIndex(it => !it.lv); if (i < 0) i = pool.findIndex(it => Math.abs((+it.lv || 2) - lv) === 1); if (i < 0) i = 0; return pool.splice(i, 1)[0]; };
@@ -2189,9 +2191,11 @@ function bdOk(ph) { const g = S.game; return g && g.type === "board" && (!ph || 
 function bdDbl(t) { const g = S.game; if (!bdOk("board") || g.turn !== t || !g.help[t].dbl) return; g.dblOn = g.dblOn === t ? null : t; beep("tick"); render(); }
 function bdOpen(i) {
   const g = S.game, c = g && g.cells[i]; if (!c || c.done || !bdOk("board")) return;
-  g.q = i; g.phase = "q"; g.ans = g.turn; g.dblQ = g.dblOn === g.turn; if (g.dblQ) g.help[g.turn].dbl = false; g.dblOn = null; g.total = 0; g.pausedMs = null;
+  g.q = i; g.phase = "q"; g.ans = g.turn; g.big = false; g.dblQ = g.dblOn === g.turn; if (g.dblQ) g.help[g.turn].dbl = false; g.dblOn = null; g.total = 0; g.pausedMs = null;
   Used.add("qa", c.it); startTimer(g.o.secs, bdReveal); render(true); bdAudStop(); if (c.it.kind === "aud") setTimeout(bdPlay, 500);
 }
+// 🔍 تكبير صورة السؤال على كامل الشاشة (بالريموت أو من جوال المقدّم)
+function bdBig() { const g = S.game; if (!g || g.type !== "board" || g.q == null || !(g.phase === "q" || g.phase === "rev")) return; const it = g.cells[g.q].it; if (it.kind !== "img") return; g.big = !g.big; beep("tick"); render(true); }
 function bdReveal() { const g = S.game; if (!bdOk("q")) return; stopTimer(); g.phase = "rev"; beep("ok"); render(true); }
 // 🔊 أسئلة الصوت: مشغّل واحد خارج الشاشة عشان ما ينقطع الصوت مع إعادة الرسم
 let bdAud = null;
@@ -2208,7 +2212,8 @@ function bdMedia(it, rev, g) { const h = bdMedia0(it, rev, g); return h && rev &
 function bdMedia0(it, rev, g) {
   if (it.kind === "img" && it.img) {
     const src = rev && it.imgA ? it.imgA : it.img, fx = rev ? "rev" : it.fx || "none", f = it.focus || {}, t = g.o.secs || 0, el = t && g.total ? Math.max(0, g.total - timeLeft()) : 0;
-    return `<div class="bdm ${fx}" style="--fx:${+f.x || 50}%;--fy:${+f.y || 50}%;--z:${+it.zoom || 4};--t:${t || 1}s;--d:-${el}s;${t ? "" : "--play:paused"}"><img src="${esc(src)}" alt=""></div>`;
+    const cat = g.cats[g.cells[g.q].c] || {}, bp = Math.max(1, Math.min(100, +(it.blur ?? cat.blur ?? 40) || 40)), b = (28 * bp / 100).toFixed(1);   // شدة الغبش بالنسبة (الافتراضي 40٪)
+    return `<button class="bdm-btn f" data-f="q-img" data-act="bdBig" aria-label="كبّر الصورة"><div class="bdm ${fx}" style="--fx:${+f.x || 50}%;--fy:${+f.y || 50}%;--z:${+it.zoom || 4};--b:${b}px;--t:${t || 1}s;--d:-${el}s;${t ? "" : "--play:paused"}"><img src="${esc(src)}" alt=""><i class="bdm-zm">🔍</i></div></button>`;
   }
   if (it.kind === "aud") return `<div class="bdm-aud">${rev && it.imgA ? `<div class="bdm rev" style="height:220px"><img src="${esc(it.imgA)}" alt=""></div>` : `<div class="bdm-eq"><i></i><i></i><i></i><i></i><i></i></div>`}
     <button class="tv-btn f" data-f="q-play" data-act="bdPlay">🔊 ${rev ? "اسمع مرة ثانية" : "تشغيل الصوت"}</button></div>`;
@@ -2275,7 +2280,7 @@ function screenBoardQ() {
   return `<div class="screen bdq${rev && med ? " rv" : ""}${opts ? " ch" : ""}">
     <div class="bdq-top"><span class="bdq-cat">${catIco(cat, "qa", 30)} ${esc(cat.name)}</span><span class="bdq-pts">${pts} نقطة${g.dblQ ? " · ✖2" : ""}</span>
       <span class="bdq-ans" style="--tc:${BD_COL[g.ans]}">يجاوب: <b>${tn(g.ans)}</b></span><button class="quit f" data-f="x-quit" data-act="openQuit">✕</button></div>
-    <div class="bdq-main"><div class="question bdq-q ${qc}">${esc(it.q)}</div>${bdMedia(it, rev, g)}${opts}
+    ${g.big && it.kind === "img" ? `<div class="bdm-full">${bdMedia0(it, rev, g)}<button class="tv-btn f" data-f="q-small" data-act="bdBig" data-auto="1">↩ رجوع</button></div>` : ""}<div class="bdq-main"><div class="question bdq-q ${qc}">${esc(it.q)}</div>${bdMedia(it, rev, g)}${opts}
     ${rev && (med || opts) ? "" : `<div class="bdq-bar ${rev ? "off" : ""}"><i id="tBar" style="width:${rev ? 0 : barW(left)}%"></i><span id="tTimer" class="${timed() && left <= 5 && !rev ? "low" : ""}">${rev ? "" : tl(left)}</span></div>`}
     ${rev ? `<div class="bdq-card"><span class="tape"></span><small>الإجابة</small><div>${esc(it.a)}</div></div>
       <p class="bdq-who">مين جاوب صح؟</p>
@@ -2318,7 +2323,7 @@ function bdHostPhone(p, who, center) {
     <div class="tools">${g.hist.length ? btn("bdundo", null, "↶ تراجع", "ghost", "flex:1;margin:0") : ""}${btn("bdend", null, "🏁 إنهاء", "ghost", "flex:1;margin:0")}</div></div>`;
   if (g.phase === "q" || g.phase === "rev") {
     const c = g.cells[g.q], it = c.it, pts = c.v * (g.dblQ ? 2 : 1), oth = 1 - g.ans;
-    const med = it.kind === "img" && it.img ? `<img src="${esc(it.imgA || it.img)}" alt="" style="width:100%;border-radius:12px;margin-top:8px;max-height:200px;object-fit:cover">` : it.kind === "aud" ? btn("bdplay", null, "🔊 شغّل الصوت على الشاشة", "ghost") : "";
+    const med = it.kind === "img" && it.img ? `<img src="${esc(it.imgA || it.img)}" alt="" style="width:100%;border-radius:12px;margin-top:8px;max-height:200px;object-fit:cover">` + btn("bdbig", null, g.big ? "↩ صغّر الصورة على الشاشة" : "🔍 كبّر الصورة على الشاشة", "ghost") : it.kind === "aud" ? btn("bdplay", null, "🔊 شغّل الصوت على الشاشة", "ghost") : "";
     const top = `<div class="ph-dim" style="text-align:center">${esc(g.cats[c.c].name)} · <b style="color:var(--amber)">${pts} نقطة</b> · يجاوب <b style="color:${BD_COL[g.ans]}">${nm(g.ans)}</b></div><div class="bdp-q">${esc(it.q)}</div>${med}<div class="bdp-a">✓ ${esc(it.a)}</div>`;
     if (g.phase === "q") return BDP_CSS + who + `<div class="lt-host-ph">${head}${top}${timed() ? `<div class="ph-dim" style="text-align:center">⏱ ${timeLeft()}</div>` : ""}
       ${btn("bdrev", null, "👁 عرض الإجابة على الشاشة")}
@@ -2352,7 +2357,7 @@ function bdPhoneAct(ph, a, v) {
     return true;
   }
   const n = String(v || "").split(",");
-  ({bdopen: () => bdOpen(+v), bdrev: bdReveal, bdplay: bdPlay, bdswap: bdSwap, bdsteal: bdSteal, bdwin: () => bdWin(+v), bdundo: bdUndo, bdadj: () => bdAdj(+n[0], +n[1]), bddbl: () => bdDbl(+v), bdend: bdEnd,
+  ({bdopen: () => bdOpen(+v), bdrev: bdReveal, bdplay: bdPlay, bdbig: bdBig, bdswap: bdSwap, bdsteal: bdSteal, bdwin: () => bdWin(+v), bdundo: bdUndo, bdadj: () => bdAdj(+n[0], +n[1]), bddbl: () => bdDbl(+v), bdend: bdEnd,
     bdagain: () => { S.game = null; go("bpick"); }, bdhome: () => { S.game = null; go("home"); }}[a] || (() => { }))();
   return true;
 }
@@ -3000,6 +3005,7 @@ function act(name, v, el) {
     case "bdWin": bdWin(+v); break;
     case "bdSteal": bdSteal(); break;
     case "bdPlay": bdPlay(); break;
+    case "bdBig": bdBig(); break;
     case "bdUndo": bdUndo(); break;
     case "bdEnd": bdEnd(); break;
     case "bdAdj": { const n = String(v).split(","); bdAdj(+n[0], +n[1]); break; }
