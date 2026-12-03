@@ -522,6 +522,7 @@ details.card2 summary{cursor:pointer}
 .bd-ck{display:inline-flex;gap:6px;align-items:center;font-size:14px;background:#ffffff0a;border-radius:10px;padding:6px 10px}
 
 .upd-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:6px 0}
+.pay-pick{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 4px}.pay-pick button{border:1px solid #ffffff26;background:#ffffff0a;color:#fff;border-radius:999px;padding:6px 14px;font:700 14px inherit;font-family:inherit;cursor:pointer}.pay-pick button.on{background:#3ddc84;border-color:#3ddc84;color:#062}
 .rv-adm-list{display:flex;flex-direction:column;gap:10px}
 .rv-it{border:1px solid #ffffff1c;border-inline-start:4px solid #ffc94d;background:#ffffff08;border-radius:14px;padding:10px 12px}
 .rv-it.pub{border-inline-start-color:#3ddc84}.rv-it.off{opacity:.6;border-inline-start-color:#8d84b8}
@@ -1373,7 +1374,7 @@ function sitePage() {
     ${SITE_GROUPS.map(g => `<details class="card2 site-grp" ${g.k === "hero" ? "open" : ""}><summary><b>${g.t}</b>${g.sec ? `<span class="sg-meta">${(secs[g.k] || {}).on === false ? "🙈 مخفي" : "👁️ ظاهر"}</span>` : ""}</summary>
       ${g.sec ? `<div class="upd-row"><label class="vis"><button class="switch ${(secs[g.k] || {}).on === false ? "" : "on"}" data-a="siteSec" data-k="${g.k}"></button><b>إظهار القسم</b></label><label class="muted">الترتيب <input class="in" id="so-${g.k}" data-keep type="number" min="0" max="20" value="${order(g)}" style="width:70px;display:inline-block"></label></div>` : ""}
       ${g.k === "hero" ? sw(st.tabsOn !== false, "siteTabs", "tabs", "🗂️ بطاقات الألعاب على الانحناءة تحت الشعار") : ""}
-      ${g.k === "foot" ? sw(st.payFoot !== false, "sitePayFoot", "pay", "💳 إظهار طرق الدفع المفعّلة في المتجر أسفل الصفحة (تتحكم فيها من «المتجر ← طرق الدفع»)") : ""}
+      ${g.k === "foot" ? sw(st.payFoot !== false, "sitePayFoot", "pay", "💳 إظهار «طرق الدفع» أسفل الموقع (الرئيسية والمتجر)") + payPick(st) : ""}
       ${g.k === "reviews" ? `<p class="muted" style="margin:6px 0">⭐ الآراء نفسها (القبول والنشر والرد والهدية) تديرها من صفحة <button class="btn" data-nav="reviews">⭐ آراء العملاء</button></p>` : ""}
       <div class="qa-set site-fields">${g.f.map(field).join("")}</div></details>`).join("")}
     <div class="form-row" style="margin-top:12px;position:sticky;bottom:8px;z-index:5"><button class="btn ok" data-a="siteSave">💾 حفظ كل التعديلات</button><a class="btn" href="/" target="_blank" rel="noopener">👁️ شوف الموقع</a><button class="btn danger" data-a="siteReset">↺ رجّع كل شي للأصل</button></div>`;
@@ -1437,12 +1438,20 @@ async function rvAction(a0, b0) {
     if (a0 === "rvDel") { if (!await jConfirm("تحذف رأي «" + x.n + "»؟\nالهدية اللي أخذها التلفزيون تبقى له.")) return; await fdb.ref().update({["rooms/REVIEWS/" + id]: null, ["bank/_rv/list/" + id]: null}); setMsg("🗑 انحذف"); return; }
   } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
 }
+// 💳 اختيار طرق الدفع اللي تظهر أسفل الموقع (تذاكر ورقية بنفس ثيم الموقع)
+const PAY_SHOW = [["mada", "مدى"], ["visa", "VISA"], ["mc", "Mastercard"], ["applepay", "Apple Pay"], ["stcpay", "STC Pay"], ["bank", "تحويل بنكي"], ["tabby", "تابي"], ["tamara", "تمارا"]];
+const PAY_SHOW_DEF = {mada: true, visa: true, mc: true, applepay: true, stcpay: true};
+function payPick(st) {
+  const cur = st.payShow && typeof st.payShow === "object" ? st.payShow : PAY_SHOW_DEF;
+  return `<div class="pay-pick"><span class="muted">اضغط على الطريقة عشان تظهر أو تختفي:</span>${PAY_SHOW.map(([k, l]) => `<button class="${cur[k] ? "on" : ""}" data-a="sitePayM" data-id="${k}">${cur[k] ? "✓ " : ""}${l}</button>`).join("")}</div>`;
+}
 async function siteAction(a0, b0) {
   const st = Bank.site || {};
   try {
     if (a0 === "siteFx") { const k = b0.dataset.k; await fdb.ref("bank/_site/fx/" + k).set((st.fx || {})[k] === false); Bank.site = Object.assign({}, st, {fx: Object.assign({}, st.fx, {[k]: (st.fx || {})[k] === false})}); renderAdmin(); setMsg("✅ تم"); return; }
     if (a0 === "siteSec") { const k = b0.dataset.k; const nv = ((st.secs || {})[k] || {}).on === false; await fdb.ref("bank/_site/secs/" + k + "/on").set(nv); Bank.site = Object.assign({}, st, {secs: Object.assign({}, st.secs, {[k]: Object.assign({}, (st.secs || {})[k], {on: nv})})}); renderAdmin(); setMsg(nv ? "✅ القسم ظاهر" : "🙈 القسم مخفي"); return; }
     if (a0 === "siteSoon") { const nv = !st.soon; if (nv && !await jConfirm("تفعّل وضع «قريباً»؟ الزوار ما راح يشوفون الموقع لين تطفّيه.")) return; await fdb.ref("bank/_site/soon").set(nv); Bank.site = Object.assign({}, st, {soon: nv}); renderAdmin(); setMsg(nv ? "🔒 وضع «قريباً» مفعّل" : "🔓 الموقع ظاهر للكل"); return; }
+    if (a0 === "sitePayM") { const cur = Object.assign({}, st.payShow && typeof st.payShow === "object" ? st.payShow : PAY_SHOW_DEF), k = b0.dataset.id; cur[k] = !cur[k]; Object.keys(cur).forEach(x => { if (!cur[x]) delete cur[x]; }); await fdb.ref("bank/_site/payShow").set(Object.keys(cur).length ? cur : {none: true}); Bank.site = Object.assign({}, st, {payShow: Object.keys(cur).length ? cur : {none: true}}); renderAdmin(); setMsg("💳 تم تحديث طرق الدفع"); return; }
     if (a0 === "sitePayFoot") { const nv = st.payFoot === false; await fdb.ref("bank/_site/payFoot").set(nv); Bank.site = Object.assign({}, st, {payFoot: nv}); renderAdmin(); setMsg(nv ? "💳 طرق الدفع ظاهرة أسفل الموقع" : "🙈 طرق الدفع مخفية"); return; }
     if (a0 === "siteTabs") { const nv = st.tabsOn === false; await fdb.ref("bank/_site/tabsOn").set(nv); Bank.site = Object.assign({}, st, {tabsOn: nv}); renderAdmin(); setMsg(nv ? "✅ البطاقات ظاهرة" : "🙈 البطاقات مخفية"); return; }
     if (a0 === "siteReset") { if (!await jConfirm("ترجع الموقع لشكله الأصلي (المؤثرات والنصوص والأقسام)؟")) return; await fdb.ref("bank/_site").remove(); setMsg("↺ رجع الموقع للأصل"); return; }
@@ -2077,7 +2086,7 @@ $("#editor").addEventListener("click", async e => {
     return;
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
-  if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
+  if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["rvOn", "rvSave", "rvF", "rvReply", "rvSeen", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
   if (a0 === "appSoon" || a0 === "appSoonSave") {
     const a = Bank.appSoon || {};
