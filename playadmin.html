@@ -781,7 +781,7 @@ const Bank = {
     const [k, id] = key.split(":");
     if (k === "g" && GAMES[id]) { const gg = this.games[id] || {}; return Object.assign({}, gg, {key, builtin: true, type: id, name: GAMES[id].name, emoji: GAMES[id].icon, enabled: !gg.hidden, draft: gg.draft ?? (id === "board")}); }
     const x = this.sections.find(z => z.id === id);
-    return x ? {t1: x.t1, t2: x.t2, max: x.max, vals: x.vals, per: x.per, dbl: x.dbl, swap: x.swap, choices: x.choices, srcs: x.srcs, draft: !!x.draft, key, builtin: false, id, type: x.type, name: x.name, emoji: x.emoji || GAMES[x.type].icon, enabled: x.enabled !== false, order: x.order, img: x.img || "", desc: x.desc || "", bicon: x.bicon || "", bcolor: x.bcolor || "", bquip: x.bquip || "", style: x.style || "", pts: x.pts || "", count: x.count || "", secs: x.secs ?? ""} : null;
+    return x ? {t1: x.t1, t2: x.t2, max: x.max, vals: x.vals, per: x.per, dbl: x.dbl, swap: x.swap, steal: x.steal, choices: x.choices, srcs: x.srcs, draft: !!x.draft, key, builtin: false, id, type: x.type, name: x.name, emoji: x.emoji || GAMES[x.type].icon, enabled: x.enabled !== false, order: x.order, img: x.img || "", desc: x.desc || "", bicon: x.bicon || "", bcolor: x.bcolor || "", bquip: x.bquip || "", style: x.style || "", pts: x.pts || "", count: x.count || "", secs: x.secs ?? ""} : null;
   },
   catsOf(sec) { return this.cats.filter(c => c.type === sec.type && (sec.builtin ? !c.sec : c.sec === sec.id)); }
 };
@@ -934,7 +934,7 @@ function shrinkImage(file) {
   });
 }
 function boardSetCard(sec) {
-  const D = {t1: "الفريق الأول", t2: "الفريق الثاني", max: 6, vals: [200, 400, 600], per: 2, secs: 60, dbl: true, swap: true, choices: false};
+  const D = {t1: "الفريق الأول", t2: "الفريق الثاني", max: 6, vals: [100, 200, 300, 400, 500], per: 2, secs: 60, dbl: true, swap: true, steal: true, choices: false};
   const o = k => sec[k] !== undefined && sec[k] !== null && sec[k] !== "" ? sec[k] : D[k];
   const sel = (id, opts, v) => `<select class="in" id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(v) === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   const srcs = Array.isArray(sec.srcs) ? sec.srcs : null, chk = id => !srcs || srcs.includes(id);
@@ -946,12 +946,12 @@ function boardSetCard(sec) {
       <label><span>🔵 اسم الفريق الأول</span><input class="in" id="bdT1" maxlength="20" value="${esc(o("t1"))}"></label>
       <label><span>🔴 اسم الفريق الثاني</span><input class="in" id="bdT2" maxlength="20" value="${esc(o("t2"))}"></label>
       <label><span>🗂 أقصى عدد فئات</span>${sel("bdMax", [2, 3, 4, 5, 6, 7, 8].map(x => [x, x + " فئات"]), o("max"))}</label>
-      <label><span>💰 قيم النقاط (من السهل للصعب)</span><input class="in" id="bdVals" value="${esc([].concat(o("vals")).join(", "))}" placeholder="200, 400, 600"></label>
+      <label><span>💰 قيم النقاط (من السهل للصعب)</span><input class="in" id="bdVals" value="${esc([].concat(o("vals")).join(", "))}" placeholder="100, 200, 300, 400, 500"><small class="muted" style="display:block;margin-top:4px">مثل سين جيم: <b>100, 200, 300, 400, 500</b> مع «سؤالين لكل قيمة» — <a href="#" data-a="bdSJ">اضغط هنا لتعبئتها</a></small></label>
       <label><span>🔁 كم سؤال لكل قيمة في الفئة</span>${sel("bdPer", [[1, "سؤال واحد"], [2, "سؤالين (واحد لكل فريق)"], [3, "3 أسئلة"]], o("per"))}</label>
       <label><span>⏱ وقت السؤال</span>${sel("bdSecs", [[30, "30 ثانية"], [45, "45 ثانية"], [60, "دقيقة"], [90, "دقيقة ونص"], [120, "دقيقتين"], [0, "♾ بدون وقت"]], o("secs"))}</label>
     </div>
     <p class="muted" style="margin:14px 0 6px">🎁 وسائل المساعدة والخيارات:</p>
-    <div class="form-row">${ck("bdDbl", o("dbl"), "✖2 دبل — الفريق يضاعف نقاط سؤال واحد")}${ck("bdSwap", o("swap"), "🔄 تبديل السؤال — مرة لكل فريق")}${ck("bdChoices", o("choices"), "🔤 عرض الخيارات الأربعة إذا موجودة")}</div>
+    <div class="form-row">${ck("bdDbl", o("dbl"), "✖2 دبل — الفريق يضاعف نقاط سؤال واحد")}${ck("bdSwap", o("swap"), "🔄 تبديل السؤال — مرة لكل فريق")}${ck("bdSteal", o("steal"), "↩ سحب السؤال — الفريق الثاني ياخذ السؤال ويجاوب هو، مرة لكل فريق")}${ck("bdChoices", o("choices"), "🔤 عرض الخيارات الأربعة إذا موجودة")}</div>
     <p class="muted" style="margin:14px 0 6px">📚 مصادر الفئات (اللي تظهر للاختيار):</p>
     <div class="form-row">${qsecs.map(([id, l]) => `<label class="bd-ck"><input type="checkbox" data-bsrc="${esc(id)}" ${chk(id) ? "checked" : ""}> ${esc(l)}</label>`).join("")}</div>
     <div class="form-row" style="margin-top:14px"><button class="btn ok" data-a="bdSave">💾 حفظ القوانين</button></div></div>`;
@@ -2356,11 +2356,12 @@ $("#editor").addEventListener("click", async e => {
     newCatOpen = false; view = "cat"; await createCat(sec.type, name, "", sec.builtin ? null : sec.id); return; }
   if (a0 === "toggleSec") return toggleSec(selSec);
   if (a0 === "pubSec") { try { await fdb.ref(sec.builtin ? "bank/_games/" + sec.type : "bank/_sections/" + sec.id).update({draft: !sec.draft}); setMsg(sec.draft ? "✅ اعتمدت — ظاهرة الحين لجميع الشاشات" : "🧪 رجعت تجريبية — تظهر بس للأجهزة المصرّح لها"); } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); } return; }
+  if (a0 === "bdSJ") { e.preventDefault(); const v = $("#bdVals"), p = $("#bdPer"); if (v) v.value = "100, 200, 300, 400, 500"; if (p) p.value = "2"; setMsg("اضغط «💾 حفظ القوانين» عشان تتثبت"); return; }
   if (a0 === "bdSave") {
     const g = id => $("#" + id), vals = g("bdVals").value.split(/[\s,،]+/).map(Number).filter(x => x > 0).slice(0, 6);
     if (!vals.length) return setMsg("اكتب قيم النقاط مثل: 200, 400, 600");
     const body = {t1: g("bdT1").value.trim().slice(0, 20) || "الفريق الأول", t2: g("bdT2").value.trim().slice(0, 20) || "الفريق الثاني", max: +g("bdMax").value, vals, per: +g("bdPer").value, secs: +g("bdSecs").value,
-      dbl: g("bdDbl").checked, swap: g("bdSwap").checked, choices: g("bdChoices").checked, srcs: [...document.querySelectorAll("[data-bsrc]")].filter(x => x.checked).map(x => x.dataset.bsrc)};
+      dbl: g("bdDbl").checked, swap: g("bdSwap").checked, steal: g("bdSteal").checked, choices: g("bdChoices").checked, srcs: [...document.querySelectorAll("[data-bsrc]")].filter(x => x.checked).map(x => x.dataset.bsrc)};
     if (body.srcs.length === document.querySelectorAll("[data-bsrc]").length) body.srcs = null;
     try { await fdb.ref(sec.builtin ? "bank/_games/board" : "bank/_sections/" + sec.id).update(body); setMsg("✅ انحفظت إعدادات اللوحة"); } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
     return;
