@@ -1039,6 +1039,7 @@ function modalLimit() {
   const blocked = License.mode() === "blocked";
   return `<div class="tv-modal confirm"><div class="box" style="text-align:center"><div style="font-size:64px">${blocked ? "⛔" : "🎟️"}</div>
     <h3>${blocked ? "الجهاز موقوف" : "انتهت الفترة التجريبية"}</h3><p>${esc(License.endMsg())}</p>
+    ${Bank.storeOn && !blocked ? `<div class="cr-qr" id="crQr" style="margin:6px auto 4px"></div><p style="margin:4px 0 10px">📱 امسح الباركود بجوالك واشترك — يتفعّل على هذا التلفزيون تلقائياً</p>` : ""}
     <div class="tv-row" style="justify-content:center;gap:14px">${Bank.storeOn && !blocked ? `<button class="tv-btn go f" data-f="lim-cr" data-act="credit" data-auto="1">💎 أضف رصيد</button>` : ""}<button class="tv-btn f ${Bank.storeOn && !blocked ? "" : "go"}" data-f="lim-ok" data-act="limitOk" ${Bank.storeOn && !blocked ? "" : 'data-auto="1"'}>تمام 👍</button></div></div></div>`;
 }
 // 💎 رصيد اللعب: باركود يفتح صفحة الاشتراكات على الجوال (مربوطة بهذا التلفزيون)
@@ -2588,7 +2589,7 @@ function render(resetFocus) {
   const screenKey = S.screen + (g ? `${g.phase}|${g.idx}|${g.turn}|${g.round}` : "") + (S.modal || "") + (S.reveal || "");
   if (S.screen + (g ? g.phase : "") !== lastScreenKey.split("#")[0]) { const sc = tv.querySelector(".screen"); if (sc) sc.classList.add("enter"); }
   if (S.screen === "lobby") drawQR();
-  if (S.modal === "credit") drawCrQR();
+  if (S.modal === "credit" || S.modal === "limit") drawCrQR();
   if (S.screen === "draw") paintFull($("#tvCanvas"), g ? g.ops : []);
   restoreFocus(resetFocus || screenKey !== lastScreenKey.split("#")[1] ? null : keep);
   lastScreenKey = S.screen + (g ? g.phase : "") + "#" + screenKey;
