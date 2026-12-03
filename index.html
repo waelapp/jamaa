@@ -133,6 +133,7 @@ nav .btn{margin-inline-start:auto;padding:10px 18px;font-size:16px;min-height:44
 .rv .q{position:absolute;top:6px;left:14px;font:700 64px/1 "Aref Ruqaa",serif;color:#7c223033}
 .rv .st{color:#e0a100;font-size:19px;letter-spacing:2px}
 .rv p{font:400 21px/1.45 "Aref Ruqaa",serif;margin:8px 0 14px;flex:1;white-space:pre-line;overflow-wrap:anywhere}
+.rv .rr{background:#2a1600;color:#f6efe1;border-radius:12px;padding:9px 12px;margin:-4px 0 14px;font-size:15px;line-height:1.6;white-space:pre-line}.rv .rr b{display:block;color:var(--amber);font-size:13px}
 .rv .who{display:flex;align-items:center;gap:10px;border-top:2px dashed #2a1a1222;padding-top:12px}
 .rv .who i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:400 22px Lalezar,sans-serif;font-style:normal;color:#fff;background:#7c2230}
 .rv:nth-child(3n+2) .who i{background:#2fa3a0}.rv:nth-child(3n) .who i{background:#d4572a}
@@ -469,7 +470,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     if (!list.length) return;
     const ago = t => { const d = Math.floor((Date.now() - (t || 0)) / 864e5); return d < 1 ? "اليوم" : d < 2 ? "أمس" : d < 30 ? "قبل " + d + " يوم" : d < 365 ? "قبل " + Math.floor(d / 30) + " شهر" : ""; };
     document.getElementById("rvList").innerHTML = list.map(x => `<figure class="rv" style="margin:0"><span class="q">”</span><div class="st" aria-label="${x.s} من 5">${"★".repeat(Math.max(1, Math.min(5, x.s | 0)))}<span style="color:#d9cbb0">${"★".repeat(5 - Math.max(1, Math.min(5, x.s | 0)))}</span></div>
-      <p>${esc(x.m)}</p><figcaption class="who"><i>${esc(String(x.n).trim().charAt(0))}</i><span><b>${esc(x.n)}</b><small>${ago(x.t)}</small></span></figcaption></figure>`).join("");
+      <p>${esc(x.m)}</p>${x.re ? `<div class="rr"><b>💬 رد جَمعة</b>${esc(x.re)}</div>` : ""}<figcaption class="who"><i>${esc(String(x.n).trim().charAt(0))}</i><span><b>${esc(x.n)}</b><small>${ago(x.t)}</small></span></figcaption></figure>`).join("");
     if (sec.dataset.off !== "1") sec.hidden = false; sec.dataset.has = "1";
     const L = document.getElementById("rvList"), go = d => L.scrollBy({left: d * 340, behavior: "smooth"});
     document.getElementById("rvNext").onclick = () => go(-1); document.getElementById("rvPrev").onclick = () => go(1);
