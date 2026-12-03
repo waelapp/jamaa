@@ -1409,7 +1409,10 @@ function salfaAccuse(pid) {
   g.accused = pid;
   if (pid === g.impostor) {
     S.players.forEach(p => { if (p.id !== g.impostor) award(p.id, 100); });
-    const others = shuffle(g.cat.items.map(i => i.w).filter(w => w !== g.word)).slice(0, 5);
+    // آخر فرصة: الخيارات كلها من نفس الموضوع (مهنة مع مهن، أكلة مع أكلات…) عشان ما يستبعد الغلط بسهولة
+    const top = String(g.item && g.item.t || "").trim(), seenW = new Set([String(g.word).trim()]);
+    const others = shuffle((g.cat.items || []).filter(i => i && i.w && (!top || String(i.t || "").trim() === top)).map(i => String(i.w).trim()))
+      .filter(w => !seenW.has(w) && seenW.add(w)).slice(0, 5);
     g.guessOpts = shuffle([g.word, ...others]);
     g.phase = "guess"; beep("ok");
   } else { award(g.impostor, 200); g.phase = "result"; beep("bad"); }
