@@ -1331,7 +1331,7 @@ function bigParse(txt) {
     (Array.isArray(j) ? j : j.sections || [j]).forEach(x => { const type = typeOf(x.type) || "qa";
       const sec = {name: String(x.name || x.section || "قسم").slice(0, 40), emoji: x.emoji || GAMES[type].icon, type, style: styleOf(x.style), desc: String(x.desc || "").slice(0, 90), builtin: !!x.builtin, cats: []};
       (x.cats || x.categories || []).forEach(c => { const its = (c.items || []).map(it => Array.isArray(it) ? parseItem(type, styleOf(c.style) || sec.style || "mcq", it.map(String)) : it).filter(it => it && typeof it === "object");
-        items += its.length; sec.cats.push({name: String(c.name || "فئة").slice(0, 40), emoji: c.emoji || "⭐", style: styleOf(c.style), bicon: artKey(c.bicon), bcolor: /^#[0-9a-f]{6}$/i.test(c.bcolor || "") ? c.bcolor : "", items: its}); });
+        items += its.length; sec.cats.push({name: String(c.name || "فئة").slice(0, 40), emoji: c.emoji || "⭐", style: styleOf(c.style), bicon: artKey(c.bicon), bcolor: /^#[0-9a-f]{6}$/i.test(c.bcolor || "") ? c.bcolor : "", blur: c.blur >= 1 && c.blur <= 100 ? Math.round(c.blur) : null, items: its}); });
       secs.push(sec); });
     return {secs, bad, items};
   }
@@ -1376,7 +1376,7 @@ async function bigImport(r, draft) {
     for (const c of x.cats) {
       const ex = Bank.cats.find(z => z.type === x.type && (secId ? z.sec === secId : !z.sec) && z.name === c.name);
       if (ex) { const have = new Set((ex.items || []).map(key)), add = c.items.filter(it => !have.has(key(it))); nIt += add.length; if (add.length) { upd[ex.id + "/items"] = (ex.items || []).concat(add); bc[ex.id] = add.length; bt[x.type] = (bt[x.type] || 0) + add.length; nOld++; } if (c.style && x.type === "qa") upd[ex.id + "/style"] = c.style; if (c.bicon && !ex.bicon) upd[ex.id + "/bicon"] = c.bicon; if (c.bcolor && !ex.bcolor) upd[ex.id + "/bcolor"] = c.bcolor; }
-      else { const id = uid("c-"), b = {name: c.name, emoji: c.emoji || "⭐", type: x.type, enabled: true, order: ++order, items: c.items}; if (secId) b.sec = secId; if (c.style && x.type === "qa") b.style = c.style; if (c.bicon) b.bicon = c.bicon; if (c.bcolor) b.bcolor = c.bcolor; upd[id] = b; nCat++; nIt += c.items.length; if (c.items.length) { bc[id] = c.items.length; bt[x.type] = (bt[x.type] || 0) + c.items.length; } }
+      else { const id = uid("c-"), b = {name: c.name, emoji: c.emoji || "⭐", type: x.type, enabled: true, order: ++order, items: c.items}; if (secId) b.sec = secId; if (c.style && x.type === "qa") b.style = c.style; if (c.bicon) b.bicon = c.bicon; if (c.bcolor) b.bcolor = c.bcolor; if (c.blur && x.type === "board") b.blur = c.blur; upd[id] = b; nCat++; nIt += c.items.length; if (c.items.length) { bc[id] = c.items.length; bt[x.type] = (bt[x.type] || 0) + c.items.length; } }
     }
   }
   if (!Object.keys(upd).length) return "ما فيه شي جديد — كل العناصر موجودة";
