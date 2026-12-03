@@ -1449,13 +1449,13 @@ const PAY_SHOW_DEF = {mada: true, visa: true, mc: true, applepay: true, stcpay: 
 function payPick(st) {
   const cur = st.payShow && typeof st.payShow === "object" ? st.payShow : PAY_SHOW_DEF, cfg = st.payCfg || {};
   const MODES = [["both", "شعار + نص"], ["logo", "شعار بس"], ["text", "نص بس"]];
-  return `<div class="pay-list"><p class="muted" style="margin:4px 0 8px">لكل طريقة: اختر تظهر أو لا، وطريقة العرض، وتقدر ترفع شعارها وتكتب النص اللي تبيه. لو اخترت «شعار بس» وما رفعت شعار يطلع النص.</p>
-    ${PAY_SHOW.map(([k, l]) => { const c = cfg[k] || {}, mode = c.mode || "both", on = !!cur[k];
+  return `<div class="pay-list"><p class="muted" style="margin:4px 0 8px">الشعارات الرسمية مضافة تلقائياً بجودة عالية ✓ — تختار لكل طريقة: تظهر أو لا، وطريقة العرض (شعار + نص / شعار بس / نص بس)، والنص. ولو تبي تستبدل شعار بشعار ثاني ارفعه.</p>
+    ${PAY_SHOW.map(([k, l]) => { const c = cfg[k] || {}, mode = c.mode || (k === "bank" ? "both" : "logo"), on = !!cur[k];
       return `<div class="pay-row ${on ? "on" : ""}">
         <button class="pr-tog" data-a="sitePayM" data-id="${k}">${on ? "✓ ظاهرة" : "مخفية"}</button><b class="pr-name">${l}</b>
         <span class="pr-modes">${MODES.map(([m, ml]) => `<button class="${mode === m ? "on" : ""}" data-a="sitePayMode" data-id="${k}" data-v="${m}">${ml}</button>`).join("")}</span>
         <input class="in pr-txt" id="pyt-${k}" data-keep maxlength="24" placeholder="النص (فاضي = ${l})" value="${esc(c.t || "")}">
-        <span class="pr-logo">${c.img ? `<img src="${esc(c.img)}" alt=""><button class="btn sm danger" data-a="sitePayImgDel" data-id="${k}" title="شيل الشعار">✕</button>` : ""}<label class="btn sm" style="cursor:pointer">🖼 ${c.img ? "غيّر" : "ارفع"} الشعار<input type="file" accept="image/*" hidden data-payimg="${k}"></label></span>
+        <span class="pr-logo">${c.img ? `<img src="${esc(c.img)}" alt=""><button class="btn sm danger" data-a="sitePayImgDel" data-id="${k}" title="شيل الشعار">✕</button>` : ""}<label class="btn sm" style="cursor:pointer">🖼 ${c.img ? "غيّر" : "استبدل"} الشعار<input type="file" accept="image/*" hidden data-payimg="${k}"></label></span>
       </div>`; }).join("")}
     <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="sitePayTxt">💾 حفظ نصوص طرق الدفع</button></div></div>`;
 }
