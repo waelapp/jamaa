@@ -876,7 +876,7 @@ const Bank = {
     this.sections = Object.entries(v._sections || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.type && x.name && GAMES[x.type])
       .sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
     try { localStorage.setItem("jamaa-home", JSON.stringify({g: this.games, s: this.sections.map(x => { const o = Object.assign({}, x); if ((o.img || "").length > 60000) delete o.img; return o; })})); } catch (e) { }
-    this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: Array.isArray(c.items) ? c.items.filter(Boolean) : Object.values(c.items || {})}))
+    this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: (Array.isArray(c.items) ? c.items : Object.values(c.items || {})).filter(it => it && it.st !== "draft")}))   // 📝 المسودات ما تطلع للاعبين لين تنتشر من لوحة التحكم
       .filter(c => c.type && c.name);
     this.cats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), "ar"));
     this.emit(first ? "init" : catsChanged ? "remote" : "meta");
