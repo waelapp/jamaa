@@ -1814,6 +1814,15 @@ function screenLetters() {
     <div class="lt-wrap">${board}<div class="lt-panel">${teamBox(0)}${teamBox(1)}${panel}</div></div></div>`;
 }
 
+// ⚙️ خيار المقدّم: عرض السؤال على التلفزيون (مفتاح تشغيل/إيقاف)
+function ltQOpt() {
+  const on = !!S.game.showQ;
+  return `<div style="font-size:13px;color:#ffc94d;font-weight:800;margin:6px 4px -2px">⚙️ خيار المقدّم</div>
+    <button data-ph-act="ltshowq" style="-webkit-appearance:none;appearance:none;display:flex;align-items:center;gap:12px;width:100%;margin:0;padding:12px 14px;border-radius:16px;border:2px solid ${on ? "#22c55e" : "#ffffff30"};background:${on ? "#22c55e1f" : "#ffffff0c"};color:#fff;text-align:right;font-family:Tajawal,sans-serif">
+      <span style="flex:1;line-height:1.45"><b style="font-size:17px">📺 عرض السؤال على التلفزيون</b><br><small style="font-size:13px;color:${on ? "#bbf7d0" : "#b9b3d6"}">${on ? "مفعّل — السؤال يطلع للكل على الشاشة" : "مطفأ — أنت تقرأ السؤال بصوتك"}</small></span>
+      <span style="position:relative;flex:none;width:56px;height:32px;border-radius:999px;background:${on ? "#22c55e" : "#ffffff30"}"><i style="position:absolute;top:3px;${on ? "left:3px" : "right:3px"};width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0006"></i></span>
+    </button>`;
+}
 // 📱 نفس خلية التلفزيون بالضبط في جوال المقدّم (بالنِّسب عشان تناسب أي جوال)
 function ltPhoneBoard(can) {
   const g = S.game, W = 110, H = Math.round(W * 1.1547), VY = Math.round(H * 0.75), bw = 5.5 * W + 52, bh = 4 * VY + H + 44;
@@ -1840,12 +1849,11 @@ function ltHostPhone(p, who, center) {
     return who + `<div class="lt-host-ph">${head}<div class="ph-title">جهّز الفرق</div>
       <div class="teams2">${[0, 1].map(k => `<button class="tbtn ${g.hostEdit === k ? "sel" : ""}" data-ph-act="ltedit" data-v="${k}" style="--c:${col(k)};min-height:110px"><span class="tname" style="font-size:18px">${nm(k)}</span><small>✏️ اضغط لتغيير الاسم</small>
         <span class="tlist">${g.teams[k].map(id => { const pp = playerById(id); return pp ? `<span class="tchip">${esc(pp.name)}</span>` : ""; }).join("") || '<span class="tempty">بدون لاعبين</span>'}</span></button>`).join("")}</div>
-      ${edit}${btn("ltshowq", null, g.showQ ? "📺 السؤال يظهر على الشاشة ✓ (اضغط عشان تقرأه أنت)" : "🎤 أنت تقرأ السؤال ✓ (اضغط عشان يظهر على الشاشة)", "ghost", "font-size:15px")}
+      ${edit}${ltQOpt()}
       ${btn("ltstart", null, "▶ ابدأ اللعبة")}${btn("lthost", null, "🙋 ما أبي أكون المقدّم", "ghost")}</div>`;
   }
   if (g.phase === "pick") return who + `<div class="lt-host-ph">${head}<div class="ph-title">اختاروا حرف</div><div class="ph-dim" style="text-align:center">الفريق يختار بصوته — اضغط الحرف هنا أو بالريموت</div>${ltPhoneBoard(true)}
-    ${btn("ltshowq", null, g.showQ ? "📺 السؤال يظهر على الشاشة ✓ — اضغط لإخفائه" : "🎤 السؤال مخفي (أنت تقرأه) — اضغط لعرضه على الشاشة", "", `font-size:16px;background:${g.showQ ? "#22c55e" : "#3b2f6b"};color:#fff`)}
-    <div class="ph-dim" style="text-align:center;font-size:13px">الخيار يبقى ثابت طوال اللعبة لين تغيّره</div></div>`;
+    ${ltQOpt()}<div class="ph-dim" style="text-align:center;font-size:13px">الخيار يبقى ثابت طوال اللعبة لين تغيّره</div></div>`;
   if (g.phase === "q") {
     const b0 = g.buzzer && playerById(g.buzzer), bt = b0 ? ltTeamOf(b0.id) : -1, lk = ltLockLeft();
     const st = b0 ? `<div class="lt-hst" style="border-color:${bt >= 0 ? col(bt) : "#fff"}">🔔 <b>${esc(b0.name)}</b> ${bt >= 0 ? "(" + nm(bt) + ")" : ""} ضغط الجرس</div>`
@@ -1856,7 +1864,7 @@ function ltHostPhone(p, who, center) {
     return who + `<div class="lt-host-ph">${head}<div class="ph-title" style="font-size:34px;margin:2px 0">حرف ${g.board[g.sel].l}</div>
       <div class="lt-hq">${esc(g.q.q)}</div><div class="lt-ha">✓ الجواب: ${esc(g.q.a)}</div>${st}${judge}
       <div class="tools">${btn("ltnewq", null, "🔄 بدّل السؤال", "ghost", "flex:1;margin:0;font-size:16px")}${btn("ltskip", null, "⏭ تخطي", "ghost", "flex:1;margin:0;font-size:16px")}</div>
-      <div class="tools">${btn("ltshowq", null, g.showQ ? "📺 السؤال ظاهر — أخفه" : "📺 اعرض السؤال", "ghost", "flex:1;margin:0;font-size:15px")}${g.showA ? '<div class="ph-dim" style="flex:1;text-align:center;align-self:center">✓ الجواب ظاهر</div>' : btn("ltshow", null, "📺 اعرض الجواب", "ghost", "flex:1;margin:0;font-size:15px")}</div>${ltPhoneBoard(false)}</div>`;
+      <div class="tools">${g.showA ? '<div class="ph-dim" style="flex:1;text-align:center;align-self:center">✓ الجواب ظاهر على الشاشة</div>' : btn("ltshow", null, "📺 اعرض الجواب على الشاشة", "ghost", "flex:1;margin:0;font-size:15px")}</div>${ltQOpt()}${ltPhoneBoard(false)}</div>`;
   }
   if (g.phase === "won") return who + `<div class="lt-host-ph">${head}` + center("🏆", nm(g.winner) + " فاز بالجولة!", nm(0) + " " + g.wins[0] + " — " + g.wins[1] + " " + nm(1)) + btn("ltnext", null, "🔄 جولة جديدة") + btn("ltend", null, "🏁 إنهاء وعرض النقاط", "ghost") + ltPhoneBoard(false) + "</div>";
   return who + head;
