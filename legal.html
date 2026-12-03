@@ -128,18 +128,19 @@ footer a{color:var(--dim);text-decoration:none}footer a:hover{color:#fff}
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
   function get(p) { return fetch(DB + p + ".json", {cache: "no-store"}).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); }
   function num(n) { return String(+n || 0); }
+  function games(v) { v = +v || 0; return v === 1 ? "لعبة واحدة" : v === 2 ? "لعبتين" : v <= 10 ? "<b>" + v + "</b> ألعاب" : "<b>" + v + "</b> لعبة"; }
   function what(x) {
     var v = +x.value || 0;
     if (x.kind === "days") {
       var d = v === 1 ? "24 ساعة" : v === 3 ? "72 ساعة" : v === 30 ? "30 يوم" : v + " " + (v <= 10 ? "أيام" : "يوم");
       return "لعب مفتوح لمدة <b>" + d + "</b><br><span class=\"tag\">" + (x.start === "first" ? "⏳ تبدأ مع أول لعبة بعد الشراء" : "تبدأ من لحظة التفعيل") + "</span>";
     }
-    return "<b>" + num(v) + "</b> " + (v === 1 ? "لعبة" : v === 2 ? "لعبتين" : v <= 10 ? "ألعاب" : "لعبة") + "<br><span class=\"tag\">♾️ لا تنتهي بمدة</span>";
+    return games(v) + "<br><span class=\"tag\">♾️ لا تنتهي بمدة</span>";
   }
   Promise.all([get("bank/_store"), get("bank/_plan"), get("bank/_rv")]).then(function (r) {
     var st = r[0] || {}, pl = r[1] || {}, rv = r[2] || {}, cur = (st.cfg && st.cfg.cur) || "ر.س", rows = [];
     // 🎁 التجربة المجانية
-    if (pl.mode === "limited" && +pl.plays > 0) rows.push("<tr><td><b>🎁 التجربة المجانية</b></td><td><b>" + num(pl.plays) + "</b> ألعاب مجانية لكل جهاز" + (rv.on && +rv.bonus > 0 ? "<br><span class=\"tag\">+" + num(rv.bonus) + " إضافية عند كتابة رأيك</span>" : "") + "</td><td><span class=\"pr\">مجاناً</span></td></tr>");
+    if (pl.mode === "limited" && +pl.plays > 0) rows.push("<tr><td><b>🎁 التجربة المجانية</b></td><td>" + games(pl.plays) + " مجاناً لكل جهاز" + (rv.on && +rv.bonus > 0 ? "<br><span class=\"tag\">+ " + games(rv.bonus).replace(/<\/?b>/g, "") + " هدية عند كتابة رأيك</span>" : "") + "</td><td><span class=\"pr\">مجاناً</span></td></tr>");
     var plans = Object.keys(st.plans || {}).map(function (k) { return st.plans[k]; }).filter(function (x) { return x && x.on !== false && x.name; })
       .sort(function (a, b) { return (a.order || 0) - (b.order || 0); });
     plans.forEach(function (x) {
