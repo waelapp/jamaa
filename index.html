@@ -116,6 +116,10 @@ nav .btn{margin-inline-start:auto;padding:10px 18px;font-size:16px;min-height:44
 .tk .ft li{display:flex;align-items:center;gap:8px;line-height:1.35}
 .tk .ft li::before{content:"";flex:none;width:7px;height:7px;border-radius:50%;background:var(--amber);box-shadow:0 0 0 3px #ffc94d26}
 .tk .ft svg{display:none}
+.tk .ft li.inst{color:var(--amber);font-weight:800}.tk .ft li.inst::before{display:none}
+.s-compact .tk .ft li.inst{background:#ffc94d1f;border-color:#ffc94d66}
+.s-check .tk .ft li.inst span{font-size:0}.s-check .tk .ft li.inst span::after{content:"تفعيل فوري";font-size:15px}
+.s-vip .tk .ft li.inst::before{display:none}
 .tk .foot{margin-top:auto}
 .tk .bot{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .tk .side{flex:none;max-width:48%;text-align:center;font:800 13px/1.35 Tajawal,sans-serif;color:var(--amber);background:#ffc94d12;border:1.5px dashed #ffc94d66;border-radius:12px;padding:6px 10px;transform:rotate(-2deg)}
@@ -530,16 +534,17 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     const games = v => v === 1 ? "لعبة واحدة" : v === 2 ? "لعبتين" : v <= 10 ? v + " ألعاب" : v + " لعبة";
     const span = v => v === 1 ? "24 ساعة" : v === 2 ? "48 ساعة" : v === 3 ? "72 ساعة" : v + (v <= 10 ? " أيام" : " يوم");
     const feats = x => { const own = (Array.isArray(x.feats) ? x.feats : []).map(f => String(f || "").trim()).filter(Boolean).slice(0, 3); if (own.length) return own; const v = +x.value || 0;
-      return x.kind === "days" ? ["لعب مفتوح " + span(v), x.start === "first" ? "تبدأ مع أول لعبة" : "تبدأ من لحظة التفعيل", "كل الألعاب والفئات"] : [games(v) + " كاملة", "الرصيد ما ينتهي بمدة", "تفعيل فوري على تلفزيونك"]; };
+      return x.kind === "days" ? ["لعب مفتوح " + span(v), x.start === "first" ? "تبدأ مع أول لعبة" : "تبدأ من لحظة التفعيل", "كل الألعاب والفئات"] : [games(v) + " كاملة", "الرصيد ما ينتهي بمدة", "كل الألعاب والفئات"]; };
+    const fl = x => feats(x).filter(f => !/تفعيل فوري/.test(f));   // ⚡ «تفعيل فوري» سطر ثابت في كل البطاقات
     const side = x => { if ((x.tag || "").trim()) return x.tag.trim(); const v = +x.value || 0, p = +x.price || 0;
       return x.kind === "days" ? (v >= 28 ? v + " يوم لعب" : "بدون تجديد تلقائي") : v > 1 && p > 0 ? "أرخص لعبة " + fmt(p / v) + " " + cur : "رصيد محفوظ"; };
     const IC = {clock: '<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/>', inf: '<path d="M7.5 15.5c-2 0-3.5-1.6-3.5-3.5s1.5-3.5 3.5-3.5c3.5 0 5.5 7 9 7 2 0 3.5-1.6 3.5-3.5s-1.5-3.5-3.5-3.5c-3.5 0-5.5 7-9 7z"/>',
-      tv: '<rect x="3.5" y="6" width="17" height="11.5" rx="2.5"/><path d="M9 3.5l3 2.5 3-2.5M8.5 20.5h7"/>', play: '<path d="M8 6.5v11l9-5.5z"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
+      bolt: '<path d="M13 2.5L5 13.5h6l-1 8 8-11h-6z"/>', tv: '<rect x="3.5" y="6" width="17" height="11.5" rx="2.5"/><path d="M9 3.5l3 2.5 3-2.5M8.5 20.5h7"/>', play: '<path d="M8 6.5v11l9-5.5z"/>', ok: '<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
     const icon = t => { const k = /ينتهي|محفوظ|رصيد|دائم/.test(t) ? "inf" : /ساعة|يوم|أيام|مدة|تبدأ|أسبوع|شهر/.test(t) ? "clock" : /تلفزيون|تفعيل|شاشة/.test(t) ? "tv" : /لعب|ألعاب|لعبة|فئات/.test(t) ? "play" : "ok";
       return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]}</svg>`; };
     const long = x => String(x.badge || "").length > 14;   // الختم الطويل ياخذ سطر لحاله فوق الاسم عشان ما يغطيه
     box.innerHTML = plans.map(x => `<a class="tk${x.badge ? " best" : ""}" href="/store.html" style="color:inherit;text-decoration:none">${long(x) ? stamp(x).replace('class="stamp ', 'class="stamp long ') : stamp(x)}<span class="kick">✦ تذكرة سهرة ✦</span><h3 style="${x.badge && !long(x) ? "padding-left:min(46%,190px)" : ""}">${esc(x.name)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
-      <ul class="ft">${feats(x).map(f => `<li>${icon(f)}<span>${esc(f)}</span></li>`).join("")}</ul>
+      <ul class="ft"><li class="inst">${icon("⚡").replace(IC.ok, IC.bolt)}<span>⚡ تفعيل فوري</span></li>${fl(x).map(f => `<li>${icon(f)}<span>${esc(f)}</span></li>`).join("")}</ul>
       <div class="foot"><div class="cut"></div><div class="bot"><div class="pr">${(+x.price).toLocaleString("en-US")} <small>${esc(cur)}</small>${+x.old > +x.price ? `<s>${(+x.old).toLocaleString("en-US")}</s>` : ""}</div><span class="side">${esc(side(x))}</span></div></div></a>`).join("");
   }).catch(() => {});
   // ===== وش قالوا عننا (الآراء اللي وافق عليها صاحب اللعبة من لوحة التحكم)
