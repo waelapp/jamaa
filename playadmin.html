@@ -522,6 +522,12 @@ details.card2 summary{cursor:pointer}
 .bd-ck{display:inline-flex;gap:6px;align-items:center;font-size:14px;background:#ffffff0a;border-radius:10px;padding:6px 10px}
 
 .upd-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:6px 0}
+.rv-adm-list{display:flex;flex-direction:column;gap:10px}
+.rv-it{border:1px solid #ffffff1c;border-inline-start:4px solid #ffc94d;background:#ffffff08;border-radius:14px;padding:10px 12px}
+.rv-it.pub{border-inline-start-color:#3ddc84}.rv-it.off{opacity:.6;border-inline-start-color:#8d84b8}
+.rv-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.rv-s{color:#ffc94d;letter-spacing:1px}
+.rv-chip{margin-inline-start:auto;font-size:12px;font-weight:800;border-radius:8px;padding:2px 10px;background:#ffffff12}
+.rv-it p{margin:6px 0 8px;white-space:pre-line;line-height:1.6}
 
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:#ffffff08;border:1px solid #ffffff14;border-radius:16px;padding:12px 14px}.stat b{display:block;font-size:26px}.stat span{color:var(--dim);font-size:13px}
@@ -720,6 +726,7 @@ const Bank = {
       this.upd = v._upd || {};
       this.store = v._store || {};
       this.site = v._site || {};
+      this.rv = v._rv || {};
       this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: Array.isArray(c.items) ? c.items.filter(Boolean) : Object.values(c.items || {})})).filter(c => c.type);
       this.cats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), "ar"));
       this.emit("remote");
@@ -1303,7 +1310,7 @@ function themeVars(c, ang) { return `--ta:${c.a};--tb:${c.b};--tc1:${c.c1};--tc2
 
 // ================================================================ 🌐 الموقع (jamaaplay.com)
 const SITE_FX = [["stars", "✨ نجوم تلمع في الخلفية"], ["float", "◆ أشكال طايرة (نقاط الخط وعلامات الاستفهام)"], ["tilt", "🖱️ الشعار يميل مع حركة الماوس"], ["glow", "📡 توهّج الشعار ووميض الهوائي"], ["burst", "🎉 انفجار ألوان السدو عند الضغط على الشعار"]];
-const SITE_SECS = [["games", "🎮 الألعاب (البطاقات)"], ["scene", "🛋️ مشهد المجلس"], ["how", "1️⃣ كيف تلعب"], ["why", "📒 ليش جَمعة"], ["plans", "🎟️ الباقات"], ["get", "📺 حمّل التطبيق"]];
+const SITE_SECS = [["games", "🎮 الألعاب (البطاقات)"], ["scene", "🛋️ مشهد المجلس"], ["how", "1️⃣ كيف تلعب"], ["why", "📒 ليش جَمعة"], ["plans", "🎟️ الباقات"], ["reviews", "⭐ وش قالوا عننا"], ["get", "📺 حمّل التطبيق"]];
 // كل قسم من الصفحة بنفس ترتيبه في الموقع: [المفتاح, العنوان, النص الأصلي, النوع] — النوع: t نص قصير، a نص طويل، l رابط
 const SITE_GROUPS = [
   {k: "hero", t: "🏠 أعلى الصفحة — الشعار والأزرار", f: [["nav_cta", "زر أعلى الصفحة (الشريط العلوي)", "ابدأ السهرة"], ["hero_tag", "العنوان تحت الشعار", "التلفزيون يسأل… والمجلس كله يجاوب"], ["hero_sub", "الوصف تحت العنوان", "عشر ألعاب جماعية للعايلة والشلة. التلفزيون يصير المقدّم، وجوال كل واحد يصير زر إجابته — بدون تحميل شي على الجوال.", "a"], ["hero_cta1", "الزر الأول", "📺 شغّلها على التلفزيون"], ["hero_cta1Link", "رابط الزر الأول", "#get", "l"], ["hero_cta2", "الزر الثاني", "شوف الألعاب"], ["hero_cta2Link", "رابط الزر الثاني", "#games", "l"]]},
@@ -1312,13 +1319,16 @@ const SITE_GROUPS = [
   {k: "how", sec: 1, t: "1️⃣ كيف تلعب", f: [["how_title", "العنوان", "ثلاث خطوات… وتبدأ السهرة"], ["how_lead", "الوصف", "ما يحتاج حساب ولا تطبيق على الجوال. التلفزيون يعطيك الرمز، والباقي عليكم.", "a"], ["how_s1t", "الخطوة ١ — العنوان", "شغّل جَمعة على التلفزيون"], ["how_s1d", "الخطوة ١ — الشرح", "يطلع لك رمز الغرفة وباركود على الشاشة."], ["how_s2t", "الخطوة ٢ — العنوان", "كل واحد يمسح بجواله"], ["how_s2d", "الخطوة ٢ — الشرح", "يكتب اسمه ويختار شخصيته. يدخلون لين 15 لاعب."], ["how_s3t", "الخطوة ٣ — العنوان", "العبوا… والتلفزيون يحسب"], ["how_s3d", "الخطوة ٣ — الشرح", "النقاط والوقت والفائز. أنتم بس اضحكوا وجاوبوا."]]},
   {k: "why", sec: 1, t: "📒 ليش جَمعة", f: [["why_title", "العنوان", "ليش جَمعة؟"], ["why_lead", "الوصف تحت العنوان", "لأن السهرة الحلوة ما تحتاج أكثر من تلفزيون وجوالات وناس تحبهم. كتبناها لكم بخط اليد مثل دفتر النقاط اللي كان ينضاع كل مرة.", "a"], ["why_list", "عنوان الدفتر", "اللي بيعجبكم فيها"]]},
   {k: "plans", sec: 1, t: "🎟️ الباقات", f: [["plans_title", "العنوان", "تذكرة السهرة"], ["plans_lead", "الوصف", "ادفع مرة وحدة، بدون تجديد تلقائي. والرصيد يتفعل على تلفزيونك مباشرة.", "a"]]},
+  {k: "reviews", sec: 1, t: "⭐ وش قالوا عننا — آراء العملاء", f: [["rv_title", "العنوان", "وش قالوا عن جَمعة"], ["rv_lead", "الوصف", "آراء ناس جرّبوا السهرة معنا… ورأيك أنت الجاي.", "a"]]},
   {k: "get", sec: 1, t: "📺 حمّل التطبيق", f: [["get_title", "العنوان", "جاهزين للجَمعة؟"], ["get_lead", "الشرح", "على تلفزيون أندرويد: افتح تطبيق Downloader واكتب الرقم اللي جنبك ويتحمل تطبيق جَمعة، أو افتح الرابط من متصفح التلفزيون. الجوالات تدخل من الباركود اللي يطلع على الشاشة.", "a"], ["get_code", "رقم Downloader", "2447366"], ["get_cta", "زر فتح جَمعة", "📺 افتح جَمعة الآن"], ["app_title", "عنوان تطبيقات الجوال", "قريباً على الجوال"], ["links_android", "🤖 رابط Google Play — إذا حطيته تختفي «قريباً»", "", "l"], ["links_ios", "🍎 رابط App Store — إذا حطيته تختفي «قريباً»", "", "l"], ["tv_title", "عنوان الشاشات", "قريباً على كل الشاشات"],
     ["guide_android", "📺 Android TV — خطوات التحميل (كل سطر خطوة، و{code} = رقم Downloader)", "افتح متجر Google Play في التلفزيون وثبّت تطبيق Downloader\nافتح Downloader واكتب الرقم: {code}\nاضغط Go وبعد ما يتحمل اضغط Install\nإذا طلب صلاحية «مصادر غير معروفة» فعّلها لتطبيق Downloader\nافتح جَمعة وامسح الباركود بجوالك — وابدأ السهرة!", "a"], ["tv_android", "📺 Android TV — رابط (اختياري)", "", "l"],
     ["guide_samsung", "🔵 سامسونج — خطوات التحميل (اتركها فاضية = «قريباً»)", "", "a"], ["tv_samsung", "🔵 سامسونج — رابط المتجر", "", "l"],
     ["guide_lg", "🔴 إل جي — خطوات التحميل (اتركها فاضية = «قريباً»)", "", "a"], ["tv_lg", "🔴 إل جي — رابط المتجر", "", "l"],
     ["guide_fire", "🔥 Fire TV — خطوات التحميل (اتركها فاضية = «قريباً»)", "", "a"], ["tv_fire", "🔥 Fire TV — رابط المتجر", "", "l"],
     ["guide_vidaa", "🟦 هايسنس VIDAA — خطوات التحميل (اتركها فاضية = «قريباً»)", "", "a"], ["tv_vidaa", "🟦 VIDAA — رابط المتجر", "", "l"]]},
-  {k: "foot", t: "⬇️ أسفل الصفحة", f: [["foot_copy", "نص الحقوق", "© JamaaPlay"], ["links_x", "حساب إكس", "https://x.com/jamaaplay", "l"], ["links_ig", "حساب إنستقرام", "https://www.instagram.com/jamaaplay", "l"], ["links_tt", "حساب تيك توك", "https://www.tiktok.com/@jamaaplay", "l"]]}];
+  {k: "foot", t: "⬇️ أسفل الصفحة", f: [["foot_copy", "نص الحقوق", "© JamaaPlay"], ["links_x", "حساب إكس", "https://x.com/jamaaplay", "l"], ["links_ig", "حساب إنستقرام", "https://www.instagram.com/jamaaplay", "l"], ["links_tt", "حساب تيك توك", "https://www.tiktok.com/@jamaaplay", "l"],
+    ["trust_fl", "📄 رقم وثيقة العمل الحر (اتركه فاضي = ما يطلع)", ""], ["links_fl", "📄 رابط التحقق من وثيقة العمل الحر", "", "l"],
+    ["trust_biz", "🏢 رقم التوثيق في منصة أعمال (اتركه فاضي = ما يطلع)", ""], ["links_biz", "🏢 رابط التحقق في منصة أعمال", "", "l"]]}];
 const SITE_SOON = [["soon_word", "الكلمة الكبيرة", "قريباً"], ["soon_sub", "السطر تحتها (اكتب - لإخفائه)", "نجهّز لكم سهرة ما تنتسى… ترقّبونا"]];
 const SITE_TXT = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] !== "l")).concat(SITE_SOON);
 const SITE_LNK = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] === "l"));
@@ -1353,8 +1363,43 @@ function sitePage() {
     ${SITE_GROUPS.map(g => `<details class="card2 site-grp" ${g.k === "hero" ? "open" : ""}><summary><b>${g.t}</b>${g.sec ? `<span class="sg-meta">${(secs[g.k] || {}).on === false ? "🙈 مخفي" : "👁️ ظاهر"}</span>` : ""}</summary>
       ${g.sec ? `<div class="upd-row"><label class="vis"><button class="switch ${(secs[g.k] || {}).on === false ? "" : "on"}" data-a="siteSec" data-k="${g.k}"></button><b>إظهار القسم</b></label><label class="muted">الترتيب <input class="in" id="so-${g.k}" data-keep type="number" min="0" max="20" value="${order(g)}" style="width:70px;display:inline-block"></label></div>` : ""}
       ${g.k === "hero" ? sw(st.tabsOn !== false, "siteTabs", "tabs", "🗂️ بطاقات الألعاب على الانحناءة تحت الشعار") : ""}
+      ${g.k === "foot" ? sw(st.payFoot !== false, "sitePayFoot", "pay", "💳 إظهار طرق الدفع المفعّلة في المتجر أسفل الصفحة (تتحكم فيها من «المتجر ← طرق الدفع»)") : ""}
+      ${g.k === "reviews" ? rvAdmin() : ""}
       <div class="qa-set site-fields">${g.f.map(field).join("")}</div></details>`).join("")}
     <div class="form-row" style="margin-top:12px;position:sticky;bottom:8px;z-index:5"><button class="btn ok" data-a="siteSave">💾 حفظ كل التعديلات</button><a class="btn" href="/" target="_blank" rel="noopener">👁️ شوف الموقع</a><button class="btn danger" data-a="siteReset">↺ رجّع كل شي للأصل</button></div>`;
+}
+// ⭐ آراء العملاء: «عطنا رأيك واحصل على ألعاب مجانية» — رأي واحد لكل تلفزيون، وأنت تختار وش ينعرض في الموقع
+let RV = null, rvLoading = false;
+function rvLoad() { if (rvLoading) return; rvLoading = true; fdb.ref("rooms/REVIEWS").once("value").then(s => { RV = s.val() || {}; rvLoading = false; renderAdmin(); }).catch(e => { RV = {}; rvLoading = false; setMsg("تعذّر تحميل الآراء: " + (e.code || e.message || "")); }); }
+function rvAdmin() {
+  const r = Bank.rv || {}, list = r.list || {};
+  if (RV === null) rvLoad();
+  const all = Object.entries(RV || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.m).sort((a, b) => (b.t || 0) - (a.t || 0));
+  const pend = all.filter(x => !list[x.id] && x.ok !== false).length, star = n => "★".repeat(n | 0) + "☆".repeat(5 - (n | 0));
+  const row = x => { const pub = !!list[x.id], dev = (Bank.devices || {})[x.id] || {};
+    return `<div class="rv-it ${pub ? "pub" : x.ok === false ? "off" : "new"}"><div class="rv-h"><b>${esc(x.n)}</b><span class="rv-s">${star(x.s)}</span><small class="muted">${fmtAgo(x.t)}${dev.note ? " · " + esc(dev.note) : dev.room ? " · غرفة " + esc(dev.room) : ""}</small>
+      <span class="rv-chip">${pub ? "🌐 منشور في الموقع" : x.ok === false ? "🙈 مخفي" : "🆕 جديد"}</span></div><p>${esc(x.m)}</p>
+      <div class="form-row">${pub ? `<button class="btn" data-a="rvPin" data-id="${esc(x.id)}">${list[x.id].pin ? "📌 مثبّت أول" : "📌 ثبّته أول"}</button><button class="btn" data-a="rvHide" data-id="${esc(x.id)}">🙈 إخفاء من الموقع</button>` : `<button class="btn ok" data-a="rvPub" data-id="${esc(x.id)}">🌐 انشره في الموقع</button>${x.ok === false ? "" : `<button class="btn" data-a="rvHide" data-id="${esc(x.id)}">🙈 تجاهل</button>`}`}
+        <button class="btn danger" data-a="rvDel" data-id="${esc(x.id)}">🗑 حذف</button></div></div>`; };
+  return `<div class="rv-adm"><div class="upd-row"><label class="vis"><button class="switch ${r.on ? "on" : ""}" data-a="rvOn"></button><b>${r.on ? "🟢 «عطنا رأيك» شغّال — يطلع باركود على التلفزيون بعد اللعب" : "⚪ «عطنا رأيك» متوقف"}</b></label></div>
+    <p class="muted" style="margin:4px 0 8px">بعد ما يخلص اللاعبين لعبة يطلع في شاشة النقاط (وفي رسالة انتهاء التجربة) باركود «عطنا رأيك». يقيّمون من الجوال بالنجوم ويكتبون رأيهم، والهدية تنضاف لنفس التلفزيون تلقائياً — مرة وحدة لكل تلفزيون. الآراء ما تطلع في الموقع إلا لما تنشرها أنت.</p>
+    <div class="qa-set site-fields"><label><span>🎁 الهدية: كم لعبة مجانية؟ (0 = بدون هدية)</span><input class="in" id="rvBonus" data-keep type="number" min="0" max="50" value="${esc(r.bonus ?? 2)}" style="max-width:120px"></label></div>
+    <div class="form-row" style="margin:6px 0 12px"><button class="btn ok" data-a="rvSave">💾 حفظ الهدية</button><button class="btn" data-a="rvReload">🔄 تحديث الآراء</button></div>
+    <h4 style="margin:6px 0">💬 الآراء (${all.length})${pend ? ` · <span style="color:#ffc94d">${pend} جديد</span>` : ""}</h4>
+    <div class="rv-adm-list">${RV === null ? '<p class="muted">⏳ تحميل…</p>' : all.length ? all.map(row).join("") : '<p class="muted">لسا ما وصل أي رأي</p>'}</div></div>`;
+}
+async function rvAction(a0, b0) {
+  const r = Bank.rv || {}, id = b0.dataset.id, x = (RV || {})[id];
+  try {
+    if (a0 === "rvOn") { const nv = !r.on; const up = {on: nv}; if (nv && r.bonus == null) up.bonus = 2; await fdb.ref("bank/_rv").update(up); Bank.rv = Object.assign({}, r, up); renderAdmin(); setMsg(nv ? "🟢 «عطنا رأيك» شغّال" : "⚪ «عطنا رأيك» متوقف"); return; }
+    if (a0 === "rvSave") { const n = Math.max(0, Math.min(50, parseInt(($("#rvBonus") || {}).value, 10) || 0)); await fdb.ref("bank/_rv/bonus").set(n); Bank.rv = Object.assign({}, r, {bonus: n}); renderAdmin(); setMsg("✅ الهدية: " + n + " لعبة"); return; }
+    if (a0 === "rvReload") { RV = null; renderAdmin(); return; }
+    if (!x) return;
+    if (a0 === "rvPub") { await fdb.ref().update({["rooms/REVIEWS/" + id + "/ok"]: true, ["bank/_rv/list/" + id]: {s: x.s, n: x.n, m: x.m, t: x.t || Date.now()}}); x.ok = true; Bank.rv = Object.assign({}, r, {list: Object.assign({}, r.list, {[id]: {s: x.s, n: x.n, m: x.m, t: x.t}})}); renderAdmin(); setMsg("🌐 انتشر في الموقع"); return; }
+    if (a0 === "rvHide") { await fdb.ref().update({["rooms/REVIEWS/" + id + "/ok"]: false, ["bank/_rv/list/" + id]: null}); x.ok = false; const l = Object.assign({}, r.list); delete l[id]; Bank.rv = Object.assign({}, r, {list: l}); renderAdmin(); setMsg("🙈 انخفى"); return; }
+    if (a0 === "rvPin") { const nv = !((r.list || {})[id] || {}).pin; await fdb.ref("bank/_rv/list/" + id + "/pin").set(nv || null); renderAdmin(); setMsg(nv ? "📌 تثبّت أول" : "تم"); return; }
+    if (a0 === "rvDel") { if (!await jConfirm("تحذف رأي «" + x.n + "»؟\nالهدية اللي أخذها التلفزيون تبقى له.")) return; await fdb.ref().update({["rooms/REVIEWS/" + id]: null, ["bank/_rv/list/" + id]: null}); delete RV[id]; renderAdmin(); setMsg("🗑 انحذف"); return; }
+  } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
 }
 async function siteAction(a0, b0) {
   const st = Bank.site || {};
@@ -1362,6 +1407,7 @@ async function siteAction(a0, b0) {
     if (a0 === "siteFx") { const k = b0.dataset.k; await fdb.ref("bank/_site/fx/" + k).set((st.fx || {})[k] === false); Bank.site = Object.assign({}, st, {fx: Object.assign({}, st.fx, {[k]: (st.fx || {})[k] === false})}); renderAdmin(); setMsg("✅ تم"); return; }
     if (a0 === "siteSec") { const k = b0.dataset.k; const nv = ((st.secs || {})[k] || {}).on === false; await fdb.ref("bank/_site/secs/" + k + "/on").set(nv); Bank.site = Object.assign({}, st, {secs: Object.assign({}, st.secs, {[k]: Object.assign({}, (st.secs || {})[k], {on: nv})})}); renderAdmin(); setMsg(nv ? "✅ القسم ظاهر" : "🙈 القسم مخفي"); return; }
     if (a0 === "siteSoon") { const nv = !st.soon; if (nv && !await jConfirm("تفعّل وضع «قريباً»؟ الزوار ما راح يشوفون الموقع لين تطفّيه.")) return; await fdb.ref("bank/_site/soon").set(nv); Bank.site = Object.assign({}, st, {soon: nv}); renderAdmin(); setMsg(nv ? "🔒 وضع «قريباً» مفعّل" : "🔓 الموقع ظاهر للكل"); return; }
+    if (a0 === "sitePayFoot") { const nv = st.payFoot === false; await fdb.ref("bank/_site/payFoot").set(nv); Bank.site = Object.assign({}, st, {payFoot: nv}); renderAdmin(); setMsg(nv ? "💳 طرق الدفع ظاهرة أسفل الموقع" : "🙈 طرق الدفع مخفية"); return; }
     if (a0 === "siteTabs") { const nv = st.tabsOn === false; await fdb.ref("bank/_site/tabsOn").set(nv); Bank.site = Object.assign({}, st, {tabsOn: nv}); renderAdmin(); setMsg(nv ? "✅ البطاقات ظاهرة" : "🙈 البطاقات مخفية"); return; }
     if (a0 === "siteReset") { if (!await jConfirm("ترجع الموقع لشكله الأصلي (المؤثرات والنصوص والأقسام)؟")) return; await fdb.ref("bank/_site").remove(); setMsg("↺ رجع الموقع للأصل"); return; }
     if (a0 === "siteSave") {
@@ -1994,7 +2040,8 @@ $("#editor").addEventListener("click", async e => {
     return;
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
-  if (["siteFx", "siteSec", "siteTabs", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
+  if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
+  if (["rvOn", "rvSave", "rvReload", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
   if (a0 === "appSoon" || a0 === "appSoonSave") {
     const a = Bank.appSoon || {};
     try {
