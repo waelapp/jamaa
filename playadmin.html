@@ -885,7 +885,7 @@ function wirePics() {
 }
 // 🏆 أسئلة لوحة التحدي: نص، صورة (مغبشة/مقرّبة/عادية)، صوت، فيديو (بنية بس — يتفعّل لاحقاً)
 let bdMed = null;   // مسودة الوسائط للسؤال اللي ينكتب الحين
-const MEDIA_UP = "";   // رابط رفع الوسائط (R2 عبر الـWorker) — ينضاف بعد تفعيل R2
+const MEDIA_UP = "https://pay.jamaaplay.com/up";   // رفع الوسائط إلى R2 (jamaa-img) عبر الـWorker — للمشرف بس
 function bdMedOf(it) {
   const key = selCat + "|" + editIdx; if (bdMed && bdMed.key === key) return bdMed;
   it = it || {}; const f = it.focus || {};
@@ -924,7 +924,14 @@ function bdFields(it, lvSel, btn) {
 }
 // رفع وسيط: يروح لـR2 لما يتفعّل، وقبلها نخزن الصور الصغيرة مباشرة (والأصوات الصغيرة بس)
 async function bdUpload(file, kind) {
-  if (MEDIA_UP) { const tk = await auth.currentUser.getIdToken(); const r = await fetch(MEDIA_UP + "?k=" + kind, {method: "POST", headers: {Authorization: "Bearer " + tk, "Content-Type": file.type}, body: kind === "img" ? await (await fetch(await bdShrink(file, 1280))).blob() : file}); const j = await r.json(); if (!j.url) throw new Error(j.err || "upload"); return j.url; }
+  if (MEDIA_UP && auth.currentUser) {
+    let r = null; const body = kind === "img" ? await (await fetch(await bdShrink(file, 1280))).blob() : file;
+    try { const tk = await auth.currentUser.getIdToken(); r = await fetch(MEDIA_UP + "?k=" + kind, {method: "POST", headers: {Authorization: "Bearer " + tk, "Content-Type": body.type || file.type}, body}); } catch (e) { r = null; }
+    if (r && r.ok) { const j = await r.json(); if (j.url) return j.url; }
+    if (r && r.status === 401) throw new Error("auth");
+    if (r && r.status === 413) throw new Error("big");
+    if (r && r.status === 415) throw new Error("type");
+  }   // لو خادم الرفع ما رد: نكمل بالطريقة المؤقتة (الصور الصغيرة تنحفظ مباشرة)
   if (kind === "img") return bdShrink(file, 960);
   if (file.size > 400000) throw new Error("big");
   return await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
@@ -2610,8 +2617,8 @@ $("#editor").addEventListener("input", e => {
 $("#editor").addEventListener("change", async e => {
   const id = e.target.id; if (!["bdImgF", "bdImgAF", "bdAudF"].includes(id) || !e.target.files || !e.target.files[0] || !bdMed) return;
   const f = e.target.files[0], kind = id === "bdAudF" ? "aud" : "img"; setMsg("⏳ جاري تجهيز الملف…");
-  try { const url = await bdUpload(f, kind); bdSyncUrls(); if (id === "bdImgF") bdMed.img = url; else if (id === "bdImgAF") bdMed.imgA = url; else bdMed.aud = url; setMsg(MEDIA_UP ? "✅ انرفع الملف" : "✅ جاهز — اضغط «إضافة» لحفظ السؤال"); bdRerender(); }
-  catch (err) { setMsg(String(err.message) === "big" ? "الصوت كبير — رفع الأصوات الكبيرة يتفعّل بعد تفعيل R2. حط رابط مباشر للملف بدلها" : "تعذّر قراءة الملف"); }
+  try { const url = await bdUpload(f, kind); bdSyncUrls(); if (id === "bdImgF") bdMed.img = url; else if (id === "bdImgAF") bdMed.imgA = url; else bdMed.aud = url; setMsg(/^https:\/\/pay\.jamaaplay\.com\/m\//.test(url) ? "✅ انرفع الملف — اضغط «إضافة» لحفظ السؤال" : "✅ جاهز — اضغط «إضافة» لحفظ السؤال"); bdRerender(); }
+  catch (err) { const m = String(err.message); setMsg(m === "big" ? "الملف كبير — الحد 15 ميجا، والأصوات قبل تفعيل خادم الرفع 400 كيلو. حط رابط مباشر بدلها" : m === "auth" ? "سجّل دخولك من جديد ثم ارفع الملف" : m === "type" ? "نوع الملف غير مدعوم — صور: webp/jpg/png، أصوات: mp3/m4a/ogg/wav" : "تعذّر رفع الملف"); }
   e.target.value = "";
 });
 $("#editor").addEventListener("click", e => {
