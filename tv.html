@@ -725,6 +725,7 @@ body.tvmode .admin{backdrop-filter:none;background:#0b0918}
 .net-dot.on{background:#3ddc84;box-shadow:0 0 10px 3px #3ddc8499}
 .net-dot.off{background:#ff5a5a;box-shadow:0 0 10px 3px #ff5a5a99}
 .room-ver{display:flex;flex-direction:column;gap:2px}.room-ver small{font-size:12px;opacity:.7;direction:rtl}
+.lt-host{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#ffffff0d;border:2px dashed #ffffff30;border-radius:16px;padding:10px 14px;font-size:19px;margin:6px 0}.lt-host.on{border-style:solid;border-color:#ffc94d88}.lt-host small{color:var(--dim);font-size:15px}.lt-host .av{width:34px;height:34px}.lt-host .tv-btn{margin-inline-start:auto}.lt-hostq{color:#ffc94d}.lt-hostq .av{width:40px;height:40px}
 </style>
 </head>
 <body>
@@ -1629,11 +1630,34 @@ function ltBoard() { return shuffle(AR_LETTERS).slice(0, 25).map(l => ({l, o: -1
 function startLetters(cat) {
   const ids = S.players.map(p => p.id), teams = [[], []];
   ids.forEach((id, i) => teams[i % 2].push(id));
-  S.game = {type: "letters", cat, pool: cat.items.slice(), board: ltBoard(), teams, wins: [0, 0], round: 1, rounds: cfg("letters").rounds, phase: "teams", ready: [false, false], sel: null, q: null, buzz: [], lastFocus: null};
+  S.game = {type: "letters", cat, pool: cat.items.slice(), board: ltBoard(), teams, wins: [0, 0], round: 1, rounds: cfg("letters").rounds, phase: "teams", ready: [false, false], sel: null, q: null, buzz: [], lastFocus: null,
+    host: null, names: LT_TEAMS.map(t => t.name), hostEdit: null};
   S.screen = "letters"; render(true);
 }
-function ltJoinTeam(pid, t) {
+// 🎤 المقدّم: لاعب بجواله يشوف السؤال والجواب، يقرأ السؤال، يحكم، يبدّل أو يتخطى، ويسمّي الفرق
+const ltName = t => { const g = S.game; return (g && g.names && g.names[t]) || LT_TEAMS[t].name; };
+const ltNeedHost = () => phonePlayers().length >= 3;
+function ltSetHost(pid) {
   const g = S.game; if (!g || g.type !== "letters" || g.phase !== "teams") return;
+  const p = playerById(pid); if (!p || !p.phone) return;
+  const back = id => g.teams[g.teams[0].length <= g.teams[1].length ? 0 : 1].push(id);
+  if (g.host === pid) { g.host = null; g.hostEdit = null; back(pid); }
+  else { if (g.host) back(g.host); g.host = pid; g.hostEdit = null; g.teams = g.teams.map(a => a.filter(x => x !== pid)); }
+  g.ready = [false, false]; beep("tick"); render(true);
+}
+function ltHostNext() {   // من الريموت: يلف على لاعبين الجوال
+  const g = S.game; if (!g || g.phase !== "teams") return;
+  const ph = phonePlayers(); if (!ph.length) { showToast("المقدّم لازم يكون معه جوال"); return; }
+  const i = ph.findIndex(p => p.id === g.host), nx = ph[i + 1];
+  if (nx) ltSetHost(nx.id); else if (g.host) ltSetHost(g.host);
+}
+function ltSetName(t, name) {
+  const g = S.game; if (!g || g.type !== "letters" || (t !== 0 && t !== 1)) return;
+  name = String(name || "").replace(/\s+/g, " ").trim().slice(0, 18); if (!name) return;
+  g.names[t] = name; g.hostEdit = null; beep("ok"); render(true);
+}
+function ltJoinTeam(pid, t) {
+  const g = S.game; if (!g || g.type !== "letters" || g.phase !== "teams" || pid === g.host) return;
   t = +t; if (t !== 0 && t !== 1) return;
   const was = ltTeamOf(pid); if (was === t) return;
   g.teams = g.teams.map(arr => arr.filter(x => x !== pid)); g.teams[t].push(pid);
@@ -1648,6 +1672,7 @@ function ltReady(pid) {   // one player from each team presses «فريقنا ج
 function ltBegin() {
   const g = S.game; if (!g || g.phase !== "teams") return;
   if (!g.teams[0].length || !g.teams[1].length) { beep("bad"); return; }
+  if (ltNeedHost() && !g.host) { beep("bad"); showToast("🎤 اختاروا المقدّم أول — يشوف الأسئلة والأجوبة بجواله"); g.ready = [false, false]; render(true); return; }
   g.phase = "pick"; beep("end"); render(true);
 }
 function ltTeamOf(pid) { const g = S.game; return g.teams[0].includes(pid) ? 0 : g.teams[1].includes(pid) ? 1 : -1; }
@@ -1683,13 +1708,13 @@ function ltQuestion() {
   if (it) { Used.add("letters", it); g.q = {it, q: it.q, a: it.a}; }
   else g.q = {it: null, q: LT_ASK[Math.floor(Math.random() * LT_ASK.length)] + " يبدأ بحرف «" + L + "»", a: "أي إجابة صحيحة تبدأ بحرف «" + L + "»"};
   clearInterval(g.lockTick); g.phase = "q"; g.buzz = []; g.buzzer = null; g.wrong = []; g.lock = null; g.open = false; g.showA = false;
-  startTimer(cfg("letters").secs, () => { const gg = S.game; if (gg && gg.phase === "q") { gg.showA = true; beep("end"); render(); } });
+  startTimer(cfg("letters").secs, () => { const gg = S.game; if (gg && gg.phase === "q") { if (!gg.host) gg.showA = true; beep("end"); render(); } });
   render(true);
 }
 const LT_LOCK = 10;   // ثواني انتظار الفريق اللي غلط
 function ltLockLeft() { const g = S.game; return g && g.lock ? Math.max(0, Math.ceil((g.lock.until - Date.now()) / 1000)) : 0; }
 function ltBuzz(pid) {
-  const g = S.game; if (!g || g.type !== "letters" || g.phase !== "q" || g.buzzer) return;
+  const g = S.game; if (!g || g.type !== "letters" || g.phase !== "q" || g.buzzer || pid === g.host) return;
   const t = ltTeamOf(pid);
   if (g.lock && ltLockLeft() > 0 && g.lock.team === t) return;          // فريقه ينتظر 10 ثواني
   if (g.lock && ltLockLeft() > 0 && (g.wrong || []).includes(pid)) return;
@@ -1720,17 +1745,18 @@ function ltAward(team) {
   if (first) award(first, 50); else g.teams[team].forEach(pid => award(pid, 10));
   beep("ok");
   if (ltWon(team)) {
-    g.wins[team]++; g.winner = team; g.phase = "won";
+    g.wins[team]++; g.winner = team; g.phase = "won"; g.wonAt = Date.now();
     g.teams[team].forEach(pid => award(pid, 150)); beep("end");
   } else { g.phase = "pick"; g.sel = null; }
   render(true);
 }
 function ltCancel() { const g = S.game; if (!g || g.phase !== "q") return; stopTimer(); clearInterval(g.lockTick); g.phase = "pick"; g.sel = null; render(true); }
 function ltNextRound() {
-  const g = S.game; if (!g) return;
-  if (g.round >= g.rounds) { endGame(); return; }
+  const g = S.game; if (!g || g.phase !== "won" || Date.now() - (g.wonAt || 0) < 1500) return;   // ضغطة الريموت اللي حكمت الجواب ما تقلب الشاشة بالغلط
+  if (g.round >= g.rounds) g.rounds = g.round + 1;
   g.round++; g.board = ltBoard(); g.phase = "pick"; g.sel = null; g.winner = null; render(true);
 }
+function ltFinish() { const g = S.game; if (!g || (g.phase === "won" && Date.now() - (g.wonAt || 0) < 1500)) return; endGame(); }
 function ltSwap(pid) {   // نقل لاعب للفريق الثاني
   const g = S.game, t = ltTeamOf(pid); if (t < 0) return;
   g.teams[t] = g.teams[t].filter(x => x !== pid); g.teams[1 - t].push(pid); if (g.ready) g.ready = [false, false]; render();
@@ -1748,41 +1774,76 @@ function screenLetters() {
       <i class="lt-side" style="right:0;background:${LT_TEAMS[0].color}"></i><i class="lt-side" style="left:0;background:${LT_TEAMS[0].color}"></i>
       <i class="lt-top" style="top:0;background:${LT_TEAMS[1].color}"></i><i class="lt-top" style="bottom:0;background:${LT_TEAMS[1].color}"></i>${hexes}</div>`;
   const teamBox = t => `<div class="lt-team" style="border-color:${LT_TEAMS[t].color};background:${LT_TEAMS[t].soft}">
-      <div class="lt-tn"><b style="color:${LT_TEAMS[t].color}">${LT_TEAMS[t].name}</b> <span>${t === 0 ? "↔ يمين ويسار" : "↕ فوق وتحت"}</span> <span class="lt-w">${g.phase === "teams" ? (g.ready[t] ? "✅ جاهز" : "⏳") : "🏆 " + g.wins[t]}</span></div>
+      <div class="lt-tn"><b style="color:${LT_TEAMS[t].color}">${esc(ltName(t))}</b> <span>${t === 0 ? "↔ يمين ويسار" : "↕ فوق وتحت"}</span> <span class="lt-w">${g.phase === "teams" ? (g.ready[t] ? "✅ جاهز" : "⏳") : "🏆 " + g.wins[t]}</span></div>
       <div class="minis">${g.teams[t].map(pid => { const p = playerById(pid); return p ? `<button class="mini ${g.phase === "pick" || g.phase === "teams" ? "f" : ""}" ${g.phase === "pick" || g.phase === "teams" ? `data-f="sw-${pid}" data-act="ltSwap" data-v="${pid}"` : ""}>${av(p)}${esc(p.name)}</button>` : ""; }).join("") || '<span class="pill">بدون لاعبين</span>'}</div></div>`;
   let panel;
+  const hostP = g.host && playerById(g.host);
   if (g.phase === "teams") panel = `<div class="lt-q"><h2>👥 اختاروا فرقكم</h2>
-      <p class="tv-sub" style="font-size:19px">📱 من الجوال: كل لاعب يختار فريقه، وبعدها لاعب من كل فريق يضغط «✅ فريقنا جاهز» وتبدأ اللعبة.<br>🎮 أو بالريموت: اضغط على أي لاعب لنقله.</p>
-      <div class="tv-row" style="gap:12px;justify-content:center">${[0, 1].map(t => `<span class="lt-rdy ${g.ready[t] ? "on" : ""}" style="border-color:${LT_TEAMS[t].color}">${g.ready[t] ? "✅" : "⏳"} ${LT_TEAMS[t].name}</span>`).join("")}</div>
-      <button class="tv-btn go f" data-f="lt-begin" data-act="ltBegin" data-auto="1" style="margin:auto auto 0" ${g.teams[0].length && g.teams[1].length ? "" : "disabled"}>ابدأ اللعب ▶</button></div>`;
+      <div class="lt-host ${hostP ? "on" : ""}">🎤 المقدّم: ${hostP ? av(hostP) + " <b>" + esc(hostP.name) + "</b> <small>يشوف الأسئلة والأجوبة بجواله، ويسمّي الفرق</small>" : `<b>ما انختار</b> <small>${ltNeedHost() ? "لازم — " : ""}واحد يضغط «🎤 أنا المقدّم» بجواله</small>`}
+        <button class="tv-btn ghost f" data-f="lt-host" data-act="ltHostNext" style="padding:8px 14px;font-size:16px">🎤 ${hostP ? "تغيير" : "اختيار"}</button></div>
+      <p class="tv-sub" style="font-size:17px;margin:6px 0">📱 كل لاعب يختار فريقه من جواله، وبعدها لاعب من كل فريق يضغط «✅ فريقنا جاهز». 🎮 أو بالريموت: اضغط على لاعب لنقله.</p>
+      <div class="tv-row" style="gap:12px;justify-content:center">${[0, 1].map(t => `<span class="lt-rdy ${g.ready[t] ? "on" : ""}" style="border-color:${LT_TEAMS[t].color}">${g.ready[t] ? "✅" : "⏳"} ${esc(ltName(t))}</span>`).join("")}</div>
+      <button class="tv-btn go f" data-f="lt-begin" data-act="ltBegin" data-auto="1" style="margin:auto auto 0" ${g.teams[0].length && g.teams[1].length && (g.host || !ltNeedHost()) ? "" : "disabled"}>ابدأ اللعب ▶</button></div>`;
   else if (g.phase === "pick") panel = `<div class="lt-q"><div class="lt-big">🔤</div><h2>اختاروا حرف من اللوحة</h2><p class="tv-sub">تحرك بالأسهم واضغط OK على الحرف</p></div>`;
   else if (g.phase === "q") {
     const L = g.board[g.sel].l, b0 = g.buzzer && playerById(g.buzzer), bt = b0 ? ltTeamOf(b0.id) : -1, lk = ltLockLeft();
     let status;
-    if (b0) status = `<div class="lt-buzz" style="border-color:${bt >= 0 ? LT_TEAMS[bt].color : "#fff"}">🔔 ${av(b0)} ${esc(b0.name)} ${bt >= 0 ? `<small style="color:${LT_TEAMS[bt].color}">(${LT_TEAMS[bt].name})</small>` : ""} ضغط الجرس — جاوب!</div>`;
-    else if (g.lock && lk > 0) status = `<div class="lt-buzz lock" style="border-color:${LT_TEAMS[1 - g.lock.team].color}">⏳ ${LT_TEAMS[g.lock.team].name} ينتظر <b>${lk}</b> ثانية — الفرصة لـ<b style="color:${LT_TEAMS[1 - g.lock.team].color}">${LT_TEAMS[1 - g.lock.team].name}</b></div>`;
+    if (b0) status = `<div class="lt-buzz" style="border-color:${bt >= 0 ? LT_TEAMS[bt].color : "#fff"}">🔔 ${av(b0)} ${esc(b0.name)} ${bt >= 0 ? `<small style="color:${LT_TEAMS[bt].color}">(${esc(ltName(bt))})</small>` : ""} ضغط الجرس — جاوب!</div>`;
+    else if (g.lock && lk > 0) status = `<div class="lt-buzz lock" style="border-color:${LT_TEAMS[1 - g.lock.team].color}">⏳ ${esc(ltName(g.lock.team))} ينتظر <b>${lk}</b> ثانية — الفرصة لـ<b style="color:${LT_TEAMS[1 - g.lock.team].color}">${esc(ltName(1 - g.lock.team))}</b></div>`;
     else if (g.open) status = `<div class="lt-buzz open">🔓 مفتوح للجميع — اللي يعرف يضغط الجرس!</div>`;
     else status = `<p class="tv-sub">📱 اللي يعرف يضغط الجرس في جواله</p>`;
     const judge = b0 ? `<button class="tv-btn f" data-f="lt-ok" data-act="ltJudge" data-v="1" data-auto="1" style="background:#22c55e;color:#fff">✓ صح</button>
         <button class="tv-btn f" data-f="lt-no" data-act="ltJudge" data-v="0" style="background:#ef4444;color:#fff">✗ خطأ</button>`
-      : `<button class="tv-btn f" data-f="lt-a0" data-act="ltAward" data-v="0" data-auto="1" style="background:${LT_TEAMS[0].color};color:#fff">✓ صح للبرتقالي</button>
-        <button class="tv-btn f" data-f="lt-a1" data-act="ltAward" data-v="1" style="background:${LT_TEAMS[1].color};color:#fff">✓ صح للأخضر</button>`;
+      : `<button class="tv-btn f" data-f="lt-a0" data-act="ltAward" data-v="0" data-auto="1" style="background:${LT_TEAMS[0].color};color:#fff">✓ صح لـ${esc(ltName(0))}</button>
+        <button class="tv-btn f" data-f="lt-a1" data-act="ltAward" data-v="1" style="background:${LT_TEAMS[1].color};color:#fff">✓ صح لـ${esc(ltName(1))}</button>`;
     panel = `<div class="lt-q"><div class="tv-row" style="justify-content:space-between"><span class="lt-letter">${L}</span><div class="timer ${timed() && left <= 5 ? "low" : ""}" id="tTimer">${tl(left)}</div></div>
-      <div class="lt-qt">${esc(g.q.q)}</div>
+      ${hostP ? `<div class="lt-qt lt-hostq">🎤 ${av(hostP)} ${esc(hostP.name)} يقرأ السؤال…</div>` : `<div class="lt-qt">${esc(g.q.q)}</div>`}
       ${status}
       ${g.showA ? `<div class="lt-ans">✓ ${esc(g.q.a)}</div>` : ""}
       <div class="tv-row" style="flex-wrap:wrap;gap:10px;margin-top:auto">${judge}
-        <button class="tv-btn ghost f" data-f="lt-sa" data-act="ltShow">👁 الجواب</button>
+        ${hostP ? "" : `<button class="tv-btn ghost f" data-f="lt-sa" data-act="ltShow">👁 الجواب</button>`}
         <button class="tv-btn ghost f" data-f="lt-nq" data-act="ltNewQ">🔄 سؤال ثاني</button>
         <button class="tv-btn ghost f" data-f="lt-cx" data-act="ltCancel">↩ رجوع</button></div></div>`;
   } else {
-    panel = `<div class="lt-q" style="text-align:center;justify-content:center"><div class="lt-big">🏆</div><h2 style="color:${LT_TEAMS[g.winner].color}">${LT_TEAMS[g.winner].name} فاز بالجولة!</h2>
-      <p class="tv-sub">+150 لكل لاعب في الفريق</p><button class="tv-btn go f" data-f="lt-next" data-act="ltNextRound" data-auto="1" style="margin:16px auto 0">${g.round >= g.rounds ? "النتائج 🏆" : "الجولة التالية ←"}</button></div>`;
+    panel = `<div class="lt-q" style="text-align:center;justify-content:center"><div class="lt-big">🏆</div><h2 style="color:${LT_TEAMS[g.winner].color}">${esc(ltName(g.winner))} فاز بالجولة!</h2>
+      <p class="tv-sub">+150 لكل لاعب في الفريق · الجولات: ${esc(ltName(0))} ${g.wins[0]} — ${g.wins[1]} ${esc(ltName(1))}</p>
+      <div class="tv-row" style="justify-content:center;gap:12px;margin-top:16px"><button class="tv-btn go f" data-f="lt-next" data-act="ltNextRound" data-auto="1">🔄 جولة جديدة</button>
+        <button class="tv-btn f" data-f="lt-end" data-act="ltFinish">🏁 إنهاء وعرض النقاط</button></div></div>`;
   }
   return `<div class="screen">${head(`${catPill()} · الجولة ${g.round} من ${g.rounds}`)}
     <div class="lt-wrap">${board}<div class="lt-panel">${teamBox(0)}${teamBox(1)}${panel}</div></div></div>`;
 }
 
+// 🎤 جوال المقدّم في الحروف: السؤال والجواب عنده بس
+function ltHostPhone(p, who, center) {
+  const g = S.game, nm = t => esc(ltName(t)), col = t => LT_TEAMS[t].color;
+  const btn = (a, v, txt, cls = "", st = "") => `<button class="pbtn ${cls}" data-ph-act="${a}" ${v != null ? `data-v="${v}"` : ""} style="${st}">${txt}</button>`;
+  const head = `<div class="ph-dim" style="text-align:center;font-weight:800;color:var(--amber)">🎤 أنت المقدّم</div>`;
+  if (g.phase === "teams") {
+    const edit = g.hostEdit != null ? `<div class="ph-dim" style="text-align:center;margin-top:6px">الاسم الجديد لـ«${nm(g.hostEdit)}»</div>
+      <input class="ptext" data-phone-input="tname" data-enter="ltname" maxlength="18" placeholder="${nm(g.hostEdit)}">${btn("ltname", null, "💾 حفظ الاسم")}` : "";
+    return who + `<div class="lt-host-ph">${head}<div class="ph-title">جهّز الفرق</div>
+      <div class="teams2">${[0, 1].map(k => `<button class="tbtn ${g.hostEdit === k ? "sel" : ""}" data-ph-act="ltedit" data-v="${k}" style="--c:${col(k)};min-height:110px"><span class="tname" style="font-size:18px">${nm(k)}</span><small>✏️ اضغط لتغيير الاسم</small>
+        <span class="tlist">${g.teams[k].map(id => { const pp = playerById(id); return pp ? `<span class="tchip">${esc(pp.name)}</span>` : ""; }).join("") || '<span class="tempty">بدون لاعبين</span>'}</span></button>`).join("")}</div>
+      ${edit}${btn("ltstart", null, "▶ ابدأ اللعبة")}${btn("lthost", null, "🙋 ما أبي أكون المقدّم", "ghost")}</div>`;
+  }
+  if (g.phase === "pick") return who + `<div class="lt-host-ph">${head}<div class="ph-title">اختاروا حرف</div><div class="ph-dim" style="text-align:center">الفريق يختار بصوته — اضغط الحرف هنا أو بالريموت</div>
+    <div class="lt-pgrid">${g.board.map((c, i) => c.o < 0 ? `<button data-ph-act="ltpick" data-v="${i}">${c.l}</button>` : `<span style="background:${col(c.o)}">${c.l}</span>`).join("")}</div></div>`;
+  if (g.phase === "q") {
+    const b0 = g.buzzer && playerById(g.buzzer), bt = b0 ? ltTeamOf(b0.id) : -1, lk = ltLockLeft();
+    const st = b0 ? `<div class="lt-hst" style="border-color:${bt >= 0 ? col(bt) : "#fff"}">🔔 <b>${esc(b0.name)}</b> ${bt >= 0 ? "(" + nm(bt) + ")" : ""} ضغط الجرس</div>`
+      : g.lock && lk > 0 ? `<div class="lt-hst">⏳ ${nm(g.lock.team)} ينتظر ${lk} ثانية</div>`
+      : g.open ? `<div class="lt-hst" style="border-color:#86efac">🔓 مفتوح للجميع</div>` : `<div class="lt-hst">⏱ ${timeLeft()} — اقرأ السؤال وانتظر الجرس</div>`;
+    const judge = b0 ? `<div class="tools">${btn("ltjudge", 1, "✓ صح", "", "background:#22c55e;color:#fff;flex:1;margin:0")}${btn("ltjudge", 0, "✗ خطأ", "", "background:#ef4444;color:#fff;flex:1;margin:0")}</div>`
+      : `<div class="tools">${[0, 1].map(t => btn("ltaward", t, "✓ صح لـ" + nm(t), "", `background:${col(t)};color:#fff;flex:1;margin:0;font-size:16px`)).join("")}</div>`;
+    return who + `<div class="lt-host-ph">${head}<div class="ph-title" style="font-size:34px;margin:2px 0">حرف ${g.board[g.sel].l}</div>
+      <div class="lt-hq">${esc(g.q.q)}</div><div class="lt-ha">✓ الجواب: ${esc(g.q.a)}</div>${st}${judge}
+      <div class="tools">${btn("ltnewq", null, "🔄 بدّل السؤال", "ghost", "flex:1;margin:0;font-size:16px")}${btn("ltskip", null, "⏭ تخطي", "ghost", "flex:1;margin:0;font-size:16px")}</div>
+      ${g.showA ? '<div class="ph-dim" style="text-align:center">📺 الجواب ظاهر على الشاشة</div>' : btn("ltshow", null, "📺 اعرض الجواب على الشاشة", "ghost", "font-size:16px")}</div>`;
+  }
+  if (g.phase === "won") return who + `<div class="lt-host-ph">${head}` + center("🏆", nm(g.winner) + " فاز بالجولة!", nm(0) + " " + g.wins[0] + " — " + g.wins[1] + " " + nm(1)) + btn("ltnext", null, "🔄 جولة جديدة") + btn("ltend", null, "🏁 إنهاء وعرض النقاط", "ghost") + "</div>";
+  return who + head;
+}
 // ---------------------------------------------------------- المافيا
 const MF_ROLES = {
   mafia:     {name: "مافيا", icon: "🔪", color: "#ef4444", tip: "كل ليلة تتفق مع المافيا على شخص تطلعونه. بالنهار اندمج مع الناس ولا تنكشف!"},
@@ -2729,6 +2790,8 @@ function act(name, v, el) {
     case "ltShow": if (S.game) { S.game.showA = true; render(); } break;
     case "ltNewQ": if (S.game && S.game.phase === "q") ltQuestion(); break;
     case "ltNextRound": ltNextRound(); break;
+    case "ltFinish": ltFinish(); break;
+    case "ltHostNext": ltHostNext(); break;
     case "ltSwap": ltSwap(v); break;
     case "ltBegin": ltBegin(); break;
     case "mfNight": mfNight(); break;
@@ -2856,11 +2919,15 @@ function phoneHTML(ph) {
   if (g && g.type === "mafia") return mfPhone(p, who, center);
   if (g && g.type === "board") return who + center("🏆", "لوحة التحدي — تابع التلفزيون", `${esc(g.o.t1)} ${g.sc[0]} · ${g.sc[1]} ${esc(g.o.t2)}`);
   if (g && g.type === "letters") {
-    const t = ltTeamOf(p.id), tm = t >= 0 ? `<div class="ph-dim" style="text-align:center;color:${LT_TEAMS[t].color};font-weight:800">${LT_TEAMS[t].name}</div>` : "";
+    if (g.host === p.id) return ltHostPhone(p, who, center);
+    const hostP = g.host && playerById(g.host);
+    const t = ltTeamOf(p.id), tm = t >= 0 ? `<div class="ph-dim" style="text-align:center;color:${LT_TEAMS[t].color};font-weight:800">${esc(ltName(t))}</div>` : "";
     if (g.phase === "teams") return who + `<div class="ph-title">اختر فريقك</div>
       <div class="teams2">${[0, 1].map(k => `<button class="tbtn ${t === k ? "sel" : ""}" data-ph-act="team" data-v="${k}" style="--c:${LT_TEAMS[k].color}">
-        <span class="tname">${LT_TEAMS[k].name}${g.ready[k] ? " ✅" : ""}</span>
+        <span class="tname" style="font-size:18px">${esc(ltName(k))}${g.ready[k] ? " ✅" : ""}</span>
         <span class="tlist">${g.teams[k].map(id => { const pp = playerById(id); return pp ? `<span class="tchip ${id === p.id ? "me" : ""}"><span class="avi">${avHtml(pp.avatar)}</span> ${esc(pp.name)}</span>` : ""; }).join("") || '<span class="tempty">اضغط للانضمام</span>'}</span></button>`).join("")}</div>
+      <div class="ph-dim" style="text-align:center;margin:4px 0">🎤 المقدّم: ${hostP ? "<b style=\"color:var(--amber)\">" + esc(hostP.name) + "</b>" : "ما انختار"}</div>
+      ${hostP ? "" : `<button class="pbtn ghost" data-ph-act="lthost" style="margin:6px 0">🎤 أنا المقدّم</button>`}
       ${t >= 0 ? `<button class="pbtn ${g.ready[t] ? "ghost" : ""}" data-ph-act="ready">${g.ready[t] ? "✅ فريقكم جاهز — ننتظر الفريق الثاني (اضغط للإلغاء)" : "✅ فريقنا جاهز — ابدأ"}</button>` : ""}`;
     if (g.phase === "q") {
       const lk = ltLockLeft();
@@ -2870,8 +2937,8 @@ function phoneHTML(ph) {
       if (g.lock && lk > 0 && g.lock.team === t) return who + tm + center("⏳", "فريقكم ينتظر " + lk + " ثانية", "الفرصة للفريق الثاني");
       return who + tm + `<div class="ph-title" style="font-size:40px">حرف ${g.board[g.sel].l}</div>${g.open ? '<div class="ph-dim" style="font-weight:800;color:#86efac">🔓 مفتوح للجميع</div>' : ""}<button class="buzz" data-ph-act="buzz">🔔<br>جرس</button>`;
     }
-    if (g.phase === "won") return who + tm + center("🏆", LT_TEAMS[g.winner].name + " فاز!", "");
-    return who + tm + center("🔤", "اختاروا حرف", "انتظر السؤال على التلفزيون");
+    if (g.phase === "won") return who + tm + center("🏆", esc(ltName(g.winner)) + " فاز!", "");
+    return who + tm + center("🔤", "اختاروا حرف", hostP ? "🎤 " + esc(hostP.name) + " بيقرأ السؤال" : "انتظر السؤال على التلفزيون");
   }
   if (g && g.type === "pics") {
     const it = g.items[g.idx], a = g.answers[p.id];
@@ -2955,7 +3022,7 @@ function phoneHTML(ph) {
       if (g.phase === "ready") return who + center("🎨", "دورك ترسم!", `${g.per} ${g.per === 1 ? "كلمة" : "كلمات"} — أول ما تضغط تطلع الكلمة واللوحة`) + `<button class="pbtn" data-ph-act="drReady">✋ مستعد — ابدأ</button>`;
       if (g.phase === "drawing") return `<div class="ph-dim" style="text-align:center">${g.done + 1}/${g.per} · ارسم:</div><div class="ph-title" style="font-size:26px;margin:2px 0 6px;color:var(--amber)">${esc(g.word)}</div>
         <canvas data-ph-canvas width="300" height="160" data-color="${g.color}" data-w="${SIZES[g.size] || 7}" data-tool="${g.tool}" data-wid="${g.wordNo || 0}"></canvas>
-        <div class="tools" style="justify-content:center">${INK.map(c => `<button class="sw ${g.color === c ? "sel" : ""}" style="background:${c}" data-ph-act="ink" data-v="${c}"></button>`).join("")}</div>
+        <div class="tools" style="display:grid;grid-template-columns:repeat(${INK.length},1fr);gap:6px;justify-items:center">${INK.map(c => `<button class="sw ${g.color === c ? "sel" : ""}" style="background:${c};width:100%;max-width:34px;height:auto;aspect-ratio:1" data-ph-act="ink" data-v="${c}"></button>`).join("")}</div>
         <div class="tools"><button class="tb ${g.tool === "brush" ? "on" : ""}" data-ph-act="tool" data-v="brush">🖌</button><button class="tb ${g.tool === "fill" ? "on" : ""}" data-ph-act="tool" data-v="fill">🪣</button>
           ${["s", "m", "l"].map(k => `<button class="tb sz ${g.size === k && g.tool === "brush" ? "on" : ""}" data-ph-act="size" data-v="${k}"><i style="width:${{s: 4, m: 8, l: 13}[k]}px;height:${{s: 4, m: 8, l: 13}[k]}px"></i></button>`).join("")}</div>
         <div class="tools"><button class="tb" style="flex:1" data-ph-act="undo">↩ تراجع</button><button class="tb" style="flex:1" data-ph-act="clear">🧽 مسح</button><button class="tb" style="flex:1" data-ph-act="drSkip">⏭</button></div>`;
@@ -2986,6 +3053,20 @@ function phoneAct(ph, a, v) {
   if (a === "qbuzz") return qaBuzz(ph.pid);
   if (a === "buzz") return ltBuzz(ph.pid);
   if (a === "team") return ltJoinTeam(ph.pid, v);
+  if (a === "lthost") return ltSetHost(ph.pid);
+  if (g && g.type === "letters" && g.host === ph.pid) {   // أوامر المقدّم
+    if (a === "ltedit") { g.hostEdit = +v === 1 ? 1 : 0; render(); return; }
+    if (a === "ltname") { const t = g.hostEdit; ltSetName(t, ph.tname); ph.tname = ""; return; }
+    if (a === "ltstart") return ltBegin();
+    if (a === "ltpick") return ltPick(v);
+    if (a === "ltjudge") return ltJudge(String(v) === "1");
+    if (a === "ltaward") return ltAward(v);
+    if (a === "ltnewq") { if (g.phase === "q") ltQuestion(); return; }
+    if (a === "ltskip") return ltCancel();
+    if (a === "ltshow") { g.showA = true; render(); return; }
+    if (a === "ltnext") { g.wonAt = 0; return ltNextRound(); }
+    if (a === "ltend") { g.wonAt = 0; return ltFinish(); }
+  }
   if (a === "ready") return ltReady(ph.pid);
   if (a === "chSkip") { if (g && g.type === "charades" && chActor() && chActor().id === ph.pid) chSkip(); return; }
   if (a === "chReady") { if (g && g.type === "charades" && chActor() && chActor().id === ph.pid) chStart(); return; }
@@ -3059,7 +3140,7 @@ function onPhoneJoin(pid, d) {
 function onPhoneAction(a) {
   const ph = phones.find(p => p.id === a.pid); if (!ph) return;
   if (a.a === "ds" || a.a === "dp" || a.a === "fill") return drawFromPhone(ph, a);
-  if (a.f && ["lie", "guess", "odd"].includes(a.f)) ph[a.f] = String(a.x || "").slice(0, 60);
+  if (a.f && ["lie", "guess", "odd", "tname"].includes(a.f)) ph[a.f] = String(a.x || "").slice(0, 60);
   phoneAct(ph, String(a.a || ""), a.v == null ? undefined : String(a.v));
 }
 function hostKey() {
@@ -3145,7 +3226,6 @@ if (/JamaaApp/.test(navigator.userAgent)) { const ie = document.getElementById("
 
 // ---------------------------------------------------------- boot
 Bank.onChange(kind => {
-  if (kind === "remote") showBanner("🔄 وصلت تحديثات الأسئلة");
   if (S.screen === "cats" || S.screen === "home") render();
 });
 fitTV(); render(true);
