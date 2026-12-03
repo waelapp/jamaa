@@ -1779,10 +1779,9 @@ function screenLetters() {
   let panel;
   const hostP = g.host && playerById(g.host);
   if (g.phase === "teams") panel = `<div class="lt-q"><h2>👥 اختاروا فرقكم</h2>
-      <div class="lt-host ${hostP ? "on" : ""}">🎤 المقدّم: ${hostP ? av(hostP) + " <b>" + esc(hostP.name) + "</b> <small>يشوف الأسئلة والأجوبة بجواله، ويسمّي الفرق</small>" : `<b>ما انختار</b> <small>${ltNeedHost() ? "لازم — " : ""}واحد يضغط «🎤 أنا المقدّم» بجواله</small>`}
+      <div class="lt-host ${hostP ? "on" : ""}">🎤 المقدّم: ${hostP ? av(hostP) + " <b>" + esc(hostP.name) + "</b>" : `<b>ما انختار</b> <small>واحد يضغط «🎤 أنا المقدّم» بجواله</small>`}
         <button class="tv-btn ghost f" data-f="lt-host" data-act="ltHostNext" style="padding:8px 14px;font-size:16px">🎤 ${hostP ? "تغيير" : "اختيار"}</button></div>
-      <p class="tv-sub" style="font-size:17px;margin:6px 0">📱 كل لاعب يختار فريقه من جواله، وبعدها لاعب من كل فريق يضغط «✅ فريقنا جاهز». 🎮 أو بالريموت: اضغط على لاعب لنقله.</p>
-      <div class="tv-row" style="gap:12px;justify-content:center">${[0, 1].map(t => `<span class="lt-rdy ${g.ready[t] ? "on" : ""}" style="border-color:${LT_TEAMS[t].color}">${g.ready[t] ? "✅" : "⏳"} ${esc(ltName(t))}</span>`).join("")}</div>
+      <p class="tv-sub" style="font-size:16px;margin:4px 0">📱 كل لاعب يختار فريقه من جواله · 🎮 أو اضغط على لاعب لنقله</p>
       <button class="tv-btn go f" data-f="lt-begin" data-act="ltBegin" data-auto="1" style="margin:auto auto 0" ${g.teams[0].length && g.teams[1].length && (g.host || !ltNeedHost()) ? "" : "disabled"}>ابدأ اللعب ▶</button></div>`;
   else if (g.phase === "pick") panel = `<div class="lt-q"><div class="lt-big">🔤</div><h2>اختاروا حرف من اللوحة</h2><p class="tv-sub">تحرك بالأسهم واضغط OK على الحرف</p></div>`;
   else if (g.phase === "q") {
@@ -1794,8 +1793,8 @@ function screenLetters() {
     else status = `<p class="tv-sub">📱 اللي يعرف يضغط الجرس في جواله</p>`;
     const judge = b0 ? `<button class="tv-btn f" data-f="lt-ok" data-act="ltJudge" data-v="1" data-auto="1" style="background:#22c55e;color:#fff">✓ صح</button>
         <button class="tv-btn f" data-f="lt-no" data-act="ltJudge" data-v="0" style="background:#ef4444;color:#fff">✗ خطأ</button>`
-      : `<button class="tv-btn f" data-f="lt-a0" data-act="ltAward" data-v="0" data-auto="1" style="background:${LT_TEAMS[0].color};color:#fff">✓ صح لـ${esc(ltName(0))}</button>
-        <button class="tv-btn f" data-f="lt-a1" data-act="ltAward" data-v="1" style="background:${LT_TEAMS[1].color};color:#fff">✓ صح لـ${esc(ltName(1))}</button>`;
+      : `<button class="tv-btn f" data-f="lt-a0" data-act="ltAward" data-v="0" data-auto="1" style="background:${LT_TEAMS[0].color};color:#fff">✓ ${esc(ltName(0))}</button>
+        <button class="tv-btn f" data-f="lt-a1" data-act="ltAward" data-v="1" style="background:${LT_TEAMS[1].color};color:#fff">✓ ${esc(ltName(1))}</button>`;
     panel = `<div class="lt-q"><div class="tv-row" style="justify-content:space-between"><span class="lt-letter">${L}</span><div class="timer ${timed() && left <= 5 ? "low" : ""}" id="tTimer">${tl(left)}</div></div>
       ${hostP ? `<div class="lt-qt lt-hostq">🎤 ${av(hostP)} ${esc(hostP.name)} يقرأ السؤال…</div>` : `<div class="lt-qt">${esc(g.q.q)}</div>`}
       ${status}
@@ -1835,7 +1834,7 @@ function ltHostPhone(p, who, center) {
       : g.lock && lk > 0 ? `<div class="lt-hst">⏳ ${nm(g.lock.team)} ينتظر ${lk} ثانية</div>`
       : g.open ? `<div class="lt-hst" style="border-color:#86efac">🔓 مفتوح للجميع</div>` : `<div class="lt-hst">⏱ ${timeLeft()} — اقرأ السؤال وانتظر الجرس</div>`;
     const judge = b0 ? `<div class="tools">${btn("ltjudge", 1, "✓ صح", "", "background:#22c55e;color:#fff;flex:1;margin:0")}${btn("ltjudge", 0, "✗ خطأ", "", "background:#ef4444;color:#fff;flex:1;margin:0")}</div>`
-      : `<div class="tools">${[0, 1].map(t => btn("ltaward", t, "✓ صح لـ" + nm(t), "", `background:${col(t)};color:#fff;flex:1;margin:0;font-size:16px`)).join("")}</div>`;
+      : `<div class="tools">${[0, 1].map(t => btn("ltaward", t, "✓ صح: " + nm(t), "", `background:${col(t)};color:#fff;flex:1;margin:0;font-size:16px`)).join("")}</div>`;
     return who + `<div class="lt-host-ph">${head}<div class="ph-title" style="font-size:34px;margin:2px 0">حرف ${g.board[g.sel].l}</div>
       <div class="lt-hq">${esc(g.q.q)}</div><div class="lt-ha">✓ الجواب: ${esc(g.q.a)}</div>${st}${judge}
       <div class="tools">${btn("ltnewq", null, "🔄 بدّل السؤال", "ghost", "flex:1;margin:0;font-size:16px")}${btn("ltskip", null, "⏭ تخطي", "ghost", "flex:1;margin:0;font-size:16px")}</div>
