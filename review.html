@@ -52,6 +52,17 @@ textarea.in{min-height:120px;resize:vertical;line-height:1.6}
 .btn:active{transform:translateY(4px);box-shadow:0 2px 0 #c48a12}
 .btn[disabled]{opacity:.55;pointer-events:none}
 .btn.ghost{background:#ffffff14;color:#fff;box-shadow:none;border:2px solid #ffffff2a}
+.why{display:none;margin-top:6px}.why.on{display:block}
+.why p{margin:4px 2px 8px;font-weight:800;color:#7c2230;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid #d9cbb0;background:#fffaf0;color:#4a3426;border-radius:999px;padding:7px 14px;font:700 15px Tajawal,sans-serif;cursor:pointer}
+.chips button.on{background:#7c2230;border-color:#7c2230;color:#fff}
+.thread{text-align:right;margin-top:16px}
+.bub{position:relative;border-radius:16px;padding:12px 14px;margin:10px 0;line-height:1.6}
+.bub small{display:block;font-size:13px;font-weight:800;margin-bottom:2px}
+.bub.me{background:var(--paper);color:#2a1a12}.bub.me small{color:#7c2230}
+.bub.us{background:#2a1600;color:#fff;border:2px solid #ffc94d66}.bub.us small{color:var(--amber)}
+.bub .st{color:#e0a100;letter-spacing:2px}
 .err{color:#b4231f;font-weight:800;text-align:center;margin-top:10px;min-height:1em}
 .fine{color:var(--faint);font-size:13px;text-align:center;margin-top:16px}
 .done{text-align:center;padding:10px 0}
@@ -78,6 +89,8 @@ const $ = s => document.querySelector(s), app = $("#app");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
 const get = p => fetch(DB + p + ".json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).catch(() => null);
 const games = n => n === 1 ? "لعبة وحدة" : n === 2 ? "لعبتين" : n <= 10 ? n + " ألعاب" : n + " لعبة";
+const WHY = ["الأسئلة تتكرر", "صعوبة بالدخول أو الباركود", "بطء أو تعليق", "الألعاب قليلة", "الأسئلة صعبة", "الأسعار", "شي ثاني"];
+let why = new Set();
 const LABELS = ["", "ما عجبتنا 😕", "تحتاج شغل 🤔", "حلوة 🙂", "حلوة مرة 😍", "أسطورية 🔥"];
 const STAR = '<svg viewBox="0 0 24 24"><path d="M12 2.6l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9z"/></svg>';
 let stars = 0, cfg = {};
@@ -86,8 +99,9 @@ function msg(big, title, text, extra = "") { app.innerHTML = `<div class="done">
 
 async function boot() {
   if (!DEV) return msg("📺", "افتح الصفحة من التلفزيون", "امسح باركود «عطنا رأيك» اللي يطلع على شاشة جَمعة بعد اللعب — عشان المكافأة توصل لتلفزيونك.", '<a class="btn" href="/">الصفحة الرئيسية</a>');
-  const [c, lic] = await Promise.all([get("bank/_rv"), get("rooms/LICENSES/" + DEV)]);
+  const [c, lic, mine] = await Promise.all([get("bank/_rv"), get("rooms/LICENSES/" + DEV), get("rooms/REVIEWS/" + DEV)]);
   cfg = c || {};
+  if (mine && mine.m) return thread(mine);
   if (!cfg.on) return msg("🛠️", "التقييم متوقف حالياً", "شكراً على اهتمامك! جرّب مرة ثانية بعدين.", '<a class="btn" href="/">الصفحة الرئيسية</a>');
   if (lic && lic.rvBonus != null) return msg("💛", "وصلنا رأيك من قبل", "شكراً لك! كل تلفزيون يقدر يقيّم مرة وحدة.", '<a class="btn" href="/">الصفحة الرئيسية</a>');
   if (!lic || !(+lic.total >= 1)) return msg("🎮", "العب أول لعبة وبعدين قيّمنا", "نبي رأيك بعد ما تجرّب — شغّل أي لعبة على التلفزيون وارجع لهذا الباركود.", "");
@@ -98,12 +112,14 @@ async function boot() {
     <div class="note"><h2>كم تعطينا؟</h2>
       <div class="stars" id="stars">${[1, 2, 3, 4, 5].map(i => `<button type="button" data-s="${i}" aria-label="${i} من 5">${STAR}</button>`).join("")}</div>
       <div class="sl" id="sl"></div>
+      <div class="why" id="why"><p>وش اللي ما عجبك؟ عشان نصلّحه 🙏</p><div class="chips" id="chips">${WHY.map(w => `<button type="button" data-w="${w}">${w}</button>`).join("")}</div></div>
       <label for="nm">اسمك</label><input class="in" id="nm" maxlength="30" placeholder="مثال: أبو فهد" autocomplete="nickname">
       <label for="tx">وش رأيك؟</label><textarea class="in" id="tx" maxlength="400" placeholder="وش أكثر لعبة عجبتكم؟ وش تبون نضيف؟"></textarea><div class="cnt" id="cnt" dir="ltr">0 / 400</div>
       <button class="btn" id="send" disabled>✉️ أرسل رأيي${bonus ? " واستلم الهدية" : ""}</button>
       <div class="err" id="err"></div></div>
     <p class="fine">ممكن ننشر رأيك واسمك في موقعنا بعد مراجعته · رأي واحد لكل تلفزيون</p>`;
-  const paint = () => { document.querySelectorAll("#stars button").forEach(b => b.classList.toggle("on", +b.dataset.s <= stars)); $("#sl").textContent = LABELS[stars] || ""; check(); };
+  const paint = () => { document.querySelectorAll("#stars button").forEach(b => b.classList.toggle("on", +b.dataset.s <= stars)); $("#sl").textContent = LABELS[stars] || ""; $("#why").classList.toggle("on", stars > 0 && stars <= 3); if (stars > 3) why.clear(); document.querySelectorAll("#chips button").forEach(b => b.classList.toggle("on", why.has(b.dataset.w))); check(); };
+  $("#chips").addEventListener("click", e => { const b = e.target.closest("[data-w]"); if (!b) return; why.has(b.dataset.w) ? why.delete(b.dataset.w) : why.add(b.dataset.w); paint(); });
   const check = () => { $("#send").disabled = !(stars && $("#nm").value.trim() && $("#tx").value.trim().length >= 3); };
   $("#stars").addEventListener("click", e => { const b = e.target.closest("[data-s]"); if (b) { stars = +b.dataset.s; paint(); } });
   $("#nm").addEventListener("input", check);
@@ -111,10 +127,30 @@ async function boot() {
   $("#send").addEventListener("click", () => send(bonus));
 }
 
+// رأيك ورد جَمعة عليه — وتقدر ترد مرة وحدة (عشان نعرف السبب ونصلّحه)
+function thread(x) {
+  const st = n => "★".repeat(n | 0) + "☆".repeat(5 - (n | 0));
+  app.innerHTML = `<span class="tag">رأيك وصلنا 💛</span><h1>شكراً ${esc(x.n)}</h1>
+    <div class="thread"><div class="bub me"><small>رأيك · <span class="st">${st(x.s)}</span></small>${esc(x.m)}${x.r ? `<div style="margin-top:6px;font-size:14px;color:#7c2230">ما عجبك: ${esc(x.r)}</div>` : ""}</div>
+    ${x.reply && x.reply.m ? `<div class="bub us"><small>💬 رد جَمعة</small>${esc(x.reply.m)}</div>` : `<p class="lead" style="margin-top:14px">نقرأ كل رأي بنفسنا — لو عندنا سؤال لك بيوصلك الرد هنا وعلى شاشة التلفزيون.</p>`}
+    ${x.fu ? `<div class="bub me"><small>ردّك</small>${esc(x.fu)}</div><p class="lead">وصلنا ردّك — شكراً لأنك ساعدتنا نتحسّن 🙏</p>`
+      : x.reply && x.reply.m ? `<div class="note" style="margin-top:14px"><h2>ردّك على جَمعة</h2><textarea class="in" id="fu" maxlength="400" placeholder="اكتب ردّك هنا…"></textarea><button class="btn" id="fuSend" disabled>✉️ أرسل الرد</button><div class="err" id="err"></div></div>` : ""}</div>
+    <a class="btn ghost" href="/" style="margin-top:18px">الصفحة الرئيسية</a>`;
+  const f = $("#fu"); if (!f) return;
+  f.addEventListener("input", () => { $("#fuSend").disabled = f.value.trim().length < 2; });
+  $("#fuSend").addEventListener("click", async () => {
+    const b = $("#fuSend"); b.disabled = true; b.textContent = "⏳ جاري الإرسال…"; let ok = false;
+    try { const r = await fetch(DB + "rooms/REVIEWS/" + DEV + ".json", {method: "PATCH", body: JSON.stringify({fu: f.value.trim().slice(0, 400), fuT: {".sv": "timestamp"}})}); ok = r.ok; } catch (e) { }
+    if (!ok) { b.disabled = false; b.textContent = "✉️ حاول مرة ثانية"; $("#err").textContent = "ما قدرنا نرسل ردّك — تأكد من النت"; return; }
+    thread(Object.assign({}, x, {fu: f.value.trim()}));
+  });
+}
+
 async function send(bonus) {
   const b = $("#send"), n = $("#nm").value.trim().slice(0, 30), m = $("#tx").value.trim().slice(0, 400);
   b.disabled = true; b.textContent = "⏳ جاري الإرسال…"; $("#err").textContent = "";
-  const body = {["rooms/REVIEWS/" + DEV]: {s: stars, n, m, t: {".sv": "timestamp"}}, ["rooms/LICENSES/" + DEV + "/rvBonus"]: bonus};
+  const rv = {s: stars, n, m, t: {".sv": "timestamp"}}; if (stars <= 3 && why.size) rv.r = [...why].join("، ").slice(0, 200);
+  const body = {["rooms/REVIEWS/" + DEV]: rv, ["rooms/LICENSES/" + DEV + "/rvBonus"]: bonus};
   let ok = false;
   try { const r = await fetch(DB + ".json", {method: "PATCH", body: JSON.stringify(body)}); ok = r.ok; } catch (e) { }
   if (!ok) { b.disabled = false; b.textContent = "✉️ حاول مرة ثانية"; $("#err").textContent = "ما قدرنا نرسل رأيك — تأكد من النت أو يمكن هذا التلفزيون قيّم من قبل"; return; }
