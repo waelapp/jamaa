@@ -19,6 +19,7 @@
     ".jft-p:nth-child(odd){transform:rotate(-2deg)}.jft-p:nth-child(even){transform:rotate(1.6deg) translateY(2px)}.jft-p:nth-child(3n){background:#fbe9c6}" +
     ".jft-p.mada b{color:#84b740;font-size:17px}.jft-p.mada span{color:#259bd6;font:800 13px system-ui,sans-serif}.jft-p.visa{color:#1a1f71;font-style:italic;font-size:17px;letter-spacing:1px}" +
     ".jft-p.mc i{display:inline-block;width:18px;height:18px;border-radius:50%;background:#eb001b}.jft-p.mc i+i{margin-inline-start:-10px;background:#f79e1b;mix-blend-mode:multiply}.jft-p.mc span{color:#231f20;font-size:13px;letter-spacing:.3px}" +
+    ".jft-p .pl{display:block;height:24px;width:auto;max-width:110px;object-fit:contain}.jft-p.lo .pl{height:28px}" +
     ".jft-p.applepay{color:#000}.jft-p.stcpay{color:#4f008c}.jft-p.bank{color:#7c2230}.jft-p.tabby{color:#292929}.jft-p.tabby b{background:#3bffc1;padding:1px 6px;border-radius:5px}.jft-p.tamara b{background:linear-gradient(90deg,#d47c84,#f0a07a);-webkit-background-clip:text;background-clip:text;color:transparent}" +
     "@media(max-width:700px){.jft{justify-content:center}.jft-g{justify-content:center}.jft-pays{justify-content:center}}";
   // الشعارات الرسمية: منصة العمل الحر (وزارة الموارد البشرية) والمركز السعودي للأعمال
@@ -33,14 +34,22 @@
     return url ? '<a class="' + cl + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + inner + "</a>" : '<span class="' + cl + '">' + inner + "</span>";
   }
   // طرق الدفع اللي تظهر أسفل الموقع — تختارها من لوحة التحكم (الموقع ← أسفل الصفحة)
+  // كل طريقة: نص + شعار، أو شعار بس، أو نص بس — والنص والشعار من لوحة التحكم (bank/_site/payCfg)
   var PAYS = {
-    mada: '<b>مدى</b><span>mada</span>', visa: "VISA", mc: "<i></i><i></i><span>mastercard</span>", applepay: "Apple Pay",
+    mada: '<b>مدى</b><span>mada</span>', visa: "VISA", mc: "<span>mastercard</span>", applepay: "Apple Pay",
     stcpay: "stc pay", bank: "تحويل بنكي", tabby: "<b>tabby</b>", tamara: "<b>tamara</b>"
   };
+  var PAY_ART = {mc: "<i></i><i></i>"};   // شعار مرسوم جاهز (لو ما رفعت شعار)
   var PAY_DEF = {mada: 1, visa: 1, mc: 1, applepay: 1, stcpay: 1};
-  function payChips(show) {
-    show = show && typeof show === "object" ? show : PAY_DEF;
-    var out = Object.keys(PAYS).filter(function (k) { return show[k]; }).map(function (k) { return '<span class="jft-p ' + k + '">' + PAYS[k] + "</span>"; });
+  function payChips(show, cfg) {
+    show = show && typeof show === "object" ? show : PAY_DEF; cfg = cfg || {};
+    var out = Object.keys(PAYS).filter(function (k) { return show[k]; }).map(function (k) {
+      var c = cfg[k] || {}, mode = c.mode || "both", img = /^data:image\/|^https:\/\//.test(c.img || "") ? c.img : "";
+      var logo = img ? '<img class="pl" src="' + esc(img) + '" alt="">' : (PAY_ART[k] || "");
+      var txt = (c.t || "").trim() ? "<span>" + esc(c.t.trim()) + "</span>" : PAYS[k];
+      var inner = mode === "logo" ? (logo || txt) : mode === "text" ? txt : logo + txt;
+      return '<span class="jft-p ' + k + (mode === "logo" && logo ? " lo" : "") + '" title="' + esc((c.t || "").trim() || k) + '">' + inner + "</span>";
+    });
     return out.length ? '<span class="jft-pays">' + out.join("") + "</span>" : "";
   }
   function run() {
@@ -51,7 +60,7 @@
       var s = r[0] || {}, T = s.text || {}, L = s.links || {}, ver = [];
       if ((T.trust_fl || "").trim() || link(L.links_fl)) ver.push(card(LOGO_FL, "وثيقة العمل الحر", 0, (T.trust_fl || "").trim(), link(L.links_fl)));
       if ((T.trust_biz || "").trim() || link(L.links_biz)) ver.push(card(LOGO_SBC, "موثّق في منصة الأعمال", 1, (T.trust_biz || "").trim(), link(L.links_biz)));
-      var pays = s.payFoot === false ? "" : payChips(s.payShow), html = "";
+      var pays = s.payFoot === false ? "" : payChips(s.payShow, s.payCfg), html = "";
       if (ver.length) html += '<div class="jft-g"><span class="jft-t">موثّقين ✓</span>' + ver.join("") + "</div>";
       if (pays) html += '<div class="jft-g"><span class="jft-t">طرق الدفع</span>' + pays + "</div>";
       if (html) { box.innerHTML = html; box.hidden = false; }
