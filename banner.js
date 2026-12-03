@@ -57,7 +57,39 @@ const ICONS = {
   camel: a => SH + `<path d="M-96 100 l8 -78 M-66 100 l4 -78 M44 100 l-2 -80 M70 100 l6 -80" stroke="#c48a4a" stroke-width="13" stroke-linecap="round"/><path d="M-104 30 Q-110 -10 -80 -20 Q-60 -80 -20 -30 Q10 -90 50 -26 Q90 -20 86 26 Q40 46 -104 30Z" fill="#d9a05b"/>
     <path d="M78 6 Q100 -10 104 -60 Q106 -86 128 -84 Q150 -80 146 -66 Q132 -64 128 -50 Q122 -6 96 26Z" fill="#d9a05b"/><circle cx="134" cy="-74" r="3.5" fill="#2a1600"/><path d="M-60 -40 Q-30 -54 0 -40 L-6 -16 Q-30 -26 -54 -16Z" fill="#d62839"/><path d="M-60 -40 L-54 -16 M-30 -46 L-30 -22 M0 -40 L-6 -16" stroke="#ffc94d" stroke-width="4"/><path d="M-104 30 q-14 6 -12 30" stroke="#c48a4a" stroke-width="6" fill="none"/>`,
   pad: a => SH + `<path d="M-110 40 Q-120 -40 -70 -44 H70 Q120 -40 110 40 Q104 84 70 78 Q50 74 36 46 H-36 Q-50 74 -70 78 Q-104 84 -110 40Z" fill="#1a1240"/><path d="M-80 -20 v40 M-100 0 h40" stroke="#f6efe1" stroke-width="12" stroke-linecap="round"/>
-    <circle cx="70" cy="-22" r="11" fill="#e8476a"/><circle cx="92" cy="0" r="11" fill="${a}"/><circle cx="48" cy="0" r="11" fill="#3f7bf5"/><circle cx="70" cy="22" r="11" fill="#ffc94d"/><rect x="-18" y="-20" width="36" height="12" rx="6" fill="#5a4f8f"/>`
+    <circle cx="70" cy="-22" r="11" fill="#e8476a"/><circle cx="92" cy="0" r="11" fill="${a}"/><circle cx="48" cy="0" r="11" fill="#3f7bf5"/><circle cx="70" cy="22" r="11" fill="#ffc94d"/><rect x="-18" y="-20" width="36" height="12" rx="6" fill="#5a4f8f"/>`,
+  trophy: a => SH + `<path d="M-56 -66 q-46 -4 -44 30 q4 34 46 40" stroke="#e0a82e" stroke-width="12" fill="none"/><path d="M56 -66 q46 -4 44 30 q-4 34 -46 40" stroke="#e0a82e" stroke-width="12" fill="none"/>
+    <path d="M-64 -84 h128 v26 q0 74 -64 86 q-64 -12 -64 -86z" fill="#ffc94d"/><path d="M-40 -76 v30 q0 34 20 52" stroke="#fff3c4" stroke-width="9" fill="none" stroke-linecap="round" opacity=".7"/>
+    <rect x="-12" y="26" width="24" height="34" fill="#e0a82e"/><rect x="-48" y="58" width="96" height="36" rx="8" fill="${a}"/><rect x="-30" y="68" width="60" height="14" rx="4" fill="#ffffff55"/>`,
+  palm: a => `<ellipse cy="92" rx="104" ry="16" fill="${a}" opacity=".55"/><path d="M-12 100 Q-22 30 -2 -36 L12 -34 Q-4 30 10 100Z" fill="#8a5634"/><g stroke="#6b4126" stroke-width="4">${[80, 56, 32, 8, -16].map((y, i) => `<path d="M${-14 + i * 2} ${y} l22 -4"/>`).join("")}</g>
+    <g fill="#1fb488">${[[-118, -40, -64], [-96, -96, -40], [0, -122, 0], [96, -96, 40], [118, -40, 64]].map(([x, y]) => `<path d="M4 -38 Q${x / 2} ${y - 10} ${x} ${y} Q${x / 2} ${y + 18} 4 -30Z"/>`).join("")}</g>
+    <g fill="#9a4a1c">${[[-18, -22], [-8, -14], [-24, -10], [18, -20], [26, -10], [14, -10]].map(([x, y]) => `<ellipse cx="${x}" cy="${y}" rx="6" ry="8"/>`).join("")}</g>`,
+  atom: a => SH + `<g fill="none" stroke="#f6efe1" stroke-width="7">${[0, 60, 120].map(r => `<ellipse rx="104" ry="38" transform="rotate(${r})"/>`).join("")}</g><circle r="30" fill="${a}"/><circle cx="-8" cy="-8" r="10" fill="#ffffff66"/>
+    ${[[104, 0], [-52, 90], [-52, -90]].map(([x, y]) => `<circle cx="${x * .99}" cy="${y * .42}" r="11" fill="#ffc94d"/>`).join("")}`,
+  lantern: a => SH + `<path d="M0 -112 a14 14 0 1 0 12 -6 a10 10 0 1 1 -12 6z" fill="#ffc94d"/><path d="M0 -96 v14" stroke="#c9a24a" stroke-width="5"/><path d="M-40 -60 L0 -84 L40 -60Z" fill="${a}"/>
+    <path d="M-44 -60 h88 l-10 112 h-68z" fill="#ffc94d"/><path d="M-30 -48 h60 l-8 90 h-44z" fill="#fff3c4"/><g stroke="${a}" stroke-width="8">${[-24, 0, 24].map(x => `<path d="M${x} -60 L${x * .8} 52"/>`).join("")}</g>
+    <rect x="-52" y="50" width="104" height="16" rx="5" fill="${a}"/><path d="M-30 66 h60 l-12 24 h-36z" fill="#c9a24a"/>`,
+  cassette: a => SH + `<rect x="-120" y="-60" width="240" height="150" rx="14" fill="#1a1240" stroke="#f6efe1" stroke-width="5"/><rect x="-100" y="-44" width="200" height="74" rx="8" fill="#f6efe1"/><rect x="-100" y="-44" width="200" height="20" rx="6" fill="${a}"/>
+    <rect x="-62" y="-14" width="124" height="34" rx="16" fill="#1a1240"/>${[-36, 36].map(x => `<circle cx="${x}" cy="3" r="13" fill="#f6efe1"/><circle cx="${x}" cy="3" r="5" fill="#1a1240"/>`).join("")}<path d="M-70 90 l18 -34 h104 l18 34z" fill="#2b1f5c"/>`,
+  chat: a => SH + `<path d="M-20 -40 h120 q16 0 16 16 v60 q0 16 -16 16 h-30 l-6 30 -26 -30 h-58 q-16 0 -16 -16 v-60 q0 -16 16 -16z" fill="${a}"/>
+    <path d="M-116 -86 h120 q18 0 18 18 v66 q0 18 -18 18 h-74 l-30 32 -4 -32 h-12 q-18 0 -18 -18 v-66 q0 -18 18 -18z" fill="#f6efe1"/><g fill="#1a1240">${[-80, -46, -12].map(x => `<circle cx="${x}" cy="-35" r="10"/>`).join("")}</g>`,
+  tools: a => SH + `<g transform="rotate(40)"><rect x="-10" y="-70" width="20" height="160" rx="8" fill="#8a5634"/><path d="M-46 -96 h92 v34 h-92z" fill="#c9cfdb"/><path d="M46 -96 l26 10 v14 l-26 10z" fill="#9aa3b5"/></g>
+    <g transform="rotate(-40)"><rect x="-11" y="-50" width="22" height="140" rx="8" fill="${a}"/><path d="M0 -112 a34 34 0 1 0 0.1 0z M-12 -112 h24 v36 h-24z" fill="#c9cfdb" fill-rule="evenodd"/><circle cy="-78" r="16" fill="#c9cfdb"/></g>`,
+  house: a => SH + `<rect x="-86" y="-10" width="172" height="110" fill="#f6efe1"/><path d="M-112 0 L0 -96 L112 0 Z" fill="${a}"/><rect x="50" y="-84" width="22" height="46" fill="#8a5634"/>
+    <path d="M-22 100 v-56 h44 v56z" fill="#8a5634"/><circle cx="12" cy="72" r="4" fill="#ffc94d"/>${[-62, 40].map(x => `<rect x="${x}" y="14" width="34" height="30" rx="3" fill="#ffc94d"/><path d="M${x + 17} 14 v30 M${x} 29 h34" stroke="#c9a24a" stroke-width="3"/>`).join("")}`,
+  tower: a => `<ellipse cy="98" rx="110" ry="12" fill="#00000066"/><g fill="#2b1f5c">${[[-110, 40], [-80, 10], [70, 20], [96, 46]].map(([x, h]) => `<rect x="${x}" y="${h}" width="30" height="${100 - h}"/>`).join("")}</g>
+    <path d="M-44 100 L-22 -92 Q0 -128 22 -92 L44 100Z" fill="#c9d6ea"/><path d="M-22 -92 Q0 -128 22 -92 L18 -60 Q0 -76 -18 -60Z" fill="${a}"/><path d="M-14 -56 Q0 -70 14 -56 L12 -36 h-24z" fill="#0e0a24"/>
+    <path d="M0 -20 V100" stroke="#ffffff66" stroke-width="3"/><g fill="#ffc94d" opacity=".8">${[-10, 20, 50, 80].map(y => `<rect x="-26" y="${y}" width="6" height="8"/><rect x="20" y="${y}" width="6" height="8"/>`).join("")}</g>`,
+  scroll: a => SH + `<rect x="-90" y="-72" width="180" height="150" fill="#f6efe1"/><g stroke="#c9b38a" stroke-width="7" stroke-linecap="round">${[-44, -18, 8, 34].map((y, i) => `<path d="M-64 ${y} H${i % 2 ? 40 : 64}"/>`).join("")}</g>
+    ${[-78, 78].map(y => `<rect x="-110" y="${y - 14}" width="220" height="28" rx="14" fill="#c9a24a"/><circle cx="-110" cy="${y}" r="14" fill="${a}"/><circle cx="110" cy="${y}" r="14" fill="${a}"/>`).join("")}`,
+  dallah: a => SH + `<path d="M-50 96 h100 l-12 -16 h-76z" fill="#c9a24a"/><path d="M-44 80 Q-62 20 -26 -10 L-16 -40 h32 L26 -10 Q62 20 44 80Z" fill="#e0bb5e"/><path d="M-50 40 Q0 54 50 40" stroke="${a}" stroke-width="10" fill="none"/>
+    <path d="M-34 0 Q-90 -10 -112 -64 l12 -6 Q-80 -30 -40 -22z" fill="#c9a24a"/><path d="M-22 -40 Q0 -78 22 -40Z" fill="#c9a24a"/><path d="M0 -70 v-16" stroke="#c9a24a" stroke-width="6"/><circle cy="-90" r="8" fill="#ffc94d"/>
+    <path d="M46 -10 q46 0 30 50" stroke="#c9a24a" stroke-width="8" fill="none"/><g transform="translate(92 76)"><path d="M-22 -18 h44 l-6 30 h-32z" fill="#f6efe1"/><path d="M-22 -10 h44" stroke="${a}" stroke-width="4"/></g>`,
+  frame: a => SH + `<g transform="rotate(-6)"><rect x="-104" y="-80" width="208" height="164" rx="6" fill="#c9a24a"/><rect x="-88" y="-64" width="176" height="132" fill="#22b8cf"/><circle cx="46" cy="-30" r="18" fill="#ffc94d"/>
+    <path d="M-88 68 L-34 -4 L6 40 L36 12 L88 68Z" fill="${a}"/><path d="M-88 68 L-34 -4 L-14 22 L-50 68Z" fill="#ffffff33"/></g>`,
+  hexes: a => OBJ.letters(a),
+  dice: a => SH + `<g transform="translate(-52 18) rotate(-14)"><rect x="-50" y="-50" width="100" height="100" rx="18" fill="#f6efe1"/><g fill="#1a1240">${[[-24, -24], [24, 24], [0, 0]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join("")}</g></g>
+    <g transform="translate(58 -4) rotate(16)"><rect x="-50" y="-50" width="100" height="100" rx="18" fill="${a}"/><g fill="#fff">${[[-24, -24], [24, -24], [-24, 24], [24, 24], [0, 0]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join("")}</g></g>`
 };
 // -------- البنر
 function banner({key, title, quip, accent, emoji}) {
@@ -92,7 +124,7 @@ const GAMES = [
   {key: "pics", title: "تحدي الصور", quip: "وش يجمعهم؟", accent: "#e8476a"},
   {key: "odd", title: "مين المختلف", quip: "واحد منكم غريب", accent: "#22b8cf"}
 ];
-const ICON_LIST = [["ball","رياضة"],["film","أفلام"],["kabsa","أكل"],["mosque","دين"],["car","سيارات"],["oud","طرب"],["globe","جغرافيا"],["bulb","معلومات"],["camel","تراث"],["pad","ألعاب"]];
+const ICON_LIST = [["ball","رياضة"],["trophy","بطولات"],["palm","سعودي"],["film","أفلام"],["kabsa","أكل"],["mosque","دين"],["lantern","رمضان"],["car","سيارات"],["oud","طرب"],["globe","جغرافيا"],["atom","علوم"],["bulb","معلومات"],["camel","حيوانات"],["dallah","تراث"],["scroll","أمثال"],["cassette","الطيبين"],["chat","مواقف"],["tools","مهن"],["house","البيت"],["tower","أماكن"],["frame","صور"],["hexes","حروف"],["pad","ألعاب"],["dice","عشوائي"]];
 const COLORS = ["#3f7bf5","#1fb488","#f0a21a","#e8476a","#9b5cf6","#22b8cf","#d62839","#ff5fa2"];
 const TYPE_ICON = {qa: "bulb", charades: "film", salfa: "camel", fib: "bulb", draw: "pad", pics: "globe", letters: "bulb", board: "bulb", odd: "pad", mafia: "pad"};
 const GAME = {}; GAMES.forEach(g => GAME[g.key] = g);
@@ -142,5 +174,35 @@ function game(t, o) {
   if (o.bicon && ICONS[o.bicon]) return banner({key: "icon", emoji: o.bicon, title: g.title, quip, accent});
   return banner(Object.assign({}, g, {quip, accent}));
 }
-window.JBanner = {banner, game, section, ICONS, ICON_LIST, COLORS, GAMES, AV_KEYS, av, isAv};
+
+// -------- بطاقات الفئات: نفس ثيم المجلس — رسمة تناسب اسم الفئة + لوحة الاسم + سدو
+const CAT_KW = [["trophy", /عالمي|بطول|أولمب|كأس|ذهبي/], ["ball", /كور|كرة|رياض|دوري|منتخب|ملعب|نادي|هداف/], ["lantern", /رمضان|عيد|فانوس/], ["mosque", /دين|إسلام|قرآن|سيرة|أنبياء|صحاب|فقه/],
+  ["cassette", /طيبين|زمان|قديم|تسعين|ثمانين|ذكريات/], ["scroll", /أمثال|مثل|حكم|تاريخ|شعر/], ["dallah", /تراث|قهوة|ضيافة|شعبي|بادية/], ["kabsa", /أكل|اكل|طبخ|مطبخ|حلو|طعام|مأكولات/],
+  ["film", /أفلام|افلام|فيلم|مسلسل|سينما|دراما|كرتون/], ["oud", /أغاني|اغاني|طرب|موسيق|أناشيد|شيلات/], ["pad", /أنمي|انمي|ألعاب|العاب|قيم/], ["car", /سيار/],
+  ["tools", /مهن|مهنة|وظائف|وظيف|أفعال|شغل/], ["house", /بيت|منزل|أشياء|اشياء|أدوات|ادوات/], ["tower", /أماكن|اماكن|معالم|مدن|مباني|برج/], ["camel", /حيوان|طيور|نبات|بر\b|صحراء/],
+  ["globe", /جغراف|أعلام|اعلام|دول|عواصم|خرائط|عملات/], ["atom", /علوم|علم\b|تقني|فضاء|اختراع|طب|جسم/], ["palm", /سعود|وطن|نخل|تأسيس|نجد|الحجاز/], ["chat", /مواقف|يومي|سوالف|اختلاف|أسئلة عامة/],
+  ["frame", /صور|إيموجي|ايموجي/], ["bulb", /معلومات|غريب|ذكاء|ألغاز|الغاز|ثقافة|عامة/], ["hexes", /حروف/]];
+const CAT_DEF = {qa: "bulb", letters: "hexes", salfa: "chat", charades: "film", draw: "house", pics: "frame", fib: "bulb", odd: "chat", board: "bulb"};
+function catIcon(c, type) { c = c || {}; if (c.bicon && ICONS[c.bicon]) return c.bicon; const n = String(c.name || ""); const f = CAT_KW.find(([, r]) => r.test(n)); return f ? f[0] : CAT_DEF[type || c.type] || "bulb"; }
+function catColor(c) { c = c || {}; if (/^#[0-9a-f]{6}$/i.test(c.bcolor || "")) return c.bcolor; let h = 0; for (const ch of String(c.name || "")) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return COLORS[h % COLORS.length]; }
+function lines(t, max) { const w = String(t).split(/\s+/); if (t.length <= max || w.length < 2) return [t]; let best = [t], d = 1e9;
+  for (let i = 1; i < w.length; i++) { const a = w.slice(0, i).join(" "), b = w.slice(i).join(" "), m = Math.max(a.length, b.length); if (m < d) { d = m; best = [a, b]; } } return best; }
+// بطاقة الفئة (400×200): الرسمة يمين ولوحة الاسم الورقية يسار
+function tile(c, type) {
+  c = c || {}; const id = "t" + (++N), a = catColor(c), ic = catIcon(c, type), name = String(c.name || ""), L = lines(name, 9), mx = Math.max(...L.map(x => x.length));
+  const fs = L.length > 1 ? (mx <= 7 ? 30 : mx <= 10 ? 25 : 20) : (mx <= 5 ? 40 : mx <= 8 ? 34 : mx <= 11 ? 27 : 22);
+  return `<svg viewBox="0 0 400 200" role="img" aria-label="${esc(name)}"><defs><linearGradient id="${id}w" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241a58"/><stop offset="1" stop-color="#0e0a24"/></linearGradient>
+  <radialGradient id="${id}g" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="${a}" stop-opacity=".8"/><stop offset=".6" stop-color="${a}" stop-opacity=".14"/><stop offset="1" stop-color="${a}" stop-opacity="0"/></radialGradient>${shemagh(id + "s")}
+  <pattern id="${id}d" width="34.67" height="26" patternUnits="userSpaceOnUse" y="174"><rect width="34.67" height="26" fill="#7c2230"/><path d="M0 19.5 L17.33 6.5 L34.67 19.5" fill="none" stroke="#fff3ea" stroke-width="2.8"/><path d="M11.4 22.2H23.3L17.33 14.1Z M-6 3.8H6L0 11.9Z M28.7 3.8H40.6L34.67 11.9Z" fill="#ffc94d"/></pattern></defs>
+  <rect width="400" height="200" fill="url(#${id}w)"/><g opacity=".07" fill="none" stroke="#fff" stroke-width="2">${[30, 370].map(x => `<path d="M${x} 14l20 20-20 20-20-20z"/>`).join("")}</g>
+  <ellipse cx="290" cy="100" rx="150" ry="110" fill="url(#${id}g)"/><rect x="200" y="150" width="180" height="11" rx="4" fill="#4a2c1a"/><rect x="200" y="150" width="180" height="4" rx="2" fill="#6b4126"/>
+  <g transform="translate(290 92) scale(.58)">${(ICONS[ic] || ICONS.bulb)(a, id)}</g>
+  <g transform="rotate(-4 110 92)"><rect x="18" y="40" width="186" height="${L.length > 1 ? 104 : 86}" rx="8" fill="#ffc94d"/><rect x="18" y="${L.length > 1 ? 136 : 118}" width="186" height="8" fill="#00000022"/><rect x="76" y="30" width="70" height="18" fill="#f6efe1aa" transform="rotate(3 111 39)"/>
+    ${L.map((t, i) => `<text x="111" y="${L.length > 1 ? 84 + i * (fs + 8) : 83 + fs * .38}" text-anchor="middle" font-family="Lalezar, Tajawal" font-size="${fs}" fill="#2a1600">${esc(t)}</text>`).join("")}</g>
+  <rect y="171" width="400" height="3" fill="#ffc94d"/><rect y="174" width="400" height="26" fill="url(#${id}d)"/></svg>`;
+}
+// أيقونة صغيرة دائرية للفئة (للعناوين والقوائم)
+function mini(c, type, size) { const a = catColor(c), ic = catIcon(c, type), id = "m" + (++N);
+  return `<svg class="cat-mini" viewBox="-130 -130 260 260" width="${size || 28}" height="${size || 28}" aria-hidden="true" style="vertical-align:middle"><circle r="128" fill="#1a1240"/><circle r="128" fill="${a}" opacity=".35"/><g transform="scale(.82) translate(0 -8)">${(ICONS[ic] || ICONS.bulb)(a, id)}</g></svg>`; }
+window.JBanner = {banner, game, section, ICONS, ICON_LIST, COLORS, GAMES, AV_KEYS, av, isAv, tile, mini, catIcon, catColor};
 })();
