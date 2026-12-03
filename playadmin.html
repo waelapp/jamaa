@@ -528,6 +528,15 @@ details.card2 summary{cursor:pointer}
 .rv-h{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}.rv-s{color:#ffc94d;letter-spacing:1px}
 .rv-chip{margin-inline-start:auto;font-size:12px;font-weight:800;border-radius:8px;padding:2px 10px;background:#ffffff12}
 .rv-it p{margin:6px 0 8px;white-space:pre-line;line-height:1.6}
+.rv-it.low{border-inline-start-color:#ff6b6b}
+.rv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.rv-k{background:#ffffff08;border:1px solid #ffffff1c;border-radius:14px;padding:10px 12px;text-align:center}.rv-k b{display:block;font-size:24px;color:#ffc94d}.rv-k span{font-size:13px;color:var(--dim)}
+.rv-bar{display:grid;grid-template-columns:170px 1fr 34px;gap:10px;align-items:center;margin:5px 0;font-size:14px}.rv-bar i{display:block;height:10px;border-radius:6px;background:linear-gradient(90deg,#ff6b6b,#ffc94d);min-width:6px}.rv-bar b{text-align:center}
+.rv-filt{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.rv-filt button{border:1px solid #ffffff22;background:#ffffff0a;color:#fff;border-radius:999px;padding:7px 14px;font:700 14px inherit;font-family:inherit;cursor:pointer}.rv-filt button.on{background:#ffc94d;color:#2a1600;border-color:#ffc94d}.rv-filt em{font-style:normal;opacity:.75;margin-inline-start:4px}
+.rv-why{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:13px;color:#ffb4b4;margin:0 0 8px}.rv-why span{background:#ff6b6b22;border:1px solid #ff6b6b55;border-radius:8px;padding:2px 8px;color:#fff}
+.rv-rep{border-radius:12px;padding:8px 12px;margin:6px 0;white-space:pre-line;line-height:1.6}.rv-rep small{display:block;font-weight:800;font-size:12px;margin-bottom:2px}
+.rv-rep.us{background:#ffc94d14;border:1px solid #ffc94d55}.rv-rep.us small{color:#ffc94d}.rv-rep.me{background:#3ddc8414;border:1px solid #3ddc8455}.rv-rep.me small{color:#3ddc84}
+.rv-reply{margin:6px 0 8px}.rv-reply summary{cursor:pointer;font-weight:800;color:#ffc94d;padding:4px 0}
 
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-bottom:16px}
 .stat{background:#ffffff08;border:1px solid #ffffff14;border-radius:16px;padding:12px 14px}.stat b{display:block;font-size:26px}.stat span{color:var(--dim);font-size:13px}
@@ -752,6 +761,7 @@ const Bank = {
     fdb.ref("rooms/ORDERS").on("value", snap => { this.orders = snap.val() || {}; this.emit("orders"); }, e => console.warn(e));
     fdb.ref("rooms/LICENSES").on("value", snap => { this.devices = snap.val() || {}; if (view === "devices" || view === "dash") this.emit("devices"); }, e => console.warn(e));
     fdb.ref("rooms/EMAILS").on("value", snap => { this.emails = snap.val() || {}; if (view === "emails") this.emit("devices"); }, e => console.warn(e));
+    fdb.ref("rooms/REVIEWS").on("value", snap => { this.reviews = snap.val() || {}; this.emit("reviews"); }, e => console.warn(e));
   },
   sections: [], games: {}, reports: [], devices: {}, plan: {}, msg: {}, store: {}, orders: {},
   secOf(key) {   // "g:qa" = لعبة أساسية · "s:<id>" = قسم رئيسي مضاف
@@ -1364,41 +1374,67 @@ function sitePage() {
       ${g.sec ? `<div class="upd-row"><label class="vis"><button class="switch ${(secs[g.k] || {}).on === false ? "" : "on"}" data-a="siteSec" data-k="${g.k}"></button><b>إظهار القسم</b></label><label class="muted">الترتيب <input class="in" id="so-${g.k}" data-keep type="number" min="0" max="20" value="${order(g)}" style="width:70px;display:inline-block"></label></div>` : ""}
       ${g.k === "hero" ? sw(st.tabsOn !== false, "siteTabs", "tabs", "🗂️ بطاقات الألعاب على الانحناءة تحت الشعار") : ""}
       ${g.k === "foot" ? sw(st.payFoot !== false, "sitePayFoot", "pay", "💳 إظهار طرق الدفع المفعّلة في المتجر أسفل الصفحة (تتحكم فيها من «المتجر ← طرق الدفع»)") : ""}
-      ${g.k === "reviews" ? rvAdmin() : ""}
+      ${g.k === "reviews" ? `<p class="muted" style="margin:6px 0">⭐ الآراء نفسها (القبول والنشر والرد والهدية) تديرها من صفحة <button class="btn" data-nav="reviews">⭐ آراء العملاء</button></p>` : ""}
       <div class="qa-set site-fields">${g.f.map(field).join("")}</div></details>`).join("")}
     <div class="form-row" style="margin-top:12px;position:sticky;bottom:8px;z-index:5"><button class="btn ok" data-a="siteSave">💾 حفظ كل التعديلات</button><a class="btn" href="/" target="_blank" rel="noopener">👁️ شوف الموقع</a><button class="btn danger" data-a="siteReset">↺ رجّع كل شي للأصل</button></div>`;
 }
-// ⭐ آراء العملاء: «عطنا رأيك واحصل على ألعاب مجانية» — رأي واحد لكل تلفزيون، وأنت تختار وش ينعرض في الموقع
-let RV = null, rvLoading = false;
-function rvLoad() { if (rvLoading) return; rvLoading = true; fdb.ref("rooms/REVIEWS").once("value").then(s => { RV = s.val() || {}; rvLoading = false; renderAdmin(); }).catch(e => { RV = {}; rvLoading = false; setMsg("تعذّر تحميل الآراء: " + (e.code || e.message || "")); }); }
-function rvAdmin() {
-  const r = Bank.rv || {}, list = r.list || {};
-  if (RV === null) rvLoad();
-  const all = Object.entries(RV || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.m).sort((a, b) => (b.t || 0) - (a.t || 0));
-  const pend = all.filter(x => !list[x.id] && x.ok !== false).length, star = n => "★".repeat(n | 0) + "☆".repeat(5 - (n | 0));
-  const row = x => { const pub = !!list[x.id], dev = (Bank.devices || {})[x.id] || {};
-    return `<div class="rv-it ${pub ? "pub" : x.ok === false ? "off" : "new"}"><div class="rv-h"><b>${esc(x.n)}</b><span class="rv-s">${star(x.s)}</span><small class="muted">${fmtAgo(x.t)}${dev.note ? " · " + esc(dev.note) : dev.room ? " · غرفة " + esc(dev.room) : ""}</small>
-      <span class="rv-chip">${pub ? "🌐 منشور في الموقع" : x.ok === false ? "🙈 مخفي" : "🆕 جديد"}</span></div><p>${esc(x.m)}</p>
-      <div class="form-row">${pub ? `<button class="btn" data-a="rvPin" data-id="${esc(x.id)}">${list[x.id].pin ? "📌 مثبّت أول" : "📌 ثبّته أول"}</button><button class="btn" data-a="rvHide" data-id="${esc(x.id)}">🙈 إخفاء من الموقع</button>` : `<button class="btn ok" data-a="rvPub" data-id="${esc(x.id)}">🌐 انشره في الموقع</button>${x.ok === false ? "" : `<button class="btn" data-a="rvHide" data-id="${esc(x.id)}">🙈 تجاهل</button>`}`}
+// ⭐ آراء العملاء: «عطنا رأيك واحصل على ألعاب مجانية» — رأي واحد لكل تلفزيون، وأنت تقرر وش ينعرض في الموقع
+let rvFilter = "all";
+function rvList() { return Object.entries(Bank.reviews || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.m).sort((a, b) => Math.max(b.t || 0, b.fuT || 0) - Math.max(a.t || 0, a.fuT || 0)); }
+function rvNeeds(x) { const pub = !!((Bank.rv || {}).list || {})[x.id]; return (!pub && x.ok == null) || (!!x.fu && !x.fuSeen); }
+function rvNew() { return rvList().filter(rvNeeds).length; }
+function reviewsPage() {
+  const r = Bank.rv || {}, list = r.list || {}, all = rvList(), st = n => "★".repeat(n | 0) + "☆".repeat(5 - (n | 0));
+  const avg = all.length ? (all.reduce((a, x) => a + (x.s || 0), 0) / all.length) : 0, low = all.filter(x => x.s <= 3);
+  const reasons = {}; low.forEach(x => String(x.r || "").split("، ").filter(Boolean).forEach(k => reasons[k] = (reasons[k] || 0) + 1));
+  const F = {all: ["الكل", all], new: ["🆕 تحتاج انتباهك", all.filter(rvNeeds)], pub: ["🌐 منشورة", all.filter(x => list[x.id])], low: ["⚠️ انتقادات (3 نجوم وأقل)", low], wait: ["💬 رديت وتنتظر ردّه", all.filter(x => x.reply && !x.fu)]};
+  const shown = (F[rvFilter] || F.all)[1];
+  const kpi = (n, l) => `<div class="rv-k"><b>${n}</b><span>${l}</span></div>`;
+  const card = x => { const pub = !!list[x.id], dev = (Bank.devices || {})[x.id] || {}, isLow = x.s <= 3;
+    return `<div class="rv-it ${pub ? "pub" : x.ok === false ? "off" : isLow ? "low" : "new"}">
+      <div class="rv-h"><b>${esc(x.n)}</b><span class="rv-s">${st(x.s)}</span><small class="muted">${fmtAgo(x.t)}${dev.note ? " · 📺 " + esc(dev.note) : dev.room ? " · غرفة " + esc(dev.room) : ""}${dev.cc ? " · " + esc(dev.cc) : ""}</small>
+        <span class="rv-chip">${pub ? "🌐 منشور" : x.ok === false ? "🙈 مخفي" : isLow ? "⚠️ انتقاد" : "🆕 جديد"}</span></div>
+      <p>${esc(x.m)}</p>
+      ${x.r ? `<div class="rv-why">❓ السبب: ${String(x.r).split("، ").map(k => `<span>${esc(k)}</span>`).join("")}</div>` : ""}
+      ${x.reply && x.reply.m ? `<div class="rv-rep us"><small>💬 ردّك · ${fmtAgo(x.reply.t)}${x.reply.pub ? " · 🌐 ظاهر في الموقع" : ""}</small>${esc(x.reply.m)}</div>` : ""}
+      ${x.fu ? `<div class="rv-rep me"><small>↩️ ردّ ${esc(x.n)} · ${fmtAgo(x.fuT)}</small>${esc(x.fu)}</div>` : ""}
+      <details class="rv-reply" ${isLow && !x.reply ? "open" : ""}><summary>💬 ${x.reply ? "عدّل ردّك" : isLow ? "رد عليه واسأله عن السبب" : "رد عليه"}</summary>
+        <textarea class="in" id="rr-${esc(x.id)}" data-keep rows="3" maxlength="600" placeholder="${isLow ? "مثال: يعطيك العافية على صراحتك! وش اللي صار بالضبط عشان نصلّحه؟" : "مثال: شكراً على كلامك الحلو 💛"}">${esc((x.reply || {}).m || "")}</textarea>
+        <label class="muted" style="display:flex;gap:6px;align-items:center;margin:6px 0"><input type="checkbox" id="rp-${esc(x.id)}" ${(x.reply || {}).pub ? "checked" : ""}> 🌐 اعرض ردّي تحت الرأي في الموقع (لو كان منشور)</label>
+        <p class="muted" style="margin:0 0 6px">يوصله الرد على شاشة التلفزيون وفي صفحة التقييم، ويقدر يرد عليك مرة وحدة.</p>
+        <button class="btn ok" data-a="rvReply" data-id="${esc(x.id)}">📨 أرسل الرد</button></details>
+      <div class="form-row">${pub ? `<button class="btn" data-a="rvPin" data-id="${esc(x.id)}">${list[x.id].pin ? "📌 مثبّت أول" : "📌 ثبّته أول"}</button><button class="btn" data-a="rvHide" data-id="${esc(x.id)}">🙈 إخفاء من الموقع</button>` : `<button class="btn ok" data-a="rvPub" data-id="${esc(x.id)}">✅ قبول ونشر في الموقع</button>${x.ok === false ? "" : `<button class="btn" data-a="rvHide" data-id="${esc(x.id)}">🙈 تجاهل</button>`}`}
+        ${x.fu && !x.fuSeen ? `<button class="btn" data-a="rvSeen" data-id="${esc(x.id)}">👁️ قريت ردّه</button>` : ""}
         <button class="btn danger" data-a="rvDel" data-id="${esc(x.id)}">🗑 حذف</button></div></div>`; };
-  return `<div class="rv-adm"><div class="upd-row"><label class="vis"><button class="switch ${r.on ? "on" : ""}" data-a="rvOn"></button><b>${r.on ? "🟢 «عطنا رأيك» شغّال — يطلع باركود على التلفزيون بعد اللعب" : "⚪ «عطنا رأيك» متوقف"}</b></label></div>
-    <p class="muted" style="margin:4px 0 8px">بعد ما يخلص اللاعبين لعبة يطلع في شاشة النقاط (وفي رسالة انتهاء التجربة) باركود «عطنا رأيك». يقيّمون من الجوال بالنجوم ويكتبون رأيهم، والهدية تنضاف لنفس التلفزيون تلقائياً — مرة وحدة لكل تلفزيون. الآراء ما تطلع في الموقع إلا لما تنشرها أنت.</p>
-    <div class="qa-set site-fields"><label><span>🎁 الهدية: كم لعبة مجانية؟ (0 = بدون هدية)</span><input class="in" id="rvBonus" data-keep type="number" min="0" max="50" value="${esc(r.bonus ?? 2)}" style="max-width:120px"></label></div>
-    <div class="form-row" style="margin:6px 0 12px"><button class="btn ok" data-a="rvSave">💾 حفظ الهدية</button><button class="btn" data-a="rvReload">🔄 تحديث الآراء</button></div>
-    <h4 style="margin:6px 0">💬 الآراء (${all.length})${pend ? ` · <span style="color:#ffc94d">${pend} جديد</span>` : ""}</h4>
-    <div class="rv-adm-list">${RV === null ? '<p class="muted">⏳ تحميل…</p>' : all.length ? all.map(row).join("") : '<p class="muted">لسا ما وصل أي رأي</p>'}</div></div>`;
+  return `<div class="card2"><div class="upd-row"><label class="vis"><button class="switch ${r.on ? "on" : ""}" data-a="rvOn"></button><b>${r.on ? "🟢 «عطنا رأيك» شغّال — يطلع باركود على التلفزيون بعد اللعب" : "⚪ «عطنا رأيك» متوقف — ما يطلع شي على التلفزيونات"}</b></label></div>
+      <p class="muted" style="margin:4px 0 8px">بعد ما يخلصون لعبة يطلع في شاشة النقاط (وفي رسالة انتهاء التجربة) باركود «عطنا رأيك». يقيّمون من الجوال بالنجوم، ولو ٣ نجوم وأقل نسألهم «وش اللي ما عجبك؟». الهدية تنضاف لنفس التلفزيون — مرة وحدة لكل تلفزيون. ولا رأي يطلع في الموقع إلا لما تقبله أنت.</p>
+      <div class="form-row" style="align-items:flex-end"><label class="muted">🎁 الهدية (كم لعبة مجانية؟ 0 = بدون)<br><input class="in" id="rvBonus" data-keep type="number" min="0" max="50" value="${esc(r.bonus ?? 2)}" style="max-width:120px"></label><button class="btn ok" data-a="rvSave">💾 حفظ الهدية</button><a class="btn" href="/#reviews" target="_blank" rel="noopener">👁️ شوف القسم في الموقع</a></div></div>
+    <div class="rv-kpis">${kpi(all.length, "رأي")}${kpi(avg ? avg.toFixed(1) + " ★" : "—", "متوسط التقييم")}${kpi(Object.keys(list).length, "منشور في الموقع")}${kpi(low.length, "انتقاد")}${kpi(all.filter(x => x.fu).length, "ردوا عليك")}</div>
+    ${Object.keys(reasons).length ? `<div class="card2"><h4 style="margin:0 0 8px">❓ أسباب عدم الرضا (من الانتقادات)</h4>${Object.entries(reasons).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="rv-bar"><span>${esc(k)}</span><i style="width:${Math.round(n / low.length * 100)}%"></i><b>${n}</b></div>`).join("")}</div>` : ""}
+    <div class="rv-filt">${Object.entries(F).map(([k, [l, arr]]) => `<button class="${rvFilter === k ? "on" : ""}" data-a="rvF" data-id="${k}">${l} <em>${arr.length}</em></button>`).join("")}</div>
+    <div class="rv-adm-list">${shown.length ? shown.map(card).join("") : '<p class="muted" style="padding:16px">ما فيه آراء هنا</p>'}</div>`;
 }
 async function rvAction(a0, b0) {
-  const r = Bank.rv || {}, id = b0.dataset.id, x = (RV || {})[id];
+  const r = Bank.rv || {}, id = b0.dataset.id, x = (Bank.reviews || {})[id];
   try {
+    if (a0 === "rvF") { rvFilter = id; renderAdmin(); return; }
     if (a0 === "rvOn") { const nv = !r.on; const up = {on: nv}; if (nv && r.bonus == null) up.bonus = 2; await fdb.ref("bank/_rv").update(up); Bank.rv = Object.assign({}, r, up); renderAdmin(); setMsg(nv ? "🟢 «عطنا رأيك» شغّال" : "⚪ «عطنا رأيك» متوقف"); return; }
-    if (a0 === "rvSave") { const n = Math.max(0, Math.min(50, parseInt(($("#rvBonus") || {}).value, 10) || 0)); await fdb.ref("bank/_rv/bonus").set(n); Bank.rv = Object.assign({}, r, {bonus: n}); renderAdmin(); setMsg("✅ الهدية: " + n + " لعبة"); return; }
-    if (a0 === "rvReload") { RV = null; renderAdmin(); return; }
+    if (a0 === "rvSave") { const n = Math.max(0, Math.min(50, parseInt(($("#rvBonus") || {}).value, 10) || 0)); await fdb.ref("bank/_rv/bonus").set(n); Bank.rv = Object.assign({}, r, {bonus: n}); const el = $("#rvBonus"); if (el) el.defaultValue = el.value; renderAdmin(); setMsg("✅ الهدية: " + n + " لعبة"); return; }
     if (!x) return;
-    if (a0 === "rvPub") { await fdb.ref().update({["rooms/REVIEWS/" + id + "/ok"]: true, ["bank/_rv/list/" + id]: {s: x.s, n: x.n, m: x.m, t: x.t || Date.now()}}); x.ok = true; Bank.rv = Object.assign({}, r, {list: Object.assign({}, r.list, {[id]: {s: x.s, n: x.n, m: x.m, t: x.t}})}); renderAdmin(); setMsg("🌐 انتشر في الموقع"); return; }
-    if (a0 === "rvHide") { await fdb.ref().update({["rooms/REVIEWS/" + id + "/ok"]: false, ["bank/_rv/list/" + id]: null}); x.ok = false; const l = Object.assign({}, r.list); delete l[id]; Bank.rv = Object.assign({}, r, {list: l}); renderAdmin(); setMsg("🙈 انخفى"); return; }
-    if (a0 === "rvPin") { const nv = !((r.list || {})[id] || {}).pin; await fdb.ref("bank/_rv/list/" + id + "/pin").set(nv || null); renderAdmin(); setMsg(nv ? "📌 تثبّت أول" : "تم"); return; }
-    if (a0 === "rvDel") { if (!await jConfirm("تحذف رأي «" + x.n + "»؟\nالهدية اللي أخذها التلفزيون تبقى له.")) return; await fdb.ref().update({["rooms/REVIEWS/" + id]: null, ["bank/_rv/list/" + id]: null}); delete RV[id]; renderAdmin(); setMsg("🗑 انحذف"); return; }
+    const pubItem = (rep) => ({s: x.s, n: x.n, m: x.m, t: x.t || Date.now(), re: rep && rep.pub && rep.m ? rep.m : null, pin: ((r.list || {})[id] || {}).pin || null});
+    if (a0 === "rvPub") { await fdb.ref().update({["rooms/REVIEWS/" + id + "/ok"]: true, ["bank/_rv/list/" + id]: pubItem(x.reply)}); setMsg("✅ انقبل وانتشر في الموقع"); return; }
+    if (a0 === "rvHide") { await fdb.ref().update({["rooms/REVIEWS/" + id + "/ok"]: false, ["bank/_rv/list/" + id]: null}); setMsg("🙈 انخفى"); return; }
+    if (a0 === "rvPin") { const nv = !((r.list || {})[id] || {}).pin; await fdb.ref("bank/_rv/list/" + id + "/pin").set(nv || null); setMsg(nv ? "📌 تثبّت أول" : "تم"); return; }
+    if (a0 === "rvSeen") { await fdb.ref("rooms/REVIEWS/" + id + "/fuSeen").set(true); return; }
+    if (a0 === "rvReply") {
+      const el = $("#rr-" + id), m = el ? el.value.trim().slice(0, 600) : "", pub = !!($("#rp-" + id) || {}).checked;
+      if (m.length < 2) { setMsg("✍️ اكتب الرد أول"); return; }
+      const rep = {m, t: firebase.database.ServerValue.TIMESTAMP, pub: pub || null}, up = {["rooms/REVIEWS/" + id + "/reply"]: rep};
+      if (x.fu) up["rooms/REVIEWS/" + id + "/fuSeen"] = true;
+      if ((r.list || {})[id]) up["bank/_rv/list/" + id + "/re"] = pub ? m : null;
+      await fdb.ref().update(up); if (el) el.defaultValue = el.value; setMsg("📨 انرسل الرد — يوصله على التلفزيون وفي صفحة التقييم"); return;
+    }
+    if (a0 === "rvDel") { if (!await jConfirm("تحذف رأي «" + x.n + "»؟\nالهدية اللي أخذها التلفزيون تبقى له.")) return; await fdb.ref().update({["rooms/REVIEWS/" + id]: null, ["bank/_rv/list/" + id]: null}); setMsg("🗑 انحذف"); return; }
   } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
 }
 async function siteAction(a0, b0) {
@@ -1491,7 +1527,7 @@ function sideNav() {
   return grp("الرئيسية", it("dash", "📊", "نظرة عامة"))
     + grp("المحتوى", it("home", "🗂️", "الأقسام والأسئلة") + it("reports", "⚠️", "البلاغات", open, true))
     + grp("التلفزيونات", it("devices", "📺", "الأجهزة", online ? online + " 🟢" : "") + it("plan", "🎟️", "الخطة والتجربة") + it("updates", "⬆️", "التحديثات"))
-    + grp("التواصل", it("msg", "✉️", "رسائل الشاشات") + it("emails", "📧", "الإيميلات والحملات", Object.keys(Bank.emails || {}).length || "") + it("ads", "📢", "الإعلانات"))
+    + grp("التواصل", it("msg", "✉️", "رسائل الشاشات") + it("emails", "📧", "الإيميلات والحملات", Object.keys(Bank.emails || {}).length || "") + it("ads", "📢", "الإعلانات") + it("reviews", "⭐", "آراء العملاء", rvNew() || "", true))
     + grp("المبيعات", it("store", "💳", "المتجر والطلبات", pend, true))
     + grp("الشكل", it("site", "🌐", "الموقع") + it("theme", "🎨", "مظهر الشاشة"))
     + `<div class="side-foot"><a href="/tv" target="_blank" rel="noopener">📺 اللعبة</a><a href="/store.html" target="_blank" rel="noopener">🛒 المتجر</a><a href="/" target="_blank" rel="noopener">🌐 الموقع</a><span dir="ltr">JamaaPlay</span></div>`;
@@ -1831,12 +1867,13 @@ function renderAdmin0() {
   let sec = Bank.secOf(selSec);
   const side = $("#side"); if (side) side.innerHTML = sideNav();
   if (!sec && !Bank.bankLoaded && ["sec", "cat"].includes(view)) { ed.innerHTML = '<p class="muted" style="padding:30px">⏳ جاري التحميل…</p>'; return; }
-  if (!sec && !["dash", "reports", "ads", "msg", "devices", "updates", "plan", "theme", "store", "site", "emails"].includes(view)) { view = "home"; selSec = null; }
+  if (!sec && !["dash", "reports", "ads", "msg", "devices", "updates", "plan", "theme", "store", "site", "emails", "reviews"].includes(view)) { view = "home"; selSec = null; }
   if (view === "dash") { ed.innerHTML = pageHead("📊 نظرة عامة", "كل شي عن جَمعة في صفحة وحدة") + dashPage() + msg; return; }
   if (view === "msg") { ed.innerHTML = pageHead("✉️ رسائل التلفزيونات", "رسالة تطلع على كل الشاشات مرة وحدة") + msgCard() + msg; return; }
   if (view === "updates") { ed.innerHTML = pageHead("⬆️ التحديثات", "انشر تحديث للعبة أو التطبيق، وتحكم بالإجباري") + updCard() + msg; return; }
   if (view === "plan") { ed.innerHTML = pageHead("🎟️ الخطة والفترة التجريبية", "اللي ينطبق على أي تلفزيون ما خصصت له شي") + planCard() + msg; return; }
   if (view === "store") { ed.innerHTML = pageHead("💳 المتجر", "الطلبات والباقات وأكواد الخصم وطرق الدفع وصفحة المتجر") + storePage() + msg; return; }
+  if (view === "reviews") { ed.innerHTML = pageHead("⭐ آراء العملاء — وش قالوا عننا", "اللي يقيّمون بعد اللعب: اقبل الحلو وانشره في الموقع، ورد على الانتقاد واعرف السبب") + reviewsPage() + msg; return; }
   if (view === "emails") { ed.innerHTML = pageHead("📧 الإيميلات والحملات", "عملاؤك اللي سجّلوا بإيميلهم — وأرسل لهم إعلان أو عرض متى ما تبي") + emailsPage() + msg; return; }
   if (view === "site") { ed.innerHTML = pageHead("🌐 الموقع", "الصفحة الرئيسية jamaaplay.com: المؤثرات والأقسام والنصوص والروابط") + sitePage() + msg; return; }
   if (view === "theme") { ed.innerHTML = pageHead("🎨 مظهر الشاشة", "ألوان وخلفيات التلفزيون") + themeCard() + msg; return; }
@@ -2041,7 +2078,7 @@ $("#editor").addEventListener("click", async e => {
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
-  if (["rvOn", "rvSave", "rvReload", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
+  if (["rvOn", "rvSave", "rvF", "rvReply", "rvSeen", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
   if (a0 === "appSoon" || a0 === "appSoonSave") {
     const a = Bank.appSoon || {};
     try {
