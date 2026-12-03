@@ -86,7 +86,8 @@ input,textarea{-webkit-user-select:text;user-select:text}
 /* iPad / large screens: centered column, bigger targets */
 @media (min-width:700px){
   body{align-items:center;padding-left:24px;padding-right:24px}
-  header,#app,footer{width:100%;max-width:640px}
+  header,#app,footer{width:100%;max-width:none}
+  .avs{grid-template-columns:repeat(8,minmax(0,1fr))}
   header img{width:56px;height:56px}header .t{font-size:30px}
   .big{font-size:110px}.ph-title{font-size:30px}.ph-dim{font-size:19px}
   .popts{gap:16px}.popts button{min-height:170px;font-size:26px;border-radius:24px}
@@ -136,7 +137,7 @@ header .r{background:rgba(255,201,77,.12);color:var(--amber);border:1px solid rg
 .pbtn.ghost{box-shadow:none}
 h2{color:#fff;text-shadow:0 3px 0 var(--maroon)}
 footer{display:flex;align-items:center;justify-content:center;gap:8px;opacity:.85}footer img{height:18px;width:auto}
-@media (min-width:700px){header img.bm{width:62px;height:auto}header img.bw{height:44px}.hsadu{margin:0 0 18px;width:100%;max-width:640px;border-radius:4px}}
+@media (min-width:700px){header img.bm{width:62px;height:auto}header img.bw{height:44px}.hsadu{margin:0 0 18px;width:100%;max-width:none;border-radius:4px}}
 @media (orientation:landscape) and (max-height:520px){header img.bm{width:36px;height:auto}header img.bw{height:26px}.hsadu{height:10px;background-size:13.33px 10px;margin-bottom:8px}}
 .lt-host-ph{display:flex;flex-direction:column;gap:8px}.lt-host-ph .pbtn{margin-top:4px}
 .lt-pgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:10px 0}.lt-pgrid>*{aspect-ratio:1;border-radius:14px;border:0;font:800 24px Tajawal,sans-serif;background:#f5f2ff;color:#1b1540;display:grid;place-items:center}.lt-pgrid span{color:#fff;opacity:.9}
@@ -151,7 +152,7 @@ footer{display:flex;align-items:center;justify-content:center;gap:8px;opacity:.8
 <div class="hsadu" aria-hidden="true"></div>
 <div id="app"></div>
 <div class="offline" id="offline">انقطع الاتصال… نحاول نرجع</div>
-<footer dir="ltr"><img src="jamaaplay.webp" alt="JamaaPlay"><span>© 2026 WAEL</span></footer>
+<footer dir="ltr"><img src="jamaaplay.webp" alt="JamaaPlay"><span>© JamaaPlay</span></footer>
 <script>
 "use strict";
 /* جَمعة · W-Party — phone controller — © 2026 WAEL. All rights reserved. */
