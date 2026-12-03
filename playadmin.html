@@ -588,6 +588,7 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 .btn.ok{background:#1fb488;color:#052e14;box-shadow:0 4px 0 #12805f}
 .in{background:var(--bg2);border-color:#ffffff22;border-radius:12px}
 .in:focus{outline:none;border-color:var(--amber)}
+.imp-b summary{cursor:pointer;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.imp-b{margin-bottom:10px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px;margin-bottom:18px}
 .kpi{display:grid;gap:2px;text-align:right;background:var(--paper);color:#2a1a12;border:0;border-radius:6px;padding:14px 16px 12px;box-shadow:0 10px 20px #0007;cursor:pointer;position:relative;font-family:Tajawal,sans-serif}
 .kpi::before{content:"";position:absolute;top:-8px;left:50%;width:56px;height:16px;transform:translateX(-50%) rotate(-3deg);background:#ffc94d99}
@@ -746,6 +747,7 @@ const Bank = {
       this.store = v._store || {};
       this.site = v._site || {};
       this.rv = v._rv || {};
+      this.imp = v._imp || {};
       this.cats = Object.entries(v).map(([id, c]) => Object.assign({id}, c, {items: Array.isArray(c.items) ? c.items.filter(Boolean) : Object.values(c.items || {})})).filter(c => c.type);
       this.cats.sort((a, b) => (a.order ?? 0) - (b.order ?? 0) || String(a.name).localeCompare(String(b.name), "ar"));
       this.emit("remote");
@@ -1292,7 +1294,8 @@ function bigSummary(r) {
 async function bigImport(r, draft) {
   const upd = {}, now = Date.now(); let order = Math.max(0, ...Bank.cats.map(c => c.order || 0)), sorder = Math.max(0, ...Bank.sections.map(x => x.order || 0)), nCat = 0, nIt = 0;
   const key = it => JSON.stringify([it.l, it.q, it.w, it.a, it.d, it.t]);
-  if (draft) r.secs.forEach(x => x.cats.forEach(c => { c.items = c.items.map(it => Object.assign({}, it, {st: "draft"})); }));
+  const ib = uid("i-"), bt = {}, bc = {}; let nOld = 0;   // 📥 سجل الاستيراد: كل عنصر يحمل رقم دفعته (ib)
+  r.secs.forEach(x => x.cats.forEach(c => { c.items = c.items.map(it => Object.assign({}, it, draft ? {st: "draft", ib} : {ib})); }));
   for (const x of r.secs) {
     let secId = null;
     if (!x.builtin) {
@@ -1302,13 +1305,14 @@ async function bigImport(r, draft) {
     }
     for (const c of x.cats) {
       const ex = Bank.cats.find(z => z.type === x.type && (secId ? z.sec === secId : !z.sec) && z.name === c.name);
-      if (ex) { const have = new Set((ex.items || []).map(key)), add = c.items.filter(it => !have.has(key(it))); nIt += add.length; if (add.length) upd[ex.id + "/items"] = (ex.items || []).concat(add); if (c.style && x.type === "qa") upd[ex.id + "/style"] = c.style; if (c.bicon && !ex.bicon) upd[ex.id + "/bicon"] = c.bicon; if (c.bcolor && !ex.bcolor) upd[ex.id + "/bcolor"] = c.bcolor; }
-      else { const id = uid("c-"), b = {name: c.name, emoji: c.emoji || "⭐", type: x.type, enabled: true, order: ++order, items: c.items}; if (secId) b.sec = secId; if (c.style && x.type === "qa") b.style = c.style; if (c.bicon) b.bicon = c.bicon; if (c.bcolor) b.bcolor = c.bcolor; upd[id] = b; nCat++; nIt += c.items.length; }
+      if (ex) { const have = new Set((ex.items || []).map(key)), add = c.items.filter(it => !have.has(key(it))); nIt += add.length; if (add.length) { upd[ex.id + "/items"] = (ex.items || []).concat(add); bc[ex.id] = add.length; bt[x.type] = (bt[x.type] || 0) + add.length; nOld++; } if (c.style && x.type === "qa") upd[ex.id + "/style"] = c.style; if (c.bicon && !ex.bicon) upd[ex.id + "/bicon"] = c.bicon; if (c.bcolor && !ex.bcolor) upd[ex.id + "/bcolor"] = c.bcolor; }
+      else { const id = uid("c-"), b = {name: c.name, emoji: c.emoji || "⭐", type: x.type, enabled: true, order: ++order, items: c.items}; if (secId) b.sec = secId; if (c.style && x.type === "qa") b.style = c.style; if (c.bicon) b.bicon = c.bicon; if (c.bcolor) b.bcolor = c.bcolor; upd[id] = b; nCat++; nIt += c.items.length; if (c.items.length) { bc[id] = c.items.length; bt[x.type] = (bt[x.type] || 0) + c.items.length; } }
     }
   }
   if (!Object.keys(upd).length) return "ما فيه شي جديد — كل العناصر موجودة";
   await fdb.ref("bank").update(upd);
-  return `✅ تم الاستيراد: ${nCat} فئة جديدة و${nIt} عنصر${draft ? " — كمسودة 📝 (ما تطلع للاعبين لين تنشرها)" : ""}`;
+  let logged = true; try { await fdb.ref("bank/_imp/" + ib).set({t: Date.now(), n: nIt, nc: nCat, no: nOld, draft: !!draft, src: String(bigSrc || "لصق").slice(0, 80), bt, bc}); } catch (e) { logged = false; }
+  return `✅ تم الاستيراد: ${nCat} فئة جديدة و${nIt} عنصر${logged ? " · انسجلت في «📥 سجل الاستيراد»" : ""}${draft ? " — كمسودة 📝 (ما تطلع للاعبين لين تنشرها)" : ""}`;
 }
 function bigCard() {
   return `<details class="card2" id="bigBox" ${bigOpen ? "open" : ""}><summary><b>📦 استيراد جماعي كامل — أقسام + فئات + أسئلة مرة وحدة</b></summary>
@@ -1321,7 +1325,7 @@ function bigCard() {
     <div class="big-prev" id="bigPrev">${bigSummary(bigParse(""))}</div>
     <div class="form-row" style="margin-top:8px"><button class="btn pri" data-a="bigImport">📥 استيراد الكل</button><button class="btn" data-a="bigSample">📄 حط مثال</button><button class="btn" data-a="bigExport">📤 نسخ كل البنك بنفس الصيغة</button></div>${draftPanel()}</details>`;
 }
-let bigOpen = false, secSetOpen = false, catSetOpen = false, bigDraft = true;
+let bigOpen = false, secSetOpen = false, catSetOpen = false, bigDraft = true, bigSrc = "";
 // 📝 المسودات: أسئلة مستوردة ما تطلع للاعبين لين تراجعها وتنشرها
 function draftCount(c) { return (c.items || []).filter(it => it && it.st === "draft").length; }
 function draftPanel() {
@@ -1330,6 +1334,59 @@ function draftPanel() {
   return `<div class="draft-box"><b>📝 مسودات بانتظار المراجعة: ${n} عنصر في ${cs.length} فئة</b>
     <div class="muted" style="margin:4px 0 8px">${cs.map(c => `${window.JBanner ? window.JBanner.mini(c, c.type, 22) : esc(c.emoji || "")} ${esc(c.name)} (${draftCount(c)})`).join(" · ")}</div>
     <div class="form-row"><button class="btn ok" data-a="draftPubAll">✅ نشر كل المسودات</button><button class="btn danger" data-a="draftDelAll">🗑 حذف كل المسودات</button></div></div>`;
+}
+// ---------------------------------------------------------- 📥 سجل الاستيراد
+const IMP_FMT = t => new Date(t).toLocaleString("ar-SA-u-nu-latn-ca-gregory", {weekday: "long", day: "numeric", month: "long", year: "numeric", hour: "numeric", minute: "2-digit"});
+const dayKey = t => { const d = new Date(t); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); };
+function impList() { return Object.entries(Bank.imp || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.t).sort((a, b) => b.t - a.t); }
+// حالة عناصر كل دفعة الحين: منشور / مسودة (والفرق = انحذف)
+function impState() { const m = {}; Bank.cats.forEach(c => (c.items || []).forEach(it => { if (!it || !it.ib) return; const o = m[it.ib] || (m[it.ib] = {live: 0, draft: 0, cats: {}}); if (it.st === "draft") o.draft++; else o.live++; o.cats[c.id] = (o.cats[c.id] || 0) + 1; })); return m; }
+function impDraftN() { return Bank.cats.reduce((a, c) => a + (c.items || []).filter(it => it && it.st === "draft").length, 0); }
+function impLegacy() { const cs = {}; let n = 0; Bank.cats.forEach(c => (c.items || []).forEach(it => { if (it && it.st === "draft" && !it.ib) { n++; cs[c.id] = (cs[c.id] || 0) + 1; } })); return {n, cs}; }
+const gLabel = t => GAMES[t] ? GAMES[t].name : t;
+function impBars(rows, unit) { const mx = Math.max(1, ...rows.map(r => r[1])); return rows.length ? rows.map(([k, v]) => `<div class="st-row"><span class="st-l">${k}</span><span class="st-b"><i style="width:${Math.round(v / mx * 100)}%"></i></span><b>${v.toLocaleString("en-US")}${unit || ""}</b></div>`).join("") : '<p class="muted">ما فيه بيانات للحين</p>'; }
+function impKpis(L) {
+  const now = Date.now(), today = dayKey(now), sum = f => L.filter(f).reduce((a, x) => a + (+x.n || 0), 0);
+  const k = (n, l, s) => `<div class="kpi"><b>${(+n).toLocaleString("en-US")}</b><span>${l}</span>${s ? `<small>${s}</small>` : ""}</div>`;
+  const last = L[0];
+  return `<div class="kpis">${k(sum(x => dayKey(x.t) === today), "📥 انضاف اليوم", L.filter(x => dayKey(x.t) === today).length + " دفعة")}${k(sum(x => now - x.t < 7 * 864e5), "📅 آخر 7 أيام", "")}${k(sum(x => now - x.t < 30 * 864e5), "🗓️ آخر 30 يوم", "")}
+    ${k(sum(() => true), "📦 كل اللي انضاف", L.length + " دفعة")}${k(impDraftN(), "📝 مسودات تنتظر", "ما تطلع للاعبين لين تنشرها")}${last ? k(+last.n || 0, "🕒 آخر دفعة", IMP_FMT(last.t)) : ""}</div>`;
+}
+function impCard() {
+  const L = impList(), lg = impLegacy(); if (!L.length && !lg.n) return "";
+  return `<div class="card2" style="margin-bottom:18px"><h4>📥 سجل الاستيراد</h4>${impKpis(L)}
+    ${L.slice(0, 3).map(x => `<div class="mini-row"><b>${(+x.n || 0).toLocaleString("en-US")} عنصر</b><span>${esc(IMP_FMT(x.t))}</span><span>${Object.entries(x.bt || {}).map(([t, n]) => esc(gLabel(t)) + " " + n).join(" · ")}</span></div>`).join("")}
+    <button class="btn" data-nav="imports" style="margin-top:8px">التفاصيل كاملة ←</button></div>`;
+}
+function impPage() {
+  const L = impList(), st = impState(), lg = impLegacy(), now = Date.now();
+  const days = Array.from({length: 14}, (_, i) => { const t = now - (13 - i) * 864e5, k = dayKey(t); return [new Date(t).toLocaleDateString("ar-SA-u-nu-latn-ca-gregory", {weekday: "short", day: "numeric", month: "short"}), L.filter(x => dayKey(x.t) === k).reduce((a, x) => a + (+x.n || 0), 0)]; });
+  const bt = {}; L.forEach(x => Object.entries(x.bt || {}).forEach(([t, n]) => bt[t] = (bt[t] || 0) + (+n || 0)));
+  const legacy = lg.n ? `<div class="card2" style="border-color:#fbbf2466"><h4>📌 مسودات قبل تفعيل السجل</h4><p class="muted" style="margin:0 0 8px">فيه ${lg.n} عنصر مسودة انضافت قبل ما يشتغل السجل (في ${Object.keys(lg.cs).length} تصنيف). سجّلها كدفعة عشان تدخل في الإحصائيات وتقدر تنشرها أو تحذفها كدفعة وحدة.</p>
+    <button class="btn pri" data-a="impLegacy">📌 سجّلها كدفعة</button></div>` : "";
+  const batch = x => { const s = st[x.id] || {live: 0, draft: 0}, gone = Math.max(0, (+x.n || 0) - s.live - s.draft);
+    const cats = Object.entries(x.bc || {}).map(([id, n]) => { const c = Bank.get(id); return [c ? (window.JBanner ? window.JBanner.mini(c, c.type, 20) + " " : "") + esc(c.name) + ` <small class="muted">${esc(gLabel(c.type))}</small>` : "<span class='muted'>(تصنيف انحذف)</span>", +n]; }).sort((a, b) => b[1] - a[1]);
+    return `<details class="card2 imp-b"><summary><b>${(+x.n || 0).toLocaleString("en-US")} عنصر</b> · ${esc(IMP_FMT(x.t))}
+      <span class="tag">${Object.keys(x.bc || {}).length} تصنيف${x.nc ? ` (${x.nc} جديد)` : ""}</span>${s.live ? `<span class="tag" style="color:var(--green)">✅ ${s.live} منشور</span>` : ""}${s.draft ? `<span class="tag" style="color:var(--amber)">📝 ${s.draft} مسودة</span>` : ""}${gone ? `<span class="tag" style="color:var(--red)">🗑 ${gone} محذوف</span>` : ""}</summary>
+      <p class="muted" style="margin:10px 0">المصدر: ${esc(x.src || "—")}${x.legacy ? " · سُجّلت بعد الاستيراد" : ""}</p>
+      <div class="dash-row st-grid"><div><h4>🎮 حسب اللعبة</h4>${impBars(Object.entries(x.bt || {}).sort((a, b) => b[1] - a[1]).map(([t, n]) => [esc(gLabel(t)), +n]))}</div><div><h4>📁 حسب التصنيف</h4>${impBars(cats)}</div></div>
+      ${s.draft ? `<div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="impPub" data-v="${esc(x.id)}">✅ نشر مسودات هذي الدفعة (${s.draft})</button><button class="btn danger" data-a="impDel" data-v="${esc(x.id)}">🗑 حذف مسودات هذي الدفعة</button></div>` : ""}</details>`; };
+  return impKpis(L) + legacy + `<div class="dash-row st-grid"><div class="card2"><h4>📅 آخر 14 يوم</h4>${impBars(days.filter(d => d[1]).length ? days : [], " عنصر")}</div><div class="card2"><h4>🎮 كل الدفعات حسب اللعبة</h4>${impBars(Object.entries(bt).sort((a, b) => b[1] - a[1]).map(([t, n]) => [esc(gLabel(t)), n]), " عنصر")}</div></div>
+    <h3 class="grp">الدفعات (${L.length})</h3>${L.length ? L.map(batch).join("") : '<p class="muted">ما فيه دفعات مسجّلة للحين — أول استيراد جماعي بينسجل هنا تلقائياً.</p>'}`;
+}
+async function impAction(a0, b0) {
+  if (!Bank.canWrite) return setMsg("ما عندك صلاحية.");
+  if (a0 === "impLegacy") { const lg = impLegacy(); if (!lg.n) return; const ib = uid("i-"), upd = {}, bt = {}, bc = {};
+    Bank.cats.forEach(c => { if (!lg.cs[c.id]) return; upd[c.id + "/items"] = (c.items || []).map(it => it && it.st === "draft" && !it.ib ? Object.assign({}, it, {ib}) : it); bc[c.id] = lg.cs[c.id]; bt[c.type] = (bt[c.type] || 0) + lg.cs[c.id]; });
+    upd["_imp/" + ib] = {t: Date.now(), n: lg.n, nc: 0, no: Object.keys(bc).length, draft: true, src: "دفعة سابقة (قبل تفعيل السجل)", legacy: true, bt, bc};
+    try { await fdb.ref("bank").update(upd); setMsg("✅ انسجلت " + lg.n + " عنصر كدفعة"); } catch (e) { setMsg("تعذّر الحفظ: " + (e.message || e.code || "")); } return; }
+  const ib = b0.dataset.v, pub = a0 === "impPub";
+  if (!pub && !await jConfirm("تحذف كل مسودات هذي الدفعة؟ العناصر المنشورة ما تنمس.")) return;
+  const upd = {}; let n = 0;
+  Bank.cats.forEach(c => { const items = (c.items || []).filter(Boolean); if (!items.some(it => it.ib === ib && it.st === "draft")) return;
+    upd[c.id + "/items"] = pub ? items.map(it => { if (it.ib !== ib || it.st !== "draft") return it; n++; const x = Object.assign({}, it); delete x.st; return x; }) : items.filter(it => { if (it.ib === ib && it.st === "draft") { n++; return false; } return true; }); });
+  if (!n) return setMsg("ما فيه مسودات في هذي الدفعة");
+  try { await fdb.ref("bank").update(upd); setMsg(pub ? "✅ انتشر " + n + " عنصر" : "🗑 انحذف " + n + " عنصر"); } catch (e) { setMsg("تعذّر الحفظ: " + (e.message || e.code || "")); }
 }
 async function draftApply(cats, publish) {
   const upd = {}; let n = 0;
@@ -1600,7 +1657,7 @@ function sideNav() {
   const it = (k, ico, l, b, warn) => `<button class="${cur === k ? "on" : ""}" data-nav="${k}"><i>${ico}</i><span>${l}</span>${b ? `<em class="${warn ? "warn" : ""}">${b}</em>` : ""}</button>`;
   const grp = (t, items) => `<div class="sg"><small>${t}</small>${items}</div>`;
   return grp("الرئيسية", it("dash", "📊", "نظرة عامة"))
-    + grp("المحتوى", it("home", "🗂️", "الأقسام والأسئلة") + it("reports", "⚠️", "البلاغات", open, true))
+    + grp("المحتوى", it("home", "🗂️", "الأقسام والأسئلة") + it("imports", "📥", "سجل الاستيراد", impDraftN() || "") + it("reports", "⚠️", "البلاغات", open, true))
     + grp("التلفزيونات", it("devices", "📺", "الأجهزة", online ? online + " 🟢" : "") + it("plan", "🎟️", "الخطة والتجربة") + it("updates", "⬆️", "التحديثات"))
     + grp("التواصل", it("msg", "✉️", "رسائل الشاشات") + it("emails", "📧", "الإيميلات والحملات", Object.keys(Bank.emails || {}).length || "") + it("ads", "📢", "الإعلانات") + it("reviews", "⭐", "آراء العملاء", rvNew() || "", true))
     + grp("المبيعات", it("store", "💳", "المتجر والطلبات", pend, true))
@@ -1631,6 +1688,7 @@ function dashPage() {
   return `<div class="kpis">${k(online, "🟢 تلفزيونات شغالة الحين", day + " آخر 24 ساعة · " + week + " هالأسبوع", "devices")}${k(ds.length, "📺 كل الأجهزة", subs + " مشترك · " + demo + " تجربة", "devices")}${k(plays, "🎮 مرات اللعب", "من كل الأجهزة", "devices")}
       ${k(pend.length, "🧾 طلبات تنتظر", ords.length + " طلب بالكامل", "store")}${k(money.toLocaleString("en-US"), "💰 المبيعات المؤكدة", month.toLocaleString("en-US") + " آخر 30 يوم", "store")}${k(open, "⚠️ بلاغات مفتوحة", "على الأسئلة", "reports")}
       ${k(secs, "🗂️ أقسام مضافة", hidden + " مخفي", "home")}${k(cats, "📁 تصنيفات", "", "home")}${k(qs.toLocaleString("en-US"), "❓ أسئلة وعناصر", "في كل التصنيفات", "home")}</div>
+    ${impCard()}
     ${dashStats(ds)}
     <div class="dash-row"><div class="card2"><h4>⚡ إجراءات سريعة</h4><div class="quick">
       <button class="btn ok" data-a="updPub">📣 انشر تحديث للعبة</button><button class="btn" data-nav="home">➕ قسم أو سؤال جديد</button><button class="btn" data-nav="msg">✉️ رسالة لكل الشاشات</button>
@@ -1948,6 +2006,7 @@ function renderAdmin0() {
   if (view === "updates") { ed.innerHTML = pageHead("⬆️ التحديثات", "انشر تحديث للعبة أو التطبيق، وتحكم بالإجباري") + updCard() + msg; return; }
   if (view === "plan") { ed.innerHTML = pageHead("🎟️ الخطة والفترة التجريبية", "اللي ينطبق على أي تلفزيون ما خصصت له شي") + planCard() + msg; return; }
   if (view === "store") { ed.innerHTML = pageHead("💳 المتجر", "الطلبات والباقات وأكواد الخصم وطرق الدفع وصفحة المتجر") + storePage() + msg; return; }
+  if (view === "imports") { ed.innerHTML = pageHead("📥 سجل الاستيراد", "كل دفعة أسئلة انضافت: متى، كم عنصر، ولأي لعبة وتصنيف — وحالتها الحين (منشور أو مسودة)") + impPage() + msg; return; }
   if (view === "reviews") { ed.innerHTML = pageHead("⭐ آراء العملاء — وش قالوا عننا", "اللي يقيّمون بعد اللعب: اقبل الحلو وانشره في الموقع، ورد على الانتقاد واعرف السبب") + reviewsPage() + msg; return; }
   if (view === "emails") { ed.innerHTML = pageHead("📧 الإيميلات والحملات", "عملاؤك اللي سجّلوا بإيميلهم — وأرسل لهم إعلان أو عرض متى ما تبي") + emailsPage() + msg; return; }
   if (view === "site") { ed.innerHTML = pageHead("🌐 الموقع", "الصفحة الرئيسية jamaaplay.com: المؤثرات والأقسام والنصوص والروابط") + sitePage() + msg; return; }
@@ -2115,7 +2174,7 @@ $("#editor").addEventListener("change", async e => {
   if (e.target.id === "bigFile" && e.target.files && e.target.files[0]) {
     const f = e.target.files[0]; if (f.size > 8e6) { setMsg("الملف كبير (أكثر من 8 ميجا)"); return; }
     const t = await f.text(), ta = $("#bigImp"); if (ta) { ta.value = t; const pv = $("#bigPrev"); if (pv) pv.innerHTML = bigSummary(bigParse(t)); }
-    setMsg("📁 انقرأ الملف: " + f.name + " — راجع المعاينة واضغط «استيراد الكل»"); e.target.value = ""; return;
+    bigSrc = f.name; setMsg("📁 انقرأ الملف: " + f.name + " — راجع المعاينة واضغط «استيراد الكل»"); e.target.value = ""; return;
   }
   if (e.target.dataset && e.target.dataset.asallow !== undefined) { e.target.closest(".adt-dev").classList.toggle("sel", e.target.checked); return; }
   if (e.target.dataset && e.target.dataset.devsel !== undefined) { const id = e.target.dataset.devsel; e.target.checked ? devSel.add(id) : devSel.delete(id); renderAdmin(); return; }
@@ -2167,6 +2226,7 @@ $("#editor").addEventListener("click", async e => {
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
+  if (["impPub", "impDel", "impLegacy"].includes(a0)) { await impAction(a0, b0); return; }
   if (["rvOn", "rvSave", "rvF", "rvReply", "rvSeen", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
   if (a0 === "appSoon" || a0 === "appSoonSave") {
     const a = Bank.appSoon || {};
@@ -2477,7 +2537,7 @@ $("#editor").addEventListener("input", e => {
   if (e.target.id === "catColor" || e.target.id === "ceName") { const cc = Bank.get(selCat); if (cc && $("#catPrev")) { if (e.target.id === "catColor") { catArt = Object.assign({}, catArtOf(cc), {bcolor: e.target.value}); document.querySelectorAll("[data-catco]").forEach(x => x.classList.remove("on")); } catArtRefresh(cc); } }
   if (e.target.id === "artColor") { const sec = Bank.secOf(selSec); if (sec) { artDraft = Object.assign({}, artOf(sec), {bcolor: e.target.value}); document.querySelectorAll("[data-artco]").forEach(x => x.classList.remove("on")); artRefresh(sec); } return; }
   if (e.target.id === "artQuip" || e.target.id === "seName") { const sec = Bank.secOf(selSec); if (sec && (!sec.builtin || e.target.id === "artQuip")) { if (e.target.id === "artQuip") { artDraft = Object.assign({}, artOf(sec), {bquip: e.target.value}); } artRefresh(sec); } if (e.target.id === "artQuip") return; }
-  if (e.target.id === "bigImp") { const pv = $("#bigPrev"); if (pv) pv.innerHTML = bigSummary(bigParse(e.target.value)); const b = document.querySelector('[data-a="bigImport"]'); if (b && b.dataset.confirm) { delete b.dataset.confirm; b.textContent = "📥 استيراد الكل"; } return; }
+  if (e.target.id === "bigImp") { bigSrc = ""; const pv = $("#bigPrev"); if (pv) pv.innerHTML = bigSummary(bigParse(e.target.value)); const b = document.querySelector('[data-a="bigImport"]'); if (b && b.dataset.confirm) { delete b.dataset.confirm; b.textContent = "📥 استيراد الكل"; } return; }
   const ck = e.target.dataset && e.target.dataset.thc;
   if (ck || e.target.id === "thAng") {
     const t = themeDraft = Object.assign({}, themeNow());
