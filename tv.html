@@ -1409,10 +1409,14 @@ function salfaAccuse(pid) {
   g.accused = pid;
   if (pid === g.impostor) {
     S.players.forEach(p => { if (p.id !== g.impostor) award(p.id, 100); });
-    // آخر فرصة: الخيارات كلها من نفس الموضوع (مهنة مع مهن، أكلة مع أكلات…) عشان ما يستبعد الغلط بسهولة
-    const top = String(g.item && g.item.t || "").trim(), seenW = new Set([String(g.word).trim()]);
-    const others = shuffle((g.cat.items || []).filter(i => i && i.w && (!top || String(i.t || "").trim() === top)).map(i => String(i.w).trim()))
-      .filter(w => !seenW.has(w) && seenW.add(w)).slice(0, 5);
+    // آخر فرصة: الخيارات من نفس الموضوع (مهنة مع مهن…)، ولو ما كفت نكمّل من نفس الفئة — ولا شي من برا
+    const top = String(g.item && g.item.t || "").trim(), catOf = i => String(i && i._id || "").split("/")[0], myCat = catOf(g.item);
+    const all = [...(g.cat.items || []), ...Bank.cats.filter(c => c.type === "salfa").flatMap(c => c.items || [])].filter(i => i && i.w);
+    const seenW = new Set([String(g.word).trim()]), pick = arr => shuffle(arr.map(i => String(i.w).trim())).filter(w => !seenW.has(w) && seenW.add(w));
+    let others = top ? pick(all.filter(i => String(i.t || "").trim() === top)) : [];
+    if (others.length < 5 && myCat) others = others.concat(pick(all.filter(i => catOf(i) === myCat)));
+    if (others.length < 5 && !myCat) others = others.concat(pick(g.cat.items || []));
+    others = others.slice(0, 5);
     g.guessOpts = shuffle([g.word, ...others]);
     g.phase = "guess"; beep("ok");
   } else { award(g.impostor, 200); g.phase = "result"; beep("bad"); }
