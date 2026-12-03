@@ -2792,7 +2792,7 @@ function screenPics() {
     ${!rev && timed() ? `<div class="bar"><i id="tBar" style="width:${barW(left)}%"></i></div>` : ""}
     <p class="tv-sub" style="text-align:center;margin:14px 0 10px;font-size:26px;color:#fff;font-weight:800">${esc(it.q || "وش يجمع هذي الصور؟")}</p>
     <div class="pics">${picsMedia(it)}</div>
-    <div class="opts" style="margin-top:16px">${opts}</div>${bottom}</div>`;
+    <div class="opts" style="margin-top:16px">${opts}</div>${bottom}${rev && it.cr ? `<div class="bdm-cr" style="margin:8px auto 0;text-align:center">${esc(it.cr)}</div>` : ""}</div>`;
 }
 
 function screenOdd() {
