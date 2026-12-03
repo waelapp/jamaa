@@ -6,7 +6,7 @@
   var skip = false, cached = null;
   try { skip = localStorage.getItem("jamaa-soon-skip") === "1"; cached = JSON.parse(localStorage.getItem("jamaa-site") || "null"); } catch (e) { }
   // صفحة الاشتراك لما تنفتح من باركود التلفزيون (فيها رقم الجهاز) تشتغل حتى في وضع «قريباً» — عشان اللي يلعب يقدر يشترك
-  if (/\/store(\.html)?$/.test(location.pathname) && /[?&]d=[\w-]{4,}/.test(location.search)) { skip = true; var pass = true; }
+  if (/\/(store|review)(\.html)?$/.test(location.pathname) && /[?&]d=[\w-]{4,}/.test(location.search)) { skip = true; var pass = true; }
   // قبل ما تنرسم الصفحة: نطبّق آخر حالة معروفة عشان ما يبان شي لحظة
   if (cached && cached.soon && !skip) R.classList.add("jsoon");
   if (!cached) { R.classList.add("jsoon-wait"); setTimeout(function () { R.classList.remove("jsoon-wait"); }, 1800); }
