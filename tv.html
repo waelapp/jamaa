@@ -653,7 +653,7 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .bdq-cat{color:#c4b5fd;font-weight:900;font-size:22px;display:flex;align-items:center;gap:8px}
 .bdq-pts{background:linear-gradient(90deg,#f59e0b,#ffc94d);color:#2a1600;border-radius:999px;padding:8px 26px;font-weight:900;font-size:24px;box-shadow:0 6px 22px #f59e0b55}
 .bdq-ans{border:2px solid var(--tc);color:#fff;border-radius:999px;padding:5px 14px;font-size:17px}.bdq-ans b{color:var(--tc)}
-.bdq-q{margin:26px 0 18px!important;font-size:46px;line-height:1.6;max-width:1100px}.bdq-q.sm{font-size:32px;margin:60px 0 10px!important}.bdm.rev{height:220px}.bdq .bdm.rev + .bdq-card{padding:10px 40px 12px;margin-bottom:10px}.bdq .bdm.rev + .bdq-card div{font-size:40px}.bdq .bdm.rev ~ .bdq-who{margin:0 0 8px}
+.bdq-q{margin:26px 0 18px!important;font-size:46px;line-height:1.6;max-width:1100px}.bdq-q.sm{font-size:32px;margin:60px 0 10px!important}.bdq.rv{justify-content:flex-start}.bdq.rv .bdq-q.sm{font-size:24px;margin:64px 0 8px!important}.bdq.rv .bdm{height:180px!important;margin-bottom:6px}.bdq.rv .bdm-aud{gap:6px;margin-bottom:4px}.bdq.rv .bdm-aud .tv-btn{padding:8px 18px;font-size:17px}.bdq.rv .bdm-cr{margin:0 0 6px}.bdq.rv .bdq-card{padding:8px 40px 10px!important;margin:2px 0 8px!important}.bdq.rv .bdq-card div{font-size:36px!important}.bdq.rv .bdq-who{margin:0 0 6px!important;font-size:18px}.bdm.rev{height:220px}.bdq .bdm.rev + .bdq-card{padding:10px 40px 12px;margin-bottom:10px}.bdq .bdm.rev + .bdq-card div{font-size:40px}.bdq .bdm.rev ~ .bdq-who{margin:0 0 8px}
 .bdm{position:relative;height:270px;aspect-ratio:16/9;border-radius:18px;overflow:hidden;border:4px solid #ffc94d;background:#0b0820;box-shadow:0 14px 34px #0009;margin-bottom:14px;flex:none}
 .bdm img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 1s ease,filter 1s ease}
 .bdm.blur img{filter:blur(28px);transform:scale(1.1);animation:bdBlur var(--t) linear var(--d) forwards;animation-play-state:var(--play,running)}
@@ -2268,7 +2268,7 @@ function screenBoard() {
 function screenBoardQ() {
   const g = S.game, o = g.o, c = g.cells[g.q], cat = g.cats[c.c], it = c.it, rev = g.phase === "rev", left = timeLeft(), pts = c.v * (g.dblQ ? 2 : 1), tn = i => esc(g.names[i]), oth = 1 - g.ans;
   const opts = o.choices && (it.w || []).length ? `<div class="opts" style="margin:6px 0 10px">${shuffleOnce(c, [it.a, ...it.w.slice(0, 3)]).map((x, i) => `<div class="opt o${i} ${rev ? (x === it.a ? "right" : "dim") : ""}"><span class="k">${LETTERS[i]}</span><span>${esc(x)}</span></div>`).join("")}</div>` : "";
-  return `<div class="screen bdq">
+  return `<div class="screen bdq${rev && it.kind && it.kind !== "text" ? " rv" : ""}">
     <div class="bdq-top"><span class="bdq-cat">${catIco(cat, "qa", 30)} ${esc(cat.name)}</span><span class="bdq-pts">${pts} نقطة${g.dblQ ? " · ✖2" : ""}</span>
       <span class="bdq-ans" style="--tc:${BD_COL[g.ans]}">يجاوب: <b>${tn(g.ans)}</b></span><button class="quit f" data-f="x-quit" data-act="openQuit">✕</button></div>
     <div class="question bdq-q ${it.kind === "img" || it.kind === "aud" || it.kind === "vid" ? "sm" : ""}">${esc(it.q)}</div>${bdMedia(it, rev, g)}${opts}
