@@ -1086,24 +1086,36 @@ const License = {
     if (m.mode === "blocked") return "blocked";
     if (m.mode === "unlimited") return "unlimited";
     if (m.subUntil && m.subUntil > Date.now()) return "sub";
+    if (+m.subPend > 0) return "sub";   // ⏳ تذكرة جاهزة: مدتها تبدأ مع أول لعبة
     if (m.mode === "limited") return "limited";
     return this.plan.mode === "limited" ? "limited" : "unlimited";
   },
   limit() { return (this.mine.mode === "limited" && +this.mine.plays > 0 ? +this.mine.plays : (+this.plan.plays || 5)) + Math.max(0, +this.mine.rvBonus || 0); },
-  left() { const md = this.mode(); return md === "unlimited" || md === "sub" ? Infinity : md === "blocked" ? 0 : Math.max(0, this.limit() - (+this.mine.used || 0)); },
+  left() { const md = this.mode(); if (md === "sub") { const cap = +this.plan.daily || 0; return cap ? Math.max(0, cap - this.today()) : Infinity; }
+    return md === "unlimited" ? Infinity : md === "blocked" ? 0 : Math.max(0, this.limit() - (+this.mine.used || 0)); },
+  // ⚖️ الاستخدام العادل: عدد ألعاب اليوم للاشتراكات والتذاكر المفتوحة (الحد من لوحة التحكم)
+  dayKey() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); },
+  today() { const x = this.mine.day; return x && x.k === this.dayKey() ? +x.n || 0 : 0; },
+  capped() { return this.mode() === "sub" && +this.plan.daily > 0 && this.today() >= +this.plan.daily; },
   canPlay() { return isDemo() || this.left() > 0; },
   use(type) {
     if (!this.ref || isDemo()) return;
     if (type) try { this.ref.child("games/" + String(type).replace(/[.#$\[\]\/]/g, "_")).transaction(x => (x || 0) + 1); } catch (e) { }
-    try { this.ref.child("total").transaction(x => (x || 0) + 1); if (this.left() !== Infinity) this.ref.child("used").transaction(x => (x || 0) + 1); } catch (e) { }
+    const m = this.mine, now = Date.now();
+    if (this.mode() === "sub") {
+      if (+m.subPend > 0 && !(m.subUntil > now)) try { this.ref.update({subUntil: now + (+m.subPend), subPend: null}); } catch (e) { }   // ⏳ بدأت مدة التذكرة
+      const k = this.dayKey(); try { this.ref.child("day").transaction(x => x && x.k === k ? {k, n: (+x.n || 0) + 1} : {k, n: 1}); } catch (e) { }
+    }
+    try { this.ref.child("total").transaction(x => (x || 0) + 1); if (this.mode() !== "sub" && this.left() !== Infinity) this.ref.child("used").transaction(x => (x || 0) + 1); } catch (e) { }
   },
-  endMsg() { return this.mode() === "blocked" ? (this.plan.blockMsg || "هذا الجهاز موقوف — تواصل مع صاحب اللعبة") : (this.plan.endMsg || "انتهت الفترة التجريبية للعب — تواصل معنا للاشتراك"); }
+  endMsg() { if (this.capped()) return "وصلتم الحد اليومي للاستخدام العادل (" + this.plan.daily + " لعبة) — يتجدد بكرة إن شاء الله 🌙"; return this.mode() === "blocked" ? (this.plan.blockMsg || "هذا الجهاز موقوف — تواصل مع صاحب اللعبة") : (this.plan.endMsg || "انتهت الفترة التجريبية للعب — تواصل معنا للاشتراك"); }
 };
 function isDemo() { return !!(License.mine && License.mine.demo); }
 function secVisible(x) { return !x.draft || isDemo(); }
 function trialChip() {
   if (isDemo()) return `<span class="trial-chip sub">🎬 وضع التجربة — كل الصلاحيات مفتوحة</span>`;
   const md = License.mode(), left = License.left();
+  if (md === "sub" && !(License.mine.subUntil > Date.now())) return `<span class="trial-chip sub">⏳ تذكرتك جاهزة — تبدأ مع أول لعبة</span>`;
   if (md === "sub") { const d = new Date(License.mine.subUntil); return `<span class="trial-chip sub">⭐ مشترك حتى ${d.getDate()}/${d.getMonth() + 1}/${d.getFullYear()}</span>`; }
   if (left === Infinity) return "";
   if (left <= 0) return `<span class="trial-chip end">⛔ ${esc(License.endMsg())}</span>`;
@@ -1135,7 +1147,7 @@ function rvCard() {
 function storeUrl() { return SITE + "store.html?d=" + encodeURIComponent(DEV) + "&r=" + encodeURIComponent(ROOM || ""); }
 function modalCredit() {
   const md = License.mode(), left = License.left();
-  const bal = md === "sub" ? "⭐ مشترك حتى " + new Date(License.mine.subUntil).toLocaleDateString("en-GB") : left === Infinity ? "♾️ لعب مفتوح" : md === "blocked" ? "⛔ الجهاز موقوف" : "🎟️ باقي لك " + left + " لعبة";
+  const bal = md === "sub" ? (License.mine.subUntil > Date.now() ? "⭐ مشترك حتى " + new Date(License.mine.subUntil).toLocaleDateString("en-GB") : "⏳ تذكرة جاهزة — تبدأ مع أول لعبة") : left === Infinity ? "♾️ لعب مفتوح" : md === "blocked" ? "⛔ الجهاز موقوف" : "🎟️ باقي لك " + left + " لعبة";
   return `<div class="tv-modal confirm"><div class="box credit-box"><div class="cr-qr" id="crQr"></div>
     <div class="cr-side"><div class="cr-title"><span class="cr-gem">💎</span> أضف رصيد لعب</div>
       <p>امسح الباركود بجوالك — تختار باقتك وتدفع، والرصيد يتفعل على هذا التلفزيون تلقائياً</p>
@@ -2230,7 +2242,7 @@ function screenBPick() {
         <div class="tv-row" style="margin-top:10px"><span class="bp-stat">الفئات <b>${nCats}</b></span><span class="bp-stat on">المختارة <b>${sel.length}/${o.max}</b></span><span class="bp-stat">الأسئلة المتاحة <b>${total}</b></span></div></div>
       ${ctl}</div>
     <div class="bp-scroll">${groups.length ? groups.map(g => `<div class="bp-sec"><span>${esc(g.name)}</span></div><div class="bp-grid">${g.cats.map(card).join("")}</div>`).join("")
-      : `<div class="empty-state">ما فيه فئات «سؤال وجواب» مفعّلة بعد<br>أضفها من ⚙️ لوحة التحكم — وتظهر هنا فوراً</div>`}
+      : `<div class="empty-state">فئات «لوحة التحدي» تتجهز الحين ⏳<br>جرّبوا لعبة ثانية وارجعوا لها قريب</div>`}
       <div class="tv-row" style="justify-content:center;margin-top:18px"><button class="tv-btn go f" data-f="bp-go" data-act="bpStart" ${sel.length >= 2 ? "" : "disabled"}>🚀 ابدأ اللعبة ${sel.length >= 2 ? "(" + sel.length + " فئات)" : "— اختر فئتين على الأقل"}</button></div></div></div>`;
 }
 // مستوى السؤال حسب قيمة الخانة: 3 مستويات (سهل/متوسط/صعب) موزعة على القيم
@@ -2608,15 +2620,13 @@ function screenLobby() {
 
 function screenCats() {
   const type = S.next, G = GAMES[type], cats = Bank.usable(type);
-  const empty = Bank.cats.filter(c => Bank.inSec(c, type, S.sec) && c.enabled && !(c.items || []).length);
   const si = secInfo(), CA = !!window.JBanner;
   const tiles = cats.map(c => { c = Object.assign({}, c, {img: /^data:image\//.test(c.img || "") ? c.img : ""}); const fresh = c.left != null ? +c.left : c.items.length - Used.count(type, c.items);
-      return `<button class="cat f${c.img ? " has-img" : CA ? " cat-art" : ""}" data-f="c-${esc(c.id)}" data-act="pickCat" data-v="${esc(c.id)}" aria-label="${esc(c.name)}"${c.img ? ` style="background-image:url(${c.img})"` : ""}>${c.img || !CA ? `<span class="e">${esc(c.emoji || "⭐")}</span>` : `<span class="cart">${catTile(c, type)}</span>`}<span class="cinfo">${c.img || !CA ? `<div class="n">${esc(c.name)}</div>` : ""}<div class="c">${fresh ? fresh + " " + G.unit + " جديدة" : "🔁 انلعبت كلها — بتبدأ من جديد"}</div></span></button>`; }).join("")
-    + empty.map(c => `<div class="cat${CA ? " cat-art" : ""}" style="opacity:.45">${CA ? `<span class="cart">${catTile(c, type)}</span>` : `<span class="e">${esc(c.emoji || "⭐")}</span>`}<span class="cinfo">${CA ? "" : `<div class="n">${esc(c.name)}</div>`}<div class="c">فاضي — أضف له من لوحة التحكم</div></span></div>`).join("");
+      return `<button class="cat f${c.img ? " has-img" : CA ? " cat-art" : ""}" data-f="c-${esc(c.id)}" data-act="pickCat" data-v="${esc(c.id)}" aria-label="${esc(c.name)}"${c.img ? ` style="background-image:url(${c.img})"` : ""}>${c.img || !CA ? `<span class="e">${esc(c.emoji || "⭐")}</span>` : `<span class="cart">${catTile(c, type)}</span>`}<span class="cinfo">${c.img || !CA ? `<div class="n">${esc(c.name)}</div>` : ""}<div class="c">${fresh ? fresh + " " + G.unit + " جديدة" : "🔁 انلعبت كلها — بتبدأ من جديد"}</div></span></button>`; }).join("");   // 🙈 الفئة الفاضية (0 سؤال) ما تطلع للاعب أبداً
   const random = cats.length > 1 ? `<button class="cat f${CA ? " cat-art" : ""}" data-f="c-rand" data-act="pickCat" data-v="__random" aria-label="عشوائي" ${CA ? "" : 'style="background:linear-gradient(150deg,#ffffff18,#ffffff08)"'}>${CA ? `<span class="cart">${catTile({name: "عشوائي", bicon: "dice", bcolor: "#9b5cf6"}, type)}</span>` : `<span class="e">🎲</span>`}<span class="cinfo">${CA ? "" : `<div class="n">عشوائي</div>`}<div class="c">من كل الفئات</div></span></button>` : "";
   return `<div class="screen">
-    <h1 class="tv-title">اختر الفئة</h1><p class="tv-sub">${si ? esc(si.icon) + " " + esc(si.name) + " · " : ""}${G.icon} ${G.name} · الفئات المفعّلة من لوحة التحكم</p>
-    ${cats.length ? `<div class="cat-grid">${tiles}${random}</div>` : `<div class="empty-state">لا توجد فئات مفعّلة لـ«${G.name}» بعد<br>أضفها من ⚙️ لوحة التحكم على جهازك — وتظهر هنا فوراً</div>`}
+    <h1 class="tv-title">اختر الفئة</h1><p class="tv-sub">${si ? esc(si.icon) + " " + esc(si.name) + " · " : ""}${G.icon} ${G.name} · اختر الفئة اللي تبونها</p>
+    ${cats.length ? `<div class="cat-grid">${tiles}${random}</div>` : `<div class="empty-state">فئات «${G.name}» تتجهز الحين ⏳<br>جرّبوا لعبة ثانية وارجعوا لها قريب</div>`}
   </div>`;
 }
 
