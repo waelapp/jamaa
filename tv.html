@@ -661,6 +661,7 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .bdm.rev img{filter:none;transform:none}
 @keyframes bdBlur{to{filter:blur(7px);transform:scale(1.04)}}
 @keyframes bdZoom{to{transform:scale(calc(var(--z) * .45 + .55))}}
+.bdm-cr{font-size:12px;color:#ffffff80;margin:-10px 0 8px;max-width:760px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bdm-aud{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:14px}
 .bdm-eq{display:flex;gap:8px;align-items:flex-end;height:110px;font-size:80px}.bdm-eq i{width:18px;border-radius:9px;background:linear-gradient(#ffc94d,#7c5cff);animation:bdEq .9s ease-in-out infinite alternate}
 .bdm-eq i:nth-child(2){animation-delay:-.3s}.bdm-eq i:nth-child(3){animation-delay:-.6s}.bdm-eq i:nth-child(4){animation-delay:-.15s}.bdm-eq i:nth-child(5){animation-delay:-.45s}
@@ -2200,7 +2201,8 @@ function bdPlay() {
   a.play().catch(() => showToast("اضغط «🔊 تشغيل الصوت»"));
 }
 // 🖼 وسائط السؤال على التلفزيون: الصورة تبدأ مغبشة أو مقرّبة وتتوضح شوي شوي، وعند الإجابة تنكشف كاملة
-function bdMedia(it, rev, g) {
+function bdMedia(it, rev, g) { const h = bdMedia0(it, rev, g); return h && rev && it.cr ? h + `<div class="bdm-cr">${esc(it.cr)}</div>` : h; }   // حقوق الصورة/الصوت تظهر مع الإجابة
+function bdMedia0(it, rev, g) {
   if (it.kind === "img" && it.img) {
     const src = rev && it.imgA ? it.imgA : it.img, fx = rev ? "rev" : it.fx || "none", f = it.focus || {}, t = g.o.secs || 0, el = t && g.total ? Math.max(0, g.total - timeLeft()) : 0;
     return `<div class="bdm ${fx}" style="--fx:${+f.x || 50}%;--fy:${+f.y || 50}%;--z:${+it.zoom || 4};--t:${t || 1}s;--d:-${el}s;${t ? "" : "--play:paused"}"><img src="${esc(src)}" alt=""></div>`;
