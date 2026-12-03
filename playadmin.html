@@ -385,6 +385,10 @@ body.tvmode .screen.enter{animation-duration:.2s}
 .scard.add.open{cursor:default;align-items:stretch;text-align:right;justify-content:flex-start;grid-column:span 2}
 .scard.add.open:hover{transform:none}
 .ccard{min-height:120px;background:#ffffff0d}
+.bdk{display:flex;gap:6px;flex-wrap:wrap}.bdk button{border:2px solid #ffffff22;background:#ffffff0d;color:#fff;border-radius:12px;padding:8px 14px;font:700 14px Tajawal,sans-serif;cursor:pointer}.bdk button.on{border-color:#ffc94d;background:#ffc94d22}.bdk small{opacity:.6}
+.bdm-ed{margin-top:10px;padding:12px;border:1px dashed #ffffff26;border-radius:14px}.bd-note{line-height:1.8}.bd-rules summary{cursor:pointer}
+.bdp-two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}.bdp-two small{display:block;color:var(--dim,#aaa);margin-bottom:4px}.bdp-box{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#0b0820;border:2px solid #ffc94d66}.bdp-box img{width:100%;height:100%;object-fit:cover;display:block}.bdp-box.pick{cursor:crosshair}
+.bdp-dot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;background:#ff3b5c;box-shadow:0 0 0 3px #0008}.bdp-empty{margin-top:10px;padding:26px;text-align:center;border-radius:12px;background:#ffffff08;color:var(--dim,#aaa)}
 .ccard.cart{padding:0;overflow:hidden;justify-content:flex-start}.ccard .ctile{display:block;line-height:0}.ccard .ctile svg{display:block;width:100%;height:auto}.ccard.cart .st{padding:8px 14px 12px;margin:0}.ccard.cart .switch{top:8px;left:8px}
 .cat-art-f .art-prev{width:300px;aspect-ratio:2/1}
 .gt-qa{background:linear-gradient(150deg,#6366f1,#0ea5e9)}.gt-charades{background:linear-gradient(150deg,#fb7185,#f97316)}
@@ -879,10 +883,62 @@ function wirePics() {
     });
   });
 }
+// 🏆 أسئلة لوحة التحدي: نص، صورة (مغبشة/مقرّبة/عادية)، صوت، فيديو (بنية بس — يتفعّل لاحقاً)
+let bdMed = null;   // مسودة الوسائط للسؤال اللي ينكتب الحين
+const MEDIA_UP = "";   // رابط رفع الوسائط (R2 عبر الـWorker) — ينضاف بعد تفعيل R2
+function bdMedOf(it) {
+  const key = selCat + "|" + editIdx; if (bdMed && bdMed.key === key) return bdMed;
+  it = it || {}; const f = it.focus || {};
+  return bdMed = {key, kind: it.kind || "text", img: it.img || "", fx: it.fx || "blur", x: f.x ?? 50, y: f.y ?? 50, z: it.zoom || 4, imgA: it.imgA || "", aud: it.aud || "", from: it.from || "", to: it.to || "", vid: it.vid || ""};
+}
+function bdSyncUrls() { const m = bdMed; if (!m) return; const u = id => { const el = $("#" + id); return el ? el.value.trim() : null; };
+  const iu = u("bdImgU"), au = u("bdAudU"), aa = u("bdImgAU"), fr = u("bdFrom"), to = u("bdTo"), z = u("bdZ");
+  if (iu != null && (iu || !/^data:/.test(m.img))) m.img = iu; if (aa != null && (aa || !/^data:/.test(m.imgA))) m.imgA = aa; if (au != null && (au || !/^data:/.test(m.aud))) m.aud = au;
+  if (fr != null) m.from = fr; if (to != null) m.to = to; if (z != null) m.z = +z; }
+function bdRerender() { const k = {}; ["nq", "na", "nlv"].forEach(id => { const el = $("#" + id); if (el) k[id] = el.value; }); bdSyncUrls(); renderAdmin(); Object.entries(k).forEach(([id, v]) => { const el = $("#" + id); if (el) el.value = v; }); }
+function bdPrevHtml(m) {
+  if (!m.img) return `<div class="bdp-empty">ارفع صورة أو حط رابطها</div>`;
+  const st = m.fx === "blur" ? "filter:blur(14px);transform:scale(1.08)" : m.fx === "zoom" ? `transform-origin:${m.x}% ${m.y}%;transform:scale(${m.z})` : "";
+  return `<div class="bdp-two"><div><small>📺 في السؤال${m.fx === "zoom" ? " — اضغط على الصورة تحت لتحديد النقطة" : ""}</small><div class="bdp-box"><img src="${esc(m.img)}" alt="" style="${st}"></div></div>
+    <div><small>✅ عند الإجابة${m.fx === "zoom" ? " — ⊕ نقطة التكبير" : ""}</small><div class="bdp-box pick" data-bdfocus="1"><img src="${esc(m.imgA || m.img)}" alt="">${m.fx === "zoom" && !m.imgA ? `<i class="bdp-dot" style="left:${m.x}%;top:${m.y}%"></i>` : ""}</div></div></div>`;
+}
+function bdFields(it, lvSel, btn) {
+  const m = bdMedOf(it), v = k => esc(it ? (it[k] ?? "") : ""), urlv = x => /^data:/.test(x || "") ? "" : esc(x || "");
+  const K = [["text", "📝 نص"], ["img", "🖼 صورة"], ["aud", "🔊 صوت"], ["vid", "🎬 فيديو"]];
+  const kinds = `<div class="bdk">${K.map(([k, l]) => `<button type="button" class="${m.kind === k ? "on" : ""}" data-bdk="${k}">${l}${k === "vid" ? " <small>(قريباً)</small>" : ""}</button>`).join("")}</div>`;
+  const up = (id, acc, lab) => `<label class="btn" style="cursor:pointer">${lab}<input type="file" id="${id}" accept="${acc}" hidden></label>`;
+  let media = "";
+  if (m.kind === "img") media = `<div class="bdm-ed"><div class="form-row">${up("bdImgF", "image/*", "📷 رفع صورة")}<input class="in" id="bdImgU" placeholder="أو رابط الصورة https://…" value="${urlv(m.img)}" style="flex:3">${/^data:/.test(m.img) ? '<span class="tag">📷 صورة مرفوعة</span>' : ""}</div>
+      <div class="bdk" style="margin-top:8px">${[["blur", "🌫 مغبشة — تتوضح شوي شوي"], ["zoom", "🔍 مقرّبة — تبتعد شوي شوي"], ["none", "🖼 واضحة"]].map(([k, l]) => `<button type="button" class="${m.fx === k ? "on" : ""}" data-bdfx="${k}">${l}</button>`).join("")}</div>
+      ${m.fx === "zoom" ? `<div class="form-row" style="margin-top:8px;align-items:center"><span class="muted">درجة التكبير</span><input type="range" id="bdZ" min="2" max="10" step="0.5" value="${m.z}" style="flex:1"><b id="bdZv">×${m.z}</b></div>` : ""}
+      <div id="bdPrev">${bdPrevHtml(m)}</div>
+      <div class="form-row" style="margin-top:8px">${up("bdImgAF", "image/*", "🖼 صورة للإجابة (اختياري)")}<input class="in" id="bdImgAU" placeholder="رابط صورة الإجابة (اختياري) — لو ما حطيت تنكشف نفس الصورة" value="${urlv(m.imgA)}" style="flex:3"></div></div>`;
+  if (m.kind === "aud") media = `<div class="bdm-ed"><div class="form-row">${up("bdAudF", "audio/*", "🎵 رفع صوت")}<input class="in" id="bdAudU" placeholder="أو رابط الصوت https://….mp3" value="${urlv(m.aud)}" style="flex:3">${/^data:/.test(m.aud) ? '<span class="tag">🎵 صوت مرفوع</span>' : ""}</div>
+      ${m.aud ? `<audio controls preload="none" src="${esc(m.aud)}" style="width:100%;margin-top:8px"></audio>` : ""}
+      <div class="form-row" style="margin-top:8px;align-items:center"><span class="muted">المقطع (ثواني — اختياري):</span><input class="in" id="bdFrom" type="number" min="0" placeholder="من" value="${esc(m.from)}" style="max-width:110px"><input class="in" id="bdTo" type="number" min="0" placeholder="إلى" value="${esc(m.to)}" style="max-width:110px"></div>
+      <div class="form-row" style="margin-top:8px">${up("bdImgAF", "image/*", "🖼 صورة تطلع مع الإجابة (اختياري)")}<input class="in" id="bdImgAU" placeholder="رابط صورة الإجابة (اختياري) — مثلاً علم الدولة أو صورة الحيوان" value="${urlv(m.imgA)}" style="flex:3"></div>
+      <p class="muted" style="margin:6px 0 0">أمثلة: نشيد وطني لدولة (الجواب اسمها)، صوت حيوان، صوت مكان أو أداة. استخدم مقاطع حرة الحقوق أو مسجّلة بنفسك.</p></div>`;
+  if (m.kind === "vid") media = `<div class="bdm-ed"><p class="muted" style="margin:0">🎬 أسئلة الفيديو جاهزة في البنية، وتتفعّل بعد الانتقال لاستضافة مناسبة للفيديو.</p></div>`;
+  return kinds + `<div class="form-row" style="margin-top:8px"><input class="in" id="nq" placeholder="${m.kind === "img" ? "السؤال (مثال: وش هذا المعلم؟)" : m.kind === "aud" ? "السؤال (مثال: هذا النشيد الوطني لأي دولة؟)" : "السؤال"}" style="flex:3" value="${v("q")}"></div>
+    <div class="form-row" style="margin-top:8px"><input class="in" id="na" placeholder="✓ الإجابة" style="flex:2" value="${v("a")}">${lvSel}</div>${media}<div class="form-row" style="margin-top:10px">${btn}</div>`;
+}
+// رفع وسيط: يروح لـR2 لما يتفعّل، وقبلها نخزن الصور الصغيرة مباشرة (والأصوات الصغيرة بس)
+async function bdUpload(file, kind) {
+  if (MEDIA_UP) { const tk = await auth.currentUser.getIdToken(); const r = await fetch(MEDIA_UP + "?k=" + kind, {method: "POST", headers: {Authorization: "Bearer " + tk, "Content-Type": file.type}, body: kind === "img" ? await (await fetch(await bdShrink(file, 1280))).blob() : file}); const j = await r.json(); if (!j.url) throw new Error(j.err || "upload"); return j.url; }
+  if (kind === "img") return bdShrink(file, 960);
+  if (file.size > 400000) throw new Error("big");
+  return await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+}
+function bdShrink(file, max) {
+  return new Promise((res, rej) => { const r = new FileReader(); r.onload = () => { const im = new Image(); im.onload = () => {
+    const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height); let d = c.toDataURL("image/webp", 0.74); if (!d.startsWith("data:image/webp")) d = c.toDataURL("image/jpeg", 0.78); res(d); }; im.onerror = rej; im.src = r.result; }; r.onerror = rej; r.readAsDataURL(file); });
+}
 function itemFields(type, it, st) {
   const v = k => esc(it ? (it[k] ?? "") : ""), w = i => esc(it && it.w && it.w[i] || "");
   const btn = it ? `<button class="btn ok" data-a="addItem">💾 حفظ التعديل</button><button class="btn" data-a="cancelEdit">إلغاء</button>` : `<button class="btn pri" data-a="addItem">إضافة</button>`;
-  const lvSel = type === "qa" ? `<select class="in" id="nlv" style="max-width:150px;flex:0 0 150px" title="المستوى — يستخدم في لوحة التحدي">${[["", "📶 مستوى تلقائي"], [1, "🟢 سهل"], [2, "🟡 متوسط"], [3, "🔴 صعب"]].map(([k, l]) => `<option value="${k}" ${String(it && it.lv || "") === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select>` : "";
+  const lvSel = type === "qa" || type === "board" ? `<select class="in" id="nlv" style="max-width:150px;flex:0 0 150px" title="المستوى — يستخدم في لوحة التحدي">${[["", "📶 مستوى تلقائي"], [1, "🟢 سهل"], [2, "🟡 متوسط"], [3, "🔴 صعب"]].map(([k, l]) => `<option value="${k}" ${String(it && it.lv || "") === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select>` : "";
+  if (type === "board") return bdFields(it, lvSel, btn);
   if (type === "qa" && st === "multi") return `<div class="form-row"><input class="in" id="nq" placeholder="السؤال (مثال: اذكر دول الخليج)" style="flex:3" value="${v("q")}"></div>
     <div class="form-row" style="margin-top:8px"><input class="in" id="na" placeholder="الإجابات مفصولة بـ |  (مثال: السعودية | الكويت | قطر | البحرين | عمان | الإمارات)" style="flex:3" value="${v("a")}">${lvSel}${btn}</div>`;
   if (type === "qa" && st && st !== "mcq") return `<div class="form-row"><input class="in" id="nq" placeholder="السؤال" style="flex:3" value="${v("q")}"></div>
@@ -911,6 +967,9 @@ function itemRow(type, it, i) {
   const tools = `<button class="x ed" data-edit="${i}" title="تعديل">✎</button><button class="x" data-del="${i}" title="حذف">✕</button>`;
   const cls = `item ${editIdx === i ? "editing" : ""} ${it && it.st === "draft" ? "draft" : ""}`;
   if (type === "qa") return `<div class="${cls}"><span class="q">${it.lv ? ["", "🟢 ", "🟡 ", "🔴 "][it.lv] || "" : ""}${esc(it.q)}<div class="a">✓ ${esc(it.a)}${(it.w || []).length ? ` <span style="color:var(--faint)">· ✗ ${(it.w || []).map(esc).join(" · ")}</span>` : ""}</div></span>${tools}</div>`;
+  if (type === "board") { const ic = {img: "🖼", aud: "🔊", vid: "🎬"}[it.kind] || "📝", fx = {blur: "مغبشة", zoom: "مقرّبة ×" + (it.zoom || 4), none: "عادية"}[it.fx] || "";
+    const th = it.kind === "img" && it.img ? `<img src="${esc(it.img)}" alt="" style="width:52px;height:34px;object-fit:cover;border-radius:6px;vertical-align:middle;margin-left:6px">` : "";
+    return `<div class="${cls}"><span class="q">${it.lv ? ["", "🟢 ", "🟡 ", "🔴 "][it.lv] || "" : ""}${ic} ${th}${esc(it.q)}<div class="a">✓ ${esc(it.a)}${it.kind === "img" ? ` <span style="color:var(--faint)">· ${fx}</span>` : ""}${it.kind === "aud" ? ` <span style="color:var(--faint)">· ${it.from || it.to ? "من " + (it.from || 0) + " إلى " + (it.to || "النهاية") + " ث" : "المقطع كامل"}</span>` : ""}${it.imgA ? ` <span style="color:var(--faint)">· 🖼 صورة إجابة</span>` : ""}</div></span>${tools}</div>`; }
   if (type === "fib") return `<div class="${cls}"><span class="q">${esc(it.q)}<div class="a">✓ ${esc(it.a)}</div></span>${tools}</div>`;
   if (type === "odd") return `<div class="${cls}"><span class="q">${esc(it.q)}<div class="a" style="color:var(--amber)">🎯 ${esc(it.d)}</div></span>${tools}</div>`;
   if (type === "salfa") return `<div class="${cls}"><span class="q">🕵️ ${esc(it.w)}<div class="a" style="color:var(--amber)">🧭 ${esc(it.t || "الموضوع = اسم الفئة")}</div></span>${tools}</div>`;
@@ -1150,6 +1209,7 @@ async function storeAction(a0, b0) {
     }
   } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
 }
+let bdRulesOpen = false;
 const CAT_EXTRA = ["style", "pts", "count", "secs", "img", "desc", "bicon", "bcolor"];
 const QA_STYLES = [["mcq", "🔤 اختيارات (4 خيارات من الجوال)"], ["single", "💬 سؤال وجواب واحد (المقدم يعطي النقاط)"], ["multi", "📋 عدة إجابات (كشف الخانات واحدة واحدة)"], ["buzz", "🔔 أسرع من يضغط يجاوب"]];
 const QA_STYLE_NAME = {mcq: "اختيارات", single: "جواب واحد", multi: "عدة إجابات", buzz: "أسرع ضغطة"};
@@ -1219,6 +1279,7 @@ function catStyle(c) { const sec = c && c.sec && Bank.sections.find(x => x.id ==
 function splitMulti(a) { return String(a || "").split(/\s*[|،,\n]\s*/).map(x => x.trim()).filter(Boolean); }
 // تحويل سطر واحد لعنصر حسب نوع اللعبة وطريقتها — يستخدمه الاستيراد العادي والكامل
 function parseItem(type, st, p) {
+  if (type === "board") { const it = parseItem("qa", "single", p); if (it) delete it.w; return it; }
   if (type === "qa") {
     const LV = {"#1": 1, "#2": 2, "#3": 3, "#سهل": 1, "#متوسط": 2, "#صعب": 3}, last = p.length && LV[String(p[p.length - 1]).replace(/\s+/g, "")];
     if (last) { const it = parseItem(type, st, p.slice(0, -1)); return it ? Object.assign(it, {lv: last}) : null; }
@@ -1637,7 +1698,7 @@ function themeCard() {
       </div></div>
     <div class="form-row" style="margin-top:12px"><button class="btn ok" data-a="thSave">💾 حفظ وتطبيق على التلفزيونات</button><button class="btn" data-a="thReset">↺ الافتراضي</button>${themeDraft ? `<span class="muted">· فيه تعديلات ما انحفظت</span>` : ""}</div></div>`;
 }
-const BULK_HINT = {odd: "كل سطر: <b>سؤال الكل | السؤال المختلف</b> — مثال: كم ساعة تنام في اليوم؟ | اختر رقم من 1 إلى 12", qa: "كل سطر: <b>السؤال | الإجابة الصحيحة | خطأ | خطأ | خطأ</b>", fib: "كل سطر: <b>المعلومة مع ____ | الحقيقة</b>", charades: "كل سطر كلمة أو عبارة", salfa: "كل سطر: <b>الكلمة | الموضوع</b> (الموضوع اختياري — بدونه يكون اسم الفئة)", draw: "كل سطر كلمة", letters: "كل سطر: <b>الحرف | السؤال | الجواب</b> — مثال: ب | عاصمة فرنسا؟ | باريس", pics: "كل سطر: <b>إيموجي بمسافات | الإجابة | خطأ | خطأ | خطأ</b> — مثال: 🌧️ ☂️ ⛈️ | مطر | شمس | ثلج | رياح"};
+const BULK_HINT = {board: "كل سطر: <b>السؤال | الإجابة | #سهل أو #متوسط أو #صعب</b> — أسئلة نصية. الصور والأصوات تنضاف من النموذج فوق.", odd: "كل سطر: <b>سؤال الكل | السؤال المختلف</b> — مثال: كم ساعة تنام في اليوم؟ | اختر رقم من 1 إلى 12", qa: "كل سطر: <b>السؤال | الإجابة الصحيحة | خطأ | خطأ | خطأ</b>", fib: "كل سطر: <b>المعلومة مع ____ | الحقيقة</b>", charades: "كل سطر كلمة أو عبارة", salfa: "كل سطر: <b>الكلمة | الموضوع</b> (الموضوع اختياري — بدونه يكون اسم الفئة)", draw: "كل سطر كلمة", letters: "كل سطر: <b>الحرف | السؤال | الجواب</b> — مثال: ب | عاصمة فرنسا؟ | باريس", pics: "كل سطر: <b>إيموجي بمسافات | الإجابة | خطأ | خطأ | خطأ</b> — مثال: 🌧️ ☂️ ⛈️ | مطر | شمس | ثلج | رياح"};
 let newOpen = false;
 // ---------------------------------------------------------- التبويبات
 function navTabs() { return ""; }
@@ -1931,6 +1992,9 @@ function adImage(file) {   // تصغير الصورة قبل الحفظ (880×16
 let view = "dash";   // dash · home → sec → cat · reports · ads · msg · theme · store · devices · updates · plan
 // نرجع لنفس الصفحة بعد التحديث (الصفحة محفوظة في رابط اللوحة نفسه)
 try { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("v")) { view = h.get("v"); selSec = h.get("s") || null; selCat = h.get("c") || null; } } catch (e) { }
+// ↩ زر الرجوع في المتصفح يرجع للصفحة اللي قبلها داخل لوحة التحكم (مو للموقع اللي قبلها)
+let navPop = false;
+window.addEventListener("popstate", () => { try { const h = new URLSearchParams(location.hash.slice(1)); view = h.get("v") || "dash"; selSec = h.get("s") || null; selCat = h.get("c") || null; editIdx = null; picImgs = []; bdMed = null; adminMsg = ""; navPop = true; renderAdmin(); window.scrollTo(0, 0); const ed = $("#editor"); if (ed) ed.scrollTop = 0; } catch (e) { } navPop = false; });
 let restoreScroll = (() => { try { return JSON.parse(sessionStorage.getItem("jamaa-adm-scroll") || "null"); } catch (e) { return null; } })();
 addEventListener("pagehide", () => { try { const ed = document.getElementById("editor"); sessionStorage.setItem("jamaa-adm-scroll", JSON.stringify({v: view, y: scrollY, e: ed ? ed.scrollTop : 0})); } catch (e) { } });
 const REASON = {answer: "❌ الإجابة غلط", question: "❓ السؤال غلط أو مو واضح", display: "🖼️ مشكلة في العرض", repeat: "🔁 مكرر", unfit: "🚫 غير مناسب"};
@@ -1986,7 +2050,7 @@ function renderAdmin() {   // يحفظ اللي تكتبه في الخانات �
   const ed0 = $("#editor"), sameView = renderAdmin._v === view + "|" + selSec + "|" + selCat;
   const opens = sameView && ed0 ? [...ed0.querySelectorAll("details")].map(d => d.open) : null, sy = scrollY, se = ed0 ? ed0.scrollTop : 0;
   renderAdmin0();
-  try { const q = new URLSearchParams({v: view}); if (selSec) q.set("s", selSec); if (selCat) q.set("c", selCat); const nh = "#" + q; if (location.hash !== nh) history.replaceState(null, "", nh); } catch (e) { }
+  try { const q = new URLSearchParams({v: view}); if (selSec) q.set("s", selSec); if (selCat) q.set("c", selCat); const nh = "#" + q; if (location.hash !== nh) { if (navPop || !location.hash || !$("#admin").classList.contains("open")) history.replaceState(null, "", nh); else history.pushState(null, "", nh); } } catch (e) { }
   if (restoreScroll && restoreScroll.v === view && $("#admin").classList.contains("open") && Bank.bankLoaded) { const r = restoreScroll; restoreScroll = null; setTimeout(() => { const ed1 = $("#editor"); if (ed1) ed1.scrollTop = r.e || 0; scrollTo(0, r.y || 0); }, 60); }
   renderAdmin._v = view + "|" + selSec + "|" + selCat;
   if (opens) { const ed1 = $("#editor"); [...ed1.querySelectorAll("details")].forEach((d, i) => { if (i < opens.length) d.open = opens[i]; }); ed1.scrollTop = se; if (scrollY !== sy) scrollTo(0, sy); }
@@ -2058,10 +2122,9 @@ function renderAdmin0() {
         ${sec.type === "qa" ? qaSetFields("se", sec) + `<p class="muted" style="margin:6px 0 0">كل فئة داخل القسم تاخذ هذي الإعدادات، وتقدر تغيّرها لأي فئة لحالها.</p>` : ""}
         <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="saveSec">💾 حفظ الإعدادات</button></div></details>`}</div>`;
   // ---------- 2) تصنيفات القسم
-  if (view === "sec" && sec.type === "board") { ed.innerHTML = crumbs(sec) + secHead + boardSetCard(sec) + msg; return; }
   if (view === "sec" && GAMES[sec.type].nobank) { ed.innerHTML = crumbs(sec) + secHead + `<div class="card2"><p class="muted" style="font-size:15px">${esc(GAMES[sec.type].desc)}.<br>هذي اللعبة ما تحتاج أسئلة ولا تصنيفات — الأدوار توزّع تلقائياً. تقدر تخفيها أو تظهرها من الزر فوق.</p></div>` + msg; return; }
   if (view === "sec") {
-    ed.innerHTML = crumbs(sec) + secHead + `<h3 class="grp">التصنيفات (${cats.length})</h3>
+    ed.innerHTML = crumbs(sec) + secHead + (sec.type === "board" ? `<div class="card2 bd-note">🏆 <b>تصنيفات لوحة التحدي</b> — أسئلة خاصة باللوحة: نص، أو <b>صورة مغبشة أو مقرّبة</b> (معلم، مدينة، حيوان…) تنكشف عند الإجابة، أو <b>صوت</b> (نشيد وطني، صوت حيوان…)، والفيديو قريباً. وتقدر تضيف معها فئات «سؤال وجواب» من «مصادر الفئات» تحت.</div>` : "") + `<h3 class="grp">التصنيفات (${cats.length})</h3>
       <div class="sgrid">${cats.map(x => `<div class="scard ccard ${x.enabled ? "" : "off"}${window.JBanner && !x.img ? " cart" : ""}" data-cat="${esc(x.id)}">${window.JBanner && !x.img ? `<span class="ctile">${window.JBanner.tile(x, sec.type)}</span>` : `<span class="se">${esc(x.emoji || "⭐")}</span>`}
           <button class="switch ${x.enabled ? "on" : ""}" data-cattoggle="${esc(x.id)}" title="إظهار/إخفاء"></button>
           ${window.JBanner && !x.img ? "" : `<div class="sn">${esc(x.name)}</div>`}<div class="st">${(x.items || []).length} ${GAMES[sec.type].unit}${x.enabled ? "" : " · 🙈 مخفي"}</div></div>`).join("")}
@@ -2069,7 +2132,7 @@ function renderAdmin0() {
           ${newCatOpen ? `<div class="sn" style="margin-bottom:8px">تصنيف جديد</div>
             <div class="form-row"><input class="in" id="ncatName" placeholder="اسم التصنيف (مثال: تاريخ)"></div><p class="muted" style="margin:6px 0 0">الرسمة واللون يتحددون تلقائياً من الاسم بنفس ثيم جَمعة، وتقدر تغيّرهم بعدين من «بيانات التصنيف».</p>
             <div class="form-row" style="margin-top:8px"><button class="btn pri" data-a="newCat">إضافة</button><button class="btn" data-a="openNewCat">إلغاء</button></div>`
-          : `<span class="se">＋</span><div class="sn">تصنيف جديد</div><div class="st">ثم أضف له ${GAMES[sec.type].unit === "سؤال" ? "أسئلة" : "عناصر"}</div>`}</div></div>${msg}`;
+          : `<span class="se">＋</span><div class="sn">تصنيف جديد</div><div class="st">ثم أضف له ${GAMES[sec.type].unit === "سؤال" ? "أسئلة" : "عناصر"}</div>`}</div></div>${sec.type === "board" ? `<details class="card2 bd-rules" style="margin-top:16px" ${bdRulesOpen ? "open" : ""}><summary><b>⚙️ قوانين لوحة التحدي</b> <span class="muted">— النقاط، الفرق، الوقت، الوسائل، مصادر الفئات</span></summary>${boardSetCard(sec)}</details>` : ""}${msg}`;
     return;
   }
   // ---------- 3) أسئلة التصنيف
@@ -2385,7 +2448,7 @@ $("#editor").addEventListener("click", async e => {
   if (a0 === "catUp" || a0 === "catDown") { await moveCat(c.id, a0 === "catUp" ? -1 : 1); return; }
   const del = e.target.closest("[data-del]");
   const ed = e.target.closest("[data-edit]");
-  if (ed) { editIdx = +ed.dataset.edit; const it = c.items[editIdx] || {}; picImgs = (it.imgs || []).slice(); renderAdmin(); $("#formCard").scrollIntoView({behavior: "smooth", block: "center"}); return; }
+  if (ed) { editIdx = +ed.dataset.edit; const it = c.items[editIdx] || {}; picImgs = (it.imgs || []).slice(); bdMed = null; renderAdmin(); $("#formCard").scrollIntoView({behavior: "smooth", block: "center"}); return; }
   const rm = e.target.closest("[data-rmimg]");
   if (rm) { keepPicFields(() => picImgs.splice(+rm.dataset.rmimg, 1)); return; }
   const mvi = e.target.closest("[data-mvimg]");
@@ -2434,6 +2497,15 @@ $("#editor").addEventListener("click", async e => {
       else if (st !== "mcq") { if (!q || !ans) return setMsg("اكتب السؤال والإجابة"); item = w.length ? {q, a: ans, w} : {q, a: ans}; }
       else { if (!q || !ans || w.length < 3) return setMsg("اكتب السؤال والإجابة الصحيحة وثلاث إجابات خاطئة"); item = {q, a: ans, w}; }
       const lv = $("#nlv") ? +$("#nlv").value : 0; if (lv) item.lv = lv;
+    } else if (c.type === "board") {
+      const q = $("#nq").value.trim(), ans = $("#na").value.trim(), m = bdMedOf(c.items[editIdx]); bdSyncUrls();
+      if (!q || !ans) return setMsg("اكتب السؤال والإجابة");
+      item = {q, a: ans}; const lv = $("#nlv") ? +$("#nlv").value : 0; if (lv) item.lv = lv;
+      if (m.kind === "img") { if (!m.img) return setMsg("أضف الصورة (رفع أو رابط)"); Object.assign(item, {kind: "img", img: m.img, fx: m.fx || "blur"}); if (m.fx === "zoom") Object.assign(item, {focus: {x: Math.round(m.x), y: Math.round(m.y)}, zoom: +m.z || 4}); }
+      if (m.kind === "aud") { if (!m.aud) return setMsg("أضف ملف الصوت (رفع أو رابط)"); Object.assign(item, {kind: "aud", aud: m.aud}); if (+m.from > 0) item.from = +m.from; if (+m.to > 0) item.to = +m.to; }
+      if (m.kind === "vid") return setMsg("أسئلة الفيديو تتفعل بعد الانتقال لاستضافة فيديو");
+      if (m.imgA && m.kind !== "text") item.imgA = m.imgA;
+      bdMed = null;
     } else if (c.type === "odd") {
       const q = $("#nq").value.trim(), d = $("#nd").value.trim();
       if (!q || !d) return setMsg("اكتب سؤال الكل والسؤال المختلف");
@@ -2523,6 +2595,25 @@ auth.onAuthStateChanged(u => {
 });
 Bank.onChange(() => renderAdmin());
 
+// 🏆 محرر وسائط أسئلة اللوحة
+$("#editor").addEventListener("click", e => {
+  const k = e.target.closest("[data-bdk],[data-bdfx]");
+  if (k) { const c = Bank.get(selCat); if (!c) return; const m = bdMedOf(c.items[editIdx]); bdSyncUrls(); if (k.dataset.bdk) m.kind = k.dataset.bdk; else m.fx = k.dataset.bdfx; bdRerender(); return; }
+  const p = e.target.closest("[data-bdfocus]");
+  if (p && bdMed && bdMed.fx === "zoom" && !bdMed.imgA) { const r = p.getBoundingClientRect(); bdMed.x = Math.max(0, Math.min(100, (e.clientX - r.left) / r.width * 100)); bdMed.y = Math.max(0, Math.min(100, (e.clientY - r.top) / r.height * 100)); const pv = $("#bdPrev"); if (pv) pv.innerHTML = bdPrevHtml(bdMed); }
+});
+$("#editor").addEventListener("input", e => {
+  if (!bdMed) return; const id = e.target.id;
+  if (id === "bdZ") { bdMed.z = +e.target.value; const b = $("#bdZv"); if (b) b.textContent = "×" + bdMed.z; const pv = $("#bdPrev"); if (pv) pv.innerHTML = bdPrevHtml(bdMed); }
+  if (id === "bdImgU" || id === "bdImgAU") { bdSyncUrls(); const pv = $("#bdPrev"); if (pv) pv.innerHTML = bdPrevHtml(bdMed); }
+});
+$("#editor").addEventListener("change", async e => {
+  const id = e.target.id; if (!["bdImgF", "bdImgAF", "bdAudF"].includes(id) || !e.target.files || !e.target.files[0] || !bdMed) return;
+  const f = e.target.files[0], kind = id === "bdAudF" ? "aud" : "img"; setMsg("⏳ جاري تجهيز الملف…");
+  try { const url = await bdUpload(f, kind); bdSyncUrls(); if (id === "bdImgF") bdMed.img = url; else if (id === "bdImgAF") bdMed.imgA = url; else bdMed.aud = url; setMsg(MEDIA_UP ? "✅ انرفع الملف" : "✅ جاهز — اضغط «إضافة» لحفظ السؤال"); bdRerender(); }
+  catch (err) { setMsg(String(err.message) === "big" ? "الصوت كبير — رفع الأصوات الكبيرة يتفعّل بعد تفعيل R2. حط رابط مباشر للملف بدلها" : "تعذّر قراءة الملف"); }
+  e.target.value = "";
+});
 $("#editor").addEventListener("click", e => {
   const k = e.target.closest("[data-catic],[data-catco]"), cc = k && Bank.get(selCat);
   if (cc) { catArt = Object.assign({}, catArtOf(cc)); const ic = k.dataset.catic !== undefined; if (ic) catArt.bicon = k.dataset.catic; else catArt.bcolor = k.dataset.catco;
@@ -2551,7 +2642,7 @@ $("#editor").addEventListener("input", e => {
 });
 $("#editor").addEventListener("toggle", e => {
   const d = e.target; if (!d || d.tagName !== "DETAILS") return;
-  if (d.id === "bigBox") bigOpen = d.open; else if (d.dataset.open === "sec") secSetOpen = d.open; else if (d.dataset.open === "cat") catSetOpen = d.open;
+  if (d.id === "bigBox") bigOpen = d.open; else if (d.dataset.open === "sec") secSetOpen = d.open; else if (d.dataset.open === "cat") catSetOpen = d.open; else if (d.classList.contains("bd-rules")) bdRulesOpen = d.open;
 }, true);
 $("#editor").addEventListener("click", e => {
   const tp = e.target.closest("[data-thp]");
