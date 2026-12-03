@@ -94,7 +94,6 @@ footer a{color:var(--dim);text-decoration:none}footer a:hover{color:#fff}
     <li><b>التذاكر بالمدة:</b> تبدأ مدتها حسب نوعها — بعضها من لحظة التفعيل، والتذاكر المفتوحة تبدأ مع أول لعبة بعد الشراء — وهي شخصية لجهاز أو حساب واحد.</li>
     <li><b>الاشتراك الشهري:</b> دفعة واحدة تبدأ من لحظة التفعيل، <b>بدون تجديد تلقائي</b>.</li>
   </ul>
-  <div class="note" id="fair" hidden></div>
 </section>
 
 <section class="sec" id="s3"><h2><span class="n">٣</span>الدفع والاسترجاع</h2>
@@ -171,9 +170,6 @@ footer a{color:var(--dim);text-decoration:none}footer a:hover{color:#fff}
       rows.push("<tr><td><b>" + esc(x.name) + "</b>" + (x.desc ? "<br><small style=\"color:#b9b0de\">" + esc(x.desc) + "</small>" : "") + "</td><td>" + what(x) + "</td><td><span class=\"pr\">" + esc(x.price) + " " + esc(cur) + "</span>" + (+x.old > +x.price ? "<span class=\"old\">" + esc(x.old) + "</span>" : "") + "</td></tr>");
     });
     document.getElementById("plans").innerHTML = rows.length ? rows.join("") : "<tr><td colspan=\"3\" class=\"loading\">الباقات بتتوفر قريباً في <a href=\"/store.html\">المتجر</a></td></tr>";
-    // ⚖️ الاستخدام العادل
-    var cap = pl.daily == null ? 25 : +pl.daily || 0, f = document.getElementById("fair");
-    if (cap > 0 && plans.some(function (x) { return x.kind === "days"; })) { f.hidden = false; f.textContent = "⚖️ الاستخدام العادل: التذاكر بالمدة والاشتراكات تسمح بحد أقصى " + cap + " لعبة في اليوم الواحد، وتتجدد كل يوم — عشان تبقى الخدمة سريعة للجميع."; }
     // ✉️ بريد الدعم
     if (pl.mail && /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(pl.mail)) document.getElementById("contact").innerHTML = "<span style=\"color:#b9b0de\">أو راسلنا مباشرة: </span><a href=\"mailto:" + esc(pl.mail) + "\" dir=\"ltr\">" + esc(pl.mail) + "</a>";
   });
