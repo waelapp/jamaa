@@ -225,6 +225,10 @@ kbd{background:#ffffff14;border:1px solid #ffffff22;border-bottom-width:2px;bord
 .editor{overflow:auto;padding:20px 26px}
 .card2{background:#ffffff08;border:1px solid #ffffff14;border-radius:18px;padding:16px;margin-bottom:16px}
 .card2 h4{margin:0 0 10px;font-size:16px}
+.sup-comp{margin-top:10px;border:1px solid #ffffff14;border-radius:14px;padding:10px;background:#00000026;display:grid;gap:8px}
+.sup-fix{color:#b9b0de;font-size:14px;line-height:1.7;background:#ffffff08;border-right:3px solid #ffc94d;border-radius:8px;padding:6px 12px}
+.sup-tp summary{cursor:pointer;font-weight:800;color:#ffc94d;list-style:none}.sup-tp summary::-webkit-details-marker{display:none}
+.sup-tl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sup-tl .btn{font-size:13px;padding:6px 10px}
 .cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .cs-opt{display:flex;flex-direction:column;gap:4px;background:#ffffff06;border:2px solid #ffffff14;border-radius:16px;padding:14px}
 .cs-opt.on{border-color:#ffc94d;background:#ffc94d0d}.cs-opt .cs-ic{font-size:26px}.cs-opt small{color:#a99fd0;line-height:1.5}
@@ -753,6 +757,7 @@ const Bank = {
       this.theme = v._theme || {};
       this.upd = v._upd || {};
       this.store = v._store || {};
+      this.supTpl = v._supTpl || {};
       this.site = v._site || {};
       this.rv = v._rv || {};
       this.imp = v._imp || {};
@@ -1587,6 +1592,27 @@ function rvNeeds(x) { const pub = !!((Bank.rv || {}).list || {})[x.id]; return (
 // ===== 📨 رسائل الدعم (rooms/SUPPORT): الرد يمر على الخادم عشان يوصل العميل بإيميل الموقع
 let supFilter = "new";
 const SUP_K = {pay: "💳 الدفع والاشتراك", tech: "🛠️ مشكلة تقنية", idea: "💡 اقتراح", other: "✉️ أخرى"};
+// ✍️ قوالب الردود: تحية وختام ثابتين (تقدر تعدّلهم) + ردود جاهزة حسب نوع المشكلة. {رقم} = رقم التذكرة
+const SUP_HI = "مرحباً بك 👋\nشكراً لتواصلك مع جَمعة، ويسعدنا نخدمك.";
+const SUP_BYE = "إذا احتجت أي شي ثاني رد على هذا الإيميل مباشرة، وبنكون معك.\nنتمنى لكم سهرة حلوة 🌙\nفريق جَمعة — JamaaPlay";
+const SUP_TPL = [
+  {k: "pay", t: "🎟️ طريقة التفعيل", m: "تفعيل الباقة سهل وتلقائي:\n1) افتح جَمعة على التلفزيون واضغط «💎 رصيد اللعب».\n2) امسح الباركود اللي يطلع بجوالك — يفتح لك المتجر مربوط بتلفزيونك.\n3) اختر الباقة وادفع، والرصيد يتفعّل على نفس التلفزيون فوراً بدون إعادة تشغيل."},
+  {k: "pay", t: "📺 الرصيد ما وصل للتلفزيون", m: "نعتذر عن الإزعاج، وتطمّن رصيدك محفوظ.\nغالباً يكون السبب إن الدفع تم من رابط غير مربوط بتلفزيونك، أو إن التلفزيون كان مقفل وقت الدفع.\nجرّب: اقفل جَمعة على التلفزيون وافتحها من جديد وتأكد إنه متصل بالإنترنت.\nوإذا ما ظهر الرصيد، أرسل لنا رقم الطلب ورمز الغرفة اللي يظهر أسفل شاشة التلفزيون، ونفعّله لك يدوياً بأسرع وقت."},
+  {k: "pay", t: "✅ تم تفعيل الرصيد يدوياً", m: "فعّلنا رصيدك على التلفزيون ✅\nافتح جَمعة من جديد وبتلقاه جاهز.\nونعتذر عن التأخير، ونتمنى لكم سهرة ممتعة."},
+  {k: "pay", t: "⏳ متى تبدأ التذكرة المفتوحة؟", m: "التذاكر المفتوحة (مثل تذكرة الويكند) ما تبدأ مدتها لحظة الشراء — تبدأ مع أول لعبة تلعبونها بعدها.\nوالاشتراك الشهري يبدأ من لحظة التفعيل، وكلها بدون تجديد تلقائي."},
+  {k: "pay", t: "💸 استرجاع — مقبول", m: "راجعنا طلبك ونوافق على الاسترجاع ✅\nبيرجع المبلغ لنفس وسيلة الدفع خلال 5 إلى 14 يوم عمل حسب البنك.\nونعتذر عن أي إزعاج صار."},
+  {k: "pay", t: "💸 استرجاع — غير مستحق", m: "راجعنا طلبك بعناية، ولاحظنا إن الباقة استُخدمت، وحسب سياسة الاسترجاع ما يمكن استرجاع الباقات المستخدمة.\nوإذا واجهتك مشكلة تقنية منعتك من اللعب، اشرحها لنا وبنراجعها معك."},
+  {k: "pay", t: "🔁 خصم مكرر", m: "تأكدنا إن المبلغ انخصم مرتين، ونعتذر عن هذا.\nبنرجّع المبلغ المكرر كامل لنفس وسيلة الدفع خلال 5 إلى 14 يوم عمل."},
+  {k: "tech", t: "📱 الجوال ما يدخل اللعبة", m: "عشان يدخل الجوال:\n1) تأكد إن الجوال متصل بالإنترنت (مو لازم نفس شبكة التلفزيون).\n2) امسح الباركود اللي على التلفزيون بكاميرا الجوال وافتح الرابط في المتصفح.\n3) لو ما فتح، اكتب رمز الغرفة اللي يظهر على التلفزيون في صفحة الدخول.\nولو استمرت المشكلة قل لنا نوع الجوال والمتصفح."},
+  {k: "tech", t: "🛠️ نحتاج تفاصيل أكثر", m: "شكراً على البلاغ 🙏\nعشان نساعدك بسرعة، نحتاج منك:\n- نوع التلفزيون أو الجهاز\n- اسم اللعبة اللي صارت فيها المشكلة\n- وصف بسيط لوش صار، ولو عندك صورة للشاشة يكون أفضل."},
+  {k: "tech", t: "🔧 تم حل المشكلة", m: "أصلحنا المشكلة اللي بلّغت عنها ✅\nجرّب الحين وقل لنا إذا كل شي تمام.\nشكراً لأنك ساعدتنا نحسّن جَمعة."},
+  {k: "idea", t: "💡 شكر على الاقتراح", m: "شكراً من القلب على اقتراحك 💛\nوصل للفريق وبندرسه، وأفكاركم هي اللي تخلي جَمعة أحلى.\nوإذا عندك أفكار ثانية لا تتردد ترسلها."},
+  {k: "idea", t: "❓ خطأ في سؤال", m: "شكراً على تنبيهك 🙏\nراجعنا السؤال وصححناه، وبيظهر بشكله الصحيح في الألعاب الجاية.\nملاحظاتكم تساعدنا نخلي الأسئلة أدق."},
+  {k: "other", t: "🙏 شكر عام", m: "شكراً على رسالتك وكلامك الحلو 💛\nيسعدنا إن جَمعة صارت جزء من سهراتكم."}
+];
+function supTpls() { const own = Object.entries((Bank.supTpl || {}).list || {}).map(([id, x]) => Object.assign({id, own: true}, x)).filter(x => x && x.t && x.m); return SUP_TPL.concat(own); }
+function supHi() { const v = (Bank.supTpl || {}).hi; return v == null ? SUP_HI : v; }
+function supBye() { const v = (Bank.supTpl || {}).bye; return v == null ? SUP_BYE : v; }
 function supList() { return Object.entries(Bank.support || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.msg).sort((a, b) => (b.t || 0) - (a.t || 0)); }
 function supNew() { return supList().filter(x => x.st === "new").length; }
 function supportPage() {
@@ -1598,11 +1624,26 @@ function supportPage() {
       <div class="muted" style="margin:4px 0 6px;display:flex;gap:14px;flex-wrap:wrap"><a href="mailto:${esc(x.email)}" dir="ltr" style="color:#ffc94d">✉️ ${esc(x.email)}</a>${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener" dir="ltr" style="color:#86efac">📞 ${esc(x.phone)}</a>` : ""}</div>
       <p style="white-space:pre-wrap">${esc(x.msg)}</p>
       ${reps.map(r => `<div class="rv-rep us"><small>💬 ردّك · ${fmtAgo(r.t)} · ${r.sent ? "📧 وصل إيميله" : "⚠️ انحفظ بس — الإيميل ما انرسل"}</small>${esc(r.m)}</div>`).join("")}
-      <textarea class="in" id="sr-${esc(x.id)}" data-keep rows="3" maxlength="4000" placeholder="اكتب ردّك… يوصله على إيميله" style="margin-top:8px;width:100%"></textarea>
+      <div class="sup-comp">
+        <details class="sup-tp"><summary>📋 ردود جاهزة</summary><div class="sup-tl">${supTpls().map((t, i) => `<button class="btn${t.k === x.kind ? " ok" : ""}" data-a="supTpl" data-id="${esc(x.id)}" data-v="${i}">${esc(t.t)}</button>`).join("")}</div></details>
+        <div class="sup-fix">${esc(supHi()).replace(/\n/g, "<br>")}</div>
+        <textarea class="in" id="sr-${esc(x.id)}" data-keep rows="5" maxlength="4000" placeholder="اكتب ردّك هنا… أو اختر رد جاهز من فوق" style="width:100%"></textarea>
+        <div class="sup-fix">${esc(supBye()).replace(/\n/g, "<br>")}</div></div>
       <div class="form-row" style="margin-top:6px"><button class="btn ok" data-a="supReply" data-id="${esc(x.id)}">📨 أرسل الرد</button>
         ${x.st === "new" ? `<button class="btn" data-a="supDone" data-id="${esc(x.id)}">✓ انتهت بدون رد</button>` : `<button class="btn" data-a="supOpen" data-id="${esc(x.id)}">↩︎ رجّعها للانتظار</button>`}
         <button class="btn danger" data-a="supDel" data-id="${esc(x.id)}">🗑 حذف</button></div></div>`; };
-  return `<div class="card2"><div class="rep-tabs">${Object.entries(F).map(([k, [l, a]]) => `<button class="${supFilter === k ? "on" : ""}" data-a="supF" data-id="${k}">${l} (${a.length})</button>`).join("")}</div>
+  const own = Object.entries((Bank.supTpl || {}).list || {});
+  const setCard = `<details class="card2"><summary><b>✍️ التحية والختام والردود الخاصة</b> <span class="muted">— تنضاف تلقائياً لكل رد</span></summary>
+    <div class="qa-set" style="margin-top:10px">
+      <label style="grid-column:1/-1"><span>👋 التحية (أول الإيميل)</span><textarea class="in" id="stHi" data-keep rows="2" maxlength="300">${esc(supHi())}</textarea></label>
+      <label style="grid-column:1/-1"><span>🌙 الختام (آخر الإيميل)</span><textarea class="in" id="stBye" data-keep rows="3" maxlength="400">${esc(supBye())}</textarea></label></div>
+    <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="supSet">💾 حفظ التحية والختام</button><button class="btn" data-a="supSetReset">↩︎ الافتراضي</button></div>
+    <h4 style="margin:16px 0 6px">➕ رد جاهز خاص فيك</h4>
+    ${own.length ? `<div class="sp-list">${own.map(([id, t]) => `<div class="sp-item"><b>${esc(t.t)}</b><span class="muted" style="flex:1">${esc(String(t.m).slice(0, 80))}…</span><button class="btn danger" data-a="supTplDel" data-id="${esc(id)}">🗑</button></div>`).join("")}</div>` : ""}
+    <div class="qa-set"><label><span>العنوان</span><input class="in" id="stT" data-keep maxlength="40" placeholder="مثال: 🎁 كود خصم هدية"></label><label><span>النوع</span><select class="in" id="stK">${Object.entries(SUP_K).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
+      <label style="grid-column:1/-1"><span>نص الرد ({رقم} = رقم التذكرة)</span><textarea class="in" id="stM" data-keep rows="4" maxlength="1500"></textarea></label></div>
+    <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="supTplAdd">➕ إضافة الرد</button></div></details>`;
+  return setCard + `<div class="card2"><div class="rep-tabs">${Object.entries(F).map(([k, [l, a]]) => `<button class="${supFilter === k ? "on" : ""}" data-a="supF" data-id="${k}">${l} (${a.length})</button>`).join("")}</div>
     <div style="display:grid;gap:12px;margin-top:12px">${shown.length ? shown.map(card).join("") : '<p class="muted">ما فيه رسائل هنا 🌙</p>'}</div>
     <p class="muted" style="margin:10px 0 0">لما يرد العميل على إيميلك يوصلك على info@jamaaplay.com. وكل رسالة جديدة يوصلك عنها تنبيه على إيميلك.</p></div>`;
 }
@@ -1617,11 +1658,20 @@ async function supAction(a0, b0) {
   const id = b0.dataset.id;
   try {
     if (a0 === "supF") { supFilter = id; renderAdmin(); supLoad(); return; }
+    if (a0 === "supSet" || a0 === "supSetReset") { const v = a0 === "supSet" ? {hi: ($("#stHi").value || "").trim(), bye: ($("#stBye").value || "").trim()} : {hi: null, bye: null};
+      await fdb.ref("bank/_supTpl").update(v); Bank.supTpl = Object.assign({}, Bank.supTpl, v); if (a0 === "supSetReset") { $("#stHi").defaultValue = $("#stHi").value = SUP_HI; $("#stBye").defaultValue = $("#stBye").value = SUP_BYE; } setMsg("✅ انحفظت التحية والختام"); renderAdmin(); return; }
+    if (a0 === "supTplAdd") { const t = ($("#stT").value || "").trim(), m = ($("#stM").value || "").trim(); if (!t || m.length < 5) return setMsg("اكتب عنوان ونص الرد");
+      const k = uid("t"), v = {t: t.slice(0, 40), m: m.slice(0, 1500), k: $("#stK").value || "other"}; await fdb.ref("bank/_supTpl/list/" + k).set(v); Bank.supTpl = Object.assign({}, Bank.supTpl, {list: Object.assign({}, (Bank.supTpl || {}).list, {[k]: v})});
+      ["#stT", "#stM"].forEach(q => { $(q).defaultValue = $(q).value = ""; }); setMsg("✅ انضاف الرد الجاهز"); renderAdmin(); return; }
+    if (a0 === "supTplDel") { await fdb.ref("bank/_supTpl/list/" + id).remove(); const l = Object.assign({}, (Bank.supTpl || {}).list); delete l[id]; Bank.supTpl = Object.assign({}, Bank.supTpl, {list: l}); renderAdmin(); return; }
+    if (a0 === "supTpl") { const t = supTpls()[+b0.dataset.v], ta = $("#sr-" + id), tk = (Bank.support || {})[id] || {}; if (!t || !ta) return;
+      const txt = String(t.m).replace(/\{رقم\}/g, "#" + (tk.no || "")); ta.value = ta.value.trim() ? ta.value.trim() + "\n\n" + txt : txt; ta.focus(); const d = b0.closest("details"); if (d) d.open = false; return; }
     if (!/^s[a-z0-9]+$/.test(id || "")) return;
     if (a0 === "supDone" || a0 === "supOpen") { const r = await supApi("admin", {op: a0 === "supDone" ? "done" : "open", id}); if (!r.ok) return setMsg("⚠️ ما تم — تأكد إن ملف الخادم الجديد منشور"); await supLoad(); return; }
     if (a0 === "supDel") { if (!confirm("حذف الرسالة نهائياً؟")) return; const r = await supApi("admin", {op: "del", id}); if (!r.ok) return setMsg("⚠️ ما انحذفت"); setMsg("🗑 انحذفت"); await supLoad(); return; }
     if (a0 === "supReply") {
-      const ta = $("#sr-" + id), text = (ta && ta.value || "").trim(); if (text.length < 2) return setMsg("اكتب الرد أول");
+      const ta = $("#sr-" + id), body = (ta && ta.value || "").trim(); if (body.length < 2) return setMsg("اكتب الرد أول");
+      const text = [supHi(), body, supBye()].map(x => String(x || "").trim()).filter(Boolean).join("\n\n");   // 👋 التحية + الرد + 🌙 الختام
       b0.disabled = true; b0.textContent = "⏳ جاري الإرسال…";
       const r = await supApi("reply", {id, text});
       if (!r.ok) { b0.disabled = false; b0.textContent = "📨 أرسل الرد"; return setMsg(r.error === "auth" ? "⚠️ سجّل دخولك من جديد" : "⚠️ ما انرسل الرد — تأكد إن ملف الخادم الجديد منشور"); }
@@ -2380,7 +2430,7 @@ $("#editor").addEventListener("click", async e => {
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["impPub", "impDel", "impLegacy"].includes(a0)) { await impAction(a0, b0); return; }
-  if (["supF", "supDone", "supOpen", "supDel", "supReply"].includes(a0)) { await supAction(a0, b0); return; }
+  if (["supF", "supDone", "supOpen", "supDel", "supReply", "supTpl", "supTplAdd", "supTplDel", "supSet", "supSetReset"].includes(a0)) { await supAction(a0, b0); return; }
   if (["rvOn", "rvSave", "rvF", "rvReply", "rvSeen", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
   if (a0 === "appSoon" || a0 === "appSoonSave") {
     const a = Bank.appSoon || {};
