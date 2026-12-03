@@ -5,6 +5,8 @@
   var R = document.documentElement, DB = "https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/bank/_site.json";
   var skip = false, cached = null;
   try { skip = localStorage.getItem("jamaa-soon-skip") === "1"; cached = JSON.parse(localStorage.getItem("jamaa-site") || "null"); } catch (e) { }
+  // صفحة الاشتراك لما تنفتح من باركود التلفزيون (فيها رقم الجهاز) تشتغل حتى في وضع «قريباً» — عشان اللي يلعب يقدر يشترك
+  if (/\/store(\.html)?$/.test(location.pathname) && /[?&]d=[\w-]{4,}/.test(location.search)) { skip = true; var pass = true; }
   // قبل ما تنرسم الصفحة: نطبّق آخر حالة معروفة عشان ما يبان شي لحظة
   if (cached && cached.soon && !skip) R.classList.add("jsoon");
   if (!cached) { R.classList.add("jsoon-wait"); setTimeout(function () { R.classList.remove("jsoon-wait"); }, 1800); }
@@ -63,7 +65,7 @@
   function inert(on) { if (!document.body) return; [].forEach.call(document.body.children, function (el) { if (/^js(Sky|Dock|Pv)$/.test(el.id) || el.tagName === "SCRIPT") return; if (on) el.setAttribute("inert", ""); else el.removeAttribute("inert"); }); }
   function apply(cfg) {
     cfg = cfg || {}; var on = !!cfg.soon;
-    R.classList.toggle("jsoon", on && !skip); R.classList.toggle("jsoon-pv", on && skip);
+    R.classList.toggle("jsoon", on && !skip); R.classList.toggle("jsoon-pv", on && skip && !pass);
     if (on) build(cfg.text);
     inert(on && !skip);
     if (on && !skip) start(); else if (raf) { cancelAnimationFrame(raf); raf = 0; }
