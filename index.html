@@ -118,6 +118,28 @@ nav .btn{margin-inline-start:auto;padding:10px 18px;font-size:16px;min-height:44
 .codebox b{display:block;font:900 clamp(44px,7vw,72px) Tajawal,sans-serif;letter-spacing:.08em;direction:ltr;color:#fff}
 .codebox span{font-family:"Aref Ruqaa",serif;font-size:22px}
 .get .btn.go{background:#2a1600;color:var(--amber);box-shadow:0 6px 0 #000}
+/* وش قالوا عننا — أوراق ملاحظات على الطاولة */
+.rv-band{background:var(--bg2);position:relative}
+.rv-head{display:flex;flex-wrap:wrap;gap:16px 30px;align-items:flex-end;justify-content:space-between}
+.rv-gift{display:flex;align-items:center;gap:12px;background:#2a1600;color:var(--amber);border-radius:18px;padding:12px 18px;transform:rotate(-1.5deg);box-shadow:0 14px 26px #0006;max-width:440px}
+.rv-gift i{font-style:normal;font-size:34px}.rv-gift b{display:block;font:400 22px/1.2 Lalezar,sans-serif;color:#fff}.rv-gift small{color:#e9c98a;font-size:14px;line-height:1.5;display:block}
+.rv-list{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:38px 8px 26px;margin-top:6px;scrollbar-width:none}
+.rv-list::-webkit-scrollbar{display:none}
+.rv{flex:0 0 min(330px,82vw);scroll-snap-align:center;position:relative;background:var(--paper);color:#2a1a12;border-radius:6px;padding:26px 20px 18px;box-shadow:0 14px 26px #0009;display:flex;flex-direction:column;transition:transform .25s}
+.rv:nth-child(odd){transform:rotate(-2deg)}.rv:nth-child(even){transform:rotate(1.6deg) translateY(10px)}.rv:nth-child(3n){transform:rotate(-.6deg) translateY(-4px)}
+.rv:hover{transform:rotate(0) translateY(-6px);z-index:2}
+.rv::before{content:"";position:absolute;top:-11px;left:50%;width:96px;height:24px;transform:translateX(-50%) rotate(-3deg);background:#ffc94dcc;box-shadow:0 2px 6px #0003}
+.rv:nth-child(3n+2)::before{background:#2fa3a0bb}.rv:nth-child(3n)::before{background:#ff6b6bbb}
+.rv .q{position:absolute;top:6px;left:14px;font:700 64px/1 "Aref Ruqaa",serif;color:#7c223033}
+.rv .st{color:#e0a100;font-size:19px;letter-spacing:2px}
+.rv p{font:400 21px/1.45 "Aref Ruqaa",serif;margin:8px 0 14px;flex:1;white-space:pre-line;overflow-wrap:anywhere}
+.rv .who{display:flex;align-items:center;gap:10px;border-top:2px dashed #2a1a1222;padding-top:12px}
+.rv .who i{flex:none;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:400 22px Lalezar,sans-serif;font-style:normal;color:#fff;background:#7c2230}
+.rv:nth-child(3n+2) .who i{background:#2fa3a0}.rv:nth-child(3n) .who i{background:#d4572a}
+.rv .who b{font-weight:800;font-size:16px}.rv .who small{display:block;color:#8a7560;font-size:13px}
+.rv-nav{display:flex;gap:10px;justify-content:center}
+.rv-nav button{width:46px;height:46px;border-radius:50%;border:2px solid #ffffff2a;background:#ffffff12;color:#fff;font-size:20px;cursor:pointer}
+.rv-nav button:hover{border-color:var(--amber)}
 footer{background:var(--bg2);padding:34px max(5vw,16px);color:var(--dim);font-size:15px}
 footer .wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
 nav .wrap,footer .wrap{max-width:none}
@@ -365,6 +387,14 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   <div class="cta" style="margin-top:26px;justify-content:center"><a class="btn go" href="/store.html">🎟️ اختر باقتك من المتجر</a></div>
 </div></section>
 
+<section class="band rv-band" id="reviews" data-sec="reviews" hidden><div class="wrap">
+  <div class="rv-head"><div><h2 data-k="rv.title">وش قالوا عن جَمعة</h2>
+    <p class="lead" data-k="rv.lead">آراء ناس جرّبوا السهرة معنا… ورأيك أنت الجاي.</p></div>
+    <div class="rv-gift" id="rvGift" hidden><i>🎁</i><div><b id="rvGiftT">قيّمنا واحصل على لعبتين مجاناً</b><small>بعد ما تلعب، امسح باركود «عطنا رأيك» من شاشة النقاط في التلفزيون</small></div></div></div>
+  <div class="rv-list" id="rvList"></div>
+  <div class="rv-nav"><button type="button" id="rvNext" aria-label="التالي">→</button><button type="button" id="rvPrev" aria-label="السابق">←</button></div>
+</div></section>
+
 <section class="band get" id="get" data-sec="get"><div class="wrap get-row">
   <div>
     <h2 data-k="get.title">جاهزين للجَمعة؟</h2>
@@ -396,6 +426,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   <span><a href="/store.html">المتجر</a> · <a href="#top">فوق ↑</a></span>
 </div></footer>
 
+<script src="foot.js"></script>
 <script src="banner.js"></script>
 <script>
 {
@@ -428,6 +459,20 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     const box = document.getElementById("tix"); if (!box) return;
     if (!plans.length) { box.style.display = "none"; return; }
     box.innerHTML = plans.map(x => `<a class="tk${x.badge ? " best" : ""}" href="/store.html" style="color:inherit;text-decoration:none">${x.badge ? `<span class="tag">${esc(x.badge)}</span>` : ""}<h3>${esc(x.name)}</h3><p>${esc(x.desc || (x.kind === "days" ? "لعب مفتوح " + x.value + " يوم" : x.value + " لعبة"))}</p><div class="cut"></div><div class="pr">${(+x.price).toLocaleString("en-US")} <small>${esc(cur)}</small>${+x.old > +x.price ? `<s>${(+x.old).toLocaleString("en-US")}</s>` : ""}</div></a>`).join("");
+  }).catch(() => {});
+  // ===== وش قالوا عننا (الآراء اللي وافق عليها صاحب اللعبة من لوحة التحكم)
+  fetch("https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/bank/_rv.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(rv => {
+    const sec = document.getElementById("reviews"); if (!rv || !sec) return;
+    const list = Object.values(rv.list || {}).filter(x => x && x.m && x.n).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0) || (b.t || 0) - (a.t || 0)).slice(0, 24);
+    const n = Math.round(+rv.bonus || 0), gn = n === 1 ? "لعبة وحدة" : n === 2 ? "لعبتين" : n + " ألعاب";
+    if (rv.on && n > 0) { document.getElementById("rvGift").hidden = false; document.getElementById("rvGiftT").textContent = "قيّمنا واحصل على " + gn + " مجاناً"; }
+    if (!list.length) return;
+    const ago = t => { const d = Math.floor((Date.now() - (t || 0)) / 864e5); return d < 1 ? "اليوم" : d < 2 ? "أمس" : d < 30 ? "قبل " + d + " يوم" : d < 365 ? "قبل " + Math.floor(d / 30) + " شهر" : ""; };
+    document.getElementById("rvList").innerHTML = list.map(x => `<figure class="rv" style="margin:0"><span class="q">”</span><div class="st" aria-label="${x.s} من 5">${"★".repeat(Math.max(1, Math.min(5, x.s | 0)))}<span style="color:#d9cbb0">${"★".repeat(5 - Math.max(1, Math.min(5, x.s | 0)))}</span></div>
+      <p>${esc(x.m)}</p><figcaption class="who"><i>${esc(String(x.n).trim().charAt(0))}</i><span><b>${esc(x.n)}</b><small>${ago(x.t)}</small></span></figcaption></figure>`).join("");
+    if (sec.dataset.off !== "1") sec.hidden = false; sec.dataset.has = "1";
+    const L = document.getElementById("rvList"), go = d => L.scrollBy({left: d * 340, behavior: "smooth"});
+    document.getElementById("rvNext").onclick = () => go(-1); document.getElementById("rvPrev").onclick = () => go(1);
   }).catch(() => {});
   const step = dir => tt.scrollBy({left: dir * 260, behavior: "smooth"});
   document.getElementById("prev").addEventListener("click", () => step(1));
@@ -481,7 +526,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     const box = document.getElementById("secs"), secs = cfg.secs || {};
     const els = [...box.querySelectorAll(":scope > [data-sec]")];
     els.sort((a, b) => ((secs[a.dataset.sec] || {}).order ?? els.indexOf(a)) - ((secs[b.dataset.sec] || {}).order ?? els.indexOf(b))).forEach(el => box.appendChild(el));
-    els.forEach(el => { el.hidden = (secs[el.dataset.sec] || {}).on === false; });
+    els.forEach(el => { const off = (secs[el.dataset.sec] || {}).on === false; if (el.id === "reviews") { el.dataset.off = off ? "1" : ""; el.hidden = off || el.dataset.has !== "1"; } else el.hidden = off; });
     if (Array.isArray(cfg.tabs) && cfg.tabs.length) drawTabs(cfg.tabs);
     if (tabsEl) tabsEl.hidden = cfg.tabsOn === false;
     hero2El.classList.toggle("notabs", cfg.tabsOn === false);
