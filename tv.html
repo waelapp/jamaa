@@ -11,7 +11,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="art.js" async onload="window.__artLoaded && window.__artLoaded()"></script>
-<script src="banner.js"></script>
+<script src="banner.js?v=8"></script>
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#120c2e">
 <style>
@@ -596,6 +596,7 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .qa-tile.on{background:#3ddc8433;border-color:#3ddc84}.qa-tile.on .qt{opacity:1;letter-spacing:0}
 .qa-tile.late{background:#ffffff14;border-color:#ffffff40}
 .qa-tile.focus{border-color:#fff!important}
+.cat.cat-art{padding:0;overflow:hidden;justify-content:flex-start;min-height:0}.cat-art .cart{display:block;line-height:0}.cat-art .cart svg{display:block;width:100%;height:auto}.cat-art .cinfo{display:block;padding:8px 14px 10px}.cat-art .c{font-size:15px}.cat-mini{flex:none;border-radius:50%}
 .cat.has-img{position:relative;overflow:hidden;background-size:cover!important;background-position:center!important;justify-content:flex-end}
 .cat.has-img::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 30%,#000c 100%)}
 .cat.has-img>*{position:relative}
@@ -615,7 +616,7 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .bp-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
 .bp-card{width:206px;border:4px solid #ffffff1a;border-radius:18px;background:#ffffff0d;color:#fff;padding:0;overflow:hidden;display:flex;flex-direction:column}
 .bp-card .bp-img{position:relative;display:grid;place-items:center;aspect-ratio:3/2;background:linear-gradient(150deg,#312e81,#1e1b4b) center/cover no-repeat}
-.bp-card .bp-img i{font-style:normal;font-size:56px}
+.bp-card .bp-img i{font-style:normal;font-size:56px}.bp-card .bp-img.bp-art{display:block;aspect-ratio:auto;line-height:0}.bp-img.bp-art svg{display:block;width:100%;height:auto}.bp-img.bp-art .bp-n{line-height:normal}
 .bp-card b{padding:8px 10px;font-size:18px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bp-n{position:absolute;top:8px;left:8px;background:#000a;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:700}
 .bp-ok{position:absolute;top:6px;right:6px;width:32px;height:32px;border-radius:50%;background:#fbbf24;color:#1a1203;display:grid;place-items:center;font-weight:900;font-size:18px;box-shadow:0 0 12px #fbbf24}
@@ -2118,7 +2119,7 @@ function screenBPick() {
   const total = groups.reduce((t, g) => t + g.cats.reduce((a, c) => a + (+c.total || c.items.length), 0), 0);
   const card = c => { const n = +c.total || c.items.length, on = sel.includes(c.id), low = c.items.length < need, img = /^data:image\//.test(c.img || "") ? c.img : "";
     return `<button class="bp-card f ${on ? "on" : ""} ${low ? "low" : ""}" data-f="bp-${esc(c.id)}" data-act="bpToggle" data-v="${esc(c.id)}" ${low ? "disabled" : ""}>
-      <span class="bp-img" ${img ? `style="background-image:url(${img})"` : ""}>${img ? "" : `<i>${esc(c.emoji || "⭐")}</i>`}<span class="bp-n">${low ? "أسئلة قليلة · " : ""}${n} سؤال</span>${on ? `<span class="bp-ok">${sel.indexOf(c.id) + 1}</span>` : ""}</span>
+      <span class="bp-img${img || !window.JBanner ? "" : " bp-art"}" ${img ? `style="background-image:url(${img})"` : ""}>${img ? "" : window.JBanner ? catTile(c, "qa") : `<i>${esc(c.emoji || "⭐")}</i>`}<span class="bp-n">${low ? "أسئلة قليلة · " : ""}${n} سؤال</span>${on ? `<span class="bp-ok">${sel.indexOf(c.id) + 1}</span>` : ""}</span>
       <b>${esc(c.name)}</b></button>`; };
   return `<div class="screen bp-screen">
     <div class="topline"><div><h1 class="tv-title">🏆 اختر فئات اللعب</h1><p class="tv-sub">${si ? esc(si.icon) + " " + esc(si.name) + " · " : ""}اختر حتى ${o.max} فئات — ${esc(o.t1)} ضد ${esc(o.t2)} · ${o.vals.join(" / ")} نقطة</p></div>
@@ -2132,7 +2133,7 @@ function boardStart() {
   if (sel.length < 2) { showToast("اختر فئتين على الأقل"); return; }
   if (!License.canPlay()) { go("home"); showLimit(); return; }
   License.use("board");
-  const cats = sel.map(c => ({id: c.id, name: c.name, emoji: c.emoji || "⭐", img: /^data:image\//.test(c.img || "") ? c.img : ""})), cells = [], spare = {};
+  const cats = sel.map(c => ({id: c.id, name: c.name, emoji: c.emoji || "⭐", bicon: c.bicon, bcolor: c.bcolor, img: /^data:image\//.test(c.img || "") ? c.img : ""})), cells = [], spare = {};
   sel.forEach((c, ci) => {
     const pool = freshItems(c, "qa", 0);
     const take = lv => { let i = pool.findIndex(it => +it.lv === lv); if (i < 0) i = pool.findIndex(it => !it.lv); if (i < 0) i = 0; return pool.splice(i, 1)[0]; };
@@ -2176,7 +2177,7 @@ function screenBoard() {
   const team = i => `<div class="bd-team t${i} ${g.turn === i ? "turn" : ""}"><div class="bd-tn">${tn(i)}</div><div class="bd-sc">${g.sc[i]}</div>
     ${g.help[i].dbl ? `<button class="bd-h f ${g.dblOn === i ? "on" : ""}" data-f="bh-${i}" data-act="bdDbl" data-v="${i}" ${g.turn === i ? "" : "disabled"}>✖2 دبل</button>` : `<span class="bd-used">✖2 مستخدم</span>`}
     ${g.help[i].swap ? `<span class="bd-used ok">🔄 تبديل متاح</span>` : ""}${g.turn === i ? `<div class="bd-turnlbl">▼ دوركم تختارون</div>` : ""}</div>`;
-  const cols = g.cats.map((cat, ci) => `<div class="bd-col"><div class="bd-head" ${cat.img ? `style="background-image:url(${cat.img})"` : ""}>${cat.img ? "" : `<i>${esc(cat.emoji)}</i>`}<b>${esc(cat.name)}</b></div>
+  const cols = g.cats.map((cat, ci) => `<div class="bd-col"><div class="bd-head" ${cat.img ? `style="background-image:url(${cat.img})"` : ""}>${cat.img ? "" : `<i>${catIco(cat, "qa", 44)}</i>`}<b>${esc(cat.name)}</b></div>
     ${g.cells.map((c, i) => c.c !== ci ? "" : `<button class="bd-cell f ${c.done ? "done by" + c.by : ""}" data-f="bc-${i}" data-act="bdOpen" data-v="${i}" ${c.done ? "disabled" : ""}>${c.done ? (c.by < 0 ? "✗" : "✓ " + c.pts) : c.v}</button>`).join("")}</div>`).join("");
   return `<div class="screen bd-screen">
     <div class="topline"><span class="pill">🏆 لوحة التحدي · باقي ${g.cells.filter(c => !c.done).length} سؤال</span><button class="quit f" data-f="x-quit" data-act="openQuit">✕ إنهاء اللعبة</button></div>
@@ -2186,7 +2187,7 @@ function screenBoardQ() {
   const g = S.game, o = g.o, c = g.cells[g.q], cat = g.cats[c.c], it = c.it, rev = g.phase === "rev", left = timeLeft(), pts = c.v * (g.dblQ ? 2 : 1), tn = i => esc(i ? o.t2 : o.t1);
   const opts = o.choices && (it.w || []).length ? `<div class="opts" style="margin-bottom:10px">${shuffleOnce(c, [it.a, ...it.w.slice(0, 3)]).map((x, i) => `<div class="opt o${i} ${rev ? (x === it.a ? "right" : "dim") : ""}"><span class="k">${LETTERS[i]}</span><span>${esc(x)}</span></div>`).join("")}</div>` : "";
   return `<div class="screen">
-    ${head(`${esc(cat.emoji)} ${esc(cat.name)} · <b style="color:#fde68a">${pts} نقطة${g.dblQ ? " ✖2" : ""}</b> · دور ${tn(g.turn)}`, `<div class="timer ${timed() && left <= 5 && !rev ? "low" : ""}" id="tTimer">${rev ? "✓" : tl(left)}</div>`)}
+    ${head(`${catIco(cat, "qa", 34)} ${esc(cat.name)} · <b style="color:#fde68a">${pts} نقطة${g.dblQ ? " ✖2" : ""}</b> · دور ${tn(g.turn)}`, `<div class="timer ${timed() && left <= 5 && !rev ? "low" : ""}" id="tTimer">${rev ? "✓" : tl(left)}</div>`)}
     <div class="bar"><i id="tBar" style="width:${rev ? 0 : barW(left)}%"></i></div>
     <div class="question" style="${opts ? "margin:22px 0 16px" : "margin:auto 0 18px;font-size:50px"}">${esc(it.q)}</div>${opts}
     ${rev ? `<div class="qa-ans">✅ ${esc(it.a)}</div>
@@ -2277,7 +2278,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) Upd.
 function startGame(type, cat) {
   if (!License.canPlay()) { go("home"); showLimit(); return; }
   License.use(type);
-  cat = {id: cat.id, name: cat.name, emoji: cat.emoji, type: cat.type, items: cat.items.slice()};
+  cat = {id: cat.id, name: cat.name, emoji: cat.emoji, bicon: cat.bicon, bcolor: cat.bcolor, type: cat.type, items: cat.items.slice()};
   if (!cat.items.length) return;
   ({qa: startQA, charades: startCharades, salfa: startSalfa, fib: startFib, draw: startDraw, pics: startPics, letters: startLetters, mafia: startMafia, odd: startOdd})[type](cat);
 }
@@ -2299,7 +2300,10 @@ function head(info, extra = "") {
   return `<div class="topline"><div class="tv-row"><span class="pill">${info}</span>${extra}</div>
     <div class="tv-row">${S.players.length ? `<button class="quit f" data-f="x-sc" data-act="scoresM" title="النقاط">🏆 النقاط</button>` : ""}${curItem() ? `<button class="quit f rep" data-f="x-rep" data-act="reportItem" title="السؤال أو الإجابة غلط">⚠️ بلاغ</button>` : ""}<button class="quit f" data-f="x-quit" data-act="openQuit">✕ إنهاء اللعبة</button></div></div>`;
 }
-function catPill() { const g = S.game; return `${esc(g.cat.emoji || "")} ${esc(g.cat.name)}`; }
+function catPill() { const g = S.game; return `${catIco(g.cat, g.type, 30)} ${esc(g.cat.name)}`; }
+// بطاقات الفئات بثيم المجلس (banner.js) — بدون إيموجي: رسمة تناسب اسم الفئة
+function catTile(c, t) { return window.JBanner ? window.JBanner.tile(c, t) : ""; }
+function catIco(c, t, s) { return !c ? "" : window.JBanner ? window.JBanner.mini(c, t, s) : esc(c.emoji || ""); }
 
 // الإعلانات — يتحكم فيها صاحب اللعبة من لوحة التحكم: أعلى الشاشة (bank/_ad) وتحت الألعاب (bank/_adB)
 // كل مكان فيه لين 4 صور/نصوص جنب بعض، مع حجم البنر وتكبير الصورة وموضعها والخطوط والألوان والنيون والحركة
@@ -2377,11 +2381,11 @@ function screenLobby() {
 function screenCats() {
   const type = S.next, G = GAMES[type], cats = Bank.usable(type);
   const empty = Bank.cats.filter(c => Bank.inSec(c, type, S.sec) && c.enabled && !(c.items || []).length);
-  const si = secInfo();
+  const si = secInfo(), CA = !!window.JBanner;
   const tiles = cats.map(c => { c = Object.assign({}, c, {img: /^data:image\//.test(c.img || "") ? c.img : ""}); const fresh = c.left != null ? +c.left : c.items.length - Used.count(type, c.items);
-      return `<button class="cat f${c.img ? " has-img" : ""}" data-f="c-${esc(c.id)}" data-act="pickCat" data-v="${esc(c.id)}"${c.img ? ` style="background-image:url(${c.img})"` : ""}><span class="e">${esc(c.emoji || "⭐")}</span><span><div class="n">${esc(c.name)}</div><div class="c">${fresh ? fresh + " " + G.unit + " جديدة" : "🔁 انلعبت كلها — بتبدأ من جديد"}</div></span></button>`; }).join("")
-    + empty.map(c => `<div class="cat" style="opacity:.45"><span class="e">${esc(c.emoji || "⭐")}</span><span><div class="n">${esc(c.name)}</div><div class="c">فاضي — أضف له من لوحة التحكم</div></span></div>`).join("");
-  const random = cats.length > 1 ? `<button class="cat f" data-f="c-rand" data-act="pickCat" data-v="__random" style="background:linear-gradient(150deg,#ffffff18,#ffffff08)"><span class="e">🎲</span><span><div class="n">عشوائي</div><div class="c">من كل الفئات</div></span></button>` : "";
+      return `<button class="cat f${c.img ? " has-img" : CA ? " cat-art" : ""}" data-f="c-${esc(c.id)}" data-act="pickCat" data-v="${esc(c.id)}" aria-label="${esc(c.name)}"${c.img ? ` style="background-image:url(${c.img})"` : ""}>${c.img || !CA ? `<span class="e">${esc(c.emoji || "⭐")}</span>` : `<span class="cart">${catTile(c, type)}</span>`}<span class="cinfo">${c.img || !CA ? `<div class="n">${esc(c.name)}</div>` : ""}<div class="c">${fresh ? fresh + " " + G.unit + " جديدة" : "🔁 انلعبت كلها — بتبدأ من جديد"}</div></span></button>`; }).join("")
+    + empty.map(c => `<div class="cat${CA ? " cat-art" : ""}" style="opacity:.45">${CA ? `<span class="cart">${catTile(c, type)}</span>` : `<span class="e">${esc(c.emoji || "⭐")}</span>`}<span class="cinfo">${CA ? "" : `<div class="n">${esc(c.name)}</div>`}<div class="c">فاضي — أضف له من لوحة التحكم</div></span></div>`).join("");
+  const random = cats.length > 1 ? `<button class="cat f${CA ? " cat-art" : ""}" data-f="c-rand" data-act="pickCat" data-v="__random" aria-label="عشوائي" ${CA ? "" : 'style="background:linear-gradient(150deg,#ffffff18,#ffffff08)"'}>${CA ? `<span class="cart">${catTile({name: "عشوائي", bicon: "dice", bcolor: "#9b5cf6"}, type)}</span>` : `<span class="e">🎲</span>`}<span class="cinfo">${CA ? "" : `<div class="n">عشوائي</div>`}<div class="c">من كل الفئات</div></span></button>` : "";
   return `<div class="screen">
     <h1 class="tv-title">اختر الفئة</h1><p class="tv-sub">${si ? esc(si.icon) + " " + esc(si.name) + " · " : ""}${G.icon} ${G.name} · الفئات المفعّلة من لوحة التحكم</p>
     ${cats.length ? `<div class="cat-grid">${tiles}${random}</div>` : `<div class="empty-state">لا توجد فئات مفعّلة لـ«${G.name}» بعد<br>أضفها من ⚙️ لوحة التحكم على جهازك — وتظهر هنا فوراً</div>`}
@@ -2590,7 +2594,7 @@ function screenSetup() {
   const rows = (SETUP[type] || []).map((row, r) => `<div class="setup-row"><div class="setup-label">${row.label}</div><div class="setup-opts">
       ${row.opts.map(v => `<button class="sopt f ${cfg(type)[row.k] === v ? "on" : ""}" data-f="so-${row.k}-${v}" data-act="setOpt" data-v="${row.k}:${v}">${optLabel(row.k, v)}</button>`).join("")}</div></div>`).join("");
   return `<div class="screen">
-    <div class="topline"><div><h1 class="tv-title">${G.icon} ${G.name}</h1><p class="tv-sub">${c ? esc(c.emoji || "") + " " + esc(c.name) + " · " : ""}اختر إعدادات اللعبة</p></div>
+    <div class="topline"><div><h1 class="tv-title">${G.icon} ${G.name}</h1><p class="tv-sub">${c ? catIco(c, S.next, 30) + " " + esc(c.name) + " · " : ""}اختر إعدادات اللعبة</p></div>
       <button class="tv-btn go f" data-f="st-go" data-act="startPending" data-auto="1" style="font-size:28px;padding:18px 40px">ابدأ اللعب ▶</button></div>
     <div class="setup">${rows}</div>
     <p class="tv-sub" style="margin-top:auto;text-align:center">الإعدادات تنحفظ لهذي اللعبة — تقدر تغيّرها قبل كل لعبة</p></div>`;
