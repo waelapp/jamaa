@@ -167,6 +167,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 <main class="wrap" id="app"><div style="padding:60px 0"><div class="skel"></div></div></main>
 <div class="sadu" aria-hidden="true"></div>
 <script src="foot.js?v=6"></script>
+<script src="tix.js?v=1"></script>
 <footer><div class="bar"><span dir="ltr">© JamaaPlay</span><span><a href="/">الرئيسية</a> · <a href="/tv">العب الآن</a> · <a href="/legal.html">الشروط والخصوصية</a> · <a href="https://x.com/jamaaplay">𝕏 jamaaplay</a> · <a href="https://www.instagram.com/jamaaplay">إنستقرام</a> · <a href="https://www.tiktok.com/@jamaaplay">تيك توك</a></span></div></footer>
 <script>
 "use strict";
@@ -202,11 +203,7 @@ function render() {
   const feats = (c.feats ? String(c.feats).split("\n") : FEATS).map(l => l.split("|")).filter(x => x[0] && x[1]);
   const bal = balText(), p = priceOf();
   const stamp = x => x.badge ? `<span class="stamp t-${["red", "amber", "green", "purple", "blue"].includes(x.btone) ? x.btone : "red"}">${x.bemoji ? `<i>${esc(x.bemoji)}</i>` : ""}<span>${esc(x.badge)}</span></span>` : "";
-  const planCard = x => { const on = S.plan && S.plan.id === x.id, per = x.kind === "days" ? (x.value ? (x.price / x.value) : 0) : (x.value ? x.price / x.value : 0);
-    return `<button class="plan ${on ? "on" : ""}" data-plan="${esc(x.id)}">${stamp(x)}<span class="ck">${on ? "✓" : ""}</span>
-      <div class="nm" style="${x.badge ? "padding-left:min(48%,200px)" : ""}">${esc(x.name)}</div><div class="ds">${esc(x.desc || (x.kind === "days" ? "لعب مفتوح " + x.value + " يوم" : x.value + " لعبة"))}</div>
-      <div class="pr"><b>${(+x.price).toLocaleString("en-US")}</b><small>${esc(cur())}</small>${+x.old > +x.price ? `<s>${(+x.old).toLocaleString("en-US")}</s>` : ""}</div>
-      ${per ? `<span class="val">${x.kind === "days" ? "≈ " + money(per) + " لليوم" : "≈ " + money(per) + " للعبة"}</span>` : ""}</button>`; };
+  const planCard = x => JTix.card(x, {cur: cur(), sel: true, on: !!(S.plan && S.plan.id === x.id)});   // 🎟️ نفس بطاقات الصفحة الرئيسية (tix.js)
   const payCard = x => `<button class="pay ${S.pay && S.pay.id === x.id ? "on" : ""}" data-pay="${esc(x.id)}"><i>${esc(x.icon || {link: "💳", bank: "🏦", wallet: "📱", whatsapp: "💬", moyasar: "⚡"}[x.type] || "💳")}</i><span><b>${esc(x.name)}</b><span>${esc(x.hint || {moyasar: "مدى · فيزا · Apple Pay — يتفعل فوراً", link: "دفع إلكتروني مباشر", bank: "تحويل بنكي", wallet: "محفظة إلكترونية", whatsapp: "الدفع عن طريق واتساب"}[x.type] || "")}</span></span></button>`;
   $("#app").innerHTML = `
     <div class="hero"><span class="stars" aria-hidden="true"></span><div class="brand"><img class="bm" src="mark.webp" alt=""><img class="bw" src="word.webp" alt="جَمعة"><img class="bj" src="jamaaplay.webp" alt="JamaaPlay"></div><span class="tag">✨ ${esc(c.tag || "ألعاب الجَمعات على التلفزيون")}</span>
@@ -219,7 +216,7 @@ function render() {
     ${c.featsOn === false ? "" : `<section><h2 class="h2">${esc(c.featsTitle || "وش يميز جَمعة؟")}</h2><p class="lead">${esc(c.featsLead || "كل اللي تحتاجه لسهرة حلوة في مكان واحد")}</p>
       <div class="feats">${feats.map(f => `<div class="feat"><i>${esc(f[0])}</i><div><b>${esc(f[1])}</b><span>${esc(f[2] || "")}</span></div></div>`).join("")}</div></section>`}
     <section id="plans"><h2 class="h2">${esc(c.plansTitle || "الباقات")}</h2><p class="lead">${esc(c.plansNote || "ادفع مرة وحدة — بدون تجديد تلقائي")}</p>
-      ${S.plans.length ? `<div class="plans">${S.plans.map(planCard).join("")}</div>` : `<p class="lead">لا توجد باقات حالياً</p>`}</section>
+      ${S.plans.length ? `<div class="plans tix s-${JTix.style(c)}">${S.plans.map(planCard).join("")}</div>` : `<p class="lead">لا توجد باقات حالياً</p>`}</section>
     ${S.plans.length ? `<section id="checkout"><div class="box">
       <div class="lbl" style="margin-top:0">🏷️ كود الخصم</div>
       <div class="row"><input class="in" id="code" placeholder="عندك كود؟ اكتبه هنا" value="${esc(S.code ? S.code.code : "")}" autocomplete="off" style="text-transform:uppercase;direction:ltr;text-align:center"><button class="btn" id="apply">تطبيق</button></div>
