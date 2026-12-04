@@ -252,12 +252,18 @@ function send(a, v, extra) {
   if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) { }
 }
 // 📱↔📺 المقدّم ينزل في قائمة الفئات ← التلفزيون ينزل معه لنفس القسم
-let syncLast = null, syncT = 0;
-document.addEventListener("scroll", () => { clearTimeout(syncT); syncT = setTimeout(() => {
-  const hs = document.querySelectorAll("#view [data-ph-sync]"); if (!hs.length) return;
-  let cur = hs[0].dataset.phSync; hs.forEach(h => { if (h.getBoundingClientRect().top < innerHeight * 0.4) cur = h.dataset.phSync; });
-  if (cur !== syncLast) { syncLast = cur; if (roomRef && pid) roomRef.child("actions").push({pid, a: "bpsync", v: String(cur), t: Date.now()}); }
-}, 250); }, {passive: true, capture: true});   // capture: يلقط النزول حتى لو الصفحة تنزل داخل body (آيفون)
+let syncLast = null, syncT = 0, syncAt = 0;
+function syncNow() {
+  const cards = document.querySelectorAll("#view .bdp-card"); if (!cards.length) return;
+  let cur = "_top";
+  if ((document.scrollingElement || document.documentElement).scrollTop > 40 || document.body.scrollTop > 40) {
+    for (const c of cards) { if (c.getBoundingClientRect().bottom > 90) { cur = c.dataset.v; break; } }   // أول بطاقة ظاهرة فوق
+  }
+  if (cur !== syncLast) { syncLast = cur; syncAt = Date.now(); if (roomRef && pid) roomRef.child("actions").push({pid, a: "bpsync", v: String(cur), t: Date.now()}); }
+}
+document.addEventListener("scroll", () => {   // سريع: نرسل كل 150ms أثناء النزول + مرة أخيرة لما يوقف
+  clearTimeout(syncT); if (Date.now() - syncAt > 150) syncNow(); syncT = setTimeout(syncNow, 160);
+}, {passive: true, capture: true});
 let touching = false, pendingHtml = null;
 function show(html) {
   if (html === lastHtml) return;
