@@ -762,8 +762,8 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .cdesc>span{color:#fff4dc;font:800 14px/1.4 Tajawal,sans-serif;text-align:center;text-shadow:0 1px 3px #0009;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cat{overflow:hidden}.cat-art .cart{overflow:hidden}.bp-card .bp-img{overflow:hidden}
 .bp-card .bp-n{z-index:3;transition:opacity .2s}.bp-card.focus .bp-n,.bp-card:hover .bp-n{opacity:0}
-.cat.focus .cdesc,.cat:hover .cdesc,.bp-card.focus .cdesc,.bp-card:hover .cdesc{transform:none}
-.cat.focus .cdesc>span,.cat:hover .cdesc>span,.bp-card.focus .cdesc>span,.bp-card:hover .cdesc>span{opacity:1;transform:none;transition-delay:.26s}
+.cat.focus .cdesc,.cat:hover .cdesc,.bp-card.focus .cdesc,.bp-card:hover .cdesc,.bp-card.info .cdesc{transform:none}
+.cat.focus .cdesc>span,.cat:hover .cdesc>span,.bp-card.focus .cdesc>span,.bp-card:hover .cdesc>span,.bp-card.info .cdesc>span{opacity:1;transform:none;transition-delay:.26s}
 @media (prefers-reduced-motion:reduce){.cdesc,.cdesc>span{transition:none}}
 /* النوافذ: دفتر + شريط سدو */
 .tv-modal{background:#0b0720cc}
@@ -2262,6 +2262,12 @@ function bpSyncScroll(smooth) {
   const er = el && el.getBoundingClientRect(), top = el ? Math.max(0, (er.top - r.top + er.height * fr) * k + sc.scrollTop - 46) : 0;
   try { sc.scrollTo({top, behavior: smooth && !document.body.classList.contains("tvmode") ? "smooth" : "auto"}); } catch (e) { sc.scrollTop = top; }
 }
+function bpInfoShow(scroll) {
+  tv.querySelectorAll(".bp-card.info").forEach(b => b.classList.remove("info"));
+  const el = S.bpInfo && [...tv.querySelectorAll(".bp-card")].find(b => b.dataset.v === S.bpInfo); if (!el) return;
+  el.classList.add("info"); if (scroll) try { el.scrollIntoView({block: "nearest"}); } catch (e) { }
+  clearTimeout(bpInfoShow.t); bpInfoShow.t = setTimeout(() => { S.bpInfo = null; el.classList.remove("info"); }, 7000);
+}
 function bpRandom() {
   const o = boardCfg(), need = o.vals.length * o.per, ids = [];
   boardGroups(o).forEach(g => g.cats.forEach(c => { if ((c.items || []).length >= need && !ids.includes(c.id)) ids.push(c.id); }));
@@ -2492,7 +2498,7 @@ function bdPhoneAct(ph, a, v) {
     else if (a === "bprand") bpRandom();
     else if (a === "bpchoice") { S.bchoices = !bdChoicesOn(); render(true); }
     else if (a === "bpsync") { S.bpSync = String(v || "_top"); bpSyncScroll(true); }
-    else if (a === "bpinfo") { const el = [...tv.querySelectorAll(".bp-card")].find(b => b.dataset.v === String(v)); if (el) { S.bpSync = String(v); setFocus(el); } }   // ❗ المقدّم يعرض وصف الفئة على الشاشة
+    else if (a === "bpinfo") { S.bpInfo = S.bpInfo === String(v) ? null : String(v); bpInfoShow(true); }   // ❗ وصف الفئة فقط — بدون تحديد ولا نقل المؤشر   // ❗ المقدّم يعرض وصف الفئة على الشاشة
     else if (a === "bpstart") boardStart();
     return true;
   }
@@ -3020,6 +3026,7 @@ function render(resetFocus) {
   if (html === lastHTML && tv.firstElementChild && !resetFocus) { renderPhones(); return; }
   lastHTML = html; tv.innerHTML = html;
   if (S.screen === "bpick" && S.bpSync) bpSyncScroll(false);
+  if (S.screen === "bpick" && S.bpInfo) bpInfoShow(false);
   const g = S.game;
   const screenKey = S.screen + (g ? `${g.phase}|${g.idx}|${g.turn}|${g.round}` : "") + (S.modal || "") + (S.reveal || "");
   if (S.screen + (g ? g.phase : "") !== lastScreenKey.split("#")[0]) { const sc = tv.querySelector(".screen"); if (sc) sc.classList.add("enter"); }
