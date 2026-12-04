@@ -87,7 +87,7 @@ input[type=email],input[dir=ltr]{direction:ltr;text-align:left}
     <div class="card done"><div class="ic">🎉</div><h1 id="dT">تم تسجيل الدخول</h1>
       <p class="lead" id="dS"></p>
       <div id="codeBox" class="hide" style="text-align:right"><label for="cd">رمز التلفزيون (يطلع على الشاشة)</label>
-        <div class="code"><input id="cd" maxlength="8" placeholder="XXXXXXXX" autocomplete="off"><button class="btn pri" style="width:auto;padding:12px 18px" id="cdBtn">ربط</button></div></div>
+        <div class="code"><input id="cd" maxlength="20" placeholder="XXXX XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn pri" style="width:auto;padding:12px 18px" id="cdBtn">ربط</button></div></div>
       <a class="btn ghost" style="margin-top:14px;text-decoration:none" href="/store">💎 الباقات والاشتراكات</a>
       <button class="link" id="dOut">تسجيل الخروج</button>
       <div class="msg" id="dMsg"></div></div>
@@ -103,7 +103,7 @@ firebase.initializeApp(FB_CONFIG);
 const auth = firebase.auth(); auth.languageCode = "ar";
 const $ = s => document.querySelector(s), show = id => ["#vAuth", "#vVerify", "#vDone"].forEach(x => $(x).classList.toggle("hide", x !== id));
 const q = new URLSearchParams(location.search); let code = String(q.get("c") || "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
-if (code) { $("#tvB").classList.remove("hide"); $("#ttl").textContent = "سجّل دخولك عشان تشغّل التلفزيون"; }
+if (code) { $("#tvB").classList.remove("hide"); $("#ttl").textContent = q.get("back") === "1" ? "سجّل دخولك وابدأ اللعب" : "سجّل دخولك عشان تشغّل التلفزيون"; if (q.get("back") === "1") $("#tvB").textContent = "🖥️ بعد الدخول ترجع للعبة على طول"; }
 let mode = "in";
 const setMsg = (el, t, ok) => { el.textContent = t || ""; el.className = "msg" + (t ? ok ? " ok" : " err" : ""); };
 const ERR = {"auth/invalid-email": "الإيميل غير صحيح", "auth/user-not-found": "ما فيه حساب بهالإيميل — سوّ حساب جديد", "auth/wrong-password": "كلمة المرور غلط", "auth/invalid-credential": "الإيميل أو كلمة المرور غلط", "auth/invalid-login-credentials": "الإيميل أو كلمة المرور غلط", "auth/email-already-in-use": "هالإيميل مسجّل من قبل — اختر «تسجيل دخول»", "auth/weak-password": "كلمة المرور قصيرة (٦ أحرف على الأقل)", "auth/too-many-requests": "محاولات كثيرة — جرّب بعد شوي", "auth/popup-closed-by-user": "تم إلغاء الدخول", "auth/network-request-failed": "تأكد من الإنترنت", "auth/operation-not-allowed": "طريقة الدخول هذي غير مفعّلة حالياً"};
@@ -133,6 +133,7 @@ async function finish(u) {
     if (j.ok) {
       try { sessionStorage.removeItem("jamaa-pair"); } catch (e) { }
       try { localStorage.setItem("jamaa-acc", JSON.stringify({n: (u.displayName || u.email || "").split("@")[0], t: Date.now()})); } catch (e) { }
+      if (code && q.get("back") === "1") { location.replace("/tv"); return; }   // 🖥️ فتحها من نفس المتصفح: نرجعه للعبة مباشرة
       if (code) { $("#dT").textContent = "📺 تفعّل التلفزيون!"; setMsg($("#dMsg"), "ارجع للتلفزيون — بيبدأ معك خلال ثواني", true); code = ""; $("#codeBox").classList.add("hide"); }
       else { location.replace("/account"); return; }
     } else if (j.error === "verify") { show("#vVerify"); $("#vEm").textContent = u.email; }
@@ -149,6 +150,8 @@ auth.onAuthStateChanged(async u => {
   if (pwd && !u.emailVerified) { show("#vVerify"); $("#vEm").textContent = u.email; return; }
   await finish(u);
 });
+// ✂️ الرمز: نشيل المسافات والشرطات (لو انلصق «GAZH FFLN») ونخليه 8 رموز كبيرة
+{ const cdEl = document.getElementById("cd"); if (cdEl) cdEl.addEventListener("input", () => { const v = cdEl.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8), f = v.length > 4 ? v.slice(0, 4) + " " + v.slice(4) : v; if (cdEl.value !== f) cdEl.value = f; }); }
 </script>
 </body>
 </html>
