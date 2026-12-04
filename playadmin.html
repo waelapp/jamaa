@@ -1614,7 +1614,7 @@ function appSoonCard() {
     <div class="adt-list">${list.length ? list.map(row).join("") : '<p class="muted">لسا ما فيه تلفزيونات</p>'}</div>
     <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="appSoonSave">💾 حفظ النص والشاشات المسموحة</button></div>`;
 }
-function statsCard(st) {   // 📊 أرقام الصفحة الرئيسية (+14,000 سؤال …)
+function siteStatsCard(st) {   // 📊 أرقام الصفحة الرئيسية (+14,000 سؤال …)
   const s = st.stats || {}, f = (k, l, d, pk, pd) => `<label><span>${l}</span><div style="display:flex;gap:8px;align-items:center"><input class="in" id="ss-${k}" data-keep type="number" min="0" step="1" value="${esc(String(s[k] || d))}" style="direction:ltr;flex:1"><label style="display:flex;gap:4px;align-items:center;white-space:nowrap;font-weight:700"><input type="checkbox" id="ss-${pk}" data-keep ${(s[pk] ?? pd) ? "checked" : ""}> +</label></div></label>`;
   return fold("stats", "📊 جَمعة بالأرقام (الصفحة الرئيسية)", s.on !== false ? `👁️ ظاهر · ${(s.qPlus ?? true) ? "+" : ""}${(+s.q || 14000).toLocaleString("en-US")} سؤال` : "🙈 مخفي", `<p class="muted" style="margin:0 0 8px">تطلع تحت وصف الموقع وفوق أزرار البداية. حدّث الأرقام كل ما تزيد الأسئلة — وعلامة «+» تطلع قبل الرقم.</p>
     <div class="upd-row"><label class="vis"><button class="switch ${s.on !== false ? "on" : ""}" data-a="siteStats"></button><b>${s.on !== false ? "📊 الأرقام ظاهرة في الموقع" : "🙈 الأرقام مخفية"}</b></label></div>
@@ -1643,7 +1643,7 @@ function sitePage() {
       <hr style="border:0;border-top:1px solid #ffffff1a;margin:18px 0 14px"><h4 style="margin:0 0 6px">📺 التطبيق على التلفزيونات</h4>${appSoonCard()}`,
       (st.soon || aS.on) ? "border-color:#ffc94d;box-shadow:0 0 0 2px rgba(255,201,77,.35)" : "")}
     ${cookieCard(st)}
-    ${statsCard(st)}
+    ${siteStatsCard(st)}
     ${fold("fx", "✨ المؤثرات التفاعلية", `${SITE_FX.filter(([k]) => fx[k] !== false).length} من ${SITE_FX.length} مفعّلة`, `<p class="muted" style="margin:0 0 8px">تتطبق على الموقع مباشرة أول ما تضغط</p>
       ${SITE_FX.map(([k, l]) => sw(fx[k] !== false, "siteFx", k, l)).join("")}`)}
     <p class="muted" style="margin:14px 4px 6px">📄 أقسام الصفحة بنفس ترتيبها في الموقع — افتح أي قسم وعدّل نصوصه، أو أخفه، أو غيّر ترتيبه</p>
