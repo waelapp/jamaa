@@ -62,6 +62,11 @@ h2{font:400 22px/1.3 Lalezar,sans-serif;margin:22px 0 10px;color:var(--gold)}
 .credit{display:flex;gap:10px;flex-wrap:wrap}.credit div{flex:1;min-width:130px;background:#ffc94d14;border:1.5px dashed #ffc94d66;border-radius:16px;padding:12px;text-align:center}.credit b{display:block;font:400 30px/1.1 Lalezar,sans-serif;color:var(--gold)}.credit span{font-size:13px;color:var(--dim);font-weight:700}
 .empty{text-align:center;color:var(--dim);padding:18px;border:1.5px dashed var(--line);border-radius:18px}
 .row2{display:flex;gap:10px;margin-top:16px}.row2 .btn{text-decoration:none;font-size:16px}
+.ord{display:flex;align-items:center;gap:12px;background:#ffffff0d;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}
+.ord .ic{font-size:26px}.ord .mid{flex:1;min-width:150px}.ord b{display:block;font-weight:900}.ord small{color:var(--dim);font-size:13px}
+.ord .am{font:400 22px/1 Lalezar,sans-serif;color:var(--gold);white-space:nowrap}
+.ord .bdg{font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;margin-inline-start:6px}.bdg.ok{background:#1fb48833;color:#7ee2c0}.bdg.pe{background:#ffc94d22;color:var(--gold)}.bdg.no{background:#e8476a33;color:#ff8fa5}
+.ord .inv{text-decoration:none;font-weight:800;font-size:14px;color:#2a1600;background:var(--gold);border-radius:12px;padding:8px 12px;white-space:nowrap}
 .top{display:flex;justify-content:space-between;align-items:center}.top a{color:var(--dim);text-decoration:none;font-weight:800;font-size:15px}
 </style>
 </head>
@@ -78,6 +83,8 @@ h2{font:400 22px/1.3 Lalezar,sans-serif;margin:22px 0 10px;color:var(--gold)}
     <div class="card" style="margin-top:6px"><label for="cd" style="margin-top:0">➕ اربط تلفزيون جديد — اكتب الرمز اللي يطلع على شاشته</label>
       <div class="code"><input id="cd" maxlength="8" placeholder="XXXXXXXX" autocomplete="off"><button class="btn pri" style="width:auto;padding:12px 18px" id="cdBtn">ربط</button></div>
       <div class="msg" id="cdMsg"></div></div>
+    <h2>🛍️ مشترياتك</h2>
+    <div id="ords"></div>
     <div class="row2"><a class="btn pri" href="/store">💎 اشترِ باقة</a><a class="btn ghost" href="/tv">📺 افتح جَمعة</a></div>
     <p style="text-align:center"><button class="link" id="out">تسجيل الخروج</button></p>
   </section>
@@ -105,7 +112,12 @@ async function load(u) {
   try {
     const tk = await u.getIdToken(), r = await fetch(API + "/me", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: "{}"}), j = await r.json().catch(() => ({}));
     if (!j.ok) { if (j.error === "verify") return location.replace("/login"); $("#eTxt").textContent = r.status === 404 || !j.error ? "الصفحة قيد التجهيز — جرّب بعد شوي" : "تأكد من الإنترنت وجرّب مرة ثانية"; return show("#vErr"); }
-    try { localStorage.setItem("jamaa-acc", JSON.stringify({n: j.name || j.email.split("@")[0], t: Date.now()})); } catch (e) { }
+    const lastName = ((j.orders || []).find(o => o.name) || {}).name;
+    try { localStorage.setItem("jamaa-acc", JSON.stringify({n: j.name || j.email.split("@")[0], nm: j.name || lastName || null, e: j.email, ph: j.phone || null, t: Date.now()})); } catch (e) { }
+    const ST = {paid: ["ok", "✓ مدفوع"], done: ["ok", "✓ مدفوع"], approved: ["ok", "✓ مدفوع"], paid_nodev: ["ok", "✓ مدفوع"], pending: ["pe", "⏳ بانتظار الدفع"], rejected: ["no", "ملغي"], closed: ["no", "مغلق"]};
+    $("#ords").innerHTML = (j.orders || []).length ? j.orders.map(o => { const st = ST[o.status] || ["pe", o.status || ""];
+      return `<div class="ord"><span class="ic">🎟️</span><div class="mid"><b>${esc(o.planName || "باقة")}<span class="bdg ${st[0]}">${st[1]}</span></b><small>${fmtD(o.t)} · طلب #${esc(o.no || "")}${o.payName ? " · " + esc(o.payName) : ""}</small></div><span class="am">${(+o.total || 0).toLocaleString("en-US")} ${o.cur === "SAR" || !o.cur ? "ر.س" : esc(o.cur)}</span>${o.inv ? `<a class="inv" href="/invoice?no=${encodeURIComponent(o.inv)}">🧾 الفاتورة ${esc(o.inv)}</a>` : ""}</div>`; }).join("")
+      : `<div class="empty">ما فيه مشتريات للحين. <a href="/store" style="color:var(--gold)">شوف الباقات</a></div>`;
     $("#nm").textContent = "هلا " + (j.name || j.email.split("@")[0]); $("#em").textContent = j.email; $("#via").textContent = j.prov === "google" ? "دخول بحساب Google" : "دخول بالإيميل";
     const c = j.credit || {}, cr = [];
     if (c.days) cr.push(`<div><b>${dTxt(c.days)}</b><span>اشتراك محفوظ</span></div>`); if (c.pend) cr.push(`<div><b>${dTxt(c.pend)}</b><span>تذكرة محفوظة</span></div>`); if (c.plays) cr.push(`<div><b>${gTxt(c.plays)}</b><span>ألعاب محفوظة</span></div>`);
