@@ -2346,7 +2346,7 @@ function bdCellLv(g) { const c = g && g.q != null && g.cells[g.q]; return c ? bd
 function bdZoom(it, g) { const lv = bdCellLv(g), z = +it.zoom || (it.fx ? 4 : 2.4); return Math.max(1.3, +(z * [1, .8, 1, 1.4][lv]).toFixed(2)); }
 function bdMedia0(it, rev, g) {
   if (it.kind === "img" && it.img) {
-    const src = rev && it.imgA ? it.imgA : it.img, fx = rev ? "rev" : it.fx || (bdCellLv(g) === 3 && !/خريط/.test((g.cats[g.cells[g.q].c] || {}).name || "") ? "zoom" : "none"), f = it.focus || {}, t = g.o.secs || 0, el = t && g.total ? Math.max(0, g.total - timeLeft()) : 0;
+    const src = rev && it.imgA ? it.imgA : it.img, fx = rev ? "rev" : it.fx || (bdCellLv(g) === 3 && !/خريط|أكل|طبخ|وجب/.test((g.cats[g.cells[g.q].c] || {}).name || "") ? "zoom" : "none"), f = it.focus || {}, t = g.o.secs || 0, el = t && g.total ? Math.max(0, g.total - timeLeft()) : 0;
     const cat = g.cats[g.cells[g.q].c] || {}, lv = bdCellLv(g), bp = Math.max(1, Math.min(100, +(it.blur ?? cat.blur ?? 40) || 40)), b = (28 * bp / 100 * [1, .7, 1, 1.55][lv]).toFixed(1);   // 600 أغبش، 200 أوضح   // شدة الغبش بالنسبة (الافتراضي 40٪)
     return `<button class="bdm-btn f" data-f="q-img" data-act="bdBig" aria-label="كبّر الصورة"><div class="bdm ${fx}" style="--fx:${+f.x || 50}%;--fy:${+f.y || 50}%;--z:${bdZoom(it, g)};--b:${b}px;--t:${t || 1}s;--d:-${el}s;${t ? "" : "--play:paused"}"><img src="${esc(src)}" alt=""><i class="bdm-zm">🔍</i></div></button>`;
   }
