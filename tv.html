@@ -2362,7 +2362,7 @@ function bdWin(t) {
   const g = S.game; if (!bdOk("rev")) return; bdAudStop(); const c = g.cells[g.q], pts = c.v * (g.dblQ ? 2 : 1);
   g.hist.push({q: g.q, sc: g.sc.slice(), turn: g.turn, it: c.it});
   if (t === 0 || t === 1) { g.sc[t] += pts; beep("ok"); } else beep("bad");
-  c.done = true; c.by = t === 0 || t === 1 ? t : -1; c.pts = pts; g.q = null; g.dblQ = false; g.turn = 1 - g.turn;
+  c.done = true; c.by = t === 0 || t === 1 ? t : -1; c.pts = pts; g.lastQ = g.q; g.q = null; g.dblQ = false; g.turn = 1 - g.turn;
   g.phase = g.cells.every(x => x.done) ? "end" : "board"; if (g.phase === "end") beep("end");
   render(true);
 }
@@ -3054,6 +3054,14 @@ function setFocus(el) { if (cur) cur.classList.remove("focus"); cur = el; if (el
 function restoreFocus(key) {
   const list = focusables();
   let el = key && list.find(e => e.dataset.f === key);
+  // 🏆 لوحة التحدي: بعد السؤال نرجع لنفس مكانه (أقرب خانة مفتوحة له) بدل أول خانة يمين
+  const g = S.game;
+  if (!el && g && g.type === "board" && g.phase === "board" && g.lastQ != null) {
+    const old = tv.querySelector(`[data-f="bc-${g.lastQ}"]`), cells = list.filter(e => /^bc-/.test(e.dataset.f || ""));
+    if (old && cells.length) { const r = old.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      const d = e => { const q = e.getBoundingClientRect(); return Math.hypot(q.left + q.width / 2 - cx, (q.top + q.height / 2 - cy) * 1.6); };
+      el = cells.sort((a, b) => d(a) - d(b))[0]; }
+  }
   if (!el) el = list.find(e => e.dataset.auto) || list.find(e => e.dataset.f !== "x-quit" && e.dataset.f !== "x-rep") || list[0] || null;
   setFocus(el);
 }
