@@ -2256,10 +2256,10 @@ function bdKind(c) {
 // 📱↔📺 لما المقدّم ينزل في جواله، شاشة التلفزيون تنزل معه لنفس القسم
 function bpSyncScroll(smooth) {
   const sc = tv.querySelector(".bp-scroll"); if (!sc) return;
-  const id = String(S.bpSync || "_top"), el = id === "_top" ? null : [...sc.querySelectorAll(".bp-card")].find(b => b.dataset.v === id);
+  const [id, frs] = String(S.bpSync || "_top").split("|"), fr = +frs || 0, el = id === "_top" ? null : [...sc.querySelectorAll(".bp-card")].find(b => b.dataset.v === id);
   if (id !== "_top" && !el) return;
   const r = sc.getBoundingClientRect(), k = r.height ? sc.clientHeight / r.height : 1;   // الشاشة مكبّرة (scale): نحوّل للمقاس الحقيقي
-  const top = el ? Math.max(0, (el.getBoundingClientRect().top - r.top) * k + sc.scrollTop - 46) : 0;
+  const er = el && el.getBoundingClientRect(), top = el ? Math.max(0, (er.top - r.top + er.height * fr) * k + sc.scrollTop - 46) : 0;
   try { sc.scrollTo({top, behavior: smooth && !document.body.classList.contains("tvmode") ? "smooth" : "auto"}); } catch (e) { sc.scrollTop = top; }
 }
 function bpRandom() {
