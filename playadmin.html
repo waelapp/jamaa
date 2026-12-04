@@ -1609,6 +1609,13 @@ function appSoonCard() {
     <div class="adt-list">${list.length ? list.map(row).join("") : '<p class="muted">لسا ما فيه تلفزيونات</p>'}</div>
     <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="appSoonSave">💾 حفظ النص والشاشات المسموحة</button></div></div>`;
 }
+function cookieCard(st) {   // 🍪 شريط الكوكيز للموقع (consent.js)
+  const c = st.cookies || {};
+  return `<div class="card2"><h4 style="margin:0 0 6px">🍪 شريط الموافقة على الكوكيز</h4><p class="muted" style="margin:0 0 8px">يطلع للزائر أول مرة في صفحات الموقع العامة (الرئيسية والمتجر والشروط) ويختار «موافق» أو «الضرورية فقط»، ويقدر يغيّر رأيه من صفحة الشروط. التطبيق وصفحة الانضمام من الجوال ما يطلع فيها. أي أداة إحصاء نضيفها مستقبلاً تشتغل بس لمن وافق.</p>
+    <div class="upd-row"><label class="vis"><button class="switch ${c.on ? "on" : ""}" data-a="siteCookie"></button><b>${c.on ? "🍪 الشريط مفعّل — يطلع للزوار" : "🙈 الشريط مطفّي"}</b></label></div>
+    <div class="qa-set site-fields"><label class="wide"><span>نص الشريط (فاضي = النص الافتراضي)</span><textarea class="in" id="ckText" data-keep rows="2" maxlength="300" placeholder="نستخدم ملفات تعريف الارتباط (الكوكيز) والتخزين في متصفحك عشان يشتغل الموقع صح…">${esc(c.text || "")}</textarea></label></div>
+    <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="siteCookieSave">💾 حفظ النص</button><button class="btn" data-a="siteCookieAsk">↺ اسأل كل الزوار من جديد</button><a class="btn" href="/legal#cookies" target="_blank" rel="noopener">👁️ قسم الكوكيز في الشروط</a></div></div>`;
+}
 function sitePage() {
   const st = Bank.site || {}, fx = st.fx || {}, secs = st.secs || {}, T = st.text || {}, L = st.links || {};
   const sw = (on, a, k, label) => `<div class="upd-row"><label class="vis"><button class="switch ${on ? "on" : ""}" data-a="${a}" data-k="${k}"></button><b>${label}</b></label></div>`;
@@ -1620,6 +1627,7 @@ function sitePage() {
       ${sw(!!st.soon, "siteSoon", "soon", st.soon ? "🔒 مفعّل — الزوار يشوفون «قريباً»" : "🔓 مطفّي — الموقع ظاهر للكل")}
       <div class="qa-set site-fields">${SITE_SOON.map(field).join("")}</div></div>
     ${appSoonCard()}
+    ${cookieCard(st)}
     <div class="card2"><h4 style="margin:0 0 6px">✨ المؤثرات التفاعلية</h4><p class="muted" style="margin:0 0 8px">تتطبق على الموقع مباشرة أول ما تضغط</p>
       ${SITE_FX.map(([k, l]) => sw(fx[k] !== false, "siteFx", k, l)).join("")}</div>
     <p class="muted" style="margin:14px 4px 6px">📄 أقسام الصفحة بنفس ترتيبها في الموقع — افتح أي قسم وعدّل نصوصه، أو أخفه، أو غيّر ترتيبه</p>
@@ -1822,6 +1830,9 @@ async function siteAction(a0, b0) {
     if (a0 === "sitePayM") { const cur = Object.assign({}, st.payShow && typeof st.payShow === "object" ? st.payShow : PAY_SHOW_DEF), k = b0.dataset.id; cur[k] = !cur[k]; Object.keys(cur).forEach(x => { if (!cur[x]) delete cur[x]; }); await fdb.ref("bank/_site/payShow").set(Object.keys(cur).length ? cur : {none: true}); Bank.site = Object.assign({}, st, {payShow: Object.keys(cur).length ? cur : {none: true}}); renderAdmin(); setMsg("💳 تم تحديث طرق الدفع"); return; }
     if (a0 === "sitePayFoot") { const nv = st.payFoot === false; await fdb.ref("bank/_site/payFoot").set(nv); Bank.site = Object.assign({}, st, {payFoot: nv}); renderAdmin(); setMsg(nv ? "💳 طرق الدفع ظاهرة أسفل الموقع" : "🙈 طرق الدفع مخفية"); return; }
     if (a0 === "siteTabs") { const nv = st.tabsOn === false; await fdb.ref("bank/_site/tabsOn").set(nv); Bank.site = Object.assign({}, st, {tabsOn: nv}); renderAdmin(); setMsg(nv ? "✅ البطاقات ظاهرة" : "🙈 البطاقات مخفية"); return; }
+    if (a0 === "siteCookie") { const c = Object.assign({}, st.cookies), nv = !c.on; await fdb.ref("bank/_site/cookies/on").set(nv); c.on = nv; Bank.site = Object.assign({}, st, {cookies: c}); renderAdmin(); setMsg(nv ? "🍪 الشريط مفعّل — يطلع للزوار أول ما يفتحون الموقع" : "🙈 الشريط مطفّي"); return; }
+    if (a0 === "siteCookieSave") { const el = $("#ckText"), t = el ? el.value.trim().slice(0, 300) : ""; await fdb.ref("bank/_site/cookies/text").set(t || null); const c = Object.assign({}, st.cookies, {text: t || undefined}); Bank.site = Object.assign({}, st, {cookies: c}); if (el) el.defaultValue = el.value; setMsg("💾 انحفظ نص الشريط"); return; }
+    if (a0 === "siteCookieAsk") { if (!await jConfirm("يطلع الشريط من جديد لكل الزوار حتى اللي اختاروا قبل؟")) return; const v = (+(st.cookies || {}).v || 1) + 1; await fdb.ref("bank/_site/cookies/v").set(v); Bank.site = Object.assign({}, st, {cookies: Object.assign({}, st.cookies, {v})}); setMsg("↺ بيطلع الشريط للكل من جديد"); return; }
     if (a0 === "siteReset") { if (!await jConfirm("ترجع الموقع لشكله الأصلي (المؤثرات والنصوص والأقسام)؟")) return; await fdb.ref("bank/_site").remove(); setMsg("↺ رجع الموقع للأصل"); return; }
     if (a0 === "siteSave") {
       const v = id => { const el = $("#" + id); return el ? el.value.trim() : ""; }, text = {}, links = {}, secs = {};
@@ -2524,7 +2535,7 @@ $("#editor").addEventListener("click", async e => {
     return;
   }
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick"].includes(a0)) { await storeAction(a0, b0); return; }
-  if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
+  if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset", "siteCookie", "siteCookieSave", "siteCookieAsk"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["impPub", "impDel", "impLegacy"].includes(a0)) { await impAction(a0, b0); return; }
   if (["supF", "supDone", "supOpen", "supDel", "supReply", "supTpl", "supTplAdd", "supTplDel", "supSet", "supSetReset"].includes(a0)) { await supAction(a0, b0); return; }
   if (["rvOn", "rvSave", "rvF", "rvReply", "rvSeen", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
