@@ -65,7 +65,8 @@ h2{font:400 22px/1.3 Lalezar,sans-serif;margin:22px 0 10px;color:var(--gold)}
 .ord{display:flex;align-items:center;gap:12px;background:#ffffff0d;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;flex-wrap:wrap}
 .ord .ic{font-size:26px}.ord .mid{flex:1;min-width:150px}.ord b{display:block;font-weight:900}.ord small{color:var(--dim);font-size:13px}
 .ord .am{font:400 22px/1 Lalezar,sans-serif;color:var(--gold);white-space:nowrap}
-.ord .bdg{font-size:12px;font-weight:800;border-radius:99px;padding:2px 10px;margin-inline-start:6px}.bdg.ok{background:#1fb48833;color:#7ee2c0}.bdg.pe{background:#ffc94d22;color:var(--gold)}.bdg.no{background:#e8476a33;color:#ff8fa5}
+.ord .mid b{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
+.ord .bdg{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;font-size:12px;font-weight:800;line-height:1;border-radius:99px;padding:5px 11px}.ord .bdg::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 25%,transparent)}.bdg.ok{background:#1fb48833;color:#7ee2c0}.bdg.pe{background:#ffc94d22;color:var(--gold)}.bdg.no{background:#e8476a33;color:#ff8fa5}
 .ord .inv{text-decoration:none;font-weight:800;font-size:14px;color:#2a1600;background:var(--gold);border-radius:12px;padding:8px 12px;white-space:nowrap}
 .top{display:flex;justify-content:space-between;align-items:center}.top a{color:var(--dim);text-decoration:none;font-weight:800;font-size:15px}
 </style>
@@ -114,7 +115,7 @@ async function load(u) {
     if (!j.ok) { if (j.error === "verify") return location.replace("/login"); $("#eTxt").textContent = r.status === 404 || !j.error ? "الصفحة قيد التجهيز — جرّب بعد شوي" : "تأكد من الإنترنت وجرّب مرة ثانية"; return show("#vErr"); }
     const lastName = ((j.orders || []).find(o => o.name) || {}).name;
     try { localStorage.setItem("jamaa-acc", JSON.stringify({n: j.name || j.email.split("@")[0], nm: j.name || lastName || null, e: j.email, ph: j.phone || null, t: Date.now()})); } catch (e) { }
-    const ST = {paid: ["ok", "✓ مدفوع"], done: ["ok", "✓ مدفوع"], approved: ["ok", "✓ مدفوع"], paid_nodev: ["ok", "✓ مدفوع"], pending: ["pe", "⏳ بانتظار الدفع"], rejected: ["no", "ملغي"], closed: ["no", "مغلق"]};
+    const ST = {paid: ["ok", "مدفوع"], done: ["ok", "مدفوع"], approved: ["ok", "مدفوع"], paid_nodev: ["ok", "مدفوع"], pending: ["pe", "بانتظار الدفع"], free_wip: ["pe", "جاري التفعيل"], rejected: ["no", "ملغي"], closed: ["no", "مغلق"]};
     $("#ords").innerHTML = (j.orders || []).length ? j.orders.map(o => { const st = ST[o.status] || ["pe", o.status || ""];
       return `<div class="ord"><span class="ic">🎟️</span><div class="mid"><b>${esc(o.planName || "باقة")}<span class="bdg ${st[0]}">${st[1]}</span></b><small>${fmtD(o.t)} · طلب #${esc(o.no || "")}${o.payName ? " · " + esc(o.payName) : ""}</small></div><span class="am">${(+o.total || 0).toLocaleString("en-US")} ${o.cur === "SAR" || !o.cur ? "ر.س" : esc(o.cur)}</span>${o.inv ? `<a class="inv" href="/invoice?no=${encodeURIComponent(o.inv)}">🧾 الفاتورة ${esc(o.inv)}</a>` : ""}</div>`; }).join("")
       : `<div class="empty">ما فيه مشتريات للحين. <a href="/store" style="color:var(--gold)">شوف الباقات</a></div>`;
@@ -139,5 +140,6 @@ auth.onAuthStateChanged(u => { if (!u) { try { localStorage.removeItem("jamaa-ac
 // ✂️ الرمز: نشيل المسافات والشرطات (لو انلصق «GAZH FFLN») ونخليه 8 رموز كبيرة
 { const cdEl = document.getElementById("cd"); if (cdEl) cdEl.addEventListener("input", () => { const v = cdEl.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8), f = v.length > 4 ? v.slice(0, 4) + " " + v.slice(4) : v; if (cdEl.value !== f) cdEl.value = f; }); }
 </script>
+<script src="love.js?v=1" defer></script>
 </body>
 </html>
