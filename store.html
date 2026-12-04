@@ -35,6 +35,13 @@ a{color:inherit}
 .logo img{width:46px;height:46px;object-fit:contain}
 .links{display:flex;gap:20px;font-weight:700;font-size:16px;flex-wrap:wrap}
 .links a{text-decoration:none;color:var(--dim)}.links a:hover,.links a.cur{color:#fff}
+.nav-acc{margin-inline-start:auto;display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-weight:800;font-size:15px;padding:5px 6px 5px 14px;border-radius:999px;border:2px solid #ffffff22;background:#ffffff0d;transition:border-color .2s}
+.nav-acc:hover{border-color:var(--amber)}.chip:not([hidden])+.nav-acc{margin-inline-start:0}
+.nav-acc .av{width:34px;height:34px;border-radius:50%;background:var(--amber);display:grid;place-items:center;flex:none;box-shadow:0 0 0 2px #120c2e,0 0 0 3.5px var(--amber)}
+.nav-acc .av img{width:84%;height:84%;object-fit:contain;margin-top:3px}
+@media(max-width:600px){.nav-acc .t{display:none}.nav-acc{padding:4px;gap:0}}
+.one-tv{display:flex;gap:10px;align-items:flex-start;margin-top:14px;background:#ffc94d14;border:1.5px dashed #ffc94d77;border-radius:14px;padding:10px 14px;font-size:15px;line-height:1.6;color:var(--cream,#fff4dc)}.one-tv i{font-style:normal;font-size:20px}.one-tv b{color:var(--amber)}
+.acc-fill{font-size:13px;color:#7ee2c0;font-weight:700;margin:6px 0 0}
 .chip{margin-inline-start:auto;font-size:14px;color:#2a1600;background:var(--amber);border-radius:999px;padding:6px 14px;white-space:nowrap;font-weight:700}
 .chip b{color:#2a1600}
 .sadu{height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='%237c2230'/%3E%3Cpath d='M0 22.5 L20 7.5 L40 22.5' fill='none' stroke='%23fff3ea' stroke-width='3.25'/%3E%3Cpath d='M13.125 25.625H26.875L20 16.25Z M-6.875 4.375H6.875L0 13.75Z M33.125 4.375H46.875L40 13.75Z' fill='%23ffc94d'/%3E%3C/svg%3E") repeat-x;background-size:40px 30px}
@@ -170,7 +177,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 </style>
 </head>
 <body>
-<div class="top"><div class="bar"><a class="logo" href="/" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a><div class="links"><a href="/#games">الألعاب</a><a href="/#how">كيف تلعب</a><a class="cur" href="/store">المتجر</a><a href="/tv">العب الآن</a></div><span class="chip" id="devChip" hidden></span></div></div>
+<div class="top"><div class="bar"><a class="logo" href="/" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a><div class="links"><a href="/#games">الألعاب</a><a href="/#how">كيف تلعب</a><a class="cur" href="/store">المتجر</a><a href="/tv">العب الآن</a></div><span class="chip" id="devChip" hidden></span><a class="nav-acc" id="navAcc" href="/login"><span class="av"><img src="logo.webp" alt=""></span><span class="t">تسجيل الدخول</span></a></div></div>
 <main class="wrap" id="app"><div style="padding:60px 0"><div class="skel"></div></div></main>
 <div class="sadu" aria-hidden="true"></div>
 <script src="foot.js?v=6"></script>
@@ -239,10 +246,19 @@ function render() {
         <div><span>السعر</span><span>${money(p.base)}</span></div>
         ${p.disc ? `<div class="disc"><span>الخصم (${esc(S.code.code)})</span><span>- ${money(p.disc)}</span></div>` : ""}
         <div class="tot"><span>الإجمالي</span><span>${money(p.total)}</span></div></div>
+      <div class="one-tv"><i>📺</i><span>${c.oneTv ? esc(c.oneTv) : "الباقة تتفعّل على <b>شاشة وحدة بس</b> (تلفزيون واحد). عندك أكثر من شاشة؟ كل شاشة تحتاج باقتها."}</span></div>
       <button class="submit" id="buy" ${S.plan && (S.pay || !S.pays.length) ? "" : "disabled"}>${S.plan ? (S.pay || !S.pays.length ? "✅ أكمل الطلب" : "اختر طريقة الدفع") : "اختر باقة أول"}</button>
       <div class="note bad" id="buyNote"></div></div></section>` : ""}
     ${c.faqOn === false ? "" : `<section><h2 class="h2">أسئلة شائعة</h2>${(c.faq ? String(c.faq).split("\n").map(l => l.split("|").map(x => x.trim())).filter(x => x[0] && x[1]) : FAQ).map(q => `<details class="q"><summary>${esc(q[0])}</summary><p>${esc(q[1])}</p></details>`).join("")}</section>`}`;
 }
+// 👤 مسجّل دخول؟ نعبّي بياناته تلقائياً (من آخر زيارة لصفحة «حسابي»)
+function accInfo() { try { return JSON.parse(localStorage.getItem("jamaa-acc") || "null"); } catch (e) { return null; } }
+function fillAcc() {
+  const a = accInfo(); if (!a) return; let any = false;
+  [["nm", a.nm], ["em", a.e], ["ph", a.ph]].forEach(([id, v]) => { const el = $("#" + id); if (el && v && !el.value) { el.value = v; any = true; } });
+  const em = $("#em"); if (any && em && !$("#accFill")) em.insertAdjacentHTML("afterend", '<p class="acc-fill" id="accFill">✓ تعبّت بياناتك من حسابك</p>');
+}
+{ const na = document.getElementById("navAcc"), a = accInfo(); if (a && na) { na.href = "/account"; na.querySelector(".t").textContent = "حسابي"; } }
 function toast(t) { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 1800); }
 async function copy(t) { try { await navigator.clipboard.writeText(t); toast("✅ تم النسخ"); } catch (e) { prompt("انسخ:", t); } }
 document.addEventListener("click", async e => {
@@ -354,6 +370,7 @@ async function afterPay() {
   const qc = (qs.get("code") || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 30);
   if (qc && $("#code")) { $("#code").value = qc; await applyCode(); setTimeout(() => { const ck = $("#checkout"); if (ck) ck.scrollIntoView({behavior: "smooth", block: "start"}); }, 250); }
 })();
+{ const R0 = render; render = function () { R0.apply(this, arguments); fillAcc(); }; fillAcc(); }
 </script>
 </body>
 </html>
