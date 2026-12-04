@@ -682,6 +682,6 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   fetch("https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/bank/_site.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(c => { if (c) { try { localStorage.setItem("jamaa-site", JSON.stringify(c)); } catch (e) { } applySite(c); } }).catch(() => { }).finally(() => document.documentElement.classList.remove("cfgwait"));
 }
 </script>
-<script src="love.js?v=1" defer></script>
+<script src="love.js?v=2" defer></script>
 </body>
 </html>
