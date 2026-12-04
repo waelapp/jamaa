@@ -724,6 +724,16 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .pill{background:#ffc94d17;border-color:#ffc94d40;color:#fde9b0}
 .f.focus,body.tvmode .f.focus{box-shadow:0 0 0 4px var(--amber),0 18px 40px #00000070}
 .game-card.art.focus,body.tvmode .game-card.art.focus{border-color:var(--amber)!important;box-shadow:0 0 0 2px var(--amber),0 0 26px #ffc94d66!important}
+/* 📝 فكرة اللعبة: لوحة تطلع من تحت مكان السدو لما يوقف المؤشر على البطاقة، وبعدها يبان النص */
+.game-card .art-img.svg{overflow:hidden}
+.gdesc{position:absolute;left:0;right:0;bottom:0;height:28%;display:flex;align-items:center;justify-content:center;padding:4px 12px;z-index:2;pointer-events:none;
+  background:repeating-linear-gradient(135deg,#ffffff0b 0 7px,transparent 7px 14px),linear-gradient(180deg,#8d2636,#5a1420);border-top:3px solid #ffc94d;box-shadow:0 -8px 20px #0008;
+  transform:translateY(104%);transition:transform .38s cubic-bezier(.2,.85,.25,1)}
+.gdesc>span{color:#fff4dc;font:800 clamp(11px,.8vw,17px)/1.45 Tajawal,sans-serif;text-align:center;text-shadow:0 1px 3px #0009;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.game-card.focus .gdesc,.game-card:hover .gdesc{transform:none}
+.game-card.focus .gdesc>span,.game-card:hover .gdesc>span{opacity:1;transform:none;transition-delay:.26s}
+@media (prefers-reduced-motion:reduce){.gdesc,.gdesc>span{transition:none}}
 .game-card.art{border-color:#ffffff14!important;background:#0e0a24}
 .home-foot{color:#b9b0de}.jp-mark{font-family:var(--display);font-size:22px;letter-spacing:1px;color:var(--amber)}
 .home-wait{margin:auto;display:flex;align-items:center;gap:14px}.home-wait img{width:96px;height:96px;border-radius:24px;margin-left:10px}
@@ -2582,7 +2592,7 @@ function screenHome() {
   // نحفظ رسم البنر مرة وحدة: أسرع، وتبقى الشاشة نفسها فما تنبني من جديد مع كل تحديث
   const BM = window.__bm || (window.__bm = new Map()), mg = (k, f) => { if (!BM.has(k)) BM.set(k, f()); return BM.get(k); };
   const card = (cls, key, act, v, icon, title, desc, img, lab) => { const sv = img && img.startsWith("svg:");
-    return `<button class="game-card ${cls}${img ? " art" : ""}${sv ? " svgc" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${sv ? `<span class="art-img svg">${img.slice(4)}</span>` : img ? `<span class="art-img" style="background-image:url(${img})">${lab ? `<span class="art-lab">${lab}</span>` : ""}</span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`; };
+    return `<button class="game-card ${cls}${img ? " art" : ""}${sv ? " svgc" : ""} f" data-f="${key}" data-act="${act}" data-v="${v}" aria-label="${title}">${sv ? `<span class="art-img svg">${img.slice(4)}${desc ? `<span class="gdesc"><span>${desc}</span></span>` : ""}</span>` : img ? `<span class="art-img" style="background-image:url(${img})">${lab ? `<span class="art-lab">${lab}</span>` : ""}</span>` : ""}<span class="ico">${icon}</span><h3>${title}</h3><p>${desc}</p></button>`; };
   // ما نعرض البطاقات قبل ما نعرف وش المخفي (من لوحة التحكم أو آخر نسخة محفوظة) — عشان ما تطلع الأقسام المخفية لحظة ثم تختفي
   if (!Bank.loaded && Bank.cached && !Bank.cApplied) { Bank.games = Bank.cached.g || {}; Bank.sections = Bank.cached.s || []; Bank.cApplied = true; }
   const knownLic = License.got || (() => { try { return localStorage.getItem("jamaa-lic") !== null; } catch (e) { return true; } })();
