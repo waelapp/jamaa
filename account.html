@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>حسابي — جَمعة</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#120c2e">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+/* جَمعة · حسابي — © 2026 WAEL. All rights reserved. */
+:root{--bg:#120c2e;--gold:#ffc94d;--cream:#fff4dc;--dim:#b9b0de;--line:#ffffff1f;--red:#e8476a;--green:#1fb488}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;font:17px/1.7 Tajawal,system-ui,sans-serif;color:var(--cream);background:radial-gradient(ellipse at 80% 0%,#2f2380,transparent 60%),linear-gradient(170deg,#1d1548,#0d0922);display:flex;flex-direction:column}
+.sadu{height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='%237c2230'/%3E%3Cpath d='M0 22.5 L20 7.5 L40 22.5' fill='none' stroke='%23fff3ea' stroke-width='3.2'/%3E%3Cpath d='M0 15 L20 0 L40 15' fill='none' stroke='%23ffc94d' stroke-width='2.4'/%3E%3C/svg%3E") repeat-x center/auto 100%}
+main{flex:1;width:100%;max-width:560px;margin:0 auto;padding:26px 20px 40px}
+.brand{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 4px}
+.brand img{width:64px;height:64px;object-fit:contain}
+.brand b{font:400 44px/1 Lalezar,sans-serif}
+h1{font:400 30px/1.3 Lalezar,sans-serif;text-align:center;margin:12px 0 4px}
+.lead{text-align:center;color:var(--dim);margin:0 0 18px;font-size:16px}
+.tvbadge{display:flex;gap:10px;align-items:center;justify-content:center;background:#ffc94d1a;border:1.5px solid #ffc94d66;color:var(--gold);border-radius:14px;padding:10px 14px;font-weight:800;margin-bottom:16px;font-size:15px}
+.card{background:#ffffff0d;border:1.5px solid var(--line);border-radius:22px;padding:20px}
+.btn{display:flex;width:100%;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;padding:14px;font:800 18px Tajawal;cursor:pointer}
+.g{background:#fff;color:#1d1533}
+.g svg{width:22px;height:22px}
+.pri{background:linear-gradient(180deg,#ffd76e,#f0a91c);color:#4a1020;box-shadow:0 5px 0 #a8650088}
+.ghost{background:#ffffff12;color:var(--cream);border:1.5px solid var(--line)}
+.or{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:14px;margin:16px 0}.or:before,.or:after{content:"";flex:1;height:1px;background:var(--line)}
+label{display:block;font-weight:800;font-size:14px;margin:12px 0 6px;color:var(--dim)}
+input{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:#0b0720;color:var(--cream);font:700 17px Tajawal;outline:none}
+input:focus{border-color:var(--gold)}
+input[type=email],input[dir=ltr]{direction:ltr;text-align:left}
+.tabs{display:flex;background:#0b0720;border-radius:14px;padding:4px;margin-bottom:6px}
+.tabs button{flex:1;border:0;background:none;color:var(--dim);font:800 16px Tajawal;padding:10px;border-radius:11px;cursor:pointer}
+.tabs button.on{background:#ffffff18;color:var(--cream)}
+.link{background:none;border:0;color:var(--gold);font:700 15px Tajawal;cursor:pointer;padding:6px 0;margin-top:6px}
+.msg{min-height:24px;text-align:center;font-weight:700;font-size:15px;margin-top:12px}
+.msg.err{color:#ff8fa5}.msg.ok{color:#7ee2c0}
+.done{text-align:center}.done .ic{font-size:64px;line-height:1.1}
+.code{display:flex;gap:8px}.code input{text-align:center;letter-spacing:4px;text-transform:uppercase;direction:ltr}
+.foot{text-align:center;color:#8d84b8;font-size:13px;margin-top:18px}
+.foot a{color:var(--dim)}
+.hide{display:none!important}
+.spin{width:18px;height:18px;border:3px solid #0003;border-top-color:currentColor;border-radius:50%;animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.av{width:72px;height:72px;border-radius:50%;background:var(--gold);display:grid;place-items:center;flex:none;box-shadow:0 0 0 3px #120c2e,0 0 0 5px var(--gold),0 8px 18px #0006;overflow:hidden}
+.av img{width:86%;height:86%;object-fit:contain;margin-top:4%}
+.who{display:flex;align-items:center;gap:16px;margin:8px 0 18px}.who b{display:block;font:400 26px/1.25 Lalezar,sans-serif}.who small{display:block;color:var(--dim);direction:ltr;text-align:right;font-size:14px;word-break:break-all}
+.who .via{display:inline-block;direction:rtl;margin-top:4px;font-size:12px;font-weight:800;color:var(--gold);background:#ffc94d1a;border-radius:99px;padding:1px 10px}
+h2{font:400 22px/1.3 Lalezar,sans-serif;margin:22px 0 10px;color:var(--gold)}
+.tv{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;background:#ffffff0d;border:1.5px solid var(--line);border-radius:20px;padding:16px;margin-bottom:12px}
+.tv .ic{font-size:34px;grid-row:span 2}.tv b{font-weight:900;font-size:17px}.tv small{color:var(--dim);font-size:13px}
+.st{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#0b0720;border-radius:14px;padding:12px 14px;margin-top:6px}
+.st .big{font:400 30px/1 Lalezar,sans-serif;color:var(--gold)}.st .lbl{font-weight:800}.st .sub{color:var(--dim);font-size:13px;width:100%}
+.bar{width:100%;height:9px;border-radius:9px;background:#ffffff14;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd76e,#f0a91c);border-radius:9px}
+.st.ok .big{color:#7ee2c0}.st.bad .big{color:#ff8fa5}
+.credit{display:flex;gap:10px;flex-wrap:wrap}.credit div{flex:1;min-width:130px;background:#ffc94d14;border:1.5px dashed #ffc94d66;border-radius:16px;padding:12px;text-align:center}.credit b{display:block;font:400 30px/1.1 Lalezar,sans-serif;color:var(--gold)}.credit span{font-size:13px;color:var(--dim);font-weight:700}
+.empty{text-align:center;color:var(--dim);padding:18px;border:1.5px dashed var(--line);border-radius:18px}
+.row2{display:flex;gap:10px;margin-top:16px}.row2 .btn{text-decoration:none;font-size:16px}
+.top{display:flex;justify-content:space-between;align-items:center}.top a{color:var(--dim);text-decoration:none;font-weight:800;font-size:15px}
+</style>
+</head>
+<body>
+<div class="sadu"></div>
+<main>
+  <div class="top"><a href="/">→ الرئيسية</a><a href="/store">🎟️ المتجر</a></div>
+  <section id="vLoad" style="text-align:center;padding:60px 0"><span class="spin" style="display:inline-block;width:34px;height:34px;border-color:#ffffff22;border-top-color:var(--gold)"></span></section>
+  <section id="vMain" class="hide">
+    <div class="who"><div class="av"><img src="logo.webp" alt=""></div><div><b id="nm">حسابي</b><small id="em"></small><span class="via" id="via"></span></div></div>
+    <div id="cr"></div>
+    <h2>📺 تلفزيوناتك</h2>
+    <div id="tvs"></div>
+    <div class="card" style="margin-top:6px"><label for="cd" style="margin-top:0">➕ اربط تلفزيون جديد — اكتب الرمز اللي يطلع على شاشته</label>
+      <div class="code"><input id="cd" maxlength="8" placeholder="XXXXXXXX" autocomplete="off"><button class="btn pri" style="width:auto;padding:12px 18px" id="cdBtn">ربط</button></div>
+      <div class="msg" id="cdMsg"></div></div>
+    <div class="row2"><a class="btn pri" href="/store">💎 اشترِ باقة</a><a class="btn ghost" href="/tv">📺 افتح جَمعة</a></div>
+    <p style="text-align:center"><button class="link" id="out">تسجيل الخروج</button></p>
+  </section>
+  <section id="vErr" class="hide"><div class="card done"><div class="ic">😕</div><h1>ما قدرنا نجيب بيانات حسابك</h1><p class="lead" id="eTxt">تأكد من الإنترنت وجرّب مرة ثانية</p><button class="btn pri" onclick="location.reload()">🔄 حاول مرة ثانية</button><button class="link" id="out2">تسجيل الخروج</button></div></section>
+</main>
+<div class="sadu"></div>
+<script>
+const FB_CONFIG = {apiKey: "AIzaSyCS4Ma_0YzpzDxoXVqNpY71ZVJjCJQpaUU", authDomain: "jamaa-3b3e9.firebaseapp.com", databaseURL: "https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app", projectId: "jamaa-3b3e9", storageBucket: "jamaa-3b3e9.firebasestorage.app", messagingSenderId: "186594515809", appId: "1:186594515809:web:48a3133bd4a4b37fe74320"};
+const API = "https://pay.jamaaplay.com";
+firebase.initializeApp(FB_CONFIG);
+const auth = firebase.auth(); auth.languageCode = "ar";
+const $ = s => document.querySelector(s), show = id => ["#vLoad", "#vMain", "#vErr"].forEach(x => $(x).classList.toggle("hide", x !== id));
+const esc = v => String(v == null ? "" : v).replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
+const DAY = 86400000, fmtD = t => new Date(t).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", {day: "numeric", month: "long", year: "numeric"});
+const days = ms => Math.max(1, Math.ceil(ms / DAY)), dTxt = n => n === 1 ? "يوم" : n === 2 ? "يومين" : n <= 10 ? n + " أيام" : n + " يوم", gTxt = n => n === 1 ? "لعبة وحدة" : n === 2 ? "لعبتين" : n <= 10 ? n + " ألعاب" : n + " لعبة";
+function ago(t) { if (!t) return "ما اشتغل للحين"; const m = (Date.now() - t) / 60000; if (m < 3) return "🟢 شغّال الحين"; if (m < 60) return "آخر تشغيل قبل " + Math.round(m) + " دقيقة"; if (m < 1440) return "آخر تشغيل قبل " + Math.round(m / 60) + " ساعة"; return "آخر تشغيل " + fmtD(t); }
+function stHtml(t) {
+  if (t.st === "sub") { const left = t.subUntil - Date.now(), n = days(left); return `<div class="st ok"><span class="lbl">♾️ اشتراك فعّال — لعب مفتوح</span><span class="big">باقي ${dTxt(n)}</span><span class="sub">ينتهي ${fmtD(t.subUntil)}</span></div>`; }
+  if (t.st === "pend") { const n = days(t.subPend); return `<div class="st ok"><span class="lbl">⏳ تذكرة جاهزة — تبدأ مع أول لعبة</span><span class="big">${dTxt(n)}</span></div>`; }
+  if (t.st === "limited") { const p = t.lim ? Math.round(t.left / t.lim * 100) : 0; return `<div class="st ${t.left ? "" : "bad"}"><span class="lbl">🎮 الألعاب المتبقية</span><span class="big">${t.left} / ${t.lim}</span><div class="bar"><i style="width:${p}%"></i></div>${t.left ? "" : '<span class="sub">خلصت الألعاب — <a href="/store" style="color:var(--gold)">اشترِ باقة</a></span>'}</div>`; }
+  if (t.st === "unlimited" || t.st === "free") return `<div class="st ok"><span class="lbl">🎉 لعب مفتوح</span><span class="big">∞</span></div>`;
+  return `<div class="st bad"><span class="lbl">⛔ موقوف — تواصل معنا</span></div>`;
+}
+async function load(u) {
+  try {
+    const tk = await u.getIdToken(), r = await fetch(API + "/me", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: "{}"}), j = await r.json().catch(() => ({}));
+    if (!j.ok) { if (j.error === "verify") return location.replace("/login"); $("#eTxt").textContent = r.status === 404 || !j.error ? "الصفحة قيد التجهيز — جرّب بعد شوي" : "تأكد من الإنترنت وجرّب مرة ثانية"; return show("#vErr"); }
+    try { localStorage.setItem("jamaa-acc", JSON.stringify({n: j.name || j.email.split("@")[0], t: Date.now()})); } catch (e) { }
+    $("#nm").textContent = "هلا " + (j.name || j.email.split("@")[0]); $("#em").textContent = j.email; $("#via").textContent = j.prov === "google" ? "دخول بحساب Google" : "دخول بالإيميل";
+    const c = j.credit || {}, cr = [];
+    if (c.days) cr.push(`<div><b>${dTxt(c.days)}</b><span>اشتراك محفوظ</span></div>`); if (c.pend) cr.push(`<div><b>${dTxt(c.pend)}</b><span>تذكرة محفوظة</span></div>`); if (c.plays) cr.push(`<div><b>${gTxt(c.plays)}</b><span>ألعاب محفوظة</span></div>`);
+    $("#cr").innerHTML = cr.length ? `<h2>🎁 رصيد بحسابك ينتظر</h2><div class="credit">${cr.join("")}</div><p class="lead" style="margin-top:8px;font-size:14px">يتفعّل تلقائياً على أول تلفزيون تربطه بحسابك</p>` : "";
+    $("#tvs").innerHTML = (j.tvs || []).length ? j.tvs.map(t => `<div class="tv"><span class="ic">📺</span><b>${esc(t.model || "تلفزيون")}${t.os ? ` <small>· ${esc(t.os)}</small>` : ""}</b><small>${ago(t.seen)}${t.total ? " · لعبتوا " + gTxt(t.total) : ""}</small>${stHtml(t)}</div>`).join("")
+      : `<div class="empty">ما فيه تلفزيون مربوط بحسابك للحين.<br>افتح جَمعة على التلفزيون وسجّل دخول من الباركود، أو اكتب رمز الشاشة تحت.</div>`;
+    show("#vMain");
+  } catch (e) { show("#vErr"); }
+}
+$("#cdBtn").onclick = async () => {
+  const c = $("#cd").value.toUpperCase().replace(/[^A-Z0-9]/g, ""), m = $("#cdMsg"); if (c.length !== 8) { m.className = "msg err"; m.textContent = "الرمز ٨ حروف — تلقاه على شاشة التلفزيون"; return; }
+  const b = $("#cdBtn"); b.disabled = true;
+  try { const tk = await auth.currentUser.getIdToken(), r = await fetch(API + "/login/fb", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: JSON.stringify({c})}), j = await r.json().catch(() => ({}));
+    if (j.ok) { m.className = "msg ok"; m.textContent = "📺 تم ربط التلفزيون!"; $("#cd").value = ""; load(auth.currentUser); } else { m.className = "msg err"; m.textContent = j.error === "code" ? "الرمز انتهى أو غلط — اكتب الرمز الجديد اللي على الشاشة" : "ما قدرنا نربط الآن — جرّب مرة ثانية"; } }
+  catch (e) { m.className = "msg err"; m.textContent = "تأكد من الإنترنت"; } b.disabled = false;
+};
+$("#out").onclick = $("#out2").onclick = async () => { try { localStorage.removeItem("jamaa-acc"); } catch (e) { } await auth.signOut(); location.replace("/"); };
+auth.onAuthStateChanged(u => { if (!u) { try { localStorage.removeItem("jamaa-acc"); } catch (e) { } location.replace("/login"); return; } load(u); });
+</script>
+</body>
+</html>
