@@ -761,7 +761,7 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
   transform:translateY(104%);transition:transform .38s cubic-bezier(.2,.85,.25,1)}
 .cdesc>span{color:#fff4dc;font:800 14px/1.4 Tajawal,sans-serif;text-align:center;text-shadow:0 1px 3px #0009;opacity:0;transform:translateY(8px);transition:opacity .25s,transform .25s;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .cat{overflow:hidden}.cat-art .cart{overflow:hidden}.bp-card .bp-img{overflow:hidden}
-.bp-card .bp-n{z-index:3}
+.bp-card .bp-n{z-index:3;transition:opacity .2s}.bp-card.focus .bp-n,.bp-card:hover .bp-n{opacity:0}
 .cat.focus .cdesc,.cat:hover .cdesc,.bp-card.focus .cdesc,.bp-card:hover .cdesc{transform:none}
 .cat.focus .cdesc>span,.cat:hover .cdesc>span,.bp-card.focus .cdesc>span,.bp-card:hover .cdesc>span{opacity:1;transform:none;transition-delay:.26s}
 @media (prefers-reduced-motion:reduce){.cdesc,.cdesc>span{transition:none}}
@@ -2255,8 +2255,11 @@ function bdKind(c) {
 }
 // 📱↔📺 لما المقدّم ينزل في جواله، شاشة التلفزيون تنزل معه لنفس القسم
 function bpSyncScroll(smooth) {
-  const sc = tv.querySelector(".bp-scroll"), el = sc && sc.querySelectorAll(".bp-sec")[S.bpSync || 0]; if (!el) return;
-  const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 6;
+  const sc = tv.querySelector(".bp-scroll"); if (!sc) return;
+  const id = String(S.bpSync || "_top"), el = id === "_top" ? null : [...sc.querySelectorAll(".bp-card")].find(b => b.dataset.v === id);
+  if (id !== "_top" && !el) return;
+  const r = sc.getBoundingClientRect(), k = r.height ? sc.clientHeight / r.height : 1;   // الشاشة مكبّرة (scale): نحوّل للمقاس الحقيقي
+  const top = el ? Math.max(0, (el.getBoundingClientRect().top - r.top) * k + sc.scrollTop - 46) : 0;
   try { sc.scrollTo({top, behavior: smooth && !document.body.classList.contains("tvmode") ? "smooth" : "auto"}); } catch (e) { sc.scrollTop = top; }
 }
 function bpRandom() {
@@ -2485,7 +2488,7 @@ function bdPhoneAct(ph, a, v) {
     else if (a === "bpt") bpToggle(String(v));
     else if (a === "bprand") bpRandom();
     else if (a === "bpchoice") { S.bchoices = !bdChoicesOn(); render(true); }
-    else if (a === "bpsync") { S.bpSync = +v || 0; bpSyncScroll(true); }
+    else if (a === "bpsync") { S.bpSync = String(v || "_top"); bpSyncScroll(true); }
     else if (a === "bpstart") boardStart();
     return true;
   }
