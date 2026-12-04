@@ -2513,7 +2513,7 @@ function shuffleOnce(c, arr) { if (!c.ord || c.ord.length !== arr.length || c.or
 
 // ---------------------------------------------------------- ⬆️ التحديثات: تظهر مباشرة بدون إعادة فتح التطبيق
 const APP_VER = +((navigator.userAgent.match(/JamaaApp\/(\d+)/) || [])[1] || 0);
-const verLabel = () => { const n = +((Upd.cfg || {}).n) || 0; return (APP_VER ? "الإصدار v" + APP_VER + (Upd.latestV > APP_VER ? " (متوفر v" + Upd.latestV + ")" : "") : "نسخة الويب") + (n ? " · تحديث #" + n : ""); };
+const verLabel = () => { const n = +((Upd.cfg || {}).n) || 0; return (APP_VER ? "الإصدار v" + APP_VER + (Upd.latestV > APP_VER ? " (متوفر v" + Upd.latestV + ")" : "") : "نسخة الويب") + (n ? " · تحديث #" + n : "") + (Upd.sig0 ? " · بناء " + Math.abs(+String(Upd.sig0).split(":")[1] || 0).toString(36).slice(0, 4).toUpperCase() : ""); };   // «بناء» يتغيّر مع كل رفع — عشان تعرف إن الشاشة على آخر نسخة
 const Upd = {
   cfg: {}, loadT: Date.now(), sig0: null, web: false, apk: null, snooze: 0, kind: null, timer: null, count: 0, lastApk: 0,
   async sig() {
@@ -2580,6 +2580,21 @@ function modalUpd() {
     <div class="tv-row" style="justify-content:center;gap:14px"><button class="tv-btn go f" data-f="up-now" data-act="updNow" data-auto="1">حدّث الآن</button>${f ? "" : `<button class="tv-btn f" data-f="up-later" data-act="updLater">لاحقاً</button>`}</div></div></div>`;
 }
 if (window.JamaaApp) { try { JamaaApp.version(); } catch (e) { } }
+// 🔄 تحديث صامت: إذا انرفعت نسخة جديدة من الموقع والتلفزيون فاضي (الشاشة الرئيسية، بدون لعبة ولا جوالات ولا أحد يضغط) يعيد التحميل لحاله
+let lastTouch = Date.now(); ["keydown", "pointerdown", "touchstart"].forEach(ev => document.addEventListener(ev, () => { lastTouch = Date.now(); }, {passive: true, capture: true}));
+const quietFresh = async (now) => {
+  if (location.protocol === "file:" || navigator.onLine === false) return;
+  if (!now && !(S.screen === "home" && !S.game && !phones.length)) return;   // ما نحمّل شي وقت اللعب
+  const fp = async mode => { const r = await fetch(location.pathname, {cache: mode}); if (!r.ok) throw 0; const t = await r.text(); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return t.length + ":" + h; };   // Cloudflare ما يرسل ETag، فنقارن بصمة الملف
+  try { if (Upd.sig0 === null) { Upd.sig0 = await fp("force-cache"); if (S.screen === "home" && !S.modal) render(); } } catch (e) { return; }   // بصمة النسخة اللي شغالة الحين (من الكاش)
+  let sg; try { sg = await fp("reload"); } catch (e) { return; }   // آخر نسخة من السيرفر (وتحدّث الكاش بنفس الوقت)
+  if (sg === Upd.sig0) return;
+  const idle = S.screen === "home" && !S.game && !S.modal && !phones.length && (now || Date.now() - lastTouch > 90000);
+  let last = 0; try { last = +sessionStorage.getItem("jamaa-fresh") || 0; } catch (e) { }
+  if (idle && Date.now() - last > 20 * 60000) { try { sessionStorage.setItem("jamaa-fresh", String(Date.now())); } catch (e) { } location.reload(); }   // حماية من التكرار
+};
+setTimeout(() => quietFresh(), 4000); setInterval(() => quietFresh(), 10 * 60000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) quietFresh(true); });
 setTimeout(() => Upd.check(), 15000);
 setInterval(() => Upd.check(), 5 * 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) Upd.check(); });
