@@ -1120,9 +1120,13 @@ function storePage() {
         <label><span>الترتيب</span><input class="in" id="plOrder" data-keep type="number" value="${esc(ep.order ?? plans.length + 1)}"></label></div>
       <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="plSave">💾 ${spEdit && spEdit.k === "plan" ? "حفظ التعديل" : "إضافة الباقة"}</button>${spEdit && spEdit.k === "plan" ? `<button class="btn" data-a="spCancel">إلغاء</button>` : ""}</div></details>
 
+    <style>.cp-tk{display:inline-block;cursor:pointer;background:#ffc94d;padding:4px;border-radius:10px;box-shadow:0 0 0 2px #7c2230,0 6px 14px #0006;transform:rotate(-1.5deg);flex:none}
+    .cp-tk i{display:block;font:900 20px/1.2 Arial,sans-serif;font-style:normal;letter-spacing:3px;color:#4a1020;border:2px dashed #7c2230;border-radius:7px;padding:5px 14px;background:repeating-linear-gradient(135deg,#ffd76e 0 8px,#ffc94d 8px 16px)}
+    .cp-tk:hover{transform:rotate(0) scale(1.04)}.cp-tk:active{transform:scale(.97)}</style>
     <details class="card2"><summary><b>🏷️ أكواد الخصم (${codes.length})</b></summary>
       <div class="sp-list">${codes.map(x => { const exp = x.until && Date.now() > x.until, full = x.max && (x.used || 0) >= x.max;
-        return `<div class="sp-item ${x.on === false || exp || full ? "off" : ""}"><b dir="ltr">${esc(x.hint || "••••")}</b>
+        const pc = codePlain[x.id];
+        return `<div class="sp-item ${x.on === false || exp || full ? "off" : ""}">${pc ? `<span class="cp-tk" dir="ltr" title="اضغط للنسخ" data-a="cdCopy" data-v="${esc(pc)}"><i>${esc(pc)}</i></span>` : `<b dir="ltr">${esc(x.hint || "••••")}</b><button class="btn sm" data-a="cdReveal" data-id="${esc(x.id)}" title="الكود القديم انحفظ كبصمة — اكتبه مرة وحدة ويظهر دايماً">🔓 إظهار</button>`}
           <span class="muted">${x.pct ? x.pct + "%" : (x.amt || 0) + " " + esc(cur)} خصم · استُخدم ${x.used || 0}${x.max ? "/" + x.max : ""}${x.until ? " · " + (exp ? "⌛ انتهى " : "حتى ") + fmtDate(x.until) : ""}</span>
           <span class="sp-act"><button class="switch ${x.on === false ? "" : "on"}" data-sp="code" data-id="${esc(x.id)}" data-spa="tog"></button><button class="btn danger" data-sp="code" data-id="${esc(x.id)}" data-spa="del">🗑</button></span></div>`; }).join("") || '<p class="muted">ما فيه أكواد</p>'}</div>
       <h4 style="margin-top:14px">➕ كود جديد</h4>
@@ -1182,6 +1186,13 @@ function storePage() {
 // ---------------------------------------------------------- 🧾 الفواتير
 let invQ = "", invOpen = null, invSyncT = 0;
 const INV_PAID = ["paid", "paid_nodev", "done", "approved"];
+let codePlain = {}, codePlainT = 0;
+async function invApiAdmin(body) { const tk = await auth.currentUser.getIdToken(); return fetch("https://pay.jamaaplay.com/inv", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: JSON.stringify(body)}).then(r => r.json()).catch(() => ({})); }
+async function codePlainLoad() {   // 🏷️ نص الأكواد الكامل من المكان الخاص (لصاحب اللعبة بس)
+  if (!auth.currentUser || Date.now() - codePlainT < 30000) return; codePlainT = Date.now();
+  const r = await invApiAdmin({op: "codeList"}); if (!r.ok) return; const m = {}; Object.entries(r.codes || {}).forEach(([k, v]) => { if (v && v.code) m[k] = v.code; });
+  if (JSON.stringify(m) !== JSON.stringify(codePlain)) { codePlain = m; renderAdmin(); }
+}
 async function invSync(force) {   // الخادم يصدر أرقام الفواتير الناقصة للطلبات المدفوعة (رقم فريد لكل فاتورة)
   if (!auth.currentUser || (!force && Date.now() - invSyncT < 60000)) return; invSyncT = Date.now();
   try { const tk = await auth.currentUser.getIdToken(); await fetch("https://pay.jamaaplay.com/inv", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: JSON.stringify({op: "sync"})}); } catch (e) { }
@@ -1219,7 +1230,16 @@ async function orderAction(id, a) {
   const devs = Bank.devices || {};
   let dev = o.d && devs[o.d] ? o.d : null;
   if (!dev && o.r) dev = (Object.entries(devs).filter(([, d]) => d && d.room === o.r).sort((x, y) => (y[1].seen || 0) - (x[1].seen || 0))[0] || [])[0] || null;
-  if (!dev) { setMsg("ما لقيت التلفزيون — تأكد من رمز الغرفة (" + (o.r || "—") + ") أو فعّله يدوياً من تبويب الأجهزة"); return; }
+  if (!dev) {
+    // ما فيه تلفزيون مربوط: الخادم يحفظ الرصيد على حساب الإيميل، ويتفعّل تلقائياً أول ما يسجّل دخول من التلفزيون
+    if (!o.email) { setMsg("ما لقيت التلفزيون ولا فيه إيميل بالطلب — فعّله يدوياً من تبويب الأجهزة"); return; }
+    setMsg("⏳ جاري التفعيل…");
+    try { const tk = await auth.currentUser.getIdToken(), r = await (await fetch("https://pay.jamaaplay.com/inv", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: JSON.stringify({op: "activate", id})})).json().catch(() => ({}));
+      if (r.ok) setMsg("✅ تفعّل الطلب #" + o.no + " — الرصيد انحفظ على إيميل " + o.email + " ويتفعّل على أول تلفزيون يسجّل دخول فيه" + (r.inv ? " · فاتورة " + r.inv : ""));
+      else setMsg("تعذّر التفعيل" + (r.error === "auth" ? " — حدّث ملف worker.js" : r.error ? " (" + r.error + ")" : " — تأكد إن worker.js الجديد منشور"));
+    } catch (err) { setMsg("تعذّر التفعيل: " + (err.message || "")); }
+    return;
+  }
   const d = devs[dev] || {}, p = Bank.plan || {}, upd = {};
   if (o.kind === "days") { const ms = (+o.value || 0) * 86400000, pl = ((Bank.store || {}).plans || {})[o.plan] || {}, active = d.subUntil && d.subUntil > Date.now();
     if (pl.start === "first" && !active) upd.subPend = (+d.subPend || 0) + ms; else upd.subUntil = (active ? d.subUntil : Date.now()) + ms;   // ⏳ التذكرة تبدأ مع أول لعبة
@@ -1260,7 +1280,8 @@ async function storeAction(a0, b0) {
       const until = g("cdUntil") ? new Date(g("cdUntil") + "T23:59:59").getTime() : null, k = await codeKey(code);
       await fdb.ref("bank/_store/codes/" + k).set({hint: code.length > 4 ? code.slice(0, 3) + "•••" + code.slice(-2) : code[0] + "•••", pct: g("cdType") === "pct" ? val : null, amt: g("cdType") === "amt" ? val : null,
         until, max: +g("cdMax") || null, plans: g("cdPlan") ? [g("cdPlan")] : null, used: 0, on: true, t: Date.now()});
-      done(); setMsg("✅ انضاف الكود " + code + " — احفظه عندك لأنه ما يظهر كامل مرة ثانية"); renderAdmin(); return;
+      const sv = await invApiAdmin({op: "codeSave", k, code}); if (sv.ok) codePlain[k] = code;
+      done(); setMsg("✅ انضاف الكود " + code + (sv.ok ? "" : " — (ما انحفظ نصه الكامل، تأكد إن worker.js الجديد منشور)")); renderAdmin(); return;
     }
     if (a0 === "pySave") {
       const type = g("pyType"), name = g("pyName");
@@ -2366,7 +2387,7 @@ function renderAdmin0() {
   if (view === "updates") { ed.innerHTML = pageHead("⬆️ التحديثات", "انشر تحديث للعبة أو التطبيق، وتحكم بالإجباري") + updCard() + msg; return; }
   if (view === "plan") { ed.innerHTML = pageHead("🎟️ الخطة والفترة التجريبية", "اللي ينطبق على أي تلفزيون ما خصصت له شي") + planCard() + msg; return; }
   if (view === "invoices") { ed.innerHTML = pageHead("🧾 الفواتير", "كل طلب مدفوع ياخذ رقم فاتورة فريد (مثل JP-461134) — ابحث برقم الفاتورة أو الاسم أو الإيميل") + invPage() + msg; invSync(); return; }
-  if (view === "store") { ed.innerHTML = pageHead("💳 المتجر", "الطلبات والباقات وأكواد الخصم وطرق الدفع وصفحة المتجر") + storePage() + msg; return; }
+  if (view === "store") { codePlainLoad(); ed.innerHTML = pageHead("💳 المتجر", "الطلبات والباقات وأكواد الخصم وطرق الدفع وصفحة المتجر") + storePage() + msg; return; }
   if (view === "imports") { ed.innerHTML = pageHead("📥 سجل الاستيراد", "كل دفعة أسئلة انضافت: متى، كم عنصر، ولأي لعبة وفئة — وحالتها الحين (منشور أو مسودة)") + impPage() + msg; return; }
   if (view === "reviews") { ed.innerHTML = pageHead("⭐ آراء العملاء — وش قالوا عننا", "اللي يقيّمون بعد اللعب: اقبل الحلو وانشره في الموقع، ورد على الانتقاد واعرف السبب") + reviewsPage() + msg; return; }
   if (view === "support") { ed.innerHTML = pageHead("📨 رسائل الدعم", "اللي يكتبونها من صندوق «الدعم والتواصل» في الموقع — ردّك يوصلهم على إيميلهم من info@jamaaplay.com") + supportPage() + msg; return; }
@@ -2594,6 +2615,9 @@ $("#editor").addEventListener("click", async e => {
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset", "siteCookie", "siteCookieSave", "siteCookieAsk", "siteStats", "siteStatsSave"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["impPub", "impDel", "impLegacy"].includes(a0)) { await impAction(a0, b0); return; }
+  if (a0 === "cdCopy") { const v = b0.dataset.v; try { await navigator.clipboard.writeText(v); setMsg("📋 تم نسخ الكود " + v); } catch (e) { setMsg("الكود: " + v); } return; }
+  if (a0 === "cdReveal") { const id = b0.dataset.id, v = (prompt("اكتب الكود (مرة وحدة) عشان يظهر دايماً في اللوحة:") || "").toUpperCase().replace(/\s+/g, ""); if (!v) return;
+    if (await codeKey(v) !== id) { setMsg("❌ هذا مو نفس الكود"); return; } const sv = await invApiAdmin({op: "codeSave", k: id, code: v}); if (sv.ok) { codePlain[id] = v; setMsg("✅ صار الكود يظهر"); renderAdmin(); } else setMsg("تعذّر الحفظ — تأكد إن worker.js الجديد منشور"); return; }
   if (a0 === "invOpen") { invOpen = invOpen === b0.dataset.id ? null : b0.dataset.id; renderAdmin(); return; }
   if (a0 === "invSyncNow") { await invSync(true); setMsg("🔄 تم التحديث"); return; }
   if (["supF", "supDone", "supOpen", "supDel", "supReply", "supTpl", "supTplAdd", "supTplDel", "supSet", "supSetReset"].includes(a0)) { await supAction(a0, b0); return; }
