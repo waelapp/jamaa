@@ -54,12 +54,44 @@
     });
     return out.length ? '<span class="jft-pays">' + out.join("") + "</span>" : "";
   }
+
+  // 🧩 فوتر موحّد لكل صفحات الموقع (الرئيسية، المتجر، الشروط، حسابي…) — نفس الشكل ونفس الروابط من لوحة التحكم
+  var FCSS = "footer.jf{background:#0b0720;padding:30px max(5vw,16px) 26px;color:#b9b0de;font-size:15px;text-align:initial}" +
+    "footer.jf .jf-row{display:flex;gap:22px 30px;flex-wrap:wrap;align-items:center;justify-content:space-between;max-width:none}" +
+    "footer.jf a{text-decoration:none}" +
+    ".jf .ft-brand{display:flex;align-items:center;gap:14px}" +
+    ".jf .ft-logo{display:flex;align-items:center;gap:8px;text-decoration:none}.jf .ft-logo img{height:46px;width:auto}.jf .ft-logo .ft-word{height:30px}" +
+    ".jf .ft-copy{display:flex;flex-direction:column;gap:3px;line-height:1.35;color:#b9b0de;font-size:14px}.jf .ft-copy em{font:400 18px \"Aref Ruqaa\",serif;font-style:normal;color:#ffc94d;transform:rotate(-2deg);transform-origin:right}" +
+    ".jf .ft-soc{display:flex;align-items:center;gap:12px}" +
+    ".jf .ft-t{font:700 19px/1 \"Aref Ruqaa\",serif;color:#ffc94d;transform:rotate(-3deg);margin-inline-end:2px}" +
+    ".jf .ft-soc a{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,#2b1f5c,#140d33);box-shadow:0 0 0 3px #ffc94d,0 0 0 6px #7c2230,0 8px 16px #0008;transition:transform .2s}" +
+    ".jf .ft-soc a:nth-of-type(2){box-shadow:0 0 0 3px #2fa3a0,0 0 0 6px #1b1030,0 8px 16px #0008}.jf .ft-soc a:nth-of-type(3){box-shadow:0 0 0 3px #ff6b6b,0 0 0 6px #1b1030,0 8px 16px #0008}" +
+    ".jf .ft-soc a:hover{transform:translateY(-3px) rotate(-6deg)}.jf .ft-soc svg{width:21px;height:21px}" +
+    ".jf .ft-nav{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.jf .ft-nav .lk{color:#b9b0de;font-weight:700}.jf .ft-nav .lk:hover{color:#fff}" +
+    ".jf .ft-store{display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 20px;border-radius:999px;background:#ffc94d;color:#2a1600;font-weight:800;box-shadow:0 5px 0 #c48a12;transition:transform .15s}.jf .ft-store:hover{transform:translateY(-2px)}.jf .ft-store,.jf .ft-store:hover{color:#2a1600}" +
+    ".jf .ft-top{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2px solid #ffffff30;color:#fff;font-size:20px;font-weight:800}.jf .ft-top:hover{border-color:#ffc94d;color:#ffc94d}" +
+    "@media(max-width:700px){footer.jf .jf-row{flex-direction:column;justify-content:center;text-align:center}.jf .ft-brand{flex-direction:column;gap:8px}.jf .ft-copy{align-items:center}.jf .ft-copy em{transform-origin:center}.jf .ft-nav{justify-content:center}}" +
+    "@media print{footer.jf{display:none}}";
+  var HEART = '<svg viewBox="0 0 32 30" aria-hidden="true"><defs><linearGradient id="jlg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff7a95"/><stop offset="1" stop-color="#b8203f"/></linearGradient></defs><path d="M16 28.5S2 20.3 2 10.6C2 5.9 5.6 2.5 9.9 2.5c2.7 0 4.9 1.4 6.1 3.5 1.2-2.1 3.4-3.5 6.1-3.5 4.3 0 7.9 3.4 7.9 8.1 0 9.7-14 17.9-14 17.9z" fill="url(#jlg)" stroke="#ffc94d" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 8.2c.9-1.3 2.3-1.9 3.6-1.7" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  var FHTML = '<div class="jf-row"><div class="ft-brand"><a href="/" class="ft-logo" aria-label="جَمعة"><img src="logo.webp" alt=""><img src="word.webp" alt="جَمعة" class="ft-word"></a><span class="ft-copy"><span class="jl-row"><span dir="ltr" data-k="foot.copy">© JamaaPlay</span><span class="jl-dot">·</span>' + '<span class="jlove" id="jLove" role="note"><span>صُنع <b>بحُب</b></span>' + HEART + '</span>' + '</span><em>سهرتكم تحلى معنا ✦</em></span></div><div class="ft-soc"><span class="ft-t">تابعونا</span>    <a href="https://x.com/jamaaplay" data-href="links.x" target="_blank" rel="noopener" aria-label="إكس (تويتر)"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z"/></svg></a>    <a href="https://www.instagram.com/jamaaplay" data-href="links.ig" target="_blank" rel="noopener" aria-label="إنستقرام"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="17.4" cy="6.6" r="1.3" fill="currentColor"/></svg></a>    <a href="https://www.tiktok.com/@jamaaplay" data-href="links.tt" target="_blank" rel="noopener" aria-label="تيك توك"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg></a></div><div class="ft-nav"><a class="lk" href="/legal#s6">📨 تواصل معنا</a><a class="lk" href="/legal">📜 الشروط والخصوصية</a><a class="lk" href="/account">👤 حسابي</a><a class="ft-store" href="/store">🎟️ المتجر</a><a class="ft-top" href="#" aria-label="فوق">↑</a></div></div>';
+  function buildFoot() {
+    var foot = document.querySelector("footer");
+    if (!foot) { foot = document.createElement("footer"); document.body.appendChild(foot); }
+    if (foot.classList.contains("jf")) return foot;
+    var old = document.getElementById("jLove"); if (old && !foot.contains(old)) old.remove();
+    var st = document.createElement("style"); st.textContent = FCSS; document.head.appendChild(st);
+    foot.className = "jf"; foot.innerHTML = FHTML;
+    var top = foot.querySelector(".ft-top"); if (top) top.onclick = function (e) { e.preventDefault(); window.scrollTo({top: 0, behavior: "smooth"}); };
+    return foot;
+  }
   function run() {
-    var foot = document.querySelector("footer"); if (!foot) return;
+    var foot = buildFoot();
     var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
     var box = document.createElement("div"); box.className = "jft"; box.hidden = true; foot.insertBefore(box, foot.firstChild);
     get("bank/_site").then(function (x) { return [x]; }).then(function (r) {
       var s = r[0] || {}, T = s.text || {}, L = s.links || {}, ver = [];
+      foot.querySelectorAll("[data-href]").forEach(function (el) { var v = L[el.getAttribute("data-href").replace(".", "_")]; if (typeof v === "string" && /^https:\/\//.test(v.trim())) el.href = v.trim(); });
+      if ((T.foot_copy || "").trim()) { var fc = foot.querySelector('[data-k="foot.copy"]'); if (fc) fc.textContent = T.foot_copy.trim(); }
       if ((T.trust_fl || "").trim() || link(L.links_fl)) ver.push(card(LOGO_FL, "وثيقة العمل الحر", 0, (T.trust_fl || "").trim(), link(L.links_fl)));
       if ((T.trust_biz || "").trim() || link(L.links_biz)) ver.push(card(LOGO_SBC, "موثّق في منصة الأعمال", 1, (T.trust_biz || "").trim(), link(L.links_biz)));
       var pays = s.payFoot === false ? "" : payChips(s.payShow, s.payCfg), html = "";
