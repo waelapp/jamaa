@@ -2239,6 +2239,18 @@ function boardGroups(o) {
   return groups;
 }
 // 🎲 اختيار فئات عشوائية (بعدد الحد الأقصى) من الفئات اللي أسئلتها تكفي اللوحة
+// 🖼️/🔊/📝 نوع أسئلة الفئة (للمقدّم في الجوال)
+function bdKind(c) {
+  const it = c.items || [], img = it.filter(x => x && x.kind === "img").length, aud = it.filter(x => x && x.kind === "aud").length, txt = it.length - img - aud;
+  const t = [img ? "🖼️ صور" : "", aud ? "🔊 أصوات" : "", txt ? "📝 أسئلة" : ""].filter(Boolean).join(" · ") || "📝 أسئلة";
+  return {t, d: aud > txt && aud >= img ? "اسمعوا المقطع وخمّنوا الجواب" : img > txt ? "صورة مغبشة أو مقرّبة… خمّنوا وش هي" : "أسئلة عن «" + c.name + "»"};
+}
+// 📱↔📺 لما المقدّم ينزل في جواله، شاشة التلفزيون تنزل معه لنفس القسم
+function bpSyncScroll(smooth) {
+  const sc = tv.querySelector(".bp-scroll"), el = sc && sc.querySelectorAll(".bp-sec")[S.bpSync || 0]; if (!el) return;
+  const top = el.getBoundingClientRect().top - sc.getBoundingClientRect().top + sc.scrollTop - 6;
+  try { sc.scrollTo({top, behavior: smooth && !document.body.classList.contains("tvmode") ? "smooth" : "auto"}); } catch (e) { sc.scrollTop = top; }
+}
 function bpRandom() {
   const o = boardCfg(), need = o.vals.length * o.per, ids = [];
   boardGroups(o).forEach(g => g.cats.forEach(c => { if ((c.items || []).length >= need && !ids.includes(c.id)) ids.push(c.id); }));
@@ -2404,6 +2416,10 @@ const BDP_CSS = `<style>.bdp-grid{display:grid;gap:4px;margin:8px 0}.bdp-col{dis
 .bdp-sc{display:flex;gap:8px;margin:6px 0}.bdp-t{flex:1;border-radius:14px;padding:8px;background:#ffffff10;border:2px solid transparent;text-align:center}.bdp-t.on{border-color:var(--tc)}.bdp-t b{display:block;font-size:26px}.bdp-t span{color:var(--tc);font-weight:800;font-size:14px}
 .bdp-t .pm{display:flex;gap:6px;justify-content:center;margin-top:4px}.bdp-t .pm button{width:34px;height:30px;border:0;border-radius:8px;background:#ffffff1c;color:#fff;font-size:18px}
 .bdp-cats{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.bdp-cats button{border:2px solid #ffffff22;background:#ffffff0d;color:#fff;border-radius:10px;padding:8px 10px;font:700 14px Tajawal,sans-serif}.bdp-cats button.sel{border-color:#ffc94d;background:#ffc94d26}.bdp-cats button:disabled{opacity:.35}
+.bdp-sh{margin:14px 2px 6px;font:800 14px Tajawal,sans-serif;color:#ffc94d;border-bottom:1px solid #ffc94d33;padding-bottom:4px;scroll-margin-top:70px}
+.bdp-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bdp-card{display:flex;gap:8px;align-items:flex-start;text-align:right;border:2px solid #ffffff1c;background:linear-gradient(160deg,#2b1f5c,#1a1240);color:#fff;border-radius:14px;padding:8px;font-family:Tajawal,sans-serif}
+.bdp-card.sel{border-color:#ffc94d;box-shadow:0 0 0 2px #ffc94d55}.bdp-card:disabled{opacity:.35}.bdp-card .bi{flex:none;line-height:0}.bdp-card .bi svg{width:34px;height:34px}
+.bdp-card .bt{min-width:0;display:flex;flex-direction:column;gap:2px}.bdp-card b{font-size:14px;line-height:1.3}.bdp-card i{font-style:normal;font-size:11px;color:#ffc94d}.bdp-card small{font-size:11px;color:#c9c2ea;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .bdp-q{background:#ffffff10;border-radius:14px;padding:12px;font-size:18px;line-height:1.6;text-align:center}.bdp-a{background:#22c55e22;border:2px solid #22c55e;border-radius:14px;padding:10px;text-align:center;font-weight:800;margin-top:8px}</style>`;
 function bdHostPhone(p, who, center) {
   const g = S.game, o = boardCfg(), btn = (a, v, txt, cls = "", st = "") => `<button class="pbtn ${cls}" data-ph-act="${a}" ${v != null ? `data-v="${v}"` : ""} style="${st}">${txt}</button>`;
@@ -2415,7 +2431,9 @@ function bdHostPhone(p, who, center) {
     return BDP_CSS + who + `<div class="lt-host-ph">${head}<div class="ph-title">جهّز التحدي</div>
       <div class="teams2">${[0, 1].map(k => `<button class="tbtn ${S.bhEdit === k ? "sel" : ""}" data-ph-act="bpedit" data-v="${k}" style="--c:${BD_COL[k]};min-height:76px"><span class="tname" style="font-size:18px">${esc(nm[k])}</span><small>✏️ اضغط لتغيير الاسم</small></button>`).join("")}</div>${edit}
       <div class="ph-dim" style="margin-top:10px">الفئات (${sel.length}/${o.max})</div>
-      ${boardGroups(o).map(gr => `<div class="ph-dim" style="font-size:12px;margin-top:6px">${esc(gr.name)}</div><div class="bdp-cats">${gr.cats.map(c => `<button class="${sel.includes(c.id) ? "sel" : ""}" data-ph-act="bpt" data-v="${esc(c.id)}" ${c.items.length < need ? "disabled" : ""}>${sel.includes(c.id) ? sel.indexOf(c.id) + 1 + " · " : ""}${esc(c.name)}</button>`).join("")}</div>`).join("")}
+      ${btn("bprand", null, "🎲 " + o.max + " فئات عشوائية", "ghost")}
+      ${boardGroups(o).map((gr, gi) => `<div class="bdp-sh" data-ph-sync="${gi}">${esc(gr.name)}</div><div class="bdp-cards">${gr.cats.map(c => { const k = bdKind(c), on = sel.includes(c.id);
+        return `<button class="bdp-card ${on ? "sel" : ""}" data-ph-act="bpt" data-v="${esc(c.id)}" ${c.items.length < need ? "disabled" : ""}><span class="bi">${catIco(c, "qa", 34)}</span><span class="bt"><b>${on ? sel.indexOf(c.id) + 1 + " · " : ""}${esc(c.name)}</b><i>${k.t}</i><small>${esc(c.desc || k.d)}</small></span></button>`; }).join("")}</div>`).join("")}
       ${btn("bpstart", null, sel.length >= 2 ? "🚀 ابدأ اللعبة" : "اختر فئتين على الأقل", "", sel.length >= 2 ? "" : "opacity:.5")}${btn("bdhostoff", null, "🙋 ما أبي أكون المقدّم", "ghost")}</div>`;
   }
   const nm = i => esc(g.names[i]);
@@ -2456,6 +2474,8 @@ function bdPhoneAct(ph, a, v) {
     if (a === "bpedit") { S.bhEdit = +v === 1 ? 1 : 0; render(); }
     else if (a === "bpname") { const t = S.bhEdit, n = String(ph.tname || "").trim().slice(0, 18); if (t != null && n) { S.bnames = bdNames(boardCfg()); S.bnames[t] = n; } S.bhEdit = null; ph.tname = ""; render(true); }
     else if (a === "bpt") bpToggle(String(v));
+    else if (a === "bprand") bpRandom();
+    else if (a === "bpsync") { S.bpSync = +v || 0; bpSyncScroll(true); }
     else if (a === "bpstart") boardStart();
     return true;
   }
@@ -2982,6 +3002,7 @@ function render(resetFocus) {
   // أسرع: إذا ما تغيّر شي في الشاشة لا نعيد بناءها (كانت تنبني كاملة مع كل تحديث من الجوالات)
   if (html === lastHTML && tv.firstElementChild && !resetFocus) { renderPhones(); return; }
   lastHTML = html; tv.innerHTML = html;
+  if (S.screen === "bpick" && S.bpSync) bpSyncScroll(false);
   const g = S.game;
   const screenKey = S.screen + (g ? `${g.phase}|${g.idx}|${g.turn}|${g.round}` : "") + (S.modal || "") + (S.reveal || "");
   if (S.screen + (g ? g.phase : "") !== lastScreenKey.split("#")[0]) { const sc = tv.querySelector(".screen"); if (sc) sc.classList.add("enter"); }
