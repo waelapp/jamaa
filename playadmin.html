@@ -1620,10 +1620,11 @@ function supportPage() {
   const shown = (F[supFilter] || F.new)[1];
   const card = x => { const reps = Object.values(x.replies || {}).sort((a, b) => a.t - b.t), wa = x.phone ? String(x.phone).replace(/\D/g, "").replace(/^0/, "966") : "";
     return `<div class="rv-it ${x.st === "new" ? "new" : "pub"}">
-      <div class="rv-h"><b>${esc(x.sub)}</b><span class="rv-chip">${SUP_K[x.kind] || SUP_K.other}</span><small class="muted">#${esc(x.no || "")} · ${fmtAgo(x.t)}${x.cc ? " · " + esc(x.cc) : ""}</small></div>
+      <div class="rv-h"><b>${esc(x.sub)}</b><span class="rv-chip">${SUP_K[x.kind] || SUP_K.other}</span><small class="muted">#${esc(x.no || "")} · ${fmtAgo(x.t)}${x.cc ? " · " + esc(x.cc) : ""}${x.via === "email" ? " · 📧 من الإيميل" : ""}</small></div>
       <div class="muted" style="margin:4px 0 6px;display:flex;gap:14px;flex-wrap:wrap"><a href="mailto:${esc(x.email)}" dir="ltr" style="color:#ffc94d">✉️ ${esc(x.email)}</a>${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener" dir="ltr" style="color:#86efac">📞 ${esc(x.phone)}</a>` : ""}</div>
       <p style="white-space:pre-wrap">${esc(x.msg)}</p>
-      ${reps.map(r => `<div class="rv-rep us"><small>💬 ردّك · ${fmtAgo(r.t)} · ${r.sent ? "📧 وصل إيميله" : "⚠️ انحفظ بس — الإيميل ما انرسل"}</small>${esc(r.m)}</div>`).join("")}
+      ${reps.map(r => r.from === "user" ? `<div class="rv-rep" style="border-right:3px solid #86efac;background:#3ddc8414"><small>📥 رد العميل على الإيميل · ${fmtAgo(r.t)}</small><span style="white-space:pre-wrap">${esc(r.m)}</span></div>`
+        : `<div class="rv-rep us"><small>💬 ردّك · ${fmtAgo(r.t)} · ${r.sent ? "📧 وصل إيميله" : "⚠️ انحفظ بس — الإيميل ما انرسل"}</small><span style="white-space:pre-wrap">${esc(r.m)}</span></div>`).join("")}
       <div class="sup-comp">
         <div class="sup-tp"><b>📋 ردود جاهزة <small class="muted">— اضغط على أي رد ويتعبّى في الخانة تحت، والأخضر يناسب نوع الرسالة</small></b><div class="sup-tl">${supTpls().map((t, i) => ({t, i})).sort((p, q) => (q.t.k === x.kind) - (p.t.k === x.kind)).map(({t, i}) => `<button class="btn${t.k === x.kind ? " ok" : ""}" data-a="supTpl" data-id="${esc(x.id)}" data-v="${i}">${esc(t.t)}</button>`).join("")}</div></div>
         <div class="sup-fix">${esc(supHi()).replace(/\n/g, "<br>")}</div>
@@ -1673,7 +1674,7 @@ async function supAction(a0, b0) {
       const ta = $("#sr-" + id), body = (ta && ta.value || "").trim(); if (body.length < 2) return setMsg("اكتب الرد أول");
       const text = [supHi(), body, supBye()].map(x => String(x || "").trim()).filter(Boolean).join("\n\n");   // 👋 التحية + الرد + 🌙 الختام
       b0.disabled = true; b0.textContent = "⏳ جاري الإرسال…";
-      const r = await supApi("reply", {id, text});
+      const r = await supApi("reply", {id, text, hi: supHi(), body, bye: supBye()});
       if (!r.ok) { b0.disabled = false; b0.textContent = "📨 أرسل الرد"; return setMsg(r.error === "auth" ? "⚠️ سجّل دخولك من جديد" : "⚠️ ما انرسل الرد — تأكد إن ملف الخادم الجديد منشور"); }
       if (ta) { ta.defaultValue = ta.value = ""; } setMsg(r.sent ? "✅ انرسل الرد على إيميله" : "⚠️ انحفظ الرد، لكن الإيميل ما انرسل (تأكد من مفتاح Resend)"); await supLoad(); return;
     }
