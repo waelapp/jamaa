@@ -1,12 +1,12 @@
 // 🗺️ جَمعة · يبني sitemap.xml تلقائياً من صفحات الموقع
 // القاعدة: كل صفحة .html عامة وتنضاف — إلا اللي فيها <meta name="robots" content="noindex"> (خاصة)
 // © 2026 WAEL
-import {readdirSync, readFileSync, writeFileSync, statSync} from "node:fs";
+import {readdirSync, readFileSync, writeFileSync, statSync, mkdirSync} from "node:fs";
 import {execSync} from "node:child_process";
 import {join, relative} from "node:path";
 
 const SITE = "https://jamaaplay.com", ROOT = process.cwd();
-const SKIP_DIRS = new Set([".git", ".github", "node_modules", "android", "tools"]);
+const SKIP_DIRS = new Set([".git", ".github", "node_modules", "android", "tools", "functions"]);
 const pages = [];
 (function walk(dir) {
   for (const n of readdirSync(dir)) {
@@ -30,4 +30,9 @@ ${pages.map(f => { const d = lastmod(f); return `  <url><loc>${SITE}${url(f)}</l
 </urlset>
 `;
 writeFileSync(join(ROOT, "sitemap.xml"), xml);
+// ⚠️ بناء Cloudflare Pages ينسخ html/js/صور بس — فنقدّم sitemap.xml و robots.txt عن طريق Pages Functions
+const fn = (body, type) => `// ⚙️ ملف مولّد تلقائياً من tools/sitemap.mjs — لا تعدّله يدوياً\nexport const onRequest = () => new Response(${JSON.stringify(body)}, {headers: {"content-type": "${type}; charset=utf-8", "cache-control": "public, max-age=3600"}});\n`;
+mkdirSync(join(ROOT, "functions"), {recursive: true});
+writeFileSync(join(ROOT, "functions", "sitemap.xml.js"), fn(xml, "application/xml"));
+writeFileSync(join(ROOT, "functions", "robots.txt.js"), fn(readFileSync(join(ROOT, "robots.txt"), "utf8"), "text/plain"));
 console.log("sitemap:", pages.map(url).join("  "));
