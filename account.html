@@ -140,6 +140,8 @@ auth.onAuthStateChanged(u => { if (!u) { try { localStorage.removeItem("jamaa-ac
 // ✂️ الرمز: نشيل المسافات والشرطات (لو انلصق «GAZH FFLN») ونخليه 8 رموز كبيرة
 { const cdEl = document.getElementById("cd"); if (cdEl) cdEl.addEventListener("input", () => { const v = cdEl.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8), f = v.length > 4 ? v.slice(0, 4) + " " + v.slice(4) : v; if (cdEl.value !== f) cdEl.value = f; }); }
 </script>
+<footer></footer>
+<script src="foot.js?v=7"></script>
 <script src="love.js?v=2" defer></script>
 </body>
 </html>
