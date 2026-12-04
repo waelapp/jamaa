@@ -615,7 +615,8 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .bp-sec{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
 .bp-sec::before,.bp-sec::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#7c5cff66,transparent)}
 .bp-sec span{border:2px solid #7c5cff;border-radius:999px;padding:4px 18px;font-weight:800;font-size:20px;background:#7c5cff1f}
-.bd-scr{position:relative;height:170px;width:min(900px,92%);margin:8px auto 4px}.bd-scr span{position:absolute;left:var(--x);top:var(--y);transform:translateX(-50%) rotate(var(--r));font:900 62px Tajawal,sans-serif;color:#ffc94d;text-shadow:0 4px 0 #0005;animation:bdfly 3.2s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.41s)}
+.bd-scr{position:relative;height:230px;width:min(1000px,94%);margin:8px auto 4px}.bd-scr span{position:absolute;left:var(--x0);top:var(--y0);transform:translateX(-50%) rotate(var(--r));font:900 62px Tajawal,sans-serif;color:#ffc94d;text-shadow:0 4px 0 #0005;animation:bdwander var(--d) ease-in-out infinite;animation-delay:var(--dl);will-change:left,top}
+@keyframes bdwander{0%,100%{left:var(--x0);top:var(--y0);transform:translateX(-50%) rotate(var(--r))}25%{left:var(--x1);top:var(--y1);transform:translateX(-50%) rotate(calc(var(--r) * -1))}50%{left:var(--x2);top:var(--y2);transform:translateX(-50%) rotate(var(--r))}75%{left:var(--x3);top:var(--y3);transform:translateX(-50%) rotate(calc(var(--r) * -1))}}
 @keyframes bdfly{0%{transform:translate(-50%,0) rotate(var(--r))}50%{transform:translate(calc(-50% + 26px),-22px) rotate(calc(var(--r) * -1))}100%{transform:translate(calc(-50% - 22px),18px) rotate(var(--r))}}
 .bp-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
 .bp-card{width:206px;border:4px solid #ffffff1a;border-radius:18px;background:#ffffff0d;color:#fff;padding:0;overflow:hidden;display:flex;flex-direction:column}
@@ -2222,7 +2223,9 @@ function bdQText(it, mode) {
 function bdScramble(a, seed) {
   const ch = [...String(a).replace(/\s+/g, "")], rnd = (k => () => (k = (k * 9301 + 49297) % 233280) / 233280)((+seed || 1) * 7919 + ch.length);
   const ord = ch.map((x, i) => [rnd(), x]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
-  return `<div class="bd-scr">${ord.map((x, i) => `<span style="--i:${i};--x:${(4 + i * 88 / Math.max(1, ord.length - 1)).toFixed(1)}%;--y:${(8 + rnd() * 55).toFixed(1)}%;--r:${Math.round(rnd() * 50 - 25)}deg">${esc(x)}</span>`).join("")}</div>`;
+  // 🔀 كل حرف يتجوّل في مكان عشوائي بمسار عشوائي — ما فيه ترتيب يفضح الكلمة
+  const P = () => `${(5 + rnd() * 88).toFixed(1)}%`, Q = () => `${(2 + rnd() * 68).toFixed(1)}%`;
+  return `<div class="bd-scr">${ord.map((x, i) => `<span style="--x0:${P()};--y0:${Q()};--x1:${P()};--y1:${Q()};--x2:${P()};--y2:${Q()};--x3:${P()};--y3:${Q()};--r:${Math.round(rnd() * 50 - 25)}deg;--d:${(9 + rnd() * 6).toFixed(1)}s;--dl:-${(rnd() * 12).toFixed(1)}s">${esc(x)}</span>`).join("")}</div>`;
 }
 function boardGroups(o) {
   const groups = [], ok = id => !o.srcs.length || o.srcs.includes(id);
