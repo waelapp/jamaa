@@ -2284,12 +2284,13 @@ function screenBPick() {
       ${ctl}</div>
     <div class="bp-scroll">${groups.length ? groups.map(g => `<div class="bp-sec"><span>${esc(g.name)}</span></div><div class="bp-grid">${g.cats.map(card).join("")}</div>`).join("")
       : `<div class="empty-state">فئات «لوحة التحدي» تتجهز الحين ⏳<br>جرّبوا لعبة ثانية وارجعوا لها قريب</div>`}
-      <div class="tv-row" style="justify-content:center;margin-top:18px"><button class="tv-btn f" data-f="bp-rand" data-act="bpRand">🎲 ${o.max} فئات عشوائية</button><button class="tv-btn go f" data-f="bp-go" data-act="bpStart" ${sel.length >= 2 ? "" : "disabled"}>🚀 ابدأ اللعبة ${sel.length >= 2 ? "(" + sel.length + " فئات)" : "— اختر فئتين على الأقل"}</button></div></div></div>`;
+      <div class="tv-row" style="justify-content:center;margin-top:18px"><button class="tv-btn f" data-f="bp-ch" data-act="bpChoices">${bdChoicesOn() ? "🔤 الخيارات: ظاهرة" : "🚫 بدون خيارات"}</button><button class="tv-btn f" data-f="bp-rand" data-act="bpRand">🎲 ${o.max} فئات عشوائية</button><button class="tv-btn go f" data-f="bp-go" data-act="bpStart" ${sel.length >= 2 ? "" : "disabled"}>🚀 ابدأ اللعبة ${sel.length >= 2 ? "(" + sel.length + " فئات)" : "— اختر فئتين على الأقل"}</button></div></div></div>`;
 }
 // مستوى السؤال حسب قيمة الخانة: 3 مستويات (سهل/متوسط/صعب) موزعة على القيم
 const bdLv = (vi, n) => n <= 3 ? vi + 1 : Math.min(3, Math.ceil((vi + 1) * 3 / n));
+function bdChoicesOn() { return S.bchoices != null ? !!S.bchoices : !!boardCfg().choices; }
 function boardStart() {
-  const o = boardCfg(), sel = (S.bsel || []).map(id => bdCat(Bank.get(id))).filter(Boolean);
+  const o = Object.assign(boardCfg(), {choices: bdChoicesOn()}), sel = (S.bsel || []).map(id => bdCat(Bank.get(id))).filter(Boolean);
   if (sel.length < 2) { showToast("اختر فئتين على الأقل"); return; }
   if (!License.canPlay()) { go("home"); showLimit(); return; }
   License.use("board");
@@ -2434,7 +2435,7 @@ function bdHostPhone(p, who, center) {
     return BDP_CSS + who + `<div class="lt-host-ph">${head}<div class="ph-title">جهّز التحدي</div>
       <div class="teams2">${[0, 1].map(k => `<button class="tbtn ${S.bhEdit === k ? "sel" : ""}" data-ph-act="bpedit" data-v="${k}" style="--c:${BD_COL[k]};min-height:76px"><span class="tname" style="font-size:18px">${esc(nm[k])}</span><small>✏️ اضغط لتغيير الاسم</small></button>`).join("")}</div>${edit}
       <div class="ph-dim" style="margin-top:10px">الفئات (${sel.length}/${o.max})</div>
-      ${btn("bprand", null, "🎲 " + o.max + " فئات عشوائية", "ghost")}
+      ${btn("bpchoice", null, bdChoicesOn() ? "🔤 الخيارات ظاهرة للاعبين — اضغط لإخفائها" : "🚫 بدون خيارات — اضغط لإظهارها", "ghost")}${btn("bprand", null, "🎲 " + o.max + " فئات عشوائية", "ghost")}
       ${boardGroups(o).map((gr, gi) => `<div class="bdp-sh" data-ph-sync="${gi}">${esc(gr.name)}</div><div class="bdp-cards">${gr.cats.map(c => { const k = bdKind(c), on = sel.includes(c.id);
         return `<button class="bdp-card ${on ? "sel" : ""}" data-ph-act="bpt" data-v="${esc(c.id)}" ${c.items.length < need ? "disabled" : ""}><span class="bi">${catIco(c, "qa", 34)}</span><span class="bt"><b>${on ? sel.indexOf(c.id) + 1 + " · " : ""}${esc(c.name)}</b><i>${k.t}</i><small>${esc(c.desc || k.d)}</small></span></button>`; }).join("")}</div>`).join("")}
       ${btn("bpstart", null, sel.length >= 2 ? "🚀 ابدأ اللعبة" : "اختر فئتين على الأقل", "", sel.length >= 2 ? "" : "opacity:.5")}${btn("bdhostoff", null, "🙋 ما أبي أكون المقدّم", "ghost")}</div>`;
@@ -2478,6 +2479,7 @@ function bdPhoneAct(ph, a, v) {
     else if (a === "bpname") { const t = S.bhEdit, n = String(ph.tname || "").trim().slice(0, 18); if (t != null && n) { S.bnames = bdNames(boardCfg()); S.bnames[t] = n; } S.bhEdit = null; ph.tname = ""; render(true); }
     else if (a === "bpt") bpToggle(String(v));
     else if (a === "bprand") bpRandom();
+    else if (a === "bpchoice") { S.bchoices = !bdChoicesOn(); render(true); }
     else if (a === "bpsync") { S.bpSync = +v || 0; bpSyncScroll(true); }
     else if (a === "bpstart") boardStart();
     return true;
@@ -3128,6 +3130,7 @@ function act(name, v, el) {
     case "bpToggle": bpToggle(v); break;
     case "bpStart": boardStart(); break;
     case "bpRand": bpRandom(); break;
+    case "bpChoices": S.bchoices = !bdChoicesOn(); beep("tick"); render(); break;
     case "bdOpen": bdOpen(+v); break;
     case "bdDbl": bdDbl(+v); break;
     case "bdReveal": bdReveal(); break;
