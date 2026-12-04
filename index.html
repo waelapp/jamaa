@@ -182,6 +182,15 @@ footer .ft-row{gap:22px 30px}
 .hero2 .tag{position:relative;z-index:2;font:400 clamp(26px,3.4vw,40px)/1.2 Lalezar,Tajawal,sans-serif;margin:18px 0 4px;color:#fff}
 .hero2 .sub{position:relative;z-index:2;color:var(--dim);font-size:clamp(16px,1.6vw,19px);margin:0 auto;max-width:62ch}
 .hero2 .cta{position:relative;z-index:2;justify-content:center;margin-top:22px}
+/* 📊 جَمعة بالأرقام — تتعدل من لوحة التحكم (bank/_site/stats) */
+.hero2 .stats{position:relative;z-index:2;display:inline-flex;align-items:center;gap:clamp(14px,3vw,34px);margin:24px auto 0;padding:14px clamp(20px,3.2vw,38px) 16px;border-radius:22px;background:linear-gradient(180deg,#ffffff14,#ffffff06);border:1px solid #ffffff22;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);box-shadow:0 14px 34px #0005,inset 0 -3px 0 #ffc94d40}
+.hero2 .stats .st{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.hero2 .stats b{font:400 clamp(30px,3.8vw,46px)/1 Lalezar,Tajawal,sans-serif;color:var(--amber);direction:ltr;letter-spacing:.5px;text-shadow:0 4px 0 #0004;font-variant-numeric:tabular-nums}
+.hero2 .stats .st:first-child b{font-size:clamp(36px,4.6vw,56px)}
+.hero2 .stats span{font-weight:800;font-size:clamp(13px,1.3vw,16px);color:var(--dim);white-space:nowrap}
+.hero2 .stats i{width:1px;height:44px;background:linear-gradient(180deg,transparent,#ffffff33,transparent)}
+.hero2 .stats.off{display:none}
+@media(max-width:600px){.hero2 .stats{gap:12px;padding:12px 16px 14px;border-radius:18px}.hero2 .stats i{height:34px}}
 /* تبويبات الألعاب على الانحناءة */
 .tabs{position:relative;z-index:3;display:flex;justify-content:center;gap:clamp(6px,1vw,16px);margin-top:clamp(40px,6vw,70px);padding:0 10px;flex-wrap:nowrap;overflow:hidden}
 .tabs[hidden]{display:none}
@@ -282,6 +291,11 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   </div>
   <p class="tag" data-k="hero.tag">التلفزيون يسأل… والمجلس كله يجاوب</p>
   <p class="sub" data-k="hero.sub">عشر ألعاب جماعية للعايلة والشلة. التلفزيون يصير المقدّم، وجوال كل واحد يصير زر إجابته — بدون تحميل شي على الجوال.</p>
+  <div class="stats" id="stats" role="list" aria-label="جَمعة بالأرقام">
+    <div class="st" role="listitem"><b data-st="q">+14,000</b><span>سؤال</span></div><i aria-hidden="true"></i>
+    <div class="st" role="listitem"><b data-st="g">10</b><span>ألعاب جماعية</span></div><i aria-hidden="true"></i>
+    <div class="st" role="listitem"><b data-st="c">+250</b><span>فئة</span></div>
+  </div>
   <div class="cta"><a class="btn go" href="#get" data-k="hero.cta1" data-href="hero.cta1Link">📺 شغّلها على التلفزيون</a><a class="btn ghost" href="#games" data-k="hero.cta2" data-href="hero.cta2Link">شوف الألعاب</a></div>
   <div class="tabs" id="tabs" role="navigation" aria-label="الألعاب"></div>
   <svg class="curve" viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M0 10 C 25 0, 75 0, 100 10 Z" fill="#24164a"/></svg>
@@ -537,12 +551,30 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   tvMark();
   const tvClose = () => { tvBox.hidden = true; };
   document.getElementById("tvgX").onclick = tvClose; tvBox.addEventListener("click", e => { if (e.target === tvBox) tvClose(); }); addEventListener("keydown", e => { if (e.key === "Escape" && !tvBox.hidden) tvClose(); });
+  // 📊 الأرقام فوق أزرار البداية: تعد من الصفر لين الرقم أول ما تطلع
+  let statsRan = false;
+  const statFmt = (n, plus) => (plus ? "+" : "") + Math.round(n).toLocaleString("en-US");
+  function setStats(st) {
+    const box = document.getElementById("stats"); if (!box) return; st = st || {};
+    box.classList.toggle("off", st.on === false);
+    const V = {q: [+st.q || 14000, st.qPlus !== false, st.qL], g: [+st.g || 10, !!st.gPlus, st.gL], c: [+st.c || 250, st.cPlus !== false, st.cL]};
+    box.querySelectorAll("[data-st]").forEach(b => { const [n, plus, lbl] = V[b.dataset.st]; b.dataset.n = n; b.dataset.p = plus ? 1 : ""; b.textContent = statFmt(n, plus); if (lbl && b.nextElementSibling) b.nextElementSibling.textContent = lbl; });
+    if (!statsRan) { statsRan = true; runStats(box); }
+  }
+  function runStats(box) {
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) return;
+    const go = () => box.querySelectorAll("[data-st]").forEach(b => { const n = +b.dataset.n || 0, plus = !!b.dataset.p, t0 = performance.now(), d = 1400;
+      const step = t => { const k = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - k, 3); b.textContent = statFmt(n * e, plus); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); });
+    const io = new IntersectionObserver(es => { if (es.some(x => x.isIntersecting)) { io.disconnect(); go(); } }, {threshold: .4}); io.observe(box);
+  }
+  setStats(null);
   const applySite = cfg => {
     if (!cfg) return;
     const T = cfg.text || {}, L = cfg.links || {};
     document.querySelectorAll("[data-k]").forEach(el => { const v = T[el.dataset.k.replace(".", "_")]; if (typeof v === "string" && v.trim()) el.textContent = v; });
     document.querySelectorAll("[data-href]").forEach(el => { const v = L[el.dataset.href.replace(".", "_")]; if (typeof v === "string" && v.trim()) el.href = v; });
     if (cfg.fx) FX = Object.assign({}, DEF_FX, cfg.fx);
+    setStats(cfg.stats);
     // ترتيب وإظهار الأقسام
     const box = document.getElementById("secs"), secs = cfg.secs || {};
     const els = [...box.querySelectorAll(":scope > [data-sec]")];
