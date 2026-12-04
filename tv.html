@@ -1153,6 +1153,7 @@ const Login = {
   tick() { const n = this.need(); if (this.was === true && n === false && License.mine.account) { this.c = null; showBanner("🎉 أهلاً " + String(License.mine.accEmail || "").split("@")[0] + "! تم تسجيل الدخول"); render(true); } else if (n && !this.was) render(true); this.was = n; }
 };
 setInterval(() => { if (Login.need()) Login.draw(); }, 60000);
+window.addEventListener("error", e => { try { const t = document.getElementById("tv"); if (t && !t.innerText.trim()) t.innerHTML = `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:60px;text-align:center;color:#fff4dc;font:800 26px Tajawal,sans-serif;background:#120d2b">⚠️ صار خطأ — صوّر الشاشة وأرسلها<br><small style="direction:ltr;display:block;margin-top:16px;color:#ffc94d">${esc(String(e.message || e.error || "").slice(0, 200))}</small></div>`; } catch (x) { } });
 function screenLogin() {
   const code = Login.c ? Login.c.slice(0, 4) + " " + Login.c.slice(4) : "";
   return `<div class="screen" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:70px;padding:40px 70px">
@@ -1161,9 +1162,9 @@ function screenLogin() {
     <div style="flex:1;max-width:680px;min-width:0">
       <img src="mark.webp" alt="" style="width:110px;margin-bottom:6px;display:block">
       <div style="font:400 64px/1.15 Lalezar,sans-serif;color:#fff4dc">سجّل دخولك<br><span style="color:#ffc94d">من جوالك</span></div>
-      <p style="font-size:26px;line-height:1.7;color:#e8e2ff;margin:16px 0">بحساب <b>Google</b> أو <b>إيميل وكلمة مرور</b> — وحسابك يحفظ باقاتك ومشترياتك على أي تلفزيون.</p>
+      <p style="font-size:26px;line-height:1.7;color:#e8e2ff;margin:16px 0">بحساب <b>Google</b> أو <b>إيميل وكلمة مرور</b>.</p>
       <div style="display:inline-block;background:#ffffff10;border:2px solid #ffffff24;border-radius:20px;padding:16px 24px;font-size:22px;color:#c9c2ea">أو افتح <b style="color:#fff;direction:ltr;display:inline-block">jamaaplay.com/login</b> واكتب الرمز:<div style="font:400 58px/1.2 Lalezar,sans-serif;color:#ffc94d;letter-spacing:8px;direction:ltr;margin-top:8px">${esc(code) || "· · · ·"}</div></div>
-      <p style="font-size:18px;color:#8d84b8;margin-top:16px">اللاعبين ما يحتاجون حساب — يمسحون باركود اللعبة بس 📱</p>
+      <p style="font-size:20px;line-height:1.6;color:#c9c2ea;margin-top:16px">📱 الحساب لصاحب التلفزيون بس — <b style="color:#fff">اللاعبين ما يسجّلون</b>، يدخلون اللعبة بمسح باركود الغرفة من جوالاتهم بدون حساب ولا تحميل.</p>
     </div></div>`;
 }
 function isDemo() { return !!(License.mine && License.mine.demo); }
