@@ -742,6 +742,12 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 /* الفئات: تذاكر */
 .cat{background:linear-gradient(160deg,#2b1f5c,#1a1240);border:2px solid #ffffff18;border-radius:18px}
 .cat.focus{border-color:var(--amber)!important}
+/* 📝 وصف الفئة: يطلع على البنر لما يوقف عليه المؤشر */
+.cat{position:relative}.cat-art .cart{position:relative}
+.cdesc{position:absolute;left:0;right:0;bottom:0;z-index:2;padding:26px 12px 10px;background:linear-gradient(180deg,#0b082000,#0b0820cc 45%,#0b0820e6);color:#fff;font-size:15px;line-height:1.5;font-weight:700;text-align:center;text-shadow:0 1px 4px #000c;white-space:normal;opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.cat>.cdesc,.cat.has-img>.cdesc{position:absolute;top:0;bottom:auto;padding:10px 12px 26px;background:linear-gradient(0deg,#0b082000,#0b0820cc 45%,#0b0820e6)}
+.bp-card .bp-n{z-index:3}
+.cat.focus .cdesc,.cat:hover .cdesc,.bp-card.focus .cdesc,.bp-card:hover .cdesc{opacity:1;transform:none}
 /* النوافذ: دفتر + شريط سدو */
 .tv-modal{background:#0b0720cc}
 .tv-modal .box{background:linear-gradient(160deg,#2b1f5c,#1a1240);border:2px solid #ffc94d40;border-radius:24px;position:relative;overflow:hidden;padding-top:44px}
@@ -2235,7 +2241,7 @@ function screenBPick() {
   const nCats = groups.reduce((t, g) => t + g.cats.length, 0), total = groups.reduce((t, g) => t + g.cats.reduce((a, c) => a + (+c.total || c.items.length), 0), 0);
   const card = c => { const n = +c.total || c.items.length, on = sel.includes(c.id), low = c.items.length < need, img = /^data:image\//.test(c.img || "") ? c.img : "";
     return `<button class="bp-card f ${on ? "on" : ""} ${low ? "low" : ""}" data-f="bp-${esc(c.id)}" data-act="bpToggle" data-v="${esc(c.id)}" ${low ? "disabled" : ""}>
-      <span class="bp-img${img || !window.JBanner ? "" : " bp-art"}" ${img ? `style="background-image:url(${img})"` : ""}>${img ? "" : window.JBanner ? catTile(c, "qa") : `<i>${esc(c.emoji || "⭐")}</i>`}<span class="bp-n">${low ? "أسئلة قليلة · " : ""}${n} سؤال</span>${on ? `<span class="bp-ok">${sel.indexOf(c.id) + 1}</span>` : ""}</span>
+      <span class="bp-img${img || !window.JBanner ? "" : " bp-art"}" ${img ? `style="background-image:url(${img})"` : ""}>${img ? "" : window.JBanner ? catTile(c, "qa") : `<i>${esc(c.emoji || "⭐")}</i>`}${c.desc ? `<span class="cdesc">${esc(c.desc)}</span>` : ""}<span class="bp-n">${low ? "أسئلة قليلة · " : ""}${n} سؤال</span>${on ? `<span class="bp-ok">${sel.indexOf(c.id) + 1}</span>` : ""}</span>
       <b>${esc(c.name)}</b></button>`; };
   const ctl = ONLINE ? `<div class="bp-ctl"><div class="qr" id="bqr"></div><div><b>${hp ? "🎤 المقدّم: " + esc(hp.name) : "🎤 المقدّم من الجوال (اختياري)"}</b><small>${hp ? "يشوف الإجابات على جواله ويدير اللعبة: الفئات وأسماء الفرق والنقاط" : "امسح الباركود واضغط «أنا المقدّم» — تشوف الإجابات على جوالك وتدير اللعبة. أو كمّلوا بالريموت عادي"}</small><small dir="ltr" style="font-weight:800">${ROOM}</small></div></div>` : "";
   return `<div class="screen bp-screen">
@@ -2622,8 +2628,8 @@ function screenLobby() {
 function screenCats() {
   const type = S.next, G = GAMES[type], cats = Bank.usable(type);
   const si = secInfo(), CA = !!window.JBanner;
-  const tiles = cats.map(c => { c = Object.assign({}, c, {img: /^data:image\//.test(c.img || "") ? c.img : ""}); const fresh = c.left != null ? +c.left : c.items.length - Used.count(type, c.items);
-      return `<button class="cat f${c.img ? " has-img" : CA ? " cat-art" : ""}" data-f="c-${esc(c.id)}" data-act="pickCat" data-v="${esc(c.id)}" aria-label="${esc(c.name)}"${c.img ? ` style="background-image:url(${c.img})"` : ""}>${c.img || !CA ? `<span class="e">${esc(c.emoji || "⭐")}</span>` : `<span class="cart">${catTile(c, type)}</span>`}<span class="cinfo">${c.img || !CA ? `<div class="n">${esc(c.name)}</div>` : ""}<div class="c">${fresh ? fresh + " " + G.unit + " جديدة" : "🔁 انلعبت كلها — بتبدأ من جديد"}</div></span></button>`; }).join("");   // 🙈 الفئة الفاضية (0 سؤال) ما تطلع للاعب أبداً
+  const tiles = cats.map(c => { c = Object.assign({}, c, {img: /^data:image\//.test(c.img || "") ? c.img : ""}); const fresh = c.left != null ? +c.left : c.items.length - Used.count(type, c.items), cd = c.desc ? `<span class="cdesc">${esc(c.desc)}</span>` : "";
+      return `<button class="cat f${c.img ? " has-img" : CA ? " cat-art" : ""}" data-f="c-${esc(c.id)}" data-act="pickCat" data-v="${esc(c.id)}" aria-label="${esc(c.name)}"${c.img ? ` style="background-image:url(${c.img})"` : ""}>${c.img || !CA ? `<span class="e">${esc(c.emoji || "⭐")}</span>${cd}` : `<span class="cart">${catTile(c, type)}${cd}</span>`}<span class="cinfo">${c.img || !CA ? `<div class="n">${esc(c.name)}</div>` : ""}<div class="c">${fresh ? fresh + " " + G.unit + " جديدة" : "🔁 انلعبت كلها — بتبدأ من جديد"}</div></span></button>`; }).join("");   // 🙈 الفئة الفاضية (0 سؤال) ما تطلع للاعب أبداً
   const random = cats.length > 1 ? `<button class="cat f${CA ? " cat-art" : ""}" data-f="c-rand" data-act="pickCat" data-v="__random" aria-label="عشوائي" ${CA ? "" : 'style="background:linear-gradient(150deg,#ffffff18,#ffffff08)"'}>${CA ? `<span class="cart">${catTile({name: "عشوائي", bicon: "dice", bcolor: "#9b5cf6"}, type)}</span>` : `<span class="e">🎲</span>`}<span class="cinfo">${CA ? "" : `<div class="n">عشوائي</div>`}<div class="c">من كل الفئات</div></span></button>` : "";
   return `<div class="screen">
     <h1 class="tv-title">اختر الفئة</h1><p class="tv-sub">${si ? esc(si.icon) + " " + esc(si.name) + " · " : ""}${G.icon} ${G.name} · اختر الفئة اللي تبونها</p>
