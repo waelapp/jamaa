@@ -1175,6 +1175,7 @@ function screenLogin() {
       <div style="font:400 64px/1.15 Lalezar,sans-serif;color:#fff4dc">سجّل دخولك<br><span style="color:#ffc94d">من جوالك</span></div>
       <p style="font-size:26px;line-height:1.7;color:#e8e2ff;margin:16px 0">بحساب <b>Google</b> أو <b>إيميل وكلمة مرور</b>.</p>
       <div style="display:inline-block;background:#ffffff10;border:2px solid #ffffff24;border-radius:20px;padding:16px 24px;font-size:22px;color:#c9c2ea">أو افتح <b style="color:#fff;direction:ltr;display:inline-block">jamaaplay.com/login</b> واكتب الرمز:<div style="font:400 58px/1.2 Lalezar,sans-serif;color:#ffc94d;letter-spacing:8px;direction:ltr;margin-top:8px">${esc(code) || "· · · ·"}</div></div>
+      ${!/JamaaApp/.test(navigator.userAgent) && Login.c ? `<div style="margin-top:16px"><a href="${esc(Login.url())}&back=1" class="f" tabindex="0" style="display:inline-flex;align-items:center;gap:12px;text-decoration:none;background:linear-gradient(180deg,#ffd76e,#f0a91c);color:#4a1020;font:800 24px Tajawal,sans-serif;border-radius:18px;padding:14px 26px;box-shadow:0 6px 0 #a8650088">🖥️ على المتصفح؟ سجّل دخول من هنا</a><div style="font-size:17px;color:#c9c2ea;margin-top:8px">إذا كنت مسجّل دخول من قبل على هالمتصفح، يرتبط حسابك مباشرة</div></div>` : ""}
       <p style="font-size:20px;line-height:1.6;color:#c9c2ea;margin-top:16px">📱 الحساب لصاحب التلفزيون بس — <b style="color:#fff">اللاعبين ما يسجّلون</b>، يدخلون اللعبة بمسح باركود الغرفة من جوالاتهم بدون حساب ولا تحميل.</p>
     </div></div>`;
 }
