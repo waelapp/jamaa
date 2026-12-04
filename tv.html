@@ -1096,7 +1096,7 @@ const License = {
   start() {
     if (!fdb || this.ref) return;
     this.ref = fdb.ref("rooms/LICENSES/" + DEV);
-    this.ref.on("value", s => { const was = this.got ? this.mine.rvBonus : undefined; this.mine = s.val() || {}; if (this.got && was == null && this.mine.rvBonus != null) setTimeout(() => showBanner(+this.mine.rvBonus > 0 ? "🎁 شكراً على رأيك! انضافت لكم " + rvGames(+this.mine.rvBonus) + " مجاناً" : "💛 شكراً على رأيك!"), 400); this.got = true; try { localStorage.setItem("jamaa-lic", JSON.stringify({demo: !!this.mine.demo, mode: this.mine.mode || null})); } catch (e) { } if (!S.game && (S.screen === "home" || S.modal === "limit")) render(); setTimeout(maybeShowMsg, 300); }, e => console.warn(e));
+    this.ref.on("value", s => { const was = this.got ? this.mine.rvBonus : undefined; this.mine = s.val() || {}; if (this.got && was == null && this.mine.rvBonus != null) setTimeout(() => showBanner(+this.mine.rvBonus > 0 ? "🎁 شكراً على رأيك! انضافت لكم " + rvGames(+this.mine.rvBonus) + " مجاناً" : "💛 شكراً على رأيك!"), 400); this.got = true; setTimeout(() => Login.tick(), 0); try { localStorage.setItem("jamaa-lic", JSON.stringify({demo: !!this.mine.demo, mode: this.mine.mode || null})); } catch (e) { } if (!S.game && (S.screen === "home" || S.modal === "limit")) render(); setTimeout(maybeShowMsg, 300); }, e => console.warn(e));
     // نوع الجهاز + الدولة (بدون أي معلومة شخصية: ما نحفظ الآي بي — الخادم يرجّع رمز الدولة بس)
     const ua = navigator.userAgent, am = ua.match(/Android ([\d.]+);\s*([^;)]*?)(?:\sBuild\/|;|\))/), dpr = window.devicePixelRatio || 1;
     const info = {os: am ? "Android " + am[1] : /Tizen/.test(ua) ? "Tizen" : /Web0S|webOS/.test(ua) ? "webOS" : /iPhone|iPad/.test(ua) ? "iOS" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "",
@@ -1135,6 +1135,37 @@ const License = {
   },
   endMsg() { return this.mode() === "blocked" ? (this.plan.blockMsg || "هذا الجهاز موقوف — تواصل مع صاحب اللعبة") : (this.plan.endMsg || "انتهت الفترة التجريبية للعب — تواصل معنا للاشتراك"); }
 };
+// 👤 تسجيل الدخول الإجباري: التلفزيون يعرض باركود، والشخص يسجّل من جواله (قوقل أو إيميل) وينربط التلفزيون بحسابه
+const Login = {
+  c: null, t: 0, err: false, busy: false, was: null,
+  need() { const m = License.mine || {}; if (!License.got || isDemo() || m.account || m.mode === "unlimited" || m.mode === "blocked") return false; return (License.plan || {}).login === true; },
+  url() { return SITE + "login?c=" + this.c; },
+  async fetch() {
+    if (this.busy || (this.c && Date.now() - this.t < 13 * 60000)) return; this.busy = true;
+    try { const r = await fetch(QS_URL + "/pair/new", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({dev: DEV})}), j = await r.json(); if (j && j.ok) { this.c = j.c; this.t = Date.now(); this.err = false; } else this.err = true; } catch (e) { this.err = true; }
+    this.busy = false; if (this.need()) render(true);
+  },
+  draw() {
+    if (!this.c || Date.now() - this.t > 13 * 60000) { this.fetch(); return; }
+    const el = $("#loginQr"); if (!el || el.dataset.c === this.c) return; el.innerHTML = ""; el.dataset.c = this.c;
+    try { new QRCode(el, {text: this.url(), width: 300, height: 300, colorDark: "#1b1540", colorLight: "#ffffff", correctLevel: QRCode.CorrectLevel.M}); } catch (e) { }
+  },
+  tick() { const n = this.need(); if (this.was === true && n === false && License.mine.account) { this.c = null; showBanner("🎉 أهلاً " + String(License.mine.accEmail || "").split("@")[0] + "! تم تسجيل الدخول"); render(true); } else if (n && !this.was) render(true); this.was = n; }
+};
+setInterval(() => { if (Login.need()) Login.draw(); }, 60000);
+function screenLogin() {
+  const code = Login.c ? Login.c.slice(0, 4) + " " + Login.c.slice(4) : "";
+  return `<div class="screen" style="display:flex;align-items:center;justify-content:center;gap:70px;padding:40px 60px">
+    <div style="flex:0 0 auto;text-align:center"><div style="background:#fff;border-radius:28px;padding:22px;box-shadow:0 0 0 6px #ffc94d,0 20px 60px #0008;width:344px;height:344px;display:flex;align-items:center;justify-content:center"><div id="loginQr" style="line-height:0">${Login.err ? `<div style="color:#1b1540;font-weight:800;font-size:24px;line-height:1.5">تعذّر الاتصال<br>نحاول مرة ثانية…</div>` : !Login.c ? `<div style="color:#1b1540;font-weight:800;font-size:26px">لحظة…</div>` : ""}</div></div>
+      <div style="margin-top:18px;font-weight:800;font-size:22px;color:#c9c2ea">امسح الباركود بكاميرا جوالك</div></div>
+    <div style="flex:1;max-width:640px">
+      <img src="mark.webp" alt="" style="width:120px;margin-bottom:6px">
+      <div style="font:400 64px/1.15 Lalezar,sans-serif;color:#fff4dc">سجّل دخولك<br><span style="color:#ffc94d">من جوالك</span></div>
+      <p style="font-size:26px;line-height:1.7;color:#e8e2ff;margin:16px 0">بحساب <b>Google</b> أو <b>إيميل وكلمة مرور</b> — وحسابك يحفظ باقاتك ومشترياتك على أي تلفزيون.</p>
+      <div style="display:inline-block;background:#ffffff10;border:2px solid #ffffff24;border-radius:20px;padding:16px 24px;font-size:22px;color:#c9c2ea">أو افتح <b style="color:#fff;direction:ltr;display:inline-block">jamaaplay.com/login</b> واكتب الرمز:<div style="font:400 58px/1.2 Lalezar,sans-serif;color:#ffc94d;letter-spacing:8px;direction:ltr;margin-top:8px">${esc(code) || "· · · ·"}</div></div>
+      <p style="font-size:18px;color:#8d84b8;margin-top:16px">اللاعبين ما يحتاجون حساب — يمسحون باركود اللعبة بس 📱</p>
+    </div></div>`;
+}
 function isDemo() { return !!(License.mine && License.mine.demo); }
 function secVisible(x) { return !x.draft || isDemo(); }
 function trialChip() {
@@ -3034,7 +3065,7 @@ function render(resetFocus) {
   const map = {bpick: screenBPick, board: screenBoard, home: screenHome, lobby: screenLobby, cats: screenCats, setup: screenSetup, qa: screenQA, charades: screenCharades, salfa: screenSalfa, fib: screenFib, draw: screenDraw, pics: screenPics, letters: screenLetters, mafia: screenMafia, odd: screenOdd, scores: screenScores};
   if (S.game && !map[S.screen]) S.screen = "home";
   const keep = focusKey();
-  const html = (map[S.screen] || screenHome)()
+  const html = (Login.need() && !S.game ? screenLogin : (map[S.screen] || screenHome))()
     + (S.modal === "addPlayer" ? modalAddPlayer() : S.modal === "quit" ? modalQuit() : S.modal === "report" ? modalReport() : S.modal === "reply" ? modalReply() : S.modal === "limit" ? modalLimit() : S.modal === "bmsg" ? modalBmsg() : S.modal === "rvReply" ? modalRvReply() : S.modal === "upd" ? modalUpd() : S.modal === "credit" ? modalCredit() : S.modal === "scoresM" ? scoresModal() : "")
     + (S.toast ? `<div class="toast">${esc(S.toast.text)}</div>` : "")
     + (S.banner ? `<div class="banner">${esc(S.banner)}</div>` : "");
@@ -3048,7 +3079,7 @@ function render(resetFocus) {
   if (S.screen + (g ? g.phase : "") !== lastScreenKey.split("#")[0]) { const sc = tv.querySelector(".screen"); if (sc) sc.classList.add("enter"); }
   if (S.screen === "lobby") drawQR(); else if (S.screen === "bpick") drawQR("bqr", 104);
   if (S.modal === "credit" || S.modal === "limit") drawCrQR();
-  drawRvQR();
+  drawRvQR(); if (Login.need()) Login.draw();
   if (S.screen === "draw") paintFull($("#tvCanvas"), g ? g.ops : []);
   restoreFocus(resetFocus || screenKey !== lastScreenKey.split("#")[1] ? null : keep);
   lastScreenKey = S.screen + (g ? g.phase : "") + "#" + screenKey;
