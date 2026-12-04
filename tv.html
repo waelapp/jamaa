@@ -3089,7 +3089,11 @@ function moveFocus(dir) {
   if (best) { setFocus(best); beep("tick"); }
 }
 function pressKey(key) {
-  if (key === "Enter") { if (cur && cur.isConnected) cur.click(); else restoreFocus(null); }
+  if (key === "Enter") {   // لو الشاشة انبنت من جديد لحظة الضغط: نلقى نفس الزر الجديد ونضغطه (بدل ما يحتاج ضغطتين أو ثلاث)
+    if (cur && cur.isConnected) { cur.click(); return; }
+    const k = cur && cur.dataset && cur.dataset.f, el = k && [...tv.querySelectorAll("[data-f]")].find(e => e.dataset.f === k);
+    if (el && !el.disabled) { setFocus(el); el.click(); } else restoreFocus(k || null);
+  }
   else if (key === "Escape" || key === "Backspace") back();
   else moveFocus(key);
 }
