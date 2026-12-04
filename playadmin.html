@@ -1590,7 +1590,7 @@ let rvFilter = "all";
 function rvList() { return Object.entries(Bank.reviews || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.m).sort((a, b) => Math.max(b.t || 0, b.fuT || 0) - Math.max(a.t || 0, a.fuT || 0)); }
 function rvNeeds(x) { const pub = !!((Bank.rv || {}).list || {})[x.id]; return (!pub && x.ok == null) || (!!x.fu && !x.fuSeen); }
 // ===== 📨 رسائل الدعم (rooms/SUPPORT): الرد يمر على الخادم عشان يوصل العميل بإيميل الموقع
-let supFilter = "new";
+let supFilter = "new", supCompose = false;
 const SUP_K = {pay: "💳 الدفع والاشتراك", tech: "🛠️ مشكلة تقنية", idea: "💡 اقتراح", other: "✉️ أخرى"};
 // ✍️ قوالب الردود: تحية وختام ثابتين (تقدر تعدّلهم) + ردود جاهزة حسب نوع المشكلة. {رقم} = رقم التذكرة
 const SUP_HI = "مرحباً بك 👋\nشكراً لتواصلك مع جَمعة، ويسعدنا نخدمك.";
@@ -1620,7 +1620,7 @@ function supportPage() {
   const shown = (F[supFilter] || F.new)[1];
   const card = x => { const reps = Object.values(x.replies || {}).sort((a, b) => a.t - b.t), wa = x.phone ? String(x.phone).replace(/\D/g, "").replace(/^0/, "966") : "";
     return `<div class="rv-it ${x.st === "new" ? "new" : "pub"}">
-      <div class="rv-h"><b>${esc(x.sub)}</b><span class="rv-chip">${SUP_K[x.kind] || SUP_K.other}</span><small class="muted">#${esc(x.no || "")} · ${fmtAgo(x.t)}${x.cc ? " · " + esc(x.cc) : ""}${x.via === "email" ? " · 📧 من الإيميل" : ""}</small></div>
+      <div class="rv-h"><b>${esc(x.sub)}</b><span class="rv-chip">${x.out ? "📤 رسالة أرسلتها" : SUP_K[x.kind] || SUP_K.other}</span><small class="muted">#${esc(x.no || "")} · ${fmtAgo(x.t)}${x.cc ? " · " + esc(x.cc) : ""}${x.via === "email" ? " · 📧 من الإيميل" : ""}</small></div>
       <div class="muted" style="margin:4px 0 6px;display:flex;gap:14px;flex-wrap:wrap"><a href="mailto:${esc(x.email)}" dir="ltr" style="color:#ffc94d">✉️ ${esc(x.email)}</a>${wa ? `<a href="https://wa.me/${esc(wa)}" target="_blank" rel="noopener" dir="ltr" style="color:#86efac">📞 ${esc(x.phone)}</a>` : ""}</div>
       <p style="white-space:pre-wrap">${esc(x.msg)}</p>
       ${reps.map(r => r.from === "user" ? `<div class="rv-rep" style="border-right:3px solid #86efac;background:#3ddc8414"><small>📥 رد العميل على الإيميل · ${fmtAgo(r.t)}</small><span style="white-space:pre-wrap">${esc(r.m)}</span></div>`
@@ -1644,7 +1644,14 @@ function supportPage() {
     <div class="qa-set"><label><span>العنوان</span><input class="in" id="stT" data-keep maxlength="40" placeholder="مثال: 🎁 كود خصم هدية"></label><label><span>النوع</span><select class="in" id="stK">${Object.entries(SUP_K).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
       <label style="grid-column:1/-1"><span>نص الرد ({رقم} = رقم التذكرة)</span><textarea class="in" id="stM" data-keep rows="4" maxlength="1500"></textarea></label></div>
     <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="supTplAdd">➕ إضافة الرد</button></div></details>`;
-  return setCard + `<div class="card2"><div class="rep-tabs">${Object.entries(F).map(([k, [l, a]]) => `<button class="${supFilter === k ? "on" : ""}" data-a="supF" data-id="${k}">${l} (${a.length})</button>`).join("")}</div>
+  const compose = `<details class="card2" ${supCompose ? "open" : ""}><summary><b>✉️ رسالة جديدة بتصميم جَمعة</b> <span class="muted">— ترسلها لأي إيميل، ورده يرجع هنا</span></summary>
+    <div class="qa-set" style="margin-top:10px"><label><span>إلى (الإيميل)</span><input class="in" id="scTo" data-keep type="email" dir="ltr" maxlength="120" placeholder="name@example.com"></label>
+      <label><span>الموضوع</span><input class="in" id="scSub" data-keep maxlength="100" placeholder="مثال: هدية من جَمعة 🎁"></label></div>
+    <div class="sup-comp"><div class="sup-fix">${esc(supHi()).replace(/\n/g, "<br>")}</div>
+      <textarea class="in" id="scBody" data-keep rows="6" maxlength="4000" placeholder="اكتب رسالتك هنا…" style="width:100%"></textarea>
+      <div class="sup-fix">${esc(supBye()).replace(/\n/g, "<br>")}</div></div>
+    <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="supSend">📨 أرسل الرسالة</button></div></details>`;
+  return setCard + compose + `<div class="card2"><div class="rep-tabs">${Object.entries(F).map(([k, [l, a]]) => `<button class="${supFilter === k ? "on" : ""}" data-a="supF" data-id="${k}">${l} (${a.length})</button>`).join("")}</div>
     <div style="display:grid;gap:12px;margin-top:12px">${shown.length ? shown.map(card).join("") : '<p class="muted">ما فيه رسائل هنا 🌙</p>'}</div>
     <p class="muted" style="margin:10px 0 0">لما يرد العميل على إيميلك يوصلك على info@jamaaplay.com. وكل رسالة جديدة يوصلك عنها تنبيه على إيميلك.</p></div>`;
 }
@@ -1659,6 +1666,13 @@ async function supAction(a0, b0) {
   const id = b0.dataset.id;
   try {
     if (a0 === "supF") { supFilter = id; renderAdmin(); supLoad(); return; }
+    if (a0 === "supSend") { supCompose = true; const to = ($("#scTo").value || "").trim(), sub = ($("#scSub").value || "").trim(), body = ($("#scBody").value || "").trim();
+      if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(to)) return setMsg("اكتب إيميل صحيح"); if (sub.length < 2 || body.length < 2) return setMsg("اكتب الموضوع والرسالة");
+      b0.disabled = true; b0.textContent = "⏳ جاري الإرسال…";
+      const r = await supApi("admin", {op: "send", to, sub, body, hi: supHi(), bye: supBye()});
+      b0.disabled = false; b0.textContent = "📨 أرسل الرسالة";
+      if (!r.ok) return setMsg(r.error === "mail" ? "⚠️ الإيميل ما انرسل — تأكد من مفتاح Resend" : "⚠️ ما انرسلت — تأكد إن ملف الخادم الجديد منشور");
+      ["#scTo", "#scSub", "#scBody"].forEach(q => { $(q).defaultValue = $(q).value = ""; }); setMsg("✅ انرسلت الرسالة (#" + r.no + ") — ورده بيرجع هنا"); supFilter = "all"; await supLoad(); return; }
     if (a0 === "supSet" || a0 === "supSetReset") { const v = a0 === "supSet" ? {hi: ($("#stHi").value || "").trim(), bye: ($("#stBye").value || "").trim()} : {hi: null, bye: null};
       await fdb.ref("bank/_supTpl").update(v); Bank.supTpl = Object.assign({}, Bank.supTpl, v); if (a0 === "supSetReset") { $("#stHi").defaultValue = $("#stHi").value = SUP_HI; $("#stBye").defaultValue = $("#stBye").value = SUP_BYE; } setMsg("✅ انحفظت التحية والختام"); renderAdmin(); return; }
     if (a0 === "supTplAdd") { const t = ($("#stT").value || "").trim(), m = ($("#stM").value || "").trim(); if (!t || m.length < 5) return setMsg("اكتب عنوان ونص الرد");
@@ -2431,7 +2445,7 @@ $("#editor").addEventListener("click", async e => {
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["impPub", "impDel", "impLegacy"].includes(a0)) { await impAction(a0, b0); return; }
-  if (["supF", "supDone", "supOpen", "supDel", "supReply", "supTpl", "supTplAdd", "supTplDel", "supSet", "supSetReset"].includes(a0)) { await supAction(a0, b0); return; }
+  if (["supF", "supSend", "supDone", "supOpen", "supDel", "supReply", "supTpl", "supTplAdd", "supTplDel", "supSet", "supSetReset"].includes(a0)) { await supAction(a0, b0); return; }
   if (["rvOn", "rvSave", "rvF", "rvReply", "rvSeen", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
   if (a0 === "appSoon" || a0 === "appSoonSave") {
     const a = Bank.appSoon || {};
