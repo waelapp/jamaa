@@ -818,7 +818,7 @@ async function createCat(type, name, emoji, secId) {
   const cat = {id: uid("c-"), name: name || "فئة جديدة", emoji: emoji || icons[type], type, enabled: true, order: maxOrder + 1, items: []};
   if (secId) cat.sec = secId;
   selCat = cat.id;
-  try { await Bank.save(cat); setMsg("✅ تمت إضافة التصنيف «" + cat.name + "» — أضف له أسئلة وبيظهر في اللعبة فوراً"); renderAdmin(); }
+  try { await Bank.save(cat); setMsg("✅ تمت إضافة الفئة «" + cat.name + "» — أضف له أسئلة وبيظهر في اللعبة فوراً"); renderAdmin(); }
   catch (e) { setMsg("تعذّر الحفظ: " + (e.message || e.code)); }
 }
 async function moveCat(id, dir) {
@@ -1245,6 +1245,50 @@ async function storeAction(a0, b0) {
   } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
 }
 let bdRulesOpen = false;
+
+// 📝 أوصاف الفئات: سطر قصير يظهر على بنر الفئة في التلفزيون لما يوقف عليها المؤشر
+const DESC_MAX = 80;
+const DESC_SUG = [
+  [/تاريخ|حضار|ملوك|معارك|عصور/, "أحداث وشخصيات غيّرت العالم — كم تعرف عن الماضي؟"],
+  [/رياضيات|حساب|أرقام|ارقام/, "أرقام وحسابات تبي سرعة بديهة"],
+  [/أعلام|اعلام/, "تعرف علم كل دولة؟ خلّنا نشوف"],
+  [/جغرافي|دول|عواصم|خرائط|قارات|مدن/, "دول وعواصم ومعالم من كل القارات"],
+  [/كرة|كوره|دوري|منتخب|رياضة|رياضي|ملاعب/, "أندية ولاعبين وبطولات — لعشّاق الرياضة"],
+  [/أفلام|افلام|سينما/, "أفلام ونجوم ومشاهد ما تنسى"],
+  [/مسلسل/, "مسلسلات وشخصيات وجمل علقت بالذاكرة"],
+  [/أنمي|انمي|كرتون/, "شخصيات وقصص من الأنمي والكرتون"],
+  [/ألعاب|العاب|قيمز|جيمز|بلايستيشن/, "عالم الألعاب: شخصيات وأجهزة وأسرار"],
+  [/علوم|علمي|فيزياء|كيمياء|أحياء|فضاء|فلك/, "معلومات علمية تدهشك — من الذرة للفضاء"],
+  [/(^|\s)دين|إسلام|اسلام|قرآن|قران|سيرة|فقه|أنبياء|انبياء/, "أسئلة من القرآن والسيرة والعبادات"],
+  [/سعود|المملكة|وطن|خليج|تراث/, "مدن وتراث وأحداث من بلادنا"],
+  [/أكل|اكل|طبخ|مطبخ|أطباق|اطباق|حلويات|طعام/, "أكلات وأطباق من مطابخ العالم"],
+  [/حيوان|طيور|حشرات|بحار/, "حيوانات غريبة ومعلومات ما كنت تعرفها"],
+  [/سيار/, "ماركات وموديلات وشعارات السيارات"],
+  [/شعار|ماركات|براند/, "شعارات وماركات تشوفها كل يوم"],
+  [/مشاهير|مشهور|نجوم/, "مين هذا؟ نجوم وأسماء معروفة"],
+  [/أمثال|امثال|حكم/, "كمّل المثل واعرف معناه"],
+  [/إنجليزي|انجليزي|english/i, "كلمات ومعلومات بالإنجليزي"],
+  [/لغة|لغتي|عربي|نحو|مفردات|كلمات/, "كلمات ومعاني من لغتنا الجميلة"],
+  [/تقني|تكنولوجيا|برمج|جوالات|انترنت|إنترنت/, "تقنية وتطبيقات وأجهزة من حياتنا اليومية"],
+  [/(^|\s)فن|رسم|لوحات|رسامين/, "فنانين ولوحات وإبداع"],
+  [/موسيق|أغاني|اغاني|أناشيد|اناشيد/, "ألحان وأصوات وأناشيد"],
+  [/شعر|قصائد|أبيات|ابيات/, "أبيات وشعراء من القديم والحديث"],
+  [/ألغاز|الغاز|فوازير|ذكاء/, "ألغاز تشغّل مخك — فكّر قبل تجاوب"],
+  [/صور|صورة/, "صور مقرّبة ومغبشة — خمّن وش هي!"],
+  [/أصوات|اصوات|صوت/, "اسمع الصوت وخمّن صاحبه"],
+  [/أطفال|اطفال|صغار/, "أسئلة سهلة وممتعة للصغار"],
+  [/طب(^|\s|ي)|صحة|جسم/, "معلومات عن الصحة وجسم الإنسان"],
+  [/اقتصاد|شركات|بنوك/, "شركات وأموال ومعلومات اقتصادية"],
+  [/عام|منوع|ثقاف|معلومات/, "أسئلة منوعة من كل شي — تناسب الكل"],
+];
+const DESC_TYPE = {qa: n => `أسئلة عن «${n}» — مين يعرف أكثر؟`, charades: n => `مثّل كلمات من «${n}» بدون ما تتكلم`, salfa: n => `السالفة من «${n}»… مين اللي برّاها؟`,
+  fib: n => `أسئلة «${n}» — اكذب صح ولا تنكشف`, draw: n => `ارسم من «${n}» وخلّهم يخمّنون`, pics: n => `صور من «${n}» — وش يجمعها؟`,
+  letters: n => `حروف وأسئلة من «${n}»`, odd: n => `«${n}» — اكشفوا المختلف بينكم`, board: n => `«${n}» على لوحة التحدي — فريق ضد فريق`};
+function descSug(c) {
+  const n = String(c.name || "").trim(), hit = ["qa", "board", "pics", "letters"].includes(c.type) && DESC_SUG.find(([re]) => re.test(n));
+  return (hit ? hit[1] : (DESC_TYPE[c.type] || DESC_TYPE.qa)(n)).slice(0, DESC_MAX);
+}
+let descOpen = false;
 const CAT_EXTRA = ["style", "pts", "count", "secs", "img", "desc", "bicon", "bcolor", "blur", "bsec", "mode", "src"];
 // 🗂 أقسام لوحة التحدي وأنماطها (نفس اللي في التلفزيون)
 const BD_SECS = [["saudi", "السعودية"], ["general", "عام"], ["islamic", "إسلامي"], ["countries", "دول"], ["think", "تفكير"], ["letters", "حروف"], ["girls", "بنات"]];
@@ -1471,14 +1515,14 @@ function impPage() {
   const L = impList(), st = impState(), lg = impLegacy(), now = Date.now();
   const days = Array.from({length: 14}, (_, i) => { const t = now - (13 - i) * 864e5, k = dayKey(t); return [new Date(t).toLocaleDateString("ar-SA-u-nu-latn-ca-gregory", {weekday: "short", day: "numeric", month: "short"}), L.filter(x => dayKey(x.t) === k).reduce((a, x) => a + (+x.n || 0), 0)]; });
   const bt = {}; L.forEach(x => Object.entries(x.bt || {}).forEach(([t, n]) => bt[t] = (bt[t] || 0) + (+n || 0)));
-  const legacy = lg.n ? `<div class="card2" style="border-color:#fbbf2466"><h4>📌 مسودات قبل تفعيل السجل</h4><p class="muted" style="margin:0 0 8px">فيه ${lg.n} عنصر مسودة انضافت قبل ما يشتغل السجل (في ${Object.keys(lg.cs).length} تصنيف). سجّلها كدفعة عشان تدخل في الإحصائيات وتقدر تنشرها أو تحذفها كدفعة وحدة.</p>
+  const legacy = lg.n ? `<div class="card2" style="border-color:#fbbf2466"><h4>📌 مسودات قبل تفعيل السجل</h4><p class="muted" style="margin:0 0 8px">فيه ${lg.n} عنصر مسودة انضافت قبل ما يشتغل السجل (في ${Object.keys(lg.cs).length} فئة). سجّلها كدفعة عشان تدخل في الإحصائيات وتقدر تنشرها أو تحذفها كدفعة وحدة.</p>
     <button class="btn pri" data-a="impLegacy">📌 سجّلها كدفعة</button></div>` : "";
   const batch = x => { const s = st[x.id] || {live: 0, draft: 0}, gone = Math.max(0, (+x.n || 0) - s.live - s.draft);
-    const cats = Object.entries(x.bc || {}).map(([id, n]) => { const c = Bank.get(id); return [c ? (window.JBanner ? window.JBanner.mini(c, c.type, 20) + " " : "") + esc(c.name) + ` <small class="muted">${esc(gLabel(c.type))}</small>` : "<span class='muted'>(تصنيف انحذف)</span>", +n]; }).sort((a, b) => b[1] - a[1]);
+    const cats = Object.entries(x.bc || {}).map(([id, n]) => { const c = Bank.get(id); return [c ? (window.JBanner ? window.JBanner.mini(c, c.type, 20) + " " : "") + esc(c.name) + ` <small class="muted">${esc(gLabel(c.type))}</small>` : "<span class='muted'>(فئة انحذفت)</span>", +n]; }).sort((a, b) => b[1] - a[1]);
     return `<details class="card2 imp-b"><summary><b>${(+x.n || 0).toLocaleString("en-US")} عنصر</b> · ${esc(IMP_FMT(x.t))}
-      <span class="tag">${Object.keys(x.bc || {}).length} تصنيف${x.nc ? ` (${x.nc} جديد)` : ""}</span>${s.live ? `<span class="tag" style="color:var(--green)">✅ ${s.live} منشور</span>` : ""}${s.draft ? `<span class="tag" style="color:var(--amber)">📝 ${s.draft} مسودة</span>` : ""}${gone ? `<span class="tag" style="color:var(--red)">🗑 ${gone} محذوف</span>` : ""}</summary>
+      <span class="tag">${Object.keys(x.bc || {}).length} فئة${x.nc ? ` (${x.nc} جديد)` : ""}</span>${s.live ? `<span class="tag" style="color:var(--green)">✅ ${s.live} منشور</span>` : ""}${s.draft ? `<span class="tag" style="color:var(--amber)">📝 ${s.draft} مسودة</span>` : ""}${gone ? `<span class="tag" style="color:var(--red)">🗑 ${gone} محذوف</span>` : ""}</summary>
       <p class="muted" style="margin:10px 0">المصدر: ${esc(x.src || "—")}${x.legacy ? " · سُجّلت بعد الاستيراد" : ""}</p>
-      <div class="dash-row st-grid"><div><h4>🎮 حسب اللعبة</h4>${impBars(Object.entries(x.bt || {}).sort((a, b) => b[1] - a[1]).map(([t, n]) => [esc(gLabel(t)), +n]))}</div><div><h4>📁 حسب التصنيف</h4>${impBars(cats)}</div></div>
+      <div class="dash-row st-grid"><div><h4>🎮 حسب اللعبة</h4>${impBars(Object.entries(x.bt || {}).sort((a, b) => b[1] - a[1]).map(([t, n]) => [esc(gLabel(t)), +n]))}</div><div><h4>📁 حسب الفئة</h4>${impBars(cats)}</div></div>
       ${s.draft ? `<div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="impPub" data-v="${esc(x.id)}">✅ نشر مسودات هذي الدفعة (${s.draft})</button><button class="btn danger" data-a="impDel" data-v="${esc(x.id)}">🗑 حذف مسودات هذي الدفعة</button></div>` : ""}</details>`; };
   return impKpis(L) + legacy + `<div class="dash-row st-grid"><div class="card2"><h4>📅 آخر 14 يوم</h4>${impBars(days.filter(d => d[1]).length ? days : [], " عنصر")}</div><div class="card2"><h4>🎮 كل الدفعات حسب اللعبة</h4>${impBars(Object.entries(bt).sort((a, b) => b[1] - a[1]).map(([t, n]) => [esc(gLabel(t)), n]), " عنصر")}</div></div>
     <h3 class="grp">الدفعات (${L.length})</h3>${L.length ? L.map(batch).join("") : '<p class="muted">ما فيه دفعات مسجّلة للحين — أول استيراد جماعي بينسجل هنا تلقائياً.</p>'}`;
@@ -1932,7 +1976,7 @@ function dashPage() {
   const k = (n, l, s, nav) => `<button class="kpi" ${nav ? `data-nav="${nav}"` : ""}><b>${n}</b><span>${l}</span>${s ? `<small>${s}</small>` : ""}</button>`;
   return `<div class="kpis">${k(online, "🟢 تلفزيونات شغالة الحين", day + " آخر 24 ساعة · " + week + " هالأسبوع", "devices")}${k(ds.length, "📺 كل الأجهزة", subs + " مشترك · " + demo + " تجربة", "devices")}${k(plays, "🎮 مرات اللعب", "من كل الأجهزة", "devices")}
       ${k(pend.length, "🧾 طلبات تنتظر", ords.length + " طلب بالكامل", "store")}${k(money.toLocaleString("en-US"), "💰 المبيعات المؤكدة", month.toLocaleString("en-US") + " آخر 30 يوم", "store")}${k(open, "⚠️ بلاغات مفتوحة", "على الأسئلة", "reports")}
-      ${k(secs, "🗂️ أقسام مضافة", hidden + " مخفي", "home")}${k(cats, "📁 تصنيفات", "", "home")}${k(qs.toLocaleString("en-US"), "❓ أسئلة وعناصر", "في كل التصنيفات", "home")}</div>
+      ${k(secs, "🗂️ أقسام مضافة", hidden + " مخفي", "home")}${k(cats, "📁 فئات", "", "home")}${k(qs.toLocaleString("en-US"), "❓ أسئلة وعناصر", "في كل الفئات", "home")}</div>
     ${impCard()}
     ${dashStats(ds)}
     <div class="dash-row"><div class="card2"><h4>⚡ إجراءات سريعة</h4><div class="quick">
@@ -2225,7 +2269,7 @@ function secCard(sec) {
       <span class="se">${esc(sec.emoji)}</span>
       <button class="switch ${sec.enabled ? "on" : ""}" data-sectoggle="${esc(sec.key)}" title="إظهار/إخفاء في اللعبة"></button>
       <div class="sn">${esc(sec.name)}</div>
-      <div class="st">${sec.draft ? '<b style="color:var(--amber)">🧪 تجريبي</b> · ' : ""}${sec.type === "board" ? "فريقين · من فئات سؤال وجواب" : GAMES[sec.type].nobank ? "ما تحتاج أسئلة" : `${sec.builtin ? "" : `${GAMES[sec.type].icon} ${TYPE_LABEL[sec.type]} · `}${cs.length} تصنيف · ${n} ${GAMES[sec.type].unit}`}${sec.enabled ? "" : " · 🙈 مخفي"}</div></div>`;
+      <div class="st">${sec.draft ? '<b style="color:var(--amber)">🧪 تجريبي</b> · ' : ""}${sec.type === "board" ? "فريقين · من فئات سؤال وجواب" : GAMES[sec.type].nobank ? "ما تحتاج أسئلة" : `${sec.builtin ? "" : `${GAMES[sec.type].icon} ${TYPE_LABEL[sec.type]} · `}${cs.length} فئة · ${n} ${GAMES[sec.type].unit}`}${sec.enabled ? "" : " · 🙈 مخفي"}</div></div>`;
 }
 function crumbs(sec, c) {
   return `<div class="crumbs"><button data-nav="home">🏠 الأقسام الرئيسية</button>${sec ? `<span>›</span><button data-nav="sec" ${c ? "" : "disabled"}>${esc(sec.emoji)} ${esc(sec.name)}</button>` : ""}${c ? `<span>›</span><b>${esc(c.emoji || "")} ${esc(c.name)}</b>` : ""}</div>`;
@@ -2256,7 +2300,7 @@ function renderAdmin0() {
   if (view === "updates") { ed.innerHTML = pageHead("⬆️ التحديثات", "انشر تحديث للعبة أو التطبيق، وتحكم بالإجباري") + updCard() + msg; return; }
   if (view === "plan") { ed.innerHTML = pageHead("🎟️ الخطة والفترة التجريبية", "اللي ينطبق على أي تلفزيون ما خصصت له شي") + planCard() + msg; return; }
   if (view === "store") { ed.innerHTML = pageHead("💳 المتجر", "الطلبات والباقات وأكواد الخصم وطرق الدفع وصفحة المتجر") + storePage() + msg; return; }
-  if (view === "imports") { ed.innerHTML = pageHead("📥 سجل الاستيراد", "كل دفعة أسئلة انضافت: متى، كم عنصر، ولأي لعبة وتصنيف — وحالتها الحين (منشور أو مسودة)") + impPage() + msg; return; }
+  if (view === "imports") { ed.innerHTML = pageHead("📥 سجل الاستيراد", "كل دفعة أسئلة انضافت: متى، كم عنصر، ولأي لعبة وفئة — وحالتها الحين (منشور أو مسودة)") + impPage() + msg; return; }
   if (view === "reviews") { ed.innerHTML = pageHead("⭐ آراء العملاء — وش قالوا عننا", "اللي يقيّمون بعد اللعب: اقبل الحلو وانشره في الموقع، ورد على الانتقاد واعرف السبب") + reviewsPage() + msg; return; }
   if (view === "support") { ed.innerHTML = pageHead("📨 رسائل الدعم", "اللي يكتبونها من صندوق «الدعم والتواصل» في الموقع — ردّك يوصلهم على إيميلهم من info@jamaaplay.com") + supportPage() + msg; return; }
   if (view === "emails") { ed.innerHTML = pageHead("📧 الإيميلات والحملات", "عملاؤك اللي سجّلوا بإيميلهم — وأرسل لهم إعلان أو عرض متى ما تبي") + emailsPage() + msg; return; }
@@ -2273,7 +2317,7 @@ function renderAdmin0() {
   }
   if (view === "home") {
     const keepNew = $("#ncName") ? {n: $("#ncName").value, e: $("#ncEmoji").value, t: $("#ncType").value} : {n: "", e: "", t: "qa:mcq"};
-    ed.innerHTML = navTabs() + `<div class="page-h"><h2>الأقسام الرئيسية</h2><p class="muted">هذي الأقسام اللي تظهر في الصفحة الرئيسية للعبة على التلفزيون — اضغط على أي قسم لإضافة تصنيفات وأسئلة. الزر يخفي القسم من اللعبة.</p></div>
+    ed.innerHTML = navTabs() + `<div class="page-h"><h2>الأقسام الرئيسية</h2><p class="muted">هذي الأقسام اللي تظهر في الصفحة الرئيسية للعبة على التلفزيون — اضغط على أي قسم لإضافة فئات وأسئلة. الزر يخفي القسم من اللعبة.</p></div>
       <div class="sgrid">${Object.keys(GAMES).map(t => secCard(Bank.secOf("g:" + t))).join("")}</div>
       ${Bank.sections.length ? `<h3 class="grp">⭐ أقسامك</h3><div class="sgrid">${Bank.sections.map(x => secCard(Bank.secOf("s:" + x.id))).join("")}</div>` : ""}
       <div class="sgrid" style="margin-top:16px"><div class="scard add ${newOpen ? "open" : ""}" ${newOpen ? "" : 'data-opennew="1"'}>
@@ -2308,35 +2352,39 @@ function renderAdmin0() {
         <div class="form-row" style="margin-top:10px"><input class="in" id="seDesc" maxlength="90" placeholder="وصف قصير يظهر تحت البطاقة (مثال: أسئلة رمضانية — أسرع واحد يكسب)" value="${esc(sec.desc)}"></div>
         ${sec.type === "qa" ? qaSetFields("se", sec) + `<p class="muted" style="margin:6px 0 0">كل فئة داخل القسم تاخذ هذي الإعدادات، وتقدر تغيّرها لأي فئة لحالها.</p>` : ""}
         <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="saveSec">💾 حفظ الإعدادات</button></div></details>`}</div>`;
-  // ---------- 2) تصنيفات القسم
-  if (view === "sec" && GAMES[sec.type].nobank) { ed.innerHTML = crumbs(sec) + secHead + `<div class="card2"><p class="muted" style="font-size:15px">${esc(GAMES[sec.type].desc)}.<br>هذي اللعبة ما تحتاج أسئلة ولا تصنيفات — الأدوار توزّع تلقائياً. تقدر تخفيها أو تظهرها من الزر فوق.</p></div>` + msg; return; }
+  // ---------- 2) فئات القسم
+  if (view === "sec" && GAMES[sec.type].nobank) { ed.innerHTML = crumbs(sec) + secHead + `<div class="card2"><p class="muted" style="font-size:15px">${esc(GAMES[sec.type].desc)}.<br>هذي اللعبة ما تحتاج أسئلة ولا فئات — الأدوار توزّع تلقائياً. تقدر تخفيها أو تظهرها من الزر فوق.</p></div>` + msg; return; }
   if (view === "sec") {
-    ed.innerHTML = crumbs(sec) + secHead + (sec.type === "board" ? `<div class="card2 bd-note">🏆 <b>تصنيفات لوحة التحدي</b> — أسئلة خاصة باللوحة: نص، أو <b>صورة مغبشة أو مقرّبة</b> (معلم، مدينة، حيوان…) تنكشف عند الإجابة، أو <b>صوت</b> (نشيد وطني، صوت حيوان…)، والفيديو قريباً. وتقدر تضيف معها فئات «سؤال وجواب» من «مصادر الفئات» تحت.</div>` : "") + `<h3 class="grp">التصنيفات (${cats.length})</h3>
+    ed.innerHTML = crumbs(sec) + secHead + (sec.type === "board" ? `<div class="card2 bd-note">🏆 <b>فئات لوحة التحدي</b> — أسئلة خاصة باللوحة: نص، أو <b>صورة مغبشة أو مقرّبة</b> (معلم، مدينة، حيوان…) تنكشف عند الإجابة، أو <b>صوت</b> (نشيد وطني، صوت حيوان…)، والفيديو قريباً. وتقدر تضيف معها فئات «سؤال وجواب» من «مصادر الفئات» تحت.</div>` : "") + `<h3 class="grp">الفئات (${cats.length})</h3>
       <div class="sgrid">${cats.map(x => `<div class="scard ccard ${x.enabled ? "" : "off"}${window.JBanner && !x.img ? " cart" : ""}" data-cat="${esc(x.id)}">${window.JBanner && !x.img ? `<span class="ctile">${window.JBanner.tile(x, sec.type)}</span>` : `<span class="se">${esc(x.emoji || "⭐")}</span>`}
           <button class="switch ${x.enabled ? "on" : ""}" data-cattoggle="${esc(x.id)}" title="إظهار/إخفاء"></button>
           ${window.JBanner && !x.img ? "" : `<div class="sn">${esc(x.name)}</div>`}<div class="st">${(x.items || []).length} ${GAMES[sec.type].unit}${x.enabled ? "" : " · 🙈 مخفي"}</div></div>`).join("")}
         <div class="scard add ${newCatOpen ? "open" : ""}" ${newCatOpen ? "" : 'data-a="openNewCat"'}>
-          ${newCatOpen ? `<div class="sn" style="margin-bottom:8px">تصنيف جديد</div>
-            <div class="form-row"><input class="in" id="ncatName" placeholder="اسم التصنيف (مثال: تاريخ)"></div><p class="muted" style="margin:6px 0 0">الرسمة واللون يتحددون تلقائياً من الاسم بنفس ثيم جَمعة، وتقدر تغيّرهم بعدين من «بيانات التصنيف».</p>
+          ${newCatOpen ? `<div class="sn" style="margin-bottom:8px">فئة جديدة</div>
+            <div class="form-row"><input class="in" id="ncatName" placeholder="اسم الفئة (مثال: تاريخ)"></div><p class="muted" style="margin:6px 0 0">الرسمة واللون يتحددون تلقائياً من الاسم بنفس ثيم جَمعة، وتقدر تغيّرهم بعدين من «بيانات الفئة».</p>
             <div class="form-row" style="margin-top:8px"><button class="btn pri" data-a="newCat">إضافة</button><button class="btn" data-a="openNewCat">إلغاء</button></div>`
-          : `<span class="se">＋</span><div class="sn">تصنيف جديد</div><div class="st">ثم أضف له ${GAMES[sec.type].unit === "سؤال" ? "أسئلة" : "عناصر"}</div>`}</div></div>${sec.type === "board" ? `<details class="card2 bd-rules" style="margin-top:16px" ${bdRulesOpen ? "open" : ""}><summary><b>⚙️ قوانين لوحة التحدي</b> <span class="muted">— النقاط، الفرق، الوقت، الوسائل، مصادر الفئات</span></summary>${boardSetCard(sec)}</details>` : ""}${msg}`;
+          : `<span class="se">＋</span><div class="sn">فئة جديدة</div><div class="st">ثم أضف لها ${GAMES[sec.type].unit === "سؤال" ? "أسئلة" : "عناصر"}</div>`}</div></div>${cats.length ? `<details class="card2 desc-box" style="margin-top:16px" ${descOpen ? "open" : ""}><summary><b>📝 أوصاف الفئات</b> <span class="muted">— سطر قصير يظهر على بنر الفئة لما يوقف عليها المؤشر في التلفزيون (${cats.filter(x => x.desc).length}/${cats.length} محفوظ)</span></summary>
+          <p class="muted" style="margin:8px 0">الأوصاف ✨ المقترحة ما تنحفظ إلا لما تضغط «حفظ الأوصاف». عدّل أي وصف براحتك، والمربع الفاضي = بدون وصف.</p>
+          ${cats.map(x => `<div class="form-row" style="align-items:center;margin-top:6px"><b style="min-width:130px">${esc(x.name)}</b><input class="in" data-desc="${esc(x.id)}" maxlength="${DESC_MAX}" value="${esc(x.desc != null ? x.desc : descSug(x))}" style="flex:1">${x.desc ? '<span class="tag" style="color:var(--green)">✓ محفوظ</span>' : '<span class="tag" style="color:var(--amber)">✨ مقترح</span>'}</div>`).join("")}
+          <div class="form-row" style="margin-top:12px"><button class="btn ok" data-a="saveDescs">💾 حفظ الأوصاف</button></div></details>` : ""}${sec.type === "board" ? `<details class="card2 bd-rules" style="margin-top:16px" ${bdRulesOpen ? "open" : ""}><summary><b>⚙️ قوانين لوحة التحدي</b> <span class="muted">— النقاط، الفرق، الوقت، الوسائل، مصادر الفئات</span></summary>${boardSetCard(sec)}</details>` : ""}${msg}`;
     return;
   }
-  // ---------- 3) أسئلة التصنيف
+  // ---------- 3) أسئلة الفئة
   const c = Bank.get(selCat), ci = cats.findIndex(x => x.id === c.id);
   const items = (c.items || []).map((it, i) => itemRow(c.type, it, i)).join("");
   const keepBulk = $("#bulk") ? $("#bulk").value : "";
   ed.innerHTML = crumbs(sec, c) + `
-    <div class="card2"><h4>بيانات التصنيف</h4>
+    <div class="card2"><h4>بيانات الفئة</h4>
       <div class="form-row" style="align-items:center">
         <input class="in" id="ceName" value="${esc(c.name)}">
         <span class="mv" title="الترتيب"><button data-a="catUp" ${ci === 0 ? "disabled" : ""}>▶</button><button data-a="catDown" ${ci === cats.length - 1 ? "disabled" : ""}>◀</button></span>
         <label class="vis"><button class="switch ${c.enabled ? "on" : ""}" data-a="toggleCat"></button>${c.enabled ? "ظاهر" : "مخفي"}</label>
-        <button class="btn ok" data-a="saveMeta">حفظ</button><button class="btn danger" data-a="delCat">حذف التصنيف</button></div>
+        <button class="btn ok" data-a="saveMeta">حفظ</button><button class="btn danger" data-a="delCat">حذف الفئة</button></div>
+      <div class="form-row" style="margin-top:8px;align-items:center"><input class="in" id="ceDesc" maxlength="${DESC_MAX}" placeholder="📝 وصف مختصر يظهر على البنر في التلفزيون (اختياري)" value="${esc(c.desc || "")}" style="flex:1"><button class="btn" data-a="sugDesc">✨ اقتراح</button></div>
       ${catArtField(c)}${c.type === "board" ? bdSecField(c) : ""}
       <details class="sec-set" data-open="cat" ${catSetOpen ? "open" : ""}><summary>⚙️ إعدادات متقدمة: بنر الفئة${c.type === "qa" ? " وطريقة اللعب والنقاط والوقت" : ""}</summary>
         ${bannerField("cat:" + c.id, c.img, "تظهر كخلفية لبطاقة الفئة في شاشة «اختر الفئة» على التلفزيون.")}
-        ${c.type === "board" ? `<div class="form-row" style="margin-top:10px;align-items:center"><span>🌫 شدة الغبش الافتراضية لصور هذا التصنيف</span><input type="range" id="ceBlur" min="5" max="100" step="5" value="${+c.blur || 40}" style="flex:1" oninput="this.nextElementSibling.textContent=this.value+'٪'"><b>${+c.blur || 40}٪</b></div><p class="muted" style="margin:4px 0 0">تنطبق على كل سؤال صورة «مغبشة» ما حددت له شدة خاصة. اضغط «حفظ» فوق.</p><div class="form-row" style="margin-top:6px"><button class="btn" data-a="blurAll">طبّقها على كل صور التصنيف (حتى اللي لها شدة خاصة)</button></div>` : ""}
+        ${c.type === "board" ? `<div class="form-row" style="margin-top:10px;align-items:center"><span>🌫 شدة الغبش الافتراضية لصور هذه الفئة</span><input type="range" id="ceBlur" min="5" max="100" step="5" value="${+c.blur || 40}" style="flex:1" oninput="this.nextElementSibling.textContent=this.value+'٪'"><b>${+c.blur || 40}٪</b></div><p class="muted" style="margin:4px 0 0">تنطبق على كل سؤال صورة «مغبشة» ما حددت له شدة خاصة. اضغط «حفظ» فوق.</p><div class="form-row" style="margin-top:6px"><button class="btn" data-a="blurAll">طبّقها على كل صور الفئة (حتى اللي لها شدة خاصة)</button></div>` : ""}
         ${c.type === "qa" ? qaSetFields("ce", c, sec.builtin ? "الافتراضي" : "حسب القسم") + `<p class="muted" style="margin:6px 0 0">الطريقة الحالية: <b>${QA_STYLE_NAME[catStyle(c)]}</b></p>` : ""}
         <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="saveMeta">💾 حفظ</button></div></details></div>
     <div class="card2 ${editIdx != null ? "edit-card" : ""}" id="formCard"><h4>${editIdx != null ? "✎ تعديل رقم " + (editIdx + 1) : "➕ إضافة " + (GAMES[c.type].unit === "سؤال" ? "سؤال" : GAMES[c.type].unit)}</h4>${itemFields(c.type, editIdx != null ? c.items[editIdx] : null, catStyle(c))}</div>
@@ -2602,6 +2650,13 @@ $("#editor").addEventListener("click", async e => {
     try { const m = await bigImport(r, bigDraft); $("#bigImp").value = ""; setMsg(m); } catch (err) { setMsg("تعذّر الاستيراد: " + (err.message || err.code || "")); }
     renderAdmin(); return;
   }
+  if (a0 === "saveDescs") { if (!Bank.canWrite) return setMsg("ما عندك صلاحية.");
+    const upd = {}; let n = 0;
+    document.querySelectorAll("[data-desc]").forEach(i => { const c = Bank.get(i.dataset.desc), v = i.value.trim().slice(0, DESC_MAX); if (!c) return;
+      if (c.desc == null || c.desc !== v) { upd[c.id + "/desc"] = v; c.desc = v; n++; } });
+    if (!n) return setMsg("ما فيه تغيير");
+    try { await fdb.ref("bank").update(upd); setMsg("✅ انحفظت أوصاف " + n + " فئة — تظهر على التلفزيونات خلال دقيقتين"); } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
+    renderAdmin(); return; }
   if (a0 === "openNewCat") { newCatOpen = !newCatOpen; renderAdmin(); if (newCatOpen) $("#ncatName").focus(); return; }
   if (!sec) return;
   if (a0 === "newCat") { const name = $("#ncatName").value.trim(); if (!name) { setMsg("اكتب اسم الفئة"); return; }
@@ -2658,15 +2713,16 @@ $("#editor").addEventListener("click", async e => {
   if (a === "delAllItems") { if (!await jConfirm("تحذف كل العناصر (" + copy.items.length + " عنصر)؟")) return;
     copy.items = []; editIdx = null; picImgs = []; return save("تم حذف كل العناصر — أضف عناصر جديدة"); }
   if (a === "blurAll") { const v = +($("#ceBlur") || {}).value || 40; let n = 0; copy.blur = v; copy.items = (copy.items || []).map(it => it && it.kind === "img" && it.fx === "blur" ? (n++, Object.assign({}, it, {blur: v})) : it); await save("✅ صارت شدة الغبش " + v + "٪ لـ" + n + " صورة"); renderAdmin(); return; }
-  if (a === "saveMeta") { copy.name = $("#ceName").value.trim() || c.name; if ($("#ceBlur")) copy.blur = +$("#ceBlur").value || 40;
+  if (a === "sugDesc") { $("#ceDesc").value = descSug(c); setMsg("✨ هذا اقتراح — عدّله إذا تبي واضغط «حفظ»"); return; }
+  if (a === "saveMeta") { copy.name = $("#ceName").value.trim() || c.name; if ($("#ceDesc")) copy.desc = $("#ceDesc").value.trim().slice(0, DESC_MAX); if ($("#ceBlur")) copy.blur = +$("#ceBlur").value || 40;
     if ($("#ceBsec")) { copy.bsec = $("#ceBsec").value || null; copy.mode = $("#ceMode").value || null; copy.src = [...document.querySelectorAll("#ceSrc input:checked")].map(x => x.value); }
     if (catArt && catArt.id === c.id) { copy.bicon = catArt.bicon || ""; copy.bcolor = catArt.bcolor || ""; catArt = null; }
     if (imgDraft && imgDraft.key === "cat:" + c.id) { copy.img = imgDraft.img || null; imgDraft = null; }
     if (c.type === "qa" && $("#ceStyle")) Object.assign(copy, readQaSet("ce"));
     CAT_EXTRA.forEach(k => { if (copy[k] == null || copy[k] === "") delete copy[k]; });
     await save("تم حفظ الفئة ✓"); renderAdmin(); return; }
-  if (a === "delCat") { if (!await jConfirm("تحذف هذا التصنيف بكل أسئلته؟")) return;
-    try { await Bank.remove(c.id); selCat = null; view = "sec"; adminMsg = "تم حذف التصنيف"; renderAdmin(); } catch (err) { setMsg("تعذّر الحذف"); } return; }
+  if (a === "delCat") { if (!await jConfirm("تحذف هذه الفئة بكل أسئلتها؟")) return;
+    try { await Bank.remove(c.id); selCat = null; view = "sec"; adminMsg = "تم حذف الفئة"; renderAdmin(); } catch (err) { setMsg("تعذّر الحذف"); } return; }
   if (a === "addItem") {
     let item;
     if (c.type === "letters") {
@@ -2835,7 +2891,7 @@ $("#editor").addEventListener("input", e => {
 });
 $("#editor").addEventListener("toggle", e => {
   const d = e.target; if (!d || d.tagName !== "DETAILS") return;
-  if (d.id === "bigBox") bigOpen = d.open; else if (d.dataset.open === "sec") secSetOpen = d.open; else if (d.dataset.open === "cat") catSetOpen = d.open; else if (d.classList.contains("bd-rules")) bdRulesOpen = d.open;
+  if (d.id === "bigBox") bigOpen = d.open; else if (d.dataset.open === "sec") secSetOpen = d.open; else if (d.dataset.open === "cat") catSetOpen = d.open; else if (d.classList.contains("bd-rules")) bdRulesOpen = d.open; else if (d.classList.contains("desc-box")) descOpen = d.open;
 }, true);
 $("#editor").addEventListener("click", e => {
   const tp = e.target.closest("[data-thp]");
