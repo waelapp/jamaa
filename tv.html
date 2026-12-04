@@ -121,6 +121,7 @@ kbd{background:#ffffff14;border:1px solid #ffffff22;border-bottom-width:2px;bord
 
 /* categories */
 .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:30px}
+.cat-scroll{flex:1;min-height:0;overflow-y:auto;margin:0 -14px;padding:0 14px 24px;scrollbar-width:none}.cat-scroll::-webkit-scrollbar{display:none}
 .cat{border:none;border-radius:22px;padding:22px;background:#ffffff10;text-align:right;color:#fff;min-height:150px;display:flex;flex-direction:column;justify-content:space-between}
 .cat .e{font-size:48px}
 .cat .n{font-size:26px;font-weight:800}
@@ -2643,7 +2644,7 @@ function screenCats() {
   const random = cats.length > 1 ? `<button class="cat f${CA ? " cat-art" : ""}" data-f="c-rand" data-act="pickCat" data-v="__random" aria-label="عشوائي" ${CA ? "" : 'style="background:linear-gradient(150deg,#ffffff18,#ffffff08)"'}>${CA ? `<span class="cart">${catTile({name: "عشوائي", bicon: "dice", bcolor: "#9b5cf6"}, type)}</span>` : `<span class="e">🎲</span>`}<span class="cinfo">${CA ? "" : `<div class="n">عشوائي</div>`}<div class="c">من كل الفئات</div></span></button>` : "";
   return `<div class="screen">
     <h1 class="tv-title">اختر الفئة</h1><p class="tv-sub">${si ? esc(si.icon) + " " + esc(si.name) + " · " : ""}${G.icon} ${G.name} · اختر الفئة اللي تبونها</p>
-    ${cats.length ? `<div class="cat-grid">${tiles}${random}</div>` : `<div class="empty-state">فئات «${G.name}» تتجهز الحين ⏳<br>جرّبوا لعبة ثانية وارجعوا لها قريب</div>`}
+    ${cats.length ? `<div class="cat-scroll"><div class="cat-grid">${tiles}${random}</div></div>` : `<div class="empty-state">فئات «${G.name}» تتجهز الحين ⏳<br>جرّبوا لعبة ثانية وارجعوا لها قريب</div>`}
   </div>`;
 }
 
@@ -3007,7 +3008,7 @@ function focusables() {
   if (S.modal) list = list.filter(el => el.closest(".tv-modal"));
   return list;
 }
-function setFocus(el) { if (cur) cur.classList.remove("focus"); cur = el; if (el) { el.classList.add("focus"); if (el.closest(".home-grid,.bp-scroll")) try { el.scrollIntoView({block: "nearest", behavior: document.body.classList.contains("tvmode") ? "auto" : "smooth"}); } catch (e) { } } }
+function setFocus(el) { if (cur) cur.classList.remove("focus"); cur = el; if (el) { el.classList.add("focus"); if (el.closest(".home-grid,.bp-scroll,.cat-scroll")) try { el.scrollIntoView({block: "nearest", behavior: document.body.classList.contains("tvmode") ? "auto" : "smooth"}); } catch (e) { } } }
 function restoreFocus(key) {
   const list = focusables();
   let el = key && list.find(e => e.dataset.f === key);
