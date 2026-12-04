@@ -615,7 +615,7 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .bp-sec{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
 .bp-sec::before,.bp-sec::after{content:"";flex:1;height:2px;background:linear-gradient(90deg,transparent,#7c5cff66,transparent)}
 .bp-sec span{border:2px solid #7c5cff;border-radius:999px;padding:4px 18px;font-weight:800;font-size:20px;background:#7c5cff1f}
-.bd-scr{position:relative;height:230px;width:min(1000px,94%);margin:8px auto 4px}.bd-scr span{position:absolute;left:var(--x0);top:var(--y0);transform:translateX(-50%) rotate(var(--r));font:900 62px Tajawal,sans-serif;color:#ffc94d;text-shadow:0 4px 0 #0005;animation:bdwander var(--d) ease-in-out infinite;animation-delay:var(--dl);will-change:left,top}
+.bd-scr{position:relative;height:300px;width:min(1000px,94%);margin:8px auto 4px}.bd-scr span{position:absolute;left:var(--x0);top:var(--y0);transform:translateX(-50%) rotate(var(--r));font:900 62px Tajawal,sans-serif;color:#ffc94d;text-shadow:0 4px 0 #0005;animation:bdwander var(--d) ease-in-out infinite;animation-delay:var(--dl);will-change:left,top}
 @keyframes bdwander{0%,100%{left:var(--x0);top:var(--y0);transform:translateX(-50%) rotate(var(--r))}25%{left:var(--x1);top:var(--y1);transform:translateX(-50%) rotate(calc(var(--r) * -1))}50%{left:var(--x2);top:var(--y2);transform:translateX(-50%) rotate(var(--r))}75%{left:var(--x3);top:var(--y3);transform:translateX(-50%) rotate(calc(var(--r) * -1))}}
 @keyframes bdfly{0%{transform:translate(-50%,0) rotate(var(--r))}50%{transform:translate(calc(-50% + 26px),-22px) rotate(calc(var(--r) * -1))}100%{transform:translate(calc(-50% - 22px),18px) rotate(var(--r))}}
 .bp-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
@@ -2407,7 +2407,7 @@ function screenBoardQ() {
   return `<div class="screen bdq${rev && med ? " rv" : ""}${opts ? " ch" : ""}">
     <div class="bdq-top"><span class="bdq-cat">${catIco(cat, "qa", 30)} ${esc(cat.name)}</span><span class="bdq-pts">${pts} نقطة${g.dblQ ? " · ✖2" : ""}</span>
       <span class="bdq-ans" style="--tc:${BD_COL[g.ans]}">يجاوب: <b>${tn(g.ans)}</b></span><button class="quit f" data-f="x-quit" data-act="openQuit">✕</button></div>
-    ${g.big && it.kind === "img" ? `<div class="bdm-full">${bdMedia0(it, rev, g)}<button class="tv-btn f" data-f="q-small" data-act="bdBig" data-auto="1">↩ رجوع</button></div>` : ""}<div class="bdq-main"><div class="question bdq-q ${qc}">${bdQText(it, cat.mode)}</div>${cat.mode === "scramble" && !rev ? bdScramble(it.a, g.q + 1) : ""}${bdMedia(it, rev, g)}${opts}
+    ${g.big && it.kind === "img" ? `<div class="bdm-full">${bdMedia0(it, rev, g)}<button class="tv-btn f" data-f="q-small" data-act="bdBig" data-auto="1">↩ رجوع</button></div>` : ""}<div class="bdq-main">${cat.mode === "scramble" && !rev ? "" : `<div class="question bdq-q ${qc}">${bdQText(it, cat.mode)}</div>`}${cat.mode === "scramble" && !rev ? bdScramble(it.a, g.q + 1) : ""}${bdMedia(it, rev, g)}${opts}
     ${rev && (med || opts) ? "" : `<div class="bdq-bar ${rev ? "off" : ""}"><i id="tBar" style="width:${rev ? 0 : barW(left)}%"></i><span id="tTimer" class="${timed() && left <= 5 && !rev ? "low" : ""}">${rev ? "" : tl(left)}</span></div>`}
     ${rev ? `<div class="bdq-card"><span class="tape"></span><small>الإجابة</small><div>${esc(it.a)}</div></div>
       <p class="bdq-who">مين جاوب صح؟</p>
