@@ -253,11 +253,11 @@ function send(a, v, extra) {
 }
 // 📱↔📺 المقدّم ينزل في قائمة الفئات ← التلفزيون ينزل معه لنفس القسم
 let syncLast = null, syncT = 0;
-window.addEventListener("scroll", () => { clearTimeout(syncT); syncT = setTimeout(() => {
+document.addEventListener("scroll", () => { clearTimeout(syncT); syncT = setTimeout(() => {
   const hs = document.querySelectorAll("#view [data-ph-sync]"); if (!hs.length) return;
   let cur = hs[0].dataset.phSync; hs.forEach(h => { if (h.getBoundingClientRect().top < innerHeight * 0.4) cur = h.dataset.phSync; });
   if (cur !== syncLast) { syncLast = cur; if (roomRef && pid) roomRef.child("actions").push({pid, a: "bpsync", v: String(cur), t: Date.now()}); }
-}, 250); }, {passive: true});
+}, 250); }, {passive: true, capture: true});   // capture: يلقط النزول حتى لو الصفحة تنزل داخل body (آيفون)
 let touching = false, pendingHtml = null;
 function show(html) {
   if (html === lastHtml) return;
