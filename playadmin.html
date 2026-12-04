@@ -1597,32 +1597,36 @@ const SITE_SOON = [["soon_word", "الكلمة الكبيرة", "قريباً"],
 const SITE_TXT = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] !== "l")).concat(SITE_SOON);
 const SITE_LNK = SITE_GROUPS.flatMap(g => g.f.filter(x => x[3] === "l"));
 // ===== قفل التطبيق «قريباً» على التلفزيونات (مع السماح لشاشات معينة)
+// 📂 كل مربعات صفحة «الموقع» تنطوي وتنفتح، وتتذكر وش كان مفتوح بعد أي تحديث للصفحة
+const siteOpen = new Set(["g-hero"]);
+document.addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.gid) { if (d.open) siteOpen.add(d.dataset.gid); else siteOpen.delete(d.dataset.gid); } }, true);
+const fold = (id, title, meta, inner, style) => `<details class="card2 site-grp" data-gid="${id}" ${siteOpen.has(id) ? "open" : ""} style="${style || ""}"><summary><b>${title}</b><span class="sg-meta">${meta || ""}</span></summary><div style="margin-top:12px">${inner}</div></details>`;
 function appSoonCard() {
   const a = Bank.appSoon || {}, allow = a.allow || {}, now = Date.now();
   const list = Object.entries(Bank.devices || {}).filter(([, x]) => x && x.seen).sort((p, q) => (q[1].seen || 0) - (p[1].seen || 0)).slice(0, 60);
   const row = ([id, x]) => { const on = now - (x.seen || 0) < 180000, nm = x.note || (x.model ? x.model + " · " : "") + (x.room ? "غرفة " + x.room : id.slice(0, 10));
     return `<label class="adt-dev ${allow[id] ? "sel" : ""}"><input type="checkbox" data-asallow="${esc(id)}" ${allow[id] ? "checked" : ""}><i class="${on ? "on" : ""}"></i><b>${esc(nm)}</b><small>${on ? "متصل الحين" : fmtAgo(x.seen)}</small></label>`; };
-  return `<div class="card2" style="${a.on ? "border-color:#ff6b6b;box-shadow:0 0 0 2px rgba(255,107,107,.35)" : ""}"><h4 style="margin:0 0 6px">📺 قفل التطبيق على التلفزيونات («قريباً»)</h4>
+  return `
     <p class="muted" style="margin:0 0 8px">لما تفعّله: أي تلفزيون يفتح جَمعة (التطبيق أو المتصفح) يطلع له نفس شاشة «قريباً» حقت الموقع — الشعار والنجوم — وما يقدر يلعب. الشاشات اللي تختارها تحت تشتغل عادي (عشان تجرّب أنت).</p>
     <div class="upd-row"><label class="vis"><button class="switch ${a.on ? "on" : ""}" data-a="appSoon"></button><b>${a.on ? "🔒 التطبيق مقفول — يطلع «قريباً»" : "🔓 التطبيق شغّال للكل"}</b></label></div>
     <div class="qa-set site-fields"><label><span>الكلمة الكبيرة</span><input class="in" id="asWord" data-keep value="${esc(a.word || "")}" placeholder="قريباً"></label><label class="wide"><span>السطر تحتها (اكتب - لإخفائه)</span><input class="in" id="asSub" data-keep value="${esc(a.sub || "")}" placeholder="نجهّز لكم سهرة ما تنتسى… ترقّبونا"></label></div>
     <p class="muted" style="margin:10px 0 6px">✅ شاشات مسموح لها تلعب وهو مقفول:</p>
     <div class="adt-list">${list.length ? list.map(row).join("") : '<p class="muted">لسا ما فيه تلفزيونات</p>'}</div>
-    <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="appSoonSave">💾 حفظ النص والشاشات المسموحة</button></div></div>`;
+    <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="appSoonSave">💾 حفظ النص والشاشات المسموحة</button></div>`;
 }
 function statsCard(st) {   // 📊 أرقام الصفحة الرئيسية (+14,000 سؤال …)
   const s = st.stats || {}, f = (k, l, d, pk, pd) => `<label><span>${l}</span><div style="display:flex;gap:8px;align-items:center"><input class="in" id="ss-${k}" data-keep type="number" min="0" step="1" value="${esc(String(s[k] || d))}" style="direction:ltr;flex:1"><label style="display:flex;gap:4px;align-items:center;white-space:nowrap;font-weight:700"><input type="checkbox" id="ss-${pk}" data-keep ${(s[pk] ?? pd) ? "checked" : ""}> +</label></div></label>`;
-  return `<div class="card2"><h4 style="margin:0 0 6px">📊 جَمعة بالأرقام (الصفحة الرئيسية)</h4><p class="muted" style="margin:0 0 8px">تطلع تحت وصف الموقع وفوق أزرار البداية. حدّث الأرقام كل ما تزيد الأسئلة — وعلامة «+» تطلع قبل الرقم.</p>
+  return fold("stats", "📊 جَمعة بالأرقام (الصفحة الرئيسية)", s.on !== false ? `👁️ ظاهر · ${(s.qPlus ?? true) ? "+" : ""}${(+s.q || 14000).toLocaleString("en-US")} سؤال` : "🙈 مخفي", `<p class="muted" style="margin:0 0 8px">تطلع تحت وصف الموقع وفوق أزرار البداية. حدّث الأرقام كل ما تزيد الأسئلة — وعلامة «+» تطلع قبل الرقم.</p>
     <div class="upd-row"><label class="vis"><button class="switch ${s.on !== false ? "on" : ""}" data-a="siteStats"></button><b>${s.on !== false ? "📊 الأرقام ظاهرة في الموقع" : "🙈 الأرقام مخفية"}</b></label></div>
     <div class="qa-set site-fields">${f("q", "عدد الأسئلة", 14000, "qPlus", true)}${f("g", "عدد الألعاب", 10, "gPlus", false)}${f("c", "عدد الفئات", 250, "cPlus", true)}</div>
-    <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="siteStatsSave">💾 حفظ الأرقام</button><a class="btn" href="/#top" target="_blank" rel="noopener">👁️ شوفها في الموقع</a></div></div>`;
+    <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="siteStatsSave">💾 حفظ الأرقام</button><a class="btn" href="/#top" target="_blank" rel="noopener">👁️ شوفها في الموقع</a></div>`);
 }
 function cookieCard(st) {   // 🍪 شريط الكوكيز للموقع (consent.js)
   const c = st.cookies || {};
-  return `<div class="card2"><h4 style="margin:0 0 6px">🍪 شريط الموافقة على الكوكيز</h4><p class="muted" style="margin:0 0 8px">يطلع للزائر أول مرة في صفحات الموقع العامة (الرئيسية والمتجر والشروط) ويختار «موافق» أو «الضرورية فقط»، ويقدر يغيّر رأيه من صفحة الشروط. التطبيق وصفحة الانضمام من الجوال ما يطلع فيها. أي أداة إحصاء نضيفها مستقبلاً تشتغل بس لمن وافق.</p>
+  return fold("cookie", "🍪 شريط الموافقة على الكوكيز", c.on ? "🍪 مفعّل" : "🙈 مطفّي", `<p class="muted" style="margin:0 0 8px">يطلع للزائر أول مرة في صفحات الموقع العامة (الرئيسية والمتجر والشروط) ويختار «موافق» أو «الضرورية فقط»، ويقدر يغيّر رأيه من صفحة الشروط. التطبيق وصفحة الانضمام من الجوال ما يطلع فيها. أي أداة إحصاء نضيفها مستقبلاً تشتغل بس لمن وافق.</p>
     <div class="upd-row"><label class="vis"><button class="switch ${c.on ? "on" : ""}" data-a="siteCookie"></button><b>${c.on ? "🍪 الشريط مفعّل — يطلع للزوار" : "🙈 الشريط مطفّي"}</b></label></div>
     <div class="qa-set site-fields"><label class="wide"><span>نص الشريط (فاضي = النص الافتراضي)</span><textarea class="in" id="ckText" data-keep rows="2" maxlength="300" placeholder="نستخدم ملفات تعريف الارتباط (الكوكيز) والتخزين في متصفحك عشان يشتغل الموقع صح…">${esc(c.text || "")}</textarea></label></div>
-    <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="siteCookieSave">💾 حفظ النص</button><button class="btn" data-a="siteCookieAsk">↺ اسأل كل الزوار من جديد</button><a class="btn" href="/legal#cookies" target="_blank" rel="noopener">👁️ قسم الكوكيز في الشروط</a></div></div>`;
+    <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="siteCookieSave">💾 حفظ النص</button><button class="btn" data-a="siteCookieAsk">↺ اسأل كل الزوار من جديد</button><a class="btn" href="/legal#cookies" target="_blank" rel="noopener">👁️ قسم الكوكيز في الشروط</a></div>`);
 }
 function sitePage() {
   const st = Bank.site || {}, fx = st.fx || {}, secs = st.secs || {}, T = st.text || {}, L = st.links || {};
@@ -1631,16 +1635,19 @@ function sitePage() {
     : ty === "a" ? `<label class="wide"><span>${l}</span><textarea class="in" id="st-${k}" data-keep rows="3">${esc(T[k] || d)}</textarea></label>` : `<label><span>${l}</span><input class="in" id="st-${k}" data-keep value="${esc(T[k] || d)}"></label>`;
   const order = g => (secs[g.k] || {}).order ?? SITE_GROUPS.filter(x => x.sec).indexOf(g);
   try { localStorage.setItem("jamaa-soon-skip", "1"); } catch (e) { }
-  return `<div class="card2" style="${st.soon ? "border-color:#ffc94d;box-shadow:0 0 0 2px rgba(255,201,77,.35)" : ""}"><h4 style="margin:0 0 6px">🚧 وضع «قريباً»</h4><p class="muted" style="margin:0 0 8px">لما تفعّله: كل صفحات الموقع (الرئيسية والمتجر وأي صفحة جديدة) تتغبّش وتطلع فوقها سماء نجوم والشعار وكلمة «قريباً»، والزائر ما يقدر يضغط أو يقرأ أي شي (حتى رقم Downloader). اللعبة نفسها على التلفزيون والجوال تشتغل عادي. أنت كمدير تشوف الموقع عادي مع شريط صغير ينبّهك.</p>
+  const aS = Bank.appSoon || {};
+  return `${fold("soon", "🚧 وضع «قريباً» — الموقع والتطبيق", `${st.soon ? "🔒 الموقع مقفل" : "🔓 الموقع ظاهر"} · ${aS.on ? "🔒 التطبيق مقفول" : "🔓 التطبيق شغّال"}`,
+      `<h4 style="margin:0 0 6px">🌐 الموقع</h4><p class="muted" style="margin:0 0 8px">لما تفعّله: كل صفحات الموقع (الرئيسية والمتجر وأي صفحة جديدة) تتغبّش وتطلع فوقها سماء نجوم والشعار وكلمة «قريباً»، والزائر ما يقدر يضغط أو يقرأ أي شي (حتى رقم Downloader). اللعبة نفسها على التلفزيون والجوال تشتغل عادي. أنت كمدير تشوف الموقع عادي مع شريط صغير ينبّهك.</p>
       ${sw(!!st.soon, "siteSoon", "soon", st.soon ? "🔒 مفعّل — الزوار يشوفون «قريباً»" : "🔓 مطفّي — الموقع ظاهر للكل")}
-      <div class="qa-set site-fields">${SITE_SOON.map(field).join("")}</div></div>
-    ${appSoonCard()}
+      <div class="qa-set site-fields">${SITE_SOON.map(field).join("")}</div>
+      <hr style="border:0;border-top:1px solid #ffffff1a;margin:18px 0 14px"><h4 style="margin:0 0 6px">📺 التطبيق على التلفزيونات</h4>${appSoonCard()}`,
+      (st.soon || aS.on) ? "border-color:#ffc94d;box-shadow:0 0 0 2px rgba(255,201,77,.35)" : "")}
     ${cookieCard(st)}
     ${statsCard(st)}
-    <div class="card2"><h4 style="margin:0 0 6px">✨ المؤثرات التفاعلية</h4><p class="muted" style="margin:0 0 8px">تتطبق على الموقع مباشرة أول ما تضغط</p>
-      ${SITE_FX.map(([k, l]) => sw(fx[k] !== false, "siteFx", k, l)).join("")}</div>
+    ${fold("fx", "✨ المؤثرات التفاعلية", `${SITE_FX.filter(([k]) => fx[k] !== false).length} من ${SITE_FX.length} مفعّلة`, `<p class="muted" style="margin:0 0 8px">تتطبق على الموقع مباشرة أول ما تضغط</p>
+      ${SITE_FX.map(([k, l]) => sw(fx[k] !== false, "siteFx", k, l)).join("")}`)}
     <p class="muted" style="margin:14px 4px 6px">📄 أقسام الصفحة بنفس ترتيبها في الموقع — افتح أي قسم وعدّل نصوصه، أو أخفه، أو غيّر ترتيبه</p>
-    ${SITE_GROUPS.map(g => `<details class="card2 site-grp" ${g.k === "hero" ? "open" : ""}><summary><b>${g.t}</b>${g.sec ? `<span class="sg-meta">${(secs[g.k] || {}).on === false ? "🙈 مخفي" : "👁️ ظاهر"}</span>` : ""}</summary>
+    ${SITE_GROUPS.map(g => `<details class="card2 site-grp" data-gid="g-${g.k}" ${siteOpen.has("g-" + g.k) ? "open" : ""}><summary><b>${g.t}</b>${g.sec ? `<span class="sg-meta">${(secs[g.k] || {}).on === false ? "🙈 مخفي" : "👁️ ظاهر"}</span>` : ""}</summary>
       ${g.sec ? `<div class="upd-row"><label class="vis"><button class="switch ${(secs[g.k] || {}).on === false ? "" : "on"}" data-a="siteSec" data-k="${g.k}"></button><b>إظهار القسم</b></label><label class="muted">الترتيب <input class="in" id="so-${g.k}" data-keep type="number" min="0" max="20" value="${order(g)}" style="width:70px;display:inline-block"></label></div>` : ""}
       ${g.k === "hero" ? sw(st.tabsOn !== false, "siteTabs", "tabs", "🗂️ بطاقات الألعاب على الانحناءة تحت الشعار") : ""}
       ${g.k === "foot" ? sw(st.payFoot !== false, "sitePayFoot", "pay", "💳 إظهار «طرق الدفع» أسفل الموقع (الرئيسية والمتجر)") + payPick(st) : ""}
