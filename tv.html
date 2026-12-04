@@ -12,7 +12,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script src="art.js" async onload="window.__artLoaded && window.__artLoaded()"></script>
-<script src="banner.js?v=9"></script>
+<script src="banner.js?v=10"></script>
 <link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
 <meta name="theme-color" content="#120c2e">
 <style>
@@ -2222,7 +2222,7 @@ function boardGroups(o) {
       return groups;
     } }
   const mk = (id, name, emoji, cats) => { cats = cats.filter(c => c.enabled && (c.items || []).length); if (cats.length && ok(id)) groups.push({id, name, emoji, cats}); };
-  { const bc = Bank.cats.filter(c => c.type === "board" && c.enabled && (c.items || []).length && (!c.sec || c.sec === S.sec)); if (bc.length) groups.push({id: "_board", name: "لوحة التحدي", emoji: "🏆", cats: bc}); }   // تصنيفات اللوحة (صور وأصوات) دايماً أول
+  { const bc = Bank.cats.filter(c => c.type === "board" && c.enabled && (c.items || []).length && (!c.sec || c.sec === S.sec)); if (bc.length) groups.push({id: "_board", name: "لوحة التحدي", emoji: "🏆", cats: bc}); }   // فئات اللوحة (صور وأصوات) دايماً أول
   mk("_qa", GAMES.qa.name, GAMES.qa.icon, Bank.cats.filter(c => c.type === "qa" && !c.sec));
   Bank.sections.filter(x => x.type === "qa" && x.enabled !== false && secVisible(x)).forEach(x => mk(x.id, x.name, x.emoji || "❓", Bank.cats.filter(c => c.type === "qa" && c.sec === x.id)));
   return groups;
