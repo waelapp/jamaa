@@ -2,6 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>/* 🩺 تشخيص مؤقت: يرسل سبب أي خطأ من تطبيق التلفزيون (يتشال بعد ما نصلح المشكلة) */
+(function(){var ua=navigator.userAgent;if(!/JamaaApp|Android/.test(ua))return;var id="diag_"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),errs=[],sent=0;
+function send(stage){try{var tv=document.getElementById("tv"),b={kind:"diag",stage:stage,t:Date.now(),ua:ua.slice(0,220),errs:errs.slice(0,8),ready:document.readyState,tvLen:tv?tv.innerHTML.length:-1,hasS:typeof S!=="undefined",scr:typeof S!=="undefined"?S.screen:null,bank:typeof Bank!=="undefined"?!!Bank.loaded:null,lic:typeof License!=="undefined"?!!License.got:null,cls:document.documentElement.className,body:document.body?document.body.className:null};
+var x=new XMLHttpRequest();x.open("PUT","https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/rooms/REPORTS/reports/"+id+"_"+(sent++)+".json");x.setRequestHeader("content-type","application/json");x.send(JSON.stringify(b));}catch(e){}}
+window.addEventListener("error",function(e){errs.push(String(e.message||"")+" @"+(e.lineno||"")+":"+(e.colno||"")+" "+String(e.filename||"").slice(-30));if(errs.length<=3)send("error");},true);
+window.addEventListener("unhandledrejection",function(e){errs.push("promise: "+String(e.reason&&e.reason.message||e.reason).slice(0,160));});
+setTimeout(function(){send("t5")},5000);setTimeout(function(){send("t15")},15000);})();
+</script>
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>جَمعة — ألعاب جماعية</title>
