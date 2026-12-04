@@ -227,7 +227,7 @@ kbd{background:#ffffff14;border:1px solid #ffffff22;border-bottom-width:2px;bord
 .card2 h4{margin:0 0 10px;font-size:16px}
 .sup-comp{margin-top:10px;border:1px solid #ffffff14;border-radius:14px;padding:10px;background:#00000026;display:grid;gap:8px}
 .sup-fix{color:#b9b0de;font-size:14px;line-height:1.7;background:#ffffff08;border-right:3px solid #ffc94d;border-radius:8px;padding:6px 12px}
-.sup-tp summary{cursor:pointer;font-weight:800;color:#ffc94d;list-style:none}.sup-tp summary::-webkit-details-marker{display:none}
+.sup-tp>b{display:block;color:#ffc94d;font-weight:800}.sup-tp>b small{font-weight:500}
 .sup-tl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.sup-tl .btn{font-size:13px;padding:6px 10px}
 .cs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
 .cs-opt{display:flex;flex-direction:column;gap:4px;background:#ffffff06;border:2px solid #ffffff14;border-radius:16px;padding:14px}
@@ -1625,7 +1625,7 @@ function supportPage() {
       <p style="white-space:pre-wrap">${esc(x.msg)}</p>
       ${reps.map(r => `<div class="rv-rep us"><small>💬 ردّك · ${fmtAgo(r.t)} · ${r.sent ? "📧 وصل إيميله" : "⚠️ انحفظ بس — الإيميل ما انرسل"}</small>${esc(r.m)}</div>`).join("")}
       <div class="sup-comp">
-        <details class="sup-tp"><summary>📋 ردود جاهزة</summary><div class="sup-tl">${supTpls().map((t, i) => `<button class="btn${t.k === x.kind ? " ok" : ""}" data-a="supTpl" data-id="${esc(x.id)}" data-v="${i}">${esc(t.t)}</button>`).join("")}</div></details>
+        <div class="sup-tp"><b>📋 ردود جاهزة <small class="muted">— اضغط على أي رد ويتعبّى في الخانة تحت، والأخضر يناسب نوع الرسالة</small></b><div class="sup-tl">${supTpls().map((t, i) => ({t, i})).sort((p, q) => (q.t.k === x.kind) - (p.t.k === x.kind)).map(({t, i}) => `<button class="btn${t.k === x.kind ? " ok" : ""}" data-a="supTpl" data-id="${esc(x.id)}" data-v="${i}">${esc(t.t)}</button>`).join("")}</div></div>
         <div class="sup-fix">${esc(supHi()).replace(/\n/g, "<br>")}</div>
         <textarea class="in" id="sr-${esc(x.id)}" data-keep rows="5" maxlength="4000" placeholder="اكتب ردّك هنا… أو اختر رد جاهز من فوق" style="width:100%"></textarea>
         <div class="sup-fix">${esc(supBye()).replace(/\n/g, "<br>")}</div></div>
@@ -1665,7 +1665,7 @@ async function supAction(a0, b0) {
       ["#stT", "#stM"].forEach(q => { $(q).defaultValue = $(q).value = ""; }); setMsg("✅ انضاف الرد الجاهز"); renderAdmin(); return; }
     if (a0 === "supTplDel") { await fdb.ref("bank/_supTpl/list/" + id).remove(); const l = Object.assign({}, (Bank.supTpl || {}).list); delete l[id]; Bank.supTpl = Object.assign({}, Bank.supTpl, {list: l}); renderAdmin(); return; }
     if (a0 === "supTpl") { const t = supTpls()[+b0.dataset.v], ta = $("#sr-" + id), tk = (Bank.support || {})[id] || {}; if (!t || !ta) return;
-      const txt = String(t.m).replace(/\{رقم\}/g, "#" + (tk.no || "")); ta.value = ta.value.trim() ? ta.value.trim() + "\n\n" + txt : txt; ta.focus(); const d = b0.closest("details"); if (d) d.open = false; return; }
+      const txt = String(t.m).replace(/\{رقم\}/g, "#" + (tk.no || "")); ta.value = ta.value.trim() ? ta.value.trim() + "\n\n" + txt : txt; ta.focus(); ta.defaultValue = ta.value; return; }
     if (!/^s[a-z0-9]+$/.test(id || "")) return;
     if (a0 === "supDone" || a0 === "supOpen") { const r = await supApi("admin", {op: a0 === "supDone" ? "done" : "open", id}); if (!r.ok) return setMsg("⚠️ ما تم — تأكد إن ملف الخادم الجديد منشور"); await supLoad(); return; }
     if (a0 === "supDel") { if (!confirm("حذف الرسالة نهائياً؟")) return; const r = await supApi("admin", {op: "del", id}); if (!r.ok) return setMsg("⚠️ ما انحذفت"); setMsg("🗑 انحذفت"); await supLoad(); return; }
