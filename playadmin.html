@@ -225,6 +225,8 @@ kbd{background:#ffffff14;border:1px solid #ffffff22;border-bottom-width:2px;bord
 .editor{overflow:auto;padding:20px 26px}
 .card2{background:#ffffff08;border:1px solid #ffffff14;border-radius:18px;padding:16px;margin-bottom:16px}
 .card2 h4{margin:0 0 10px;font-size:16px}
+.em-occ{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#ffc94d0d;border:1px dashed #ffc94d55;border-radius:14px;padding:10px}.em-occ b{color:#ffc94d;margin-left:4px}.em-occ .btn{font-size:13px;padding:6px 10px}
+.em-cp{margin-top:12px;border:1px solid #ffffff14;border-radius:14px;padding:10px 12px;background:#00000026}.em-cp>b{display:block;margin-bottom:4px;color:#ffc94d}
 .sup-comp{margin-top:10px;border:1px solid #ffffff14;border-radius:14px;padding:10px;background:#00000026;display:grid;gap:8px}
 .sup-fix{color:#b9b0de;font-size:14px;line-height:1.7;background:#ffffff08;border-right:3px solid #ffc94d;border-radius:8px;padding:6px 12px}
 .sup-tp>b{display:block;color:#ffc94d;font-weight:800}.sup-tp>b small{font-weight:500}
@@ -1644,13 +1646,7 @@ function supportPage() {
     <div class="qa-set"><label><span>العنوان</span><input class="in" id="stT" data-keep maxlength="40" placeholder="مثال: 🎁 كود خصم هدية"></label><label><span>النوع</span><select class="in" id="stK">${Object.entries(SUP_K).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
       <label style="grid-column:1/-1"><span>نص الرد ({رقم} = رقم التذكرة)</span><textarea class="in" id="stM" data-keep rows="4" maxlength="1500"></textarea></label></div>
     <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="supTplAdd">➕ إضافة الرد</button></div></details>`;
-  const compose = `<details class="card2" ${supCompose ? "open" : ""}><summary><b>✉️ رسالة جديدة بتصميم جَمعة</b> <span class="muted">— ترسلها لأي إيميل، ورده يرجع هنا</span></summary>
-    <div class="qa-set" style="margin-top:10px"><label><span>إلى (الإيميل)</span><input class="in" id="scTo" data-keep type="email" dir="ltr" maxlength="120" placeholder="name@example.com"></label>
-      <label><span>الموضوع</span><input class="in" id="scSub" data-keep maxlength="100" placeholder="مثال: هدية من جَمعة 🎁"></label></div>
-    <div class="sup-comp"><div class="sup-fix">${esc(supHi()).replace(/\n/g, "<br>")}</div>
-      <textarea class="in" id="scBody" data-keep rows="6" maxlength="4000" placeholder="اكتب رسالتك هنا…" style="width:100%"></textarea>
-      <div class="sup-fix">${esc(supBye()).replace(/\n/g, "<br>")}</div></div>
-    <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="supSend">📨 أرسل الرسالة</button></div></details>`;
+  const compose = `<div class="card2" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>✉️ تبي ترسل رسالة جديدة أو حملة بتصميم جَمعة؟</b><button class="btn ok" data-nav="emails">📧 افتح الإيميلات والحملات</button></div>`;
   return setCard + compose + `<div class="card2"><div class="rep-tabs">${Object.entries(F).map(([k, [l, a]]) => `<button class="${supFilter === k ? "on" : ""}" data-a="supF" data-id="${k}">${l} (${a.length})</button>`).join("")}</div>
     <div style="display:grid;gap:12px;margin-top:12px">${shown.length ? shown.map(card).join("") : '<p class="muted">ما فيه رسائل هنا 🌙</p>'}</div>
     <p class="muted" style="margin:10px 0 0">لما يرد العميل على إيميلك يوصلك على info@jamaaplay.com. وكل رسالة جديدة يوصلك عنها تنبيه على إيميلك.</p></div>`;
@@ -1666,13 +1662,6 @@ async function supAction(a0, b0) {
   const id = b0.dataset.id;
   try {
     if (a0 === "supF") { supFilter = id; renderAdmin(); supLoad(); return; }
-    if (a0 === "supSend") { supCompose = true; const to = ($("#scTo").value || "").trim(), sub = ($("#scSub").value || "").trim(), body = ($("#scBody").value || "").trim();
-      if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(to)) return setMsg("اكتب إيميل صحيح"); if (sub.length < 2 || body.length < 2) return setMsg("اكتب الموضوع والرسالة");
-      b0.disabled = true; b0.textContent = "⏳ جاري الإرسال…";
-      const r = await supApi("admin", {op: "send", to, sub, body, hi: supHi(), bye: supBye()});
-      b0.disabled = false; b0.textContent = "📨 أرسل الرسالة";
-      if (!r.ok) return setMsg(r.error === "mail" ? "⚠️ الإيميل ما انرسل — تأكد من مفتاح Resend" : "⚠️ ما انرسلت — تأكد إن ملف الخادم الجديد منشور");
-      ["#scTo", "#scSub", "#scBody"].forEach(q => { $(q).defaultValue = $(q).value = ""; }); setMsg("✅ انرسلت الرسالة (#" + r.no + ") — ورده بيرجع هنا"); supFilter = "all"; await supLoad(); return; }
     if (a0 === "supSet" || a0 === "supSetReset") { const v = a0 === "supSet" ? {hi: ($("#stHi").value || "").trim(), bye: ($("#stBye").value || "").trim()} : {hi: null, bye: null};
       await fdb.ref("bank/_supTpl").update(v); Bank.supTpl = Object.assign({}, Bank.supTpl, v); if (a0 === "supSetReset") { $("#stHi").defaultValue = $("#stHi").value = SUP_HI; $("#stBye").defaultValue = $("#stBye").value = SUP_BYE; } setMsg("✅ انحفظت التحية والختام"); renderAdmin(); return; }
     if (a0 === "supTplAdd") { const t = ($("#stT").value || "").trim(), m = ($("#stM").value || "").trim(); if (!t || m.length < 5) return setMsg("اكتب عنوان ونص الرد");
@@ -1803,33 +1792,74 @@ async function siteAction(a0, b0) {
 }
 
 // ================================================================ 📧 الإيميلات والحملات
+// 🎊 رسائل جاهزة للمناسبات والعروض (تتعبّى في «رسالة جديدة أو حملة» وتقدر تعدّلها)
+const EM_OCC = [
+  {t: "🌙 رمضان", sub: "🌙 رمضان كريم — هدية من جَمعة", title: "رمضان كريم 🌙", body: "بمناسبة شهر رمضان المبارك، نبارك لكم الشهر ونسأل الله يتقبل منا ومنكم.\nسهرات رمضان أحلى مع العايلة والأحباب، وجَمعة جاهزة تجمعكم على التلفزيون بأسئلة وتحديات تناسب الكل.\nوهديتنا لكم بهالمناسبة 🎁", cp: {style: "stamp", tone: "gold", label: "خصم رمضان على كل الباقات", note: "صالح حتى نهاية رمضان"}},
+  {t: "🎉 عيد الفطر", sub: "🎉 عيدكم مبارك — هدية العيد من جَمعة", title: "عيدكم مبارك 🎉", body: "كل عام وأنتم بخير، وعساكم من عوّاده.\nالعيد يعني لمّة وضحك وسوالف، وما في أحلى من جَمعة تحلّي سهرة العيد مع الأهل والشلة.\nعيديتنا لكم 🎁", cp: {style: "ticket", tone: "gold", label: "🎁 عيدية جَمعة", note: "صالحة أيام العيد"}},
+  {t: "🐑 عيد الأضحى", sub: "🐑 عيد أضحى مبارك — عيدية جَمعة", title: "عيد أضحى مبارك 🐑", body: "كل عام وأنتم بخير، وتقبّل الله منا ومنكم صالح الأعمال.\nخلّوا جَمعة تكون جزء من لمّة العيد: تحديات وأسئلة وضحك للكبار والصغار.\nوهذي عيديتنا لكم 🎁", cp: {style: "ticket", tone: "red", label: "🎁 عيدية الأضحى", note: "صالحة أيام العيد"}},
+  {t: "🇸🇦 اليوم الوطني", sub: "💚 اليوم الوطني — احتفل مع جَمعة", title: "دام عزّك يا وطن 💚", body: "بمناسبة اليوم الوطني السعودي، نحتفل معكم بفخر واعتزاز.\nجرّبوا فئات «السعودية» في لوحة التحدي، واختبروا معلوماتكم عن الوطن مع العايلة.\nوهديتنا لكم بهالمناسبة 🎁", cp: {style: "stamp", tone: "white", label: "خصم اليوم الوطني", note: "لفترة محدودة"}},
+  {t: "🏰 يوم التأسيس", sub: "🏰 يوم بدينا — عرض يوم التأسيس", title: "يوم بدينا 🏰", body: "بمناسبة يوم التأسيس، نستذكر تاريخنا العريق ونفخر فيه.\nتحدّوا بعض في أسئلة التاريخ والمناطق والأماكن السعودية على جَمعة.\nوهديتنا لكم 🎁", cp: {style: "stamp", tone: "red", label: "خصم يوم التأسيس", note: "لفترة محدودة"}},
+  {t: "👋 ترحيب", sub: "👋 أهلاً فيك في جَمعة!", title: "أهلاً وسهلاً فيك 👋", body: "يسعدنا انضمامك لعائلة جَمعة!\nكيف تبدأ:\n- افتح jamaaplay.com/tv على التلفزيون\n- خلّ كل واحد يمسح الباركود بجواله ويدخل باسمه\n- اختاروا اللعبة وابدأوا السهرة 🎉\nوهدية بداية حلوة لك 🎁", cp: {style: "ticket", tone: "gold", label: "خصم أول باقة", note: "خاص فيك"}, btn: "ابدأ السهرة", url: "https://jamaaplay.com/tv"},
+  {t: "🎁 ألعاب مجانية", sub: "🎁 أضفنا لك ألعاب مجانية!", title: "هدية من جَمعة 🎁", body: "شكراً لأنك معنا 💛\nأضفنا لرصيدك ألعاب مجانية، تقدر تلعبها في أي سهرة جاية.\nافتح جَمعة على التلفزيون وبتلقاها جاهزة.", btn: "العب الآن", url: "https://jamaaplay.com/tv"},
+  {t: "🆕 ألعاب وفئات جديدة", sub: "🆕 جديد جَمعة: ألعاب وفئات جديدة!", title: "وصلكم الجديد 🆕", body: "أضفنا لجَمعة ألعاب وفئات جديدة عشان سهراتكم ما تتكرر:\n- فئات جديدة في لوحة التحدي\n- أسئلة متجددة في كل الألعاب\n- تحديات تناسب العايلة والشلة\nجرّبوها في سهرتكم الجاية وقولوا لنا رأيكم!", btn: "جرّب الجديد", url: "https://jamaaplay.com/tv"},
+  {t: "⏳ عرض لفترة محدودة", sub: "⏳ عرض لفترة محدودة على باقات جَمعة", title: "عرض ما يتفوّت ⏳", body: "لفترة محدودة، خصم خاص على باقات جَمعة.\nفرصتك تجهّز رصيد سهراتك الجاية بسعر أقل.", cp: {style: "stamp", tone: "red", label: "خصم لفترة محدودة", note: "ينتهي قريباً"}, btn: "اختر باقتك", url: "https://jamaaplay.com/store.html"},
+  {t: "🎟️ عرض الويكند", sub: "🎟️ الويكند جاء — سهرتكم علينا!", title: "ويكندكم أحلى مع جَمعة 🎟️", body: "الويكند فرصة اللمّة والسهر، وجهّزنا لكم عرض خاص.\nلعب مفتوح وسهرة ما تنتهي مع العايلة والشلة.", cp: {style: "ticket", tone: "red", label: "عرض الويكند", note: "صالح الخميس إلى السبت"}, btn: "احجز تذكرتك", url: "https://jamaaplay.com/store.html"},
+  {t: "💛 شكر على التقييم", sub: "💛 شكراً على رأيك!", title: "شكراً من القلب 💛", body: "وصلنا رأيك وفرحنا فيه كثير.\nكلامكم هو اللي يخلينا نطوّر جَمعة ونضيف كل جديد.\nوهذي هدية صغيرة منا لك 🎁", cp: {style: "ticket", tone: "white", label: "هدية شكر", note: "خاصة فيك"}},
+  {t: "🥺 افتقدناك", sub: "🥺 افتقدناك في جَمعة!", title: "وحشتنا سهراتك 🥺", body: "لاحظنا إنك غايب عن جَمعة من فترة.\nأضفنا أشياء جديدة كثير، ونتمنى نشوفك في سهرة قريبة.\nوعشان نرحّب فيك من جديد 🎁", cp: {style: "stamp", tone: "gold", label: "خصم الرجعة", note: "لفترة محدودة"}},
+  {t: "🏖️ الإجازة", sub: "🏖️ الإجازة بدت — جهّز سهراتك!", title: "الإجازة بدت 🏖️", body: "الإجازة يعني سهرات أطول ولمّات أكثر.\nجهّز رصيدك وخلّ كل سهرة تحدي جديد مع العايلة والشلة.", cp: {style: "ticket", tone: "gold", label: "خصم الإجازة", note: "طول الإجازة"}, btn: "اختر باقتك", url: "https://jamaaplay.com/store.html"}
+];
 function emailsPage() {
   const list = Object.values(Bank.emails || {}).filter(x => x && x.email).sort((a, b) => (b.t || 0) - (a.t || 0)), mk = list.filter(x => x.mkt && !x.unsub);
   const api = ((Bank.store || {}).cfg || {}).payApi || "https://pay.jamaaplay.com", key = (() => { try { return localStorage.getItem("jamaa-mail-key") || ""; } catch (e) { return ""; } })();
   return `<div class="kpis"><div class="kpi"><b>${list.length}</b><span>كل الإيميلات</span></div><div class="kpi"><b>${mk.length}</b><span>موافقين على العروض</span></div><div class="kpi"><b>${list.filter(x => x.unsub).length}</b><span>ألغوا الاشتراك</span></div></div>
-    <div class="card2"><h4 style="margin:0 0 6px">📣 حملة جديدة</h4><p class="muted" style="margin:0 0 10px">تنرسل من <b dir="ltr">info@jamaaplay.com</b> بتصميم جَمعة (الشعار والسدو)، <b>فقط</b> للي وافقوا على العروض (${mk.length})، ومع كل إيميل رابط «إلغاء الاشتراك».</p>
-      <div class="qa-set"><label><span>عنوان الإيميل</span><input class="in" id="emSub" data-keep maxlength="90" placeholder="مثال: 🎉 لعبة جديدة نزلت في جَمعة!"></label>
-        <label><span>نص الزر (اختياري)</span><input class="in" id="emBtn" data-keep maxlength="30" placeholder="العب الآن"></label>
+    <div class="card2"><h4 style="margin:0 0 6px">✉️ رسالة جديدة أو حملة بتصميم جَمعة</h4>
+      <p class="muted" style="margin:0 0 10px">تنرسل من <b dir="ltr">info@jamaaplay.com</b> بالشعار والسدو وأيقونات التواصل، والتحية والختام من إعدادات «رسائل الدعم». الحملة تروح <b>فقط</b> للي وافقوا على العروض (${mk.length}) ومعها رابط إلغاء الاشتراك.</p>
+      <div class="em-occ"><b>🎊 رسائل جاهزة:</b> ${EM_OCC.map((o, i) => `<button class="btn" data-a="emOcc" data-v="${i}">${esc(o.t)}</button>`).join("")}</div>
+      <div class="qa-set" style="margin-top:10px">
+        <label><span>نوع الإرسال</span><select class="in" id="emMode" data-keep><option value="one">👤 إيميل واحد</option><option value="all">📣 حملة لكل الموافقين (${mk.length})</option></select></label>
+        <label><span>إلى (للإيميل الواحد)</span><input class="in" id="emTo" data-keep type="email" dir="ltr" maxlength="120" placeholder="name@example.com"></label>
+        <label><span>موضوع الإيميل</span><input class="in" id="emSub" data-keep maxlength="90" placeholder="مثال: 🌙 هدية رمضان من جَمعة"></label>
+        <label><span>العنوان الكبير داخل الإيميل</span><input class="in" id="emTitle" data-keep maxlength="100" placeholder="مثال: رمضان كريم 🌙"></label></div>
+      <label class="th-row" style="margin-top:10px"><span>نص الرسالة <small class="muted">(كل سطر فقرة · السطر اللي يبدأ بـ - يصير نقطة)</small></span><textarea class="in" id="emBody" data-keep style="min-height:130px" placeholder="اكتب رسالتك هنا…"></textarea></label>
+      <div class="em-cp"><b>🎟️ كود الخصم (اختياري)</b>
+        <div class="qa-set"><label><span>الشكل</span><select class="in" id="emCpStyle" data-keep><option value="">بدون كود</option><option value="stamp">🏷️ ختم مائل (مثل «قريباً»)</option><option value="ticket">🎫 تذكرة ورقية</option></select></label>
+          <label><span>اللون</span><select class="in" id="emCpTone" data-keep><option value="gold">🟨 ذهبي</option><option value="red">🟥 أحمر عنابي</option><option value="white">⬜ أبيض</option></select></label>
+          <label><span>الكود</span><input class="in" id="emCpCode" data-keep maxlength="30" dir="ltr" style="text-transform:uppercase" placeholder="RAMADAN20"></label>
+          <label><span>نص فوق الكود</span><input class="in" id="emCpLabel" data-keep maxlength="80" placeholder="خصم 20% على كل الباقات"></label>
+          <label><span>ملاحظة تحت الكود</span><input class="in" id="emCpNote" data-keep maxlength="100" placeholder="صالح حتى نهاية رمضان"></label></div>
+        <p class="muted" style="margin:4px 0 0">👆 العميل يضغط على الكود ← تفتح صفحة تنسخه بضغطة (كل الأجهزة) وتوديه للمتجر والكود مطبّق. تأكد إن الكود موجود في «المتجر ← أكواد الخصم».</p></div>
+      <div class="qa-set" style="margin-top:6px"><label><span>نص زر (اختياري)</span><input class="in" id="emBtn" data-keep maxlength="30" placeholder="العب الآن"></label>
         <label><span>رابط الزر (اختياري)</span><input class="in" id="emUrl" data-keep style="direction:ltr" placeholder="https://jamaaplay.com/store.html"></label></div>
-      <label class="th-row" style="margin-top:10px"><span>نص الرسالة</span><textarea class="in" id="emBody" data-keep style="min-height:120px" placeholder="اكتب رسالتك هنا… كل سطر فقرة"></textarea></label>
-      <div class="form-row" style="margin-top:10px"><button class="btn" data-a="emTest">🧪 أرسل تجربة لإيميلي</button><button class="btn ok" data-a="emSend">📨 أرسل الحملة لـ ${mk.length}</button><button class="btn" data-a="emKey">🔑 ${key ? "تغيير" : "إدخال"} مفتاح الإرسال</button></div>
-      <p class="muted" style="margin:8px 0 0">خادم الإرسال: <span dir="ltr">${esc(api)}</span></p></div>
+      <div class="form-row" style="margin-top:12px"><button class="btn" data-a="emPrev">👁️ معاينة</button><button class="btn" data-a="emTest">🧪 أرسل تجربة لإيميلي</button><button class="btn ok" data-a="emSend">📨 إرسال</button></div>
+      <iframe id="emPv" title="معاينة الإيميل" style="display:none;width:100%;height:760px;border:0;border-radius:16px;margin-top:12px;background:#120c2e"></iframe></div>
     <div class="card2"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h4 style="margin:0">👥 القائمة</h4><button class="btn" data-a="emCsv">⬇️ تحميل Excel (CSV)</button></div>
       <div class="sp-list" style="margin-top:10px">${list.slice(0, 300).map(x => `<div class="sp-item ${x.unsub ? "off" : ""}"><b dir="ltr">${esc(x.email)}</b><span class="muted">${esc(x.name || "")} · ${new Date(x.t || 0).toLocaleDateString("en-GB")} · ${x.unsub ? "ألغى الاشتراك" : x.mkt ? "✅ موافق على العروض" : "عميل فقط"}${x.src ? " · " + esc(x.src) : ""}</span></div>`).join("") || '<p class="muted">ما فيه إيميلات للحين — تنحفظ تلقائياً مع كل طلب شراء أو تسجيل دخول</p>'}</div></div>`;
 }
-async function emailAction(a0) {
+async function emailAction(a0, b0) {
+  const v0 = b0 && b0.dataset ? b0.dataset.v : null;
   const list = Object.values(Bank.emails || {}).filter(x => x && x.email), api = (((Bank.store || {}).cfg || {}).payApi || "https://pay.jamaaplay.com").replace(/\/$/, "");
   if (a0 === "emCsv") { const rows = [["email", "name", "date", "marketing", "unsubscribed", "source"]].concat(list.map(x => [x.email, x.name || "", new Date(x.t || 0).toISOString().slice(0, 10), x.mkt ? "yes" : "no", x.unsub ? "yes" : "no", x.src || ""]));
     const csv = "﻿" + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n"); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], {type: "text/csv"})); a.download = "jamaa-emails.csv"; a.click(); return; }
-  if (a0 === "emKey") { const k = await jPrompt("الصق مفتاح الإرسال (نفس ADMIN_KEY اللي حطيته في إعدادات خادم الدفع على Cloudflare):"); if (k !== null) { try { localStorage.setItem("jamaa-mail-key", k.trim()); } catch (e) { } renderAdmin(); } return; }
-  const key = (() => { try { return localStorage.getItem("jamaa-mail-key") || ""; } catch (e) { return ""; } })(); if (!key) return setMsg("🔑 أدخل مفتاح الإرسال أول");
-  const v = id => { const el = $("#" + id); return el ? el.value.trim() : ""; }, subject = v("emSub"), body = v("emBody");
-  if (!subject || !body) return setMsg("اكتب عنوان ونص الرسالة");
-  let to = null; if (a0 === "emTest") { to = await jPrompt("أرسل التجربة لأي إيميل؟"); if (!to) return; }
-  else if (!await jConfirm("ترسل الحملة لكل الموافقين على العروض؟")) return;
-  setMsg("⏳ جاري الإرسال…");
-  try { const r = await fetch(api + "/campaign", {method: "POST", headers: {"content-type": "application/json", "x-admin-key": key}, body: JSON.stringify({subject, body, btn: v("emBtn"), url: v("emUrl"), test: to})}); const j = await r.json().catch(() => ({}));
-    setMsg(j.ok ? "✅ انرسلت " + (j.sent || 0) + " رسالة" + (j.failed ? " (تعذّر " + j.failed + ")" : "") : "تعذّر الإرسال: " + (j.error || r.status)); } catch (e) { setMsg("تعذّر الاتصال بخادم الإرسال"); }
+  const v = id => { const el = $("#" + id); return el ? el.value.trim() : ""; };
+  if (a0 === "emOcc") { const o = EM_OCC[+v0]; if (!o) return; const set = (id, val) => { const el = $("#" + id); if (el && val != null) el.value = val; };
+    set("emSub", o.sub); set("emTitle", o.title); set("emBody", o.body); set("emCpStyle", o.cp ? o.cp.style : ""); set("emCpTone", o.cp ? o.cp.tone : "gold"); set("emCpLabel", o.cp ? o.cp.label : ""); set("emCpNote", o.cp ? o.cp.note || "" : "");
+    if (o.btn) { set("emBtn", o.btn); set("emUrl", o.url); }
+    setMsg(o.cp ? "✅ تعبّت الرسالة — اكتب الكود في خانة «الكود» (من أكواد الخصم في المتجر)" : "✅ تعبّت الرسالة — عدّلها براحتك"); return; }
+  const coupon = v("emCpStyle") && v("emCpCode") ? {style: v("emCpStyle"), tone: v("emCpTone") || "gold", code: v("emCpCode").toUpperCase(), label: v("emCpLabel"), note: v("emCpNote")} : null;
+  const subject = v("emSub"), title = v("emTitle") || subject, body = v("emBody"), msgObj = {sub: subject, subject, title, body, hi: supHi(), bye: supBye(), coupon, btn: v("emBtn"), url: v("emUrl")};
+  if (v("emCpStyle") && !v("emCpCode")) return setMsg("اكتب الكود أو اختر «بدون كود»");
+  if (a0 === "emPrev") { const r = await supApi("admin", Object.assign({op: "preview"}, msgObj)); if (!r.ok) return setMsg("⚠️ المعاينة تحتاج ملف الخادم الجديد منشور"); const f = $("#emPv"); f.style.display = "block"; f.srcdoc = r.html; f.scrollIntoView({behavior: "smooth", block: "start"}); return; }
+  if (!subject || !body) return setMsg("اكتب الموضوع ونص الرسالة");
+  const tk = await auth.currentUser.getIdToken(), camp = async test => { const r = await fetch(api + "/campaign", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: JSON.stringify(Object.assign({}, msgObj, {test}))}); return r.json().catch(() => ({})); };
+  if (a0 === "emTest") { setMsg("⏳ جاري إرسال التجربة…"); const j = await camp(auth.currentUser.email); return setMsg(j.ok && j.sent ? "✅ انرسلت التجربة لـ " + auth.currentUser.email : "تعذّر الإرسال: " + (j.error || "تأكد إن ملف الخادم الجديد منشور")); }
+  if (a0 === "emSend") {
+    if (v("emMode") === "all") { if (!await jConfirm("ترسل الحملة لكل الموافقين على العروض؟")) return; setMsg("⏳ جاري إرسال الحملة…"); const j = await camp(null);
+      return setMsg(j.ok ? "✅ انرسلت " + (j.sent || 0) + " رسالة" + (j.failed ? " (تعذّر " + j.failed + ")" : "") : "تعذّر الإرسال: " + (j.error || "تأكد إن ملف الخادم الجديد منشور")); }
+    const to = v("emTo"); if (!/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(to)) return setMsg("اكتب إيميل المستلم");
+    setMsg("⏳ جاري الإرسال…"); const r = await supApi("admin", Object.assign({op: "send", to}, msgObj));
+    if (!r.ok) return setMsg(r.error === "mail" ? "⚠️ الإيميل ما انرسل — تأكد من مفتاح Resend" : "⚠️ ما انرسلت — تأكد إن ملف الخادم الجديد منشور");
+    ["#emTo", "#emBody"].forEach(q => { const el = $(q); if (el) el.defaultValue = el.value = ""; }); return setMsg("✅ انرسلت لـ " + to + " (#" + r.no + ") — ورده بيرجع في «رسائل الدعم»");
+  }
 }
 function themeCard() {
   const t = themeNow(), c = themeColors(t), list = t.list && t.list.length ? t.list : Object.keys(THEMES);
@@ -2445,7 +2475,7 @@ $("#editor").addEventListener("click", async e => {
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["impPub", "impDel", "impLegacy"].includes(a0)) { await impAction(a0, b0); return; }
-  if (["supF", "supSend", "supDone", "supOpen", "supDel", "supReply", "supTpl", "supTplAdd", "supTplDel", "supSet", "supSetReset"].includes(a0)) { await supAction(a0, b0); return; }
+  if (["supF", "supDone", "supOpen", "supDel", "supReply", "supTpl", "supTplAdd", "supTplDel", "supSet", "supSetReset"].includes(a0)) { await supAction(a0, b0); return; }
   if (["rvOn", "rvSave", "rvF", "rvReply", "rvSeen", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
   if (a0 === "appSoon" || a0 === "appSoonSave") {
     const a = Bank.appSoon || {};
@@ -2481,7 +2511,7 @@ $("#editor").addEventListener("click", async e => {
     }
     renderAdmin(); return;
   }
-  if (["emCsv", "emSend", "emTest", "emKey"].includes(a0)) { await emailAction(a0, b0); return; }
+  if (["emCsv", "emSend", "emTest", "emPrev", "emOcc"].includes(a0)) { await emailAction(a0, b0); return; }
   if (a0 === "updPub") { try { await fdb.ref("bank/_upd").update({ver: Date.now(), n: (+(Bank.upd || {}).n || 0) + 1}); setMsg("📣 انتشر التحديث — يطلع للشاشات «حدّث الآن / لاحقاً»"); } catch (err) { setMsg("تعذّر النشر"); } renderAdmin(); return; }
   if (a0 === "updApkOn") { const u = Bank.upd || {}; try { await fdb.ref("bank/_upd/apkOn").set(!u.apkOn); setMsg(!u.apkOn ? "صار يطلع إشعار تحديث التطبيق" : "وقف إشعار تحديث التطبيق"); } catch (err) { setMsg("تعذّر الحفظ"); } return; }
   if (a0 === "updForce" || a0 === "updApkForce" || a0 === "updAll") {
