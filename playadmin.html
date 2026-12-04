@@ -1179,6 +1179,37 @@ function storePage() {
       <label class="th-row" style="margin-top:10px"><span>مميزات التطبيق — كل سطر: <b>إيموجي | العنوان | الوصف</b> (اتركه فاضي للمميزات الافتراضية)</span><textarea class="in" id="scFeats" data-keep style="min-height:120px">${esc(c.feats || "")}</textarea></label>
       <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="scSave">💾 حفظ محتوى الصفحة</button></div></details>`;
 }
+// ---------------------------------------------------------- 🧾 الفواتير
+let invQ = "", invOpen = null, invSyncT = 0;
+const INV_PAID = ["paid", "paid_nodev", "done", "approved"];
+async function invSync(force) {   // الخادم يصدر أرقام الفواتير الناقصة للطلبات المدفوعة (رقم فريد لكل فاتورة)
+  if (!auth.currentUser || (!force && Date.now() - invSyncT < 60000)) return; invSyncT = Date.now();
+  try { const tk = await auth.currentUser.getIdToken(); await fetch("https://pay.jamaaplay.com/inv", {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: JSON.stringify({op: "sync"})}); } catch (e) { }
+}
+function invMatch(id, o) { const q = invQ.trim().toLowerCase(); if (!q) return true; return [o.inv, o.no, o.name, o.email, o.phone, o.planName, o.code, id].some(v => v && String(v).toLowerCase().includes(q.replace(/^#/, ""))); }
+function invPage() {
+  const all = Object.entries(Bank.orders || {}).filter(([, o]) => o && o.inv).sort((a, b) => (b[1].invT || b[1].t || 0) - (a[1].invT || a[1].t || 0));
+  const miss = Object.values(Bank.orders || {}).filter(o => o && !o.inv && INV_PAID.includes(o.status)).length;
+  const m = v => (+v || 0).toLocaleString("en-US", {maximumFractionDigits: 2}) + " ر.س", d = t => t ? new Date(t).toLocaleDateString("ar-SA-u-ca-gregory-nu-latn", {day: "numeric", month: "short", year: "numeric"}) : "—";
+  const mo = new Date(); mo.setDate(1); mo.setHours(0, 0, 0, 0);
+  const sumAll = all.reduce((s, [, o]) => s + (+o.total || 0), 0), month = all.filter(([, o]) => (o.invT || o.t || 0) >= mo.getTime()), sumMo = month.reduce((s, [, o]) => s + (+o.total || 0), 0);
+  const shown = all.filter(([id, o]) => invMatch(id, o));
+  const kv = (k, v, ltr) => v || v === 0 ? `<div><span>${k}</span><b ${ltr ? 'dir="ltr"' : ""}>${esc(String(v))}</b></div>` : "";
+  const det = (id, o) => `<div class="inv-det">${kv("رقم الفاتورة", o.inv, 1)}${kv("تاريخ الفاتورة", d(o.invT || o.doneT || o.t))}${kv("رقم الطلب", "#" + (o.no || id), 1)}${kv("تاريخ الطلب", d(o.t))}
+    ${kv("الاسم", o.name)}${kv("الإيميل", o.email, 1)}${kv("الجوال", o.phone, 1)}${kv("الباقة", o.planName)}${kv("المدة / العدد", o.kind === "days" ? (o.value || 0) + " يوم" : (o.value || 0) + " لعبة")}
+    ${kv("السعر", m(o.price || o.total))}${o.disc ? kv("الخصم", "- " + m(o.disc) + (o.code ? " (" + o.code + ")" : "")) : ""}${kv("الإجمالي", m(o.total))}${o.paidAmount ? kv("المبلغ المستلم", m(o.paidAmount)) : ""}
+    ${kv("طريقة الدفع", o.payName || (o.payId ? "Moyasar" : "—"))}${kv("مرجع الدفع", o.payId, 1)}${kv("الحالة", o.status)}${kv("التفعيل", o.auto ? "⚡ تلقائي" : "✋ يدوي")}${kv("الجهاز", o.dev || o.d, 1)}${kv("الغرفة", o.r, 1)}${o.toAccount ? kv("الرصيد", "انحفظ على حساب الإيميل") : ""}
+    <div class="inv-act"><a class="btn ok" href="/invoice?no=${encodeURIComponent(o.inv)}" target="_blank" rel="noopener">👁️ معاينة الفاتورة</a></div></div>`;
+  const row = ([id, o]) => `<div class="inv-row ${invOpen === id ? "open" : ""}"><button class="inv-h" data-a="invOpen" data-id="${esc(id)}"><b dir="ltr">${esc(o.inv)}</b><span>${esc(o.name || o.email || "—")}<small>${esc(o.planName || "")} · ${d(o.invT || o.t)}</small></span><em>${m(o.total)}</em><i>${invOpen === id ? "▲" : "▼"}</i></button>${invOpen === id ? det(id, o) : ""}</div>`;
+  return `<style>.inv-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}.inv-k div{background:#ffffff0a;border:1px solid #ffffff1a;border-radius:14px;padding:12px}.inv-k b{display:block;font-size:22px;color:#ffc94d}.inv-k span{font-size:13px;opacity:.75}
+  .inv-row{border:1px solid #ffffff1a;border-radius:14px;margin-bottom:8px;background:#ffffff06;overflow:hidden}.inv-row.open{border-color:#ffc94d88}
+  .inv-h{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer}.inv-h b{font-weight:900;color:#ffc94d;letter-spacing:1px;min-width:96px}.inv-h span{flex:1;min-width:0;font-weight:700}.inv-h small{display:block;opacity:.65;font-weight:500;font-size:13px}.inv-h em{font-style:normal;font-weight:900;white-space:nowrap}.inv-h i{font-style:normal;opacity:.6}
+  .inv-det{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px;padding:0 14px 14px}.inv-det div{background:#0b0720;border-radius:10px;padding:8px 10px}.inv-det span{display:block;font-size:12px;opacity:.65}.inv-det b{word-break:break-all}.inv-det .inv-act{grid-column:1/-1;background:none;padding:4px 0 0}</style>
+  <div class="card2"><div class="inv-k"><div><b>${all.length}</b><span>🧾 كل الفواتير</span></div><div><b>${m(sumAll)}</b><span>💰 مجموع المبيعات</span></div><div><b>${month.length}</b><span>📅 فواتير هالشهر</span></div><div><b>${m(sumMo)}</b><span>💵 مبيعات هالشهر</span></div></div>
+    <div class="form-row"><input class="in" id="invQ" value="${esc(invQ)}" placeholder="🔎 ابحث: JP-461134 أو الاسم أو الإيميل أو رقم الجوال أو رقم الطلب" style="flex:1;direction:rtl"><button class="btn" data-a="invSyncNow">🔄 تحديث</button></div>
+    ${miss ? `<p class="muted" style="margin:8px 0 0">⏳ ${miss} طلب مدفوع ينتظر رقم فاتورة — يتصدر تلقائياً خلال ثواني</p>` : ""}
+    <div style="margin-top:12px">${shown.length ? shown.map(row).join("") : `<p class="muted">${invQ ? "ما لقينا فاتورة بهالبحث" : "ما فيه فواتير للحين — أول طلب مدفوع بيطلع هنا"}</p>`}</div></div>`;
+}
 async function orderAction(id, a) {
   const o = (Bank.orders || {})[id]; if (!o) return;
   const ref = fdb.ref("rooms/ORDERS/" + id);
@@ -1200,7 +1231,7 @@ async function orderAction(id, a) {
   upd.msg = {id: "o" + Date.now(), kind: "gift", title: "🎉 تم تفعيل " + (o.planName || "الباقة"), text: o.kind === "days" ? "استمتعوا باللعب المفتوح!" : "انضاف لكم " + o.value + " لعبة — استمتعوا!", t: Date.now()};
   try {
     await fdb.ref("rooms/LICENSES/" + dev).update(upd);
-    await ref.update({status: "paid", doneT: Date.now(), dev});
+    await ref.update({status: "paid", doneT: Date.now(), dev}); invSync(true);   // 🧾 رقم فاتورة للطلب
     if (o.code) { const k = await codeKey(String(o.code).toUpperCase()); if ((Bank.store.codes || {})[k]) await fdb.ref("bank/_store/codes/" + k + "/used").transaction(x => (x || 0) + 1); }
     setMsg("✅ تفعّل الرصيد على التلفزيون (غرفة " + (d.room || o.r || "") + ") ووصلته رسالة");
   } catch (err) { setMsg("تعذّر التفعيل: " + (err.message || err.code || "")); }
@@ -1980,7 +2011,7 @@ function sideNav() {
     + grp("المحتوى", it("home", "🗂️", "الأقسام والأسئلة") + it("imports", "📥", "سجل الاستيراد", impDraftN() || "") + it("reports", "⚠️", "البلاغات", open, true))
     + grp("التلفزيونات", it("devices", "📺", "الأجهزة", online ? online + " 🟢" : "") + it("plan", "🎟️", "الخطة والتجربة") + it("updates", "⬆️", "التحديثات"))
     + grp("التواصل", it("msg", "✉️", "رسائل الشاشات") + it("emails", "📧", "الإيميلات والحملات", Object.keys(Bank.emails || {}).length || "") + it("ads", "📢", "الإعلانات") + it("reviews", "⭐", "آراء العملاء", rvNew() || "", true) + it("support", "📨", "رسائل الدعم", supNew() || "", true))
-    + grp("المبيعات", it("store", "💳", "المتجر والطلبات", pend, true))
+    + grp("المبيعات", it("store", "💳", "المتجر والطلبات", pend, true) + it("invoices", "🧾", "الفواتير", Object.values(Bank.orders || {}).filter(o => o && o.inv).length || ""))
     + grp("الشكل", it("site", "🌐", "الموقع") + it("theme", "🎨", "مظهر الشاشة"))
     + `<div class="side-foot"><a href="/tv" target="_blank" rel="noopener">📺 اللعبة</a><a href="/store.html" target="_blank" rel="noopener">🛒 المتجر</a><a href="/" target="_blank" rel="noopener">🌐 الموقع</a><span dir="ltr">JamaaPlay</span></div>`;
 }
@@ -2329,11 +2360,12 @@ function renderAdmin0() {
   let sec = Bank.secOf(selSec);
   const side = $("#side"); if (side) side.innerHTML = sideNav();
   if (!sec && !Bank.bankLoaded && ["sec", "cat"].includes(view)) { ed.innerHTML = '<p class="muted" style="padding:30px">⏳ جاري التحميل…</p>'; return; }
-  if (!sec && !["dash", "reports", "ads", "msg", "devices", "updates", "plan", "theme", "store", "site", "emails", "reviews", "support"].includes(view)) { view = "home"; selSec = null; }
+  if (!sec && !["dash", "reports", "ads", "msg", "devices", "updates", "plan", "theme", "store", "site", "emails", "reviews", "support", "invoices"].includes(view)) { view = "home"; selSec = null; }
   if (view === "dash") { ed.innerHTML = pageHead("📊 نظرة عامة", "كل شي عن جَمعة في صفحة وحدة") + dashPage() + msg; return; }
   if (view === "msg") { ed.innerHTML = pageHead("✉️ رسائل التلفزيونات", "رسالة تطلع على كل الشاشات مرة وحدة") + msgCard() + msg; return; }
   if (view === "updates") { ed.innerHTML = pageHead("⬆️ التحديثات", "انشر تحديث للعبة أو التطبيق، وتحكم بالإجباري") + updCard() + msg; return; }
   if (view === "plan") { ed.innerHTML = pageHead("🎟️ الخطة والفترة التجريبية", "اللي ينطبق على أي تلفزيون ما خصصت له شي") + planCard() + msg; return; }
+  if (view === "invoices") { ed.innerHTML = pageHead("🧾 الفواتير", "كل طلب مدفوع ياخذ رقم فاتورة فريد (مثل JP-461134) — ابحث برقم الفاتورة أو الاسم أو الإيميل") + invPage() + msg; invSync(); return; }
   if (view === "store") { ed.innerHTML = pageHead("💳 المتجر", "الطلبات والباقات وأكواد الخصم وطرق الدفع وصفحة المتجر") + storePage() + msg; return; }
   if (view === "imports") { ed.innerHTML = pageHead("📥 سجل الاستيراد", "كل دفعة أسئلة انضافت: متى، كم عنصر، ولأي لعبة وفئة — وحالتها الحين (منشور أو مسودة)") + impPage() + msg; return; }
   if (view === "reviews") { ed.innerHTML = pageHead("⭐ آراء العملاء — وش قالوا عننا", "اللي يقيّمون بعد اللعب: اقبل الحلو وانشره في الموقع، ورد على الانتقاد واعرف السبب") + reviewsPage() + msg; return; }
@@ -2495,6 +2527,7 @@ async function toggleSec(key) {
     setMsg(sec.enabled ? "🙈 «" + sec.name + "» صار مخفي من الصفحة الرئيسية للعبة" : "👁 «" + sec.name + "» ظاهر في اللعبة");
   } catch (err) { setMsg("تعذّر الحفظ"); }
 }
+$("#editor").addEventListener("input", e => { if (e.target.id !== "invQ") return; invQ = e.target.value; const q = invQ; clearTimeout(window._invT); window._invT = setTimeout(() => { if (q !== invQ) return; const el = $("#invQ"), pos = el ? el.selectionStart : 0; renderAdmin(); const n = $("#invQ"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (x) { } } }, 250); });
 $("#editor").addEventListener("input", e => {   // تحريك المنزلقات والكتابة = معاينة فورية بدون ما تنعاد الصفحة
   const k = e.target.dataset && e.target.dataset.adk; if (!k) return;
   const d = adD(), i = e.target.dataset.i, v = e.target.type === "range" ? +e.target.value : e.target.value;
@@ -2561,6 +2594,8 @@ $("#editor").addEventListener("click", async e => {
   if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset", "siteCookie", "siteCookieSave", "siteCookieAsk", "siteStats", "siteStatsSave"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["impPub", "impDel", "impLegacy"].includes(a0)) { await impAction(a0, b0); return; }
+  if (a0 === "invOpen") { invOpen = invOpen === b0.dataset.id ? null : b0.dataset.id; renderAdmin(); return; }
+  if (a0 === "invSyncNow") { await invSync(true); setMsg("🔄 تم التحديث"); return; }
   if (["supF", "supDone", "supOpen", "supDel", "supReply", "supTpl", "supTplAdd", "supTplDel", "supSet", "supSetReset"].includes(a0)) { await supAction(a0, b0); return; }
   if (["rvOn", "rvSave", "rvF", "rvReply", "rvSeen", "rvPub", "rvHide", "rvPin", "rvDel"].includes(a0)) { await rvAction(a0, b0); return; }
   if (a0 === "appSoon" || a0 === "appSoonSave") {
