@@ -132,8 +132,9 @@ async function finish(u) {
     show("#vDone"); $("#dS").textContent = u.email || "";
     if (j.ok) {
       try { sessionStorage.removeItem("jamaa-pair"); } catch (e) { }
+      try { localStorage.setItem("jamaa-acc", JSON.stringify({n: (u.displayName || u.email || "").split("@")[0], t: Date.now()})); } catch (e) { }
       if (code) { $("#dT").textContent = "📺 تفعّل التلفزيون!"; setMsg($("#dMsg"), "ارجع للتلفزيون — بيبدأ معك خلال ثواني", true); code = ""; $("#codeBox").classList.add("hide"); }
-      else { $("#dT").textContent = "تم تسجيل الدخول"; $("#codeBox").classList.remove("hide"); setMsg($("#dMsg"), j.moved ? "🎁 رصيدك محفوظ وبيتفعّل على التلفزيون اللي تربطه" : ""); }
+      else { location.replace("/account"); return; }
     } else if (j.error === "verify") { show("#vVerify"); $("#vEm").textContent = u.email; }
     else if (j.error === "code") { $("#codeBox").classList.remove("hide"); setMsg($("#dMsg"), "رمز التلفزيون انتهى — اكتب الرمز الجديد اللي على الشاشة"); code = ""; }
     else setMsg($("#dMsg"), "ما قدرنا نكمل الآن — جرّب مرة ثانية");
