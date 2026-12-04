@@ -45,7 +45,7 @@ html,body{overflow-x:hidden}
 .go{border:none;border-radius:16px;padding:16px;font-size:20px;font-weight:800;width:100%;background:linear-gradient(90deg,var(--coral),var(--amber));color:#2a1200}
 .err{color:var(--coral);text-align:center;margin-top:10px;min-height:20px;font-weight:700}
 /* ----- views sent by the TV (same classes as the TV's phone views) ----- */
-#view{flex:1;display:flex;flex-direction:column;min-height:0}
+.tapped{opacity:.65;transform:scale(.97);transition:transform .08s}#view{flex:1;display:flex;flex-direction:column;min-height:0}
 .who{display:flex;align-items:center;gap:8px;justify-content:center;font-size:16px;color:var(--dim);margin-bottom:10px}
 .av{width:30px;height:30px;border-radius:50%;display:inline-grid;place-items:center;font-size:17px;flex:none}
 .center{margin:auto;text-align:center;padding:10px 0}
@@ -253,17 +253,17 @@ function send(a, v, extra) {
 }
 // 📱↔📺 المقدّم ينزل في قائمة الفئات ← التلفزيون ينزل معه لنفس القسم
 let syncLast = null, syncT = 0, syncAt = 0;
-function syncNow() {
+function syncNow() {   // ما نعتمد على scrollTop (آيفون/آيباد يمرّر body أو عنصر داخلي) — نشوف وش البطاقة الظاهرة فعلاً
   const cards = document.querySelectorAll("#view .bdp-card"); if (!cards.length) return;
   let cur = "_top";
-  if ((document.scrollingElement || document.documentElement).scrollTop > 40 || document.body.scrollTop > 40) {
-    for (const c of cards) { if (c.getBoundingClientRect().bottom > 90) { cur = c.dataset.v; break; } }   // أول بطاقة ظاهرة فوق
-  }
+  const vh = window.innerHeight || 700, f = cards[0].getBoundingClientRect();
+  if (f.top < 60) { const line = Math.min(110, vh * .18); for (const c of cards) { const r = c.getBoundingClientRect(); if (r.bottom > line) { const fr = r.height ? Math.max(0, Math.min(1, (line - r.top) / r.height)) : 0; cur = c.dataset.v + "|" + (Math.round(fr * 4) / 4); break; } } }   // البطاقة + كم نزلنا داخلها
   if (cur !== syncLast) { syncLast = cur; syncAt = Date.now(); if (roomRef && pid) roomRef.child("actions").push({pid, a: "bpsync", v: String(cur), t: Date.now()}); }
 }
-document.addEventListener("scroll", () => {   // سريع: نرسل كل 150ms أثناء النزول + مرة أخيرة لما يوقف
-  clearTimeout(syncT); if (Date.now() - syncAt > 150) syncNow(); syncT = setTimeout(syncNow, 160);
-}, {passive: true, capture: true});
+const onScr = () => { clearTimeout(syncT); if (Date.now() - syncAt > 150) syncNow(); syncT = setTimeout(syncNow, 160); };
+document.addEventListener("scroll", onScr, {passive: true, capture: true}); window.addEventListener("scroll", onScr, {passive: true});
+document.addEventListener("touchmove", onScr, {passive: true}); if (window.visualViewport) visualViewport.addEventListener("scroll", onScr, {passive: true});
+setInterval(() => { if (document.querySelector("#view .bdp-card")) syncNow(); }, 700);   // احتياط: لو المتصفح ما أرسل حدث التمرير
 let touching = false, pendingHtml = null;
 function show(html) {
   if (html === lastHtml) return;
@@ -273,6 +273,7 @@ function show(html) {
   const focused = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.phoneInput : null;
   const oldCv = view.querySelector("[data-ph-canvas]");
   view.innerHTML = html;
+  if (window.JBanner) view.querySelectorAll("[data-mi]").forEach(el => { const [i, c] = el.dataset.mi.split("|"); if (i) el.innerHTML = JBanner.mini({bicon: i, bcolor: c}, "qa", 34); });   // الأيقونات تنرسم في الجوال (رسالة أخف = استجابة أسرع)
   view.querySelectorAll("[data-phone-input]").forEach(inp => {
     const f = inp.dataset.phoneInput;
     inp.value = fields[f] || "";
@@ -302,7 +303,9 @@ function act(a, v) {
 }
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-ph-act]"); if (!b || !$("#view")) return;
-  e.preventDefault(); act(b.dataset.phAct, b.dataset.v);
+  e.preventDefault(); if (b.disabled) return;
+  b.classList.add("tapped"); if (b.classList.contains("bdp-card")) b.classList.toggle("sel");   // ردّة فعل فورية قبل ما يرجع التحديث من التلفزيون
+  act(b.dataset.phAct, b.dataset.v);
 });
 
 // ---------------------------------------------------------- drawing (the drawer's phone)
@@ -413,7 +416,7 @@ document.addEventListener("touchmove", e => { if (e.touches.length > 1 || (e.sca
 // 👆 لا نبدّل الأزرار تحت إصبع اللاعب: نأجّل تحديث الشاشة لين يرفع إصبعه وتوصل الضغطة (كانت تحتاج ضغطتين أحياناً)
 let tapHold = 0;
 document.addEventListener("touchstart", e => { if (e.target.closest("#view [data-ph-act]") && !e.target.closest("[data-ph-canvas]")) { touching = true; tapHold = Date.now(); } }, {passive: true});
-const tapRelease = () => { if (!tapHold) return; tapHold = 0; setTimeout(() => { touching = false; if (pendingHtml != null) { const h = pendingHtml; pendingHtml = null; show(h); } }, 450); };
+const tapRelease = () => { if (!tapHold) return; tapHold = 0; setTimeout(() => { touching = false; if (pendingHtml != null) { const h = pendingHtml; pendingHtml = null; show(h); } }, 120); };
 document.addEventListener("touchend", tapRelease, {passive: true}); document.addEventListener("touchcancel", tapRelease, {passive: true});
 let lastTouchEnd = 0;
 document.addEventListener("touchend", e => {
