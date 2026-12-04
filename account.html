@@ -81,7 +81,7 @@ h2{font:400 22px/1.3 Lalezar,sans-serif;margin:22px 0 10px;color:var(--gold)}
     <h2>📺 تلفزيوناتك</h2>
     <div id="tvs"></div>
     <div class="card" style="margin-top:6px"><label for="cd" style="margin-top:0">➕ اربط تلفزيون جديد — اكتب الرمز اللي يطلع على شاشته</label>
-      <div class="code"><input id="cd" maxlength="8" placeholder="XXXXXXXX" autocomplete="off"><button class="btn pri" style="width:auto;padding:12px 18px" id="cdBtn">ربط</button></div>
+      <div class="code"><input id="cd" maxlength="20" placeholder="XXXX XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn pri" style="width:auto;padding:12px 18px" id="cdBtn">ربط</button></div>
       <div class="msg" id="cdMsg"></div></div>
     <h2>🛍️ مشترياتك</h2>
     <div id="ords"></div>
@@ -136,6 +136,8 @@ $("#cdBtn").onclick = async () => {
 };
 $("#out").onclick = $("#out2").onclick = async () => { try { localStorage.removeItem("jamaa-acc"); } catch (e) { } await auth.signOut(); location.replace("/"); };
 auth.onAuthStateChanged(u => { if (!u) { try { localStorage.removeItem("jamaa-acc"); } catch (e) { } location.replace("/login"); return; } load(u); });
+// ✂️ الرمز: نشيل المسافات والشرطات (لو انلصق «GAZH FFLN») ونخليه 8 رموز كبيرة
+{ const cdEl = document.getElementById("cd"); if (cdEl) cdEl.addEventListener("input", () => { const v = cdEl.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8), f = v.length > 4 ? v.slice(0, 4) + " " + v.slice(4) : v; if (cdEl.value !== f) cdEl.value = f; }); }
 </script>
 </body>
 </html>
