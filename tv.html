@@ -1155,11 +1155,11 @@ const Login = {
 setInterval(() => { if (Login.need()) Login.draw(); }, 60000);
 function screenLogin() {
   const code = Login.c ? Login.c.slice(0, 4) + " " + Login.c.slice(4) : "";
-  return `<div class="screen" style="display:flex;align-items:center;justify-content:center;gap:70px;padding:40px 60px">
+  return `<div class="screen" style="display:flex;flex-direction:row;align-items:center;justify-content:center;gap:70px;padding:40px 70px">
     <div style="flex:0 0 auto;text-align:center"><div style="background:#fff;border-radius:28px;padding:22px;box-shadow:0 0 0 6px #ffc94d,0 20px 60px #0008;width:344px;height:344px;display:flex;align-items:center;justify-content:center"><div id="loginQr" style="line-height:0">${Login.err ? `<div style="color:#1b1540;font-weight:800;font-size:24px;line-height:1.5">تعذّر الاتصال<br>نحاول مرة ثانية…</div>` : !Login.c ? `<div style="color:#1b1540;font-weight:800;font-size:26px">لحظة…</div>` : ""}</div></div>
       <div style="margin-top:18px;font-weight:800;font-size:22px;color:#c9c2ea">امسح الباركود بكاميرا جوالك</div></div>
-    <div style="flex:1;max-width:640px">
-      <img src="mark.webp" alt="" style="width:120px;margin-bottom:6px">
+    <div style="flex:1;max-width:680px;min-width:0">
+      <img src="mark.webp" alt="" style="width:110px;margin-bottom:6px;display:block">
       <div style="font:400 64px/1.15 Lalezar,sans-serif;color:#fff4dc">سجّل دخولك<br><span style="color:#ffc94d">من جوالك</span></div>
       <p style="font-size:26px;line-height:1.7;color:#e8e2ff;margin:16px 0">بحساب <b>Google</b> أو <b>إيميل وكلمة مرور</b> — وحسابك يحفظ باقاتك ومشترياتك على أي تلفزيون.</p>
       <div style="display:inline-block;background:#ffffff10;border:2px solid #ffffff24;border-radius:20px;padding:16px 24px;font-size:22px;color:#c9c2ea">أو افتح <b style="color:#fff;direction:ltr;display:inline-block">jamaaplay.com/login</b> واكتب الرمز:<div style="font:400 58px/1.2 Lalezar,sans-serif;color:#ffc94d;letter-spacing:8px;direction:ltr;margin-top:8px">${esc(code) || "· · · ·"}</div></div>
