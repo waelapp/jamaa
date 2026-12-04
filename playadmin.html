@@ -1828,8 +1828,11 @@ function emailsPage() {
           <label><span>نص فوق الكود</span><input class="in" id="emCpLabel" data-keep maxlength="80" placeholder="خصم 20% على كل الباقات"></label>
           <label><span>ملاحظة تحت الكود</span><input class="in" id="emCpNote" data-keep maxlength="100" placeholder="صالح حتى نهاية رمضان"></label></div>
         <p class="muted" style="margin:4px 0 0">👆 العميل يضغط على الكود ← تفتح صفحة تنسخه بضغطة (كل الأجهزة) وتوديه للمتجر والكود مطبّق. تأكد إن الكود موجود في «المتجر ← أكواد الخصم».</p></div>
-      <div class="qa-set" style="margin-top:6px"><label><span>نص زر (اختياري)</span><input class="in" id="emBtn" data-keep maxlength="30" placeholder="العب الآن"></label>
-        <label><span>رابط الزر (اختياري)</span><input class="in" id="emUrl" data-keep style="direction:ltr" placeholder="https://jamaaplay.com/store.html"></label></div>
+      <div class="qa-set" style="margin-top:6px"><label><span>🔘 الزر الأساسي — النص (اختياري)</span><input class="in" id="emBtn" data-keep maxlength="30" placeholder="اختر باقتك"></label>
+        <label><span>رابط الزر الأساسي</span><input class="in" id="emUrl" data-keep style="direction:ltr" placeholder="https://jamaaplay.com/store.html"></label>
+        <label><span>⭕ زر ثاني — النص (اختياري)</span><input class="in" id="emBtn2" data-keep maxlength="30" placeholder="العب الآن"></label>
+        <label><span>رابط الزر الثاني</span><input class="in" id="emUrl2" data-keep style="direction:ltr" placeholder="https://jamaaplay.com/tv"></label></div>
+      <p class="muted" style="margin:4px 0 0">الأزرار تطلع في وسط الإيميل: الأساسي ذهبي كبير، والثاني بإطار ذهبي. الرابط لازم يبدأ بـ https://</p>
       <div class="form-row" style="margin-top:12px"><button class="btn" data-a="emPrev">👁️ معاينة</button><button class="btn" data-a="emTest">🧪 أرسل تجربة لإيميلي</button><button class="btn ok" data-a="emSend">📨 إرسال</button></div>
       <iframe id="emPv" title="معاينة الإيميل" style="display:none;width:100%;height:760px;border:0;border-radius:16px;margin-top:12px;background:#120c2e"></iframe></div>
     <div class="card2"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h4 style="margin:0">👥 القائمة</h4><button class="btn" data-a="emCsv">⬇️ تحميل Excel (CSV)</button></div>
@@ -1846,7 +1849,7 @@ async function emailAction(a0, b0) {
     if (o.btn) { set("emBtn", o.btn); set("emUrl", o.url); }
     setMsg(o.cp ? "✅ تعبّت الرسالة — اكتب الكود في خانة «الكود» (من أكواد الخصم في المتجر)" : "✅ تعبّت الرسالة — عدّلها براحتك"); return; }
   const coupon = v("emCpStyle") && v("emCpCode") ? {style: v("emCpStyle"), tone: v("emCpTone") || "gold", code: v("emCpCode").toUpperCase(), label: v("emCpLabel"), note: v("emCpNote")} : null;
-  const subject = v("emSub"), title = v("emTitle") || subject, body = v("emBody"), msgObj = {sub: subject, subject, title, body, hi: supHi(), bye: supBye(), coupon, btn: v("emBtn"), url: v("emUrl")};
+  const subject = v("emSub"), title = v("emTitle") || subject, body = v("emBody"), msgObj = {sub: subject, subject, title, body, hi: supHi(), bye: supBye(), coupon, btn: v("emBtn"), url: v("emUrl"), btns: v("emBtn2") && v("emUrl2") ? [{t: v("emBtn2"), u: v("emUrl2")}] : []};
   if (v("emCpStyle") && !v("emCpCode")) return setMsg("اكتب الكود أو اختر «بدون كود»");
   if (a0 === "emPrev") { const r = await supApi("admin", Object.assign({op: "preview"}, msgObj)); if (!r.ok) return setMsg("⚠️ المعاينة تحتاج ملف الخادم الجديد منشور"); const f = $("#emPv"); f.style.display = "block"; f.srcdoc = r.html; f.scrollIntoView({behavior: "smooth", block: "start"}); return; }
   if (!subject || !body) return setMsg("اكتب الموضوع ونص الرسالة");
