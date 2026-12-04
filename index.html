@@ -229,6 +229,7 @@ button.app{font:inherit;cursor:pointer;text-align:right}
 .apps.tvs .app .soon-t{top:-27px;left:8px;font-size:15px;padding:3px 10px 6px;border-radius:9px}
 .get-side{display:flex;flex-direction:column;gap:26px;align-items:stretch}
 .get-side .atv{width:100%;justify-content:center;min-height:86px;transform:rotate(-1deg)}
+.get-side .atv.mir{transform:rotate(1deg);margin-top:-6px}.get-side .atv.mir::after{content:"اضغط للشرح ←"}
 .get-side .atv::after{content:"اضغط لطريقة التحميل ←";position:absolute;bottom:-11px;inset-inline-start:50%;transform:translateX(50%);background:var(--amber);color:#2a1600;font:800 12px Tajawal,sans-serif;padding:2px 10px;border-radius:999px;white-space:nowrap}
 @media(max-width:900px){.apps.tvs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:38px}}
 .tvg{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,5,22,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -441,6 +442,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     </div>
   </div>
   <div class="get-side"><button type="button" class="app atv" data-tv="android"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="#3ddc84" stroke-width="2"/><path d="M8 21h8M12 17v4" stroke="#3ddc84" stroke-width="2"/><path d="M9.5 8.5l5 2.5-5 2.5z" fill="#3ddc84"/></svg><span><small>شغّالة الحين على</small><b>Android TV</b></span></button>
+  <button type="button" class="app atv mir" data-tv="mirror"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="13" height="9" rx="1.5" fill="none" stroke="#ffd43b" stroke-width="1.8"/><path d="M13 15h5M15.5 12v3" stroke="#ffd43b" stroke-width="1.8"/><rect x="2" y="9" width="6" height="12" rx="1.4" fill="none" stroke="#ffd43b" stroke-width="1.8"/><path d="M8.6 7.2a4 4 0 012.2-1.6M7.4 5a7 7 0 013.8-2.6" stroke="#ffd43b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span><small>أو على أي شاشة عن طريق</small><b>انعكاس الشاشة</b></span></button>
   <div class="codebox"><span>رقم Downloader</span><b dir="ltr" data-k="get.code">2447366</b><span>أو اكتب في المتصفح: <b dir="ltr" style="font:900 1em Tajawal,sans-serif;letter-spacing:0">jamaaplay.com/tv</b></span></div>
   </div>
 </div></section>
@@ -530,8 +532,9 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   const hero2El = document.querySelector(".hero2");
   // ===== شرح التحميل لكل شاشة
   let tvCfg = {T: {}, L: {}};
-  const TV_NAMES = {android: "Android TV / Google TV", samsung: "شاشات سامسونج", lg: "شاشات إل جي (webOS)", fire: "Amazon Fire TV", vidaa: "هايسنس VIDAA"};
-  const TV_DEF = {android: "افتح متجر Google Play في التلفزيون وثبّت تطبيق Downloader\nافتح Downloader واكتب الرقم: {code}\nاضغط Go وبعد ما يتحمل اضغط Install\nإذا طلب صلاحية «مصادر غير معروفة» فعّلها لتطبيق Downloader\nافتح جَمعة وامسح الباركود بجوالك — وابدأ السهرة!"};
+  const TV_NAMES = {android: "Android TV / Google TV", samsung: "شاشات سامسونج", lg: "شاشات إل جي (webOS)", fire: "Amazon Fire TV", vidaa: "هايسنس VIDAA", mirror: "انعكاس الشاشة — AirPlay / Chromecast"};
+  const TV_DEF = {android: "افتح متجر Google Play في التلفزيون وثبّت تطبيق Downloader\nافتح Downloader واكتب الرقم: {code}\nاضغط Go وبعد ما يتحمل اضغط Install\nإذا طلب صلاحية «مصادر غير معروفة» فعّلها لتطبيق Downloader\nافتح جَمعة وامسح الباركود بجوالك — وابدأ السهرة!",
+    mirror: "يناسب أي تلفزيون يدعم AirPlay (آيفون/آيباد/ماك) أو Chromecast / Google Cast (أندرويد/كمبيوتر)\nمن الآيباد أو الكمبيوتر افتح المتصفح واكتب: jamaaplay.com/tv\nآيباد/ماك: افتح مركز التحكم ← «انعكاس الشاشة» واختر التلفزيون\nكمبيوتر بمتصفح Chrome: القائمة ⋮ ← «إرسال» (Cast) واختر التلفزيون\nخل الجهاز بالعرض، وشغّل الشحن، وطفّ القفل التلقائي عشان ما تنطفي الشاشة\nالصوت يطلع من التلفزيون مع الصورة — ارفع الصوت من التلفزيون\nالجوالات تمسح الباركود اللي يطلع على التلفزيون وتلعب عادي — وابدأ السهرة!"};
   function tvGuide(k) {
     const T = tvCfg.T || {}, L = tvCfg.L || {}, link = (L["tv_" + k] || "").trim(), txt = ((T["guide_" + k] || "").trim() || TV_DEF[k] || "");
     if (!txt && !/^https?:/.test(link)) return null;
