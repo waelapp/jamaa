@@ -53,7 +53,12 @@ nav .links a{text-decoration:none;color:var(--dim)}nav .links a:hover{color:#fff
 .btn.go:active{transform:translateY(4px);box-shadow:0 2px 0 #c48a12}
 .btn.ghost{background:#ffffff12;color:#fff;border:2px solid #ffffff2a}
 .btn:focus-visible{outline:3px solid #fff;outline-offset:3px}
-nav .btn{margin-inline-start:auto;padding:10px 18px;font-size:16px;min-height:44px}
+nav .btn{padding:10px 18px;font-size:16px;min-height:44px}
+.nav-acc{margin-inline-start:auto;display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:#fff;font-weight:800;font-size:15px;padding:5px 6px 5px 14px;border-radius:999px;border:2px solid #ffffff22;background:#ffffff0d;transition:border-color .2s}
+.nav-acc:hover{border-color:var(--amber)}
+.nav-acc .av{width:34px;height:34px;border-radius:50%;background:var(--amber);display:grid;place-items:center;flex:none;box-shadow:0 0 0 2px #120c2e,0 0 0 3.5px var(--amber)}
+.nav-acc .av img{width:84%;height:84%;object-fit:contain;margin-top:3px}
+@media(max-width:600px){.nav-acc .t{display:none}.nav-acc{padding:4px;gap:0}}
 /* hero */
 .hero{padding-bottom:0}
 .hero-top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:30px;align-items:end}
@@ -229,7 +234,6 @@ button.app{font:inherit;cursor:pointer;text-align:right}
 .apps.tvs .app .soon-t{top:-27px;left:8px;font-size:15px;padding:3px 10px 6px;border-radius:9px}
 .get-side{display:flex;flex-direction:column;gap:26px;align-items:stretch}
 .get-side .atv{width:100%;justify-content:center;min-height:86px;transform:rotate(-1deg)}
-.get-side .atv.mir{transform:rotate(1deg);margin-top:-6px}.get-side .atv.mir::after{content:"اضغط للشرح ←"}
 .get-side .atv::after{content:"اضغط لطريقة التحميل ←";position:absolute;bottom:-11px;inset-inline-start:50%;transform:translateX(50%);background:var(--amber);color:#2a1600;font:800 12px Tajawal,sans-serif;padding:2px 10px;border-radius:999px;white-space:nowrap}
 @media(max-width:900px){.apps.tvs{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:38px}}
 .tvg{position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(8,5,22,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
@@ -279,6 +283,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a>
   <div class="links"><a href="#games">الألعاب</a><a href="#how">كيف تلعب</a><a href="#plans">الباقات</a><a href="/store">المتجر</a><a href="#get">حمّل</a></div>
+  <a class="nav-acc" id="navAcc" href="/login"><span class="av"><img src="logo.webp" alt=""></span><span class="t">تسجيل الدخول</span></a>
   <a class="btn go" href="/tv" data-k="nav.cta">ابدأ السهرة</a>
 </div></nav>
 
@@ -429,7 +434,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   <div>
     <h2 data-k="get.title">جاهزين للجَمعة؟</h2>
     <p class="lead" data-k="get.lead">على تلفزيون أندرويد: افتح تطبيق Downloader واكتب الرقم اللي جنبك ويتحمل تطبيق جَمعة، أو افتح الرابط من متصفح التلفزيون. الجوالات تدخل من الباركود اللي يطلع على الشاشة.</p>
-    <div class="cta" style="margin-top:20px"><a class="btn go" href="/tv" data-k="get.cta">📺 افتح جَمعة الآن</a><a class="btn ghost" style="color:#2a1a05;border-color:#2a1a0566;background:#ffffff55" href="https://jamaaplay.com/jamaa-tv.apk">⬇️ تطبيق التلفزيون (APK)</a></div>
+    <div class="cta" style="margin-top:20px"><button type="button" class="btn go mir" data-tv="mirror"><span aria-hidden="true">🪞</span> <span data-k="get.cta2">العب عن طريق انعكاس الشاشة</span></button><a class="btn ghost" style="color:#2a1a05;border-color:#2a1a0566;background:#ffffff55" href="https://jamaaplay.com/jamaa-tv.apk">⬇️ تطبيق التلفزيون (APK)</a></div>
     <div class="apps" id="apps"><span class="ttl" data-k="app.title">قريباً على الجوال</span>
         <a class="app soon" id="appAnd" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#3ddc84" d="M17.6 9.48l1.84-3.18a.38.38 0 00-.66-.38l-1.87 3.23a11.4 11.4 0 00-9.82 0L5.22 5.92a.38.38 0 00-.66.38L6.4 9.48A10.8 10.8 0 001 18h22a10.8 10.8 0 00-5.4-8.52zM7 15.25a1.25 1.25 0 111.25-1.25A1.25 1.25 0 017 15.25zm10 0a1.25 1.25 0 111.25-1.25A1.25 1.25 0 0117 15.25z"/></svg><span><small>متوفر قريباً على</small><b>Google Play</b></span><span class="soon-t">قريباً</span></a>
         <a class="app soon" id="appIos" aria-disabled="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.8-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8 1.6 0 2 .8 3.4.8 1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.6-1-2.6-4.1zM13.9 5c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.3 2-1.1 3.1 1.1.1 2.3-.6 3-1.5z"/></svg><span><small>متوفر قريباً على</small><b>App Store</b></span><span class="soon-t">قريباً</span></a>
@@ -442,7 +447,6 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     </div>
   </div>
   <div class="get-side"><button type="button" class="app atv" data-tv="android"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2" fill="none" stroke="#3ddc84" stroke-width="2"/><path d="M8 21h8M12 17v4" stroke="#3ddc84" stroke-width="2"/><path d="M9.5 8.5l5 2.5-5 2.5z" fill="#3ddc84"/></svg><span><small>شغّالة الحين على</small><b>Android TV</b></span></button>
-  <button type="button" class="app atv mir" data-tv="mirror"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="13" height="9" rx="1.5" fill="none" stroke="#ffd43b" stroke-width="1.8"/><path d="M13 15h5M15.5 12v3" stroke="#ffd43b" stroke-width="1.8"/><rect x="2" y="9" width="6" height="12" rx="1.4" fill="none" stroke="#ffd43b" stroke-width="1.8"/><path d="M8.6 7.2a4 4 0 012.2-1.6M7.4 5a7 7 0 013.8-2.6" stroke="#ffd43b" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg><span><small>أو على أي شاشة عن طريق</small><b>انعكاس الشاشة</b></span></button>
   <div class="codebox"><span>رقم Downloader</span><b dir="ltr" data-k="get.code">2447366</b><span>أو اكتب في المتصفح: <b dir="ltr" style="font:900 1em Tajawal,sans-serif;letter-spacing:0">jamaaplay.com/tv</b></span></div>
   </div>
 </div></section>
@@ -526,6 +530,8 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   };
   drawTabs();
 
+  // 👤 الهيدر: إذا مسجّل دخول يطلع «حسابي» بدل «تسجيل الدخول»
+  try { const a = JSON.parse(localStorage.getItem("jamaa-acc") || "null"), na = document.getElementById("navAcc"); if (a && na) { na.href = "/account"; na.querySelector(".t").textContent = "حسابي"; na.title = a.n || ""; } } catch (e) { }
   // ===== إعدادات الموقع من لوحة التحكم (bank/_site) =====
   const DEF_FX = {stars: true, float: true, tilt: true, glow: true, burst: true};
   let FX = Object.assign({}, DEF_FX);
