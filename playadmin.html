@@ -1646,7 +1646,7 @@ function supportPage() {
     <div class="qa-set"><label><span>العنوان</span><input class="in" id="stT" data-keep maxlength="40" placeholder="مثال: 🎁 كود خصم هدية"></label><label><span>النوع</span><select class="in" id="stK">${Object.entries(SUP_K).map(([k, l]) => `<option value="${k}">${l}</option>`).join("")}</select></label>
       <label style="grid-column:1/-1"><span>نص الرد ({رقم} = رقم التذكرة)</span><textarea class="in" id="stM" data-keep rows="4" maxlength="1500"></textarea></label></div>
     <div class="form-row" style="margin-top:8px"><button class="btn ok" data-a="supTplAdd">➕ إضافة الرد</button></div></details>`;
-  const compose = `<div class="card2" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><b>✉️ تبي ترسل رسالة جديدة أو حملة بتصميم جَمعة؟</b><button class="btn ok" data-nav="emails">📧 افتح الإيميلات والحملات</button></div>`;
+  const compose = "";
   return setCard + compose + `<div class="card2"><div class="rep-tabs">${Object.entries(F).map(([k, [l, a]]) => `<button class="${supFilter === k ? "on" : ""}" data-a="supF" data-id="${k}">${l} (${a.length})</button>`).join("")}</div>
     <div style="display:grid;gap:12px;margin-top:12px">${shown.length ? shown.map(card).join("") : '<p class="muted">ما فيه رسائل هنا 🌙</p>'}</div>
     <p class="muted" style="margin:10px 0 0">لما يرد العميل على إيميلك يوصلك على info@jamaaplay.com. وكل رسالة جديدة يوصلك عنها تنبيه على إيميلك.</p></div>`;
