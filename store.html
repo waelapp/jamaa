@@ -306,6 +306,7 @@ function done(o) {
   const waBtn = num => num ? `<a class="btn green" style="display:block;text-align:center;text-decoration:none;margin-top:10px" target="_blank" rel="noopener" href="https://wa.me/${num}?text=${encodeURIComponent(msg)}">💬 أرسل الإيصال واتساب</a>` : "";
   const kv = (k, v) => v ? `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b><button class="btn" data-copy="${esc(v)}">نسخ</button></div>` : "";
   let steps = "";
+  if (!(+o.total > 0) && o.code) { freeDone(o); return; }   // 🎁 كود خصم 100%: يتفعّل فوراً بدون دفع ولا انتظار
   if (x.type === "moyasar") {
     // ⚡ دفع فوري: نموذج Moyasar الرسمي — بعد الدفع يرجع للمتجر ونتحقق من الدفع عند Moyasar مباشرة ثم يتفعل الرصيد
     steps = `<div class="paybox"><div class="mysr-form"></div></div><p class="secure">🔒 الدفع يتم عند Moyasar مباشرة — ما نشوف ولا نحفظ بيانات بطاقتك</p>`;
@@ -321,6 +322,15 @@ function done(o) {
   scrollTo({top: 0, behavior: "smooth"});
 }
 // ================= Moyasar
+async function freeDone(o) {
+  const box = (ic, t, sub, extra) => { $("#app").innerHTML = `<section class="done"><div class="big">${ic}</div><h2 class="h2">${t}</h2><p class="lead">رقم الطلب</p><div class="no">${esc(o.no)}</div><p class="lead">${esc(o.planName)} · <b style="color:#fff">${money(0)}</b> 🎁</p><div class="box steps"><p class="lead" style="margin:0">${sub}</p>${extra || ""}</div></section>`; scrollTo({top: 0, behavior: "smooth"}); };
+  box("⏳", "جاري تفعيل طلبك…", "كود الخصم غطّى المبلغ كامل — لحظات ويتفعّل");
+  let r = {}; for (let i = 0; i < 3; i++) { try { r = await (await fetch(PAY_API() + "/free", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({order: o.id})})).json(); } catch (e) { r = {error: "network"}; } if (r.ok || r.error !== "network") break; await new Promise(z => setTimeout(z, 1500)); }
+  const invBtn = r.inv ? `<a class="btn" style="display:block;text-align:center;text-decoration:none;margin-top:12px" href="/invoice?no=${encodeURIComponent(r.inv)}">🧾 الفاتورة ${esc(r.inv)}</a>` : "";
+  if (r.ok && r.account) box("🎉", "تفعّل طلبك!", "انحفظ الرصيد على إيميلك <b dir=\"ltr\">" + esc(o.email) + "</b><br>افتح جَمعة على التلفزيون وسجّل دخول بنفس الإيميل، ويتفعّل فوراً 📺", `<a class="submit" style="display:block;text-decoration:none;text-align:center;margin-top:12px" href="/tv">📺 افتح جَمعة</a>` + invBtn);
+  else if (r.ok) box("🎉", "تفعّل طلبك!", "الرصيد انضاف لتلفزيونك" + (r.room ? " (غرفة <b>" + esc(r.room) + "</b>)" : "") + " — استمتعوا باللعب 📺", invBtn);
+  else box("😕", "ما قدرنا نفعّل الطلب تلقائياً", r.error === "not_free" ? "الكود ما يغطي المبلغ كامل أو انتهت صلاحيته" : "طلبك محفوظ وبنفعّله لك يدوياً قريب — تقدر تتواصل معنا برقم الطلب");
+}
 const PAY_API = () => (S.cfg.payApi || "https://pay.jamaaplay.com").replace(/\/$/, "");
 function loadMysr() {
   if (window.Moyasar) return Promise.resolve();
