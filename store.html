@@ -342,6 +342,9 @@ async function afterPay() {
   if (wa) { const a = document.createElement("a"); a.className = "wa"; a.href = "https://wa.me/" + wa; a.target = "_blank"; a.rel = "noopener"; a.textContent = "💬"; a.title = "تواصل معنا"; document.body.appendChild(a); }
   if (await afterPay()) return;
   render();
+  // 🎟️ جاي من إيميل فيه كود خصم (?code=): نحطه ونطبّقه وننزل للطلب
+  const qc = (qs.get("code") || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 30);
+  if (qc && $("#code")) { $("#code").value = qc; await applyCode(); setTimeout(() => { const ck = $("#checkout"); if (ck) ck.scrollIntoView({behavior: "smooth", block: "start"}); }, 250); }
 })();
 </script>
 </body>
