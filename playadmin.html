@@ -687,7 +687,7 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 .cdot.none{background:#ffffff14;color:var(--dim);font-size:11px;line-height:16px}
 .sub-pan{margin-top:10px;padding:12px;border-radius:12px;background:#0000002e;border:1px solid #ffc94d55;display:flex;flex-direction:column;gap:8px}
 .sub-now{font-size:14px}.sub-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.sub-row>span{font-size:13px;color:var(--dim);min-width:150px}.sub-row .btn{padding:6px 12px;font-size:12px}.sub-row .in{max-width:170px;padding:6px 10px}
-.pxbox{margin-top:8px;padding:10px;border:1px dashed #ffffff30;border-radius:14px}.pxres{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px;max-height:360px;overflow:auto}.pxr{position:relative;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:#0003;aspect-ratio:4/3}.pxr:hover,.pxr:focus{border-color:#ffc94d}.pxr img{width:100%;height:100%;object-fit:cover;display:block}.pxr i{position:absolute;bottom:3px;left:3px;font-style:normal;font-size:10px;padding:1px 5px;border-radius:6px;background:#000a;color:#fff}.pxr i.unsplash{background:#111c}
+.pxbox{margin-top:8px;padding:10px;border:1px dashed #ffffff30;border-radius:14px}.pxres{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px;max-height:360px;overflow:auto}.pxc{display:flex;flex-direction:column;gap:2px;min-width:0}.pxc small{font-size:10px;color:#b9b0de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pxc small a{color:#ffc94d}.pxr{position:relative;width:100%;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:#0003;aspect-ratio:4/3}.pxr:hover,.pxr:focus{border-color:#ffc94d}.pxr img{width:100%;height:100%;object-fit:cover;display:block}.pxr i{position:absolute;bottom:3px;left:3px;font-style:normal;font-size:10px;padding:1px 5px;border-radius:6px;background:#000a;color:#fff}.pxr i.unsplash{background:#111c}
 </style>
 </head>
 <body>
@@ -888,13 +888,21 @@ async function pxSearch() {
   for (let i = 0; i < mx; i++) res.forEach(r => r[i] && pxResults.push(r[i]));   // نخلط المصدرين
   pxBusy = false; keepPicFields(() => {}); if (!pxResults.length) setMsg("ما لقيت صور — جرّب كلمة ثانية");
 }
+// 🗜️ نصغّر الصورة لمقاس يناسب التلفزيون (960 بكسل · webp) ونرفعها لمخزن جَمعة — أخف بكثير على النت الضعيف
+async function pxShrinkUp(src) {
+  try {
+    const blob = await (await fetch(src)).blob(), d = await bdShrink(blob, 960), body = await (await fetch(d)).blob();
+    const tk = await auth.currentUser.getIdToken(), r = await fetch(MEDIA_UP + "?k=img", {method: "POST", headers: {Authorization: "Bearer " + tk, "Content-Type": body.type}, body});
+    const j = r.ok ? await r.json() : {}; return j.url || null;
+  } catch (e) { return null; }
+}
 async function pxPick(i) {
   const h = pxResults[i]; if (!h) return;
   if (picImgs.length >= MAX_PICS) return setMsg("الحد " + MAX_PICS + " صور لكل تحدي");
   setMsg("⏳ نجهّز الصورة…");
   let url = null;
-  if (h.src === "pixabay") { const j = await pxApi("/pix/save", {url: h.big, id: h.id, by: h.by}).catch(() => ({})); url = j.url; picCr[url] = (h.by || "مصوّر") + " على Pixabay"; }
-  else { pxApi("/unsp/use", {dl: h.dl}).catch(() => { }); url = h.big; picCr[url] = (h.by || "مصوّر") + " على Unsplash"; }
+  if (h.src === "pixabay") { const j = await pxApi("/pix/save", {url: h.big, id: h.id, by: h.by}).catch(() => ({})); url = j.url && (await pxShrinkUp(j.url) || j.url); if (url) picCr[url] = (h.by || "مصوّر") + " على Pixabay"; }
+  else { pxApi("/unsp/use", {dl: h.dl}).catch(() => { }); url = String(h.big || "").replace(/([?&])w=\d+/, "$1w=960") + "&fm=webp&q=75"; picCr[url] = (h.by || "مصوّر") + " على Unsplash"; }
   if (!url) return setMsg("تعذّر حفظ الصورة — جرّب مرة ثانية");
   setMsg("✅ انضافت الصورة"); keepPicFields(() => picImgs.push(url));
 }
@@ -908,7 +916,9 @@ function wirePics() {
   const f = $("#nimgf");
   if (f) f.onchange = async () => {
     const files = [...f.files].slice(0, MAX_PICS - picImgs.length), got = [];
-    for (const file of files) { try { got.push(await shrinkImage(file)); } catch (err) { setMsg("تعذّر قراءة الصورة"); } }
+    setMsg("⏳ نرفع الصور…");
+    for (const file of files) { try { got.push(await pxShrinkUp(URL.createObjectURL(file)) || await shrinkImage(file)); } catch (err) { setMsg("تعذّر قراءة الصورة"); } }
+    setMsg("✅ انضافت");
     if (f.files.length > files.length) setMsg("الحد " + MAX_PICS + " صور لكل تحدي");
     keepPicFields(() => picImgs.push(...got));
   };
@@ -1007,7 +1017,8 @@ function itemFields(type, it, st) {
   if (type === "letters") return `<div class="form-row"><select class="in" id="nl" style="max-width:90px;flex:0 0 90px;font-size:20px">${AR_L.map(l => `<option ${it && it.l === l ? "selected" : ""}>${l}</option>`).join("")}</select>
       <input class="in" id="nq" placeholder="السؤال (الجواب يبدأ بالحرف المختار)" style="flex:3" value="${v("q")}"><input class="in" id="na" placeholder="✓ الجواب" value="${v("a")}">${btn}</div>`;
   if (type === "pics") {
-    const res = pxBusy ? '<p class="muted">⏳ نبحث…</p>' : pxResults.length ? `<div class="pxres">${pxResults.map((h, i) => `<button class="pxr" data-pxpick="${i}" title="${esc(h.tags || "")}"><img src="${esc(h.thumb)}" alt="" loading="lazy"><i class="${h.src}">${h.src === "pixabay" ? "Pixabay" : "Unsplash"}</i></button>`).join("")}</div>` : "";
+    const res = pxBusy ? '<p class="muted">⏳ نبحث…</p>' : pxResults.length ? `<div class="pxres">${pxResults.map((h, i) => `<div class="pxc"><button class="pxr" data-pxpick="${i}" title="${esc(h.tags || "")}"><img src="${esc(h.thumb)}" alt="" loading="lazy"><i class="${h.src}">${h.src === "pixabay" ? "Pixabay" : "Unsplash"}</i></button>
+      <small>${h.src === "unsplash" ? `Photo by <a href="${esc(h.byUrl || "#")}" target="_blank" rel="noopener">${esc(h.by || "")}</a> on <a href="https://unsplash.com/?utm_source=jamaaplay&utm_medium=referral" target="_blank" rel="noopener">Unsplash</a>` : `<a href="${esc(h.page || "#")}" target="_blank" rel="noopener">${esc(h.by || "")}</a> · Pixabay`}</small></div>`).join("")}</div>` : "";
     return `<div class="form-row"><input class="in" id="nq" placeholder="السؤال (اختياري) — الافتراضي: ركّب الصور… وش تطلع؟" value="${v("q")}" style="flex:3"></div>
     <div class="pxbox"><div class="form-row"><input class="in" id="pxq" placeholder="🔎 ابحث عن صورة بالإنجليزي (coin, scissors, duck…)" style="flex:3" data-enter="pxSearch">
       <select class="in" id="pxsrc" style="flex:1;max-width:150px"><option value="all">الكل</option><option value="pixabay">Pixabay</option><option value="unsplash">Unsplash</option></select>
