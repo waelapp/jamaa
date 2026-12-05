@@ -687,6 +687,7 @@ body{background:radial-gradient(900px 500px at 90% -10%,#3a2a8c66,transparent 60
 .cdot.none{background:#ffffff14;color:var(--dim);font-size:11px;line-height:16px}
 .sub-pan{margin-top:10px;padding:12px;border-radius:12px;background:#0000002e;border:1px solid #ffc94d55;display:flex;flex-direction:column;gap:8px}
 .sub-now{font-size:14px}.sub-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.sub-row>span{font-size:13px;color:var(--dim);min-width:150px}.sub-row .btn{padding:6px 12px;font-size:12px}.sub-row .in{max-width:170px;padding:6px 10px}
+.pxbox{margin-top:8px;padding:10px;border:1px dashed #ffffff30;border-radius:14px}.pxres{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:8px;max-height:360px;overflow:auto}.pxr{position:relative;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;cursor:pointer;background:#0003;aspect-ratio:4/3}.pxr:hover,.pxr:focus{border-color:#ffc94d}.pxr img{width:100%;height:100%;object-fit:cover;display:block}.pxr i{position:absolute;bottom:3px;left:3px;font-style:normal;font-size:10px;padding:1px 5px;border-radius:6px;background:#000a;color:#fff}.pxr i.unsplash{background:#111c}
 </style>
 </head>
 <body>
@@ -865,8 +866,41 @@ function renderBadges() {
 const AR_L = ["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","هـ","و","ي"];
 let editIdx = null, picImgs = [];
 const MAX_PICS = 4;
+// 🔎 بحث صور Pixabay + Unsplash لـ«تحدي الصور» (عبر خادم جَمعة — المفاتيح هناك)
+const PAY_API = "https://pay.jamaaplay.com";
+let pxResults = [], pxBusy = false, picCr = {};
+async function pxApi(path, body) {
+  const tk = await firebase.auth().currentUser.getIdToken();
+  const r = await fetch(PAY_API + path, {method: "POST", headers: {"content-type": "application/json", authorization: "Bearer " + tk}, body: JSON.stringify(body)});
+  return r.json().catch(() => ({}));
+}
+async function pxSearch() {
+  const q = ($("#pxq") || {}).value ? $("#pxq").value.trim() : "", src = ($("#pxsrc") || {}).value || "all";
+  if (!q) return setMsg("اكتب كلمة البحث بالإنجليزي (مثال: coin)");
+  if (/[\u0600-\u06FF]/.test(q)) setMsg("💡 البحث بالإنجليزي يعطي نتائج أكثر بكثير");
+  pxBusy = true; keepPicFields(() => {});
+  const want = src === "all" ? ["pixabay", "unsplash"] : [src];
+  const res = await Promise.all(want.map(async s => {
+    for (let i = 0; i < 3; i++) { const j = await pxApi(s === "pixabay" ? "/pix" : "/unsp", {q}).catch(() => ({})); if (j.hits) return j.hits.map(h => Object.assign({src: s}, h)); if (j.err === "no_key" || j.err === "auth") { setMsg(j.err === "no_key" ? "مفتاح " + s + " مو مضاف في الوركر" : "سجّل دخول من جديد"); return []; } await new Promise(r => setTimeout(r, 1500)); }
+    return [];
+  }));
+  pxResults = []; const mx = Math.max(...res.map(r => r.length), 0);
+  for (let i = 0; i < mx; i++) res.forEach(r => r[i] && pxResults.push(r[i]));   // نخلط المصدرين
+  pxBusy = false; keepPicFields(() => {}); if (!pxResults.length) setMsg("ما لقيت صور — جرّب كلمة ثانية");
+}
+async function pxPick(i) {
+  const h = pxResults[i]; if (!h) return;
+  if (picImgs.length >= MAX_PICS) return setMsg("الحد " + MAX_PICS + " صور لكل تحدي");
+  setMsg("⏳ نجهّز الصورة…");
+  let url = null;
+  if (h.src === "pixabay") { const j = await pxApi("/pix/save", {url: h.big, id: h.id, by: h.by}).catch(() => ({})); url = j.url; picCr[url] = (h.by || "مصوّر") + " على Pixabay"; }
+  else { pxApi("/unsp/use", {dl: h.dl}).catch(() => { }); url = h.big; picCr[url] = (h.by || "مصوّر") + " على Unsplash"; }
+  if (!url) return setMsg("تعذّر حفظ الصورة — جرّب مرة ثانية");
+  setMsg("✅ انضافت الصورة"); keepPicFields(() => picImgs.push(url));
+}
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target && e.target.id === "pxq") { e.preventDefault(); pxSearch(); } });
 function keepPicFields(fn) {
-  const keep = {}; ["nq", "ne", "nurl", "na", "nw1", "nw2", "nw3"].forEach(k => { const el = $("#" + k); if (el) keep[k] = el.value; });
+  const keep = {}; ["nq", "ne", "nurl", "na", "nx", "pxq", "pxsrc", "nw1", "nw2", "nw3"].forEach(k => { const el = $("#" + k); if (el) keep[k] = el.value; });
   fn(); renderAdmin(); Object.entries(keep).forEach(([k, val]) => { const el = $("#" + k); if (el) el.value = val; });
 }
 function movePic(from, to) { if (to < 0 || to >= picImgs.length || from === to) return; const [x] = picImgs.splice(from, 1); picImgs.splice(to, 0, x); }
@@ -973,14 +1007,17 @@ function itemFields(type, it, st) {
   if (type === "letters") return `<div class="form-row"><select class="in" id="nl" style="max-width:90px;flex:0 0 90px;font-size:20px">${AR_L.map(l => `<option ${it && it.l === l ? "selected" : ""}>${l}</option>`).join("")}</select>
       <input class="in" id="nq" placeholder="السؤال (الجواب يبدأ بالحرف المختار)" style="flex:3" value="${v("q")}"><input class="in" id="na" placeholder="✓ الجواب" value="${v("a")}">${btn}</div>`;
   if (type === "pics") {
-    return `<div class="form-row"><input class="in" id="nq" placeholder="السؤال (اختياري) — الافتراضي: وش يجمع هذي الصور؟" value="${v("q")}" style="flex:3"></div>
-    <div class="form-row" style="margin-top:8px"><input class="in" id="ne" placeholder="إيموجي بدل الصور (مثال: 🌧️ ☂️ ⛈️)" value="${esc(it && it.e ? it.e.join(" ") : "")}" style="flex:2">
-      <label class="btn" style="cursor:pointer">📷 رفع صور<input type="file" id="nimgf" accept="image/*" multiple hidden></label></div>
-    <div class="form-row" style="margin-top:8px"><input class="in" id="nurl" placeholder="أو رابط صورة (https://...)" style="flex:3"><button class="btn" data-a="addUrl">＋ رابط</button></div>
-    <p class="muted" style="margin:8px 0 0">الصور (${picImgs.length}/${MAX_PICS}) — ${picImgs.length > 1 ? "اسحب الصورة لترتيبها أو استخدم الأسهم، الترتيب هنا = الترتيب على التلفزيون" : "أضف صورتين أو أكثر"}</p>
+    const res = pxBusy ? '<p class="muted">⏳ نبحث…</p>' : pxResults.length ? `<div class="pxres">${pxResults.map((h, i) => `<button class="pxr" data-pxpick="${i}" title="${esc(h.tags || "")}"><img src="${esc(h.thumb)}" alt="" loading="lazy"><i class="${h.src}">${h.src === "pixabay" ? "Pixabay" : "Unsplash"}</i></button>`).join("")}</div>` : "";
+    return `<div class="form-row"><input class="in" id="nq" placeholder="السؤال (اختياري) — الافتراضي: ركّب الصور… وش تطلع؟" value="${v("q")}" style="flex:3"></div>
+    <div class="pxbox"><div class="form-row"><input class="in" id="pxq" placeholder="🔎 ابحث عن صورة بالإنجليزي (coin, scissors, duck…)" style="flex:3" data-enter="pxSearch">
+      <select class="in" id="pxsrc" style="flex:1;max-width:150px"><option value="all">الكل</option><option value="pixabay">Pixabay</option><option value="unsplash">Unsplash</option></select>
+      <button class="btn" data-a="pxSearch">بحث</button></div>${res}${pxResults.length ? '<p class="muted" style="margin:6px 0 0">اضغط الصورة عشان تنضاف للغز · الصور من Pixabay وUnsplash</p>' : ""}</div>
+    <div class="form-row" style="margin-top:8px"><label class="btn" style="cursor:pointer">📷 رفع صور من جهازك<input type="file" id="nimgf" accept="image/*" multiple hidden></label>
+      <input class="in" id="nurl" placeholder="أو رابط صورة (https://...)" style="flex:3"><button class="btn" data-a="addUrl">＋ رابط</button></div>
+    <p class="muted" style="margin:8px 0 0">الصور (${picImgs.length}/${MAX_PICS}) — ${picImgs.length > 1 ? "الترتيب هنا = الترتيب على التلفزيون من اليمين لليسار (اسحب أو استخدم الأسهم)" : "أضف صورتين أو أكثر"}</p>
     <div class="thumbs" id="thumbs">${picImgs.map((src, i) => `<span class="th" draggable="true" data-th="${i}"><i class="th-n">${i + 1}</i><img src="${esc(src)}" alt="" draggable="false"><button data-rmimg="${i}">✕</button>
       <span class="th-mv"><button data-mvimg="${i}" data-d="-1" ${i === 0 ? "disabled" : ""}>▶</button><button data-mvimg="${i}" data-d="1" ${i === picImgs.length - 1 ? "disabled" : ""}>◀</button></span></span>`).join("")}</div>
-    <div class="form-row" style="margin-top:8px"><input class="in" id="na" placeholder="✓ الإجابة الصحيحة" value="${v("a")}"><input class="in" id="nw1" placeholder="✗ خطأ 1" value="${w(0)}"><input class="in" id="nw2" placeholder="✗ خطأ 2" value="${w(1)}"><input class="in" id="nw3" placeholder="✗ خطأ 3" value="${w(2)}">${btn}</div>`;
+    <div class="form-row" style="margin-top:8px"><input class="in" id="na" placeholder="✓ الإجابة (مثال: سمبوسة)" value="${v("a")}"><input class="in" id="nx" placeholder="🧩 الربط (مثال: سم + بوسة)" value="${v("x")}">${btn}</div>`;
   }
   const ph = {charades: "كلمة أو عبارة تنمثّل (فيلم، فعل، مثل شعبي...)", draw: "شيء سهل يترسم (شمس، بيت، قطة...)"}[type];
   return `<div class="form-row"><input class="in" id="nwd" placeholder="${ph}" value="${v("w")}">${btn}</div>`;
@@ -998,7 +1035,7 @@ function itemRow(type, it, i) {
   if (type === "letters") return `<div class="${cls}"><span class="q"><b class="ltr-b">${esc(it.l)}</b> ${esc(it.q)}<div class="a">✓ ${esc(it.a)}</div></span>${tools}</div>`;
   if (type === "pics") {
     const media = it.imgs && it.imgs.length ? it.imgs.slice(0, 3).map(src => `<img src="${esc(src)}" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-left:4px">`).join("") : (it.e || []).map(esc).join(" ");
-    return `<div class="${cls}"><span class="q">${media}<div class="a">✓ ${esc(it.a)} <span style="color:var(--faint)">· ✗ ${(it.w || []).map(esc).join(" · ")}</span></div></span>${tools}</div>`;
+    return `<div class="${cls}"><span class="q">${media}<div class="a">✓ ${esc(it.a)}${it.x ? ` <span style="color:var(--amber)">· 🧩 ${esc(it.x)}</span>` : ""}</div></span>${tools}</div>`;
   }
   return `<div class="${cls}"><span class="q">${{charades: "🎭", draw: "🎨"}[type] || ""} ${esc(it.w)}</span>${tools}</div>`;
 }
@@ -2793,6 +2830,9 @@ $("#editor").addEventListener("click", async e => {
   if (rm) { keepPicFields(() => picImgs.splice(+rm.dataset.rmimg, 1)); return; }
   const mvi = e.target.closest("[data-mvimg]");
   if (mvi) { const i = +mvi.dataset.mvimg; keepPicFields(() => movePic(i, i + +mvi.dataset.d)); return; }
+  const pk = e.target.closest("[data-pxpick]");
+  if (pk) { await pxPick(+pk.dataset.pxpick); return; }
+  if (e.target.closest('[data-a="pxSearch"]')) { await pxSearch(); return; }
   if (e.target.closest('[data-a="addUrl"]')) {
     const u = $("#nurl").value.trim();
     if (!/^https?:\/\//.test(u)) return setMsg("الصق رابط صورة يبدأ بـ https://");
@@ -2826,13 +2866,14 @@ $("#editor").addEventListener("click", async e => {
       if (!q || !ans) return setMsg("اكتب السؤال والجواب");
       item = {l, q, a: ans};
     } else if (c.type === "pics") {
-      const q = $("#nq").value.trim(), ans = $("#na").value.trim(), w = ["#nw1", "#nw2", "#nw3"].map(s => $(s).value.trim()).filter(Boolean);
-      const e2 = $("#ne").value.trim().split(/\s+/).filter(Boolean).slice(0, MAX_PICS);
+      const q = $("#nq").value.trim(), ans = $("#na").value.trim(), x = ($("#nx") || {}).value ? $("#nx").value.trim() : "";
       const urls = $("#nurl").value.trim().split(/\s+/).filter(u => /^https?:\/\//.test(u));
       const imgs = picImgs.concat(urls).slice(0, MAX_PICS);
-      if (imgs.length < 2 && e2.length < 2) return setMsg("أضف صورتين أو أكثر (رفع أو روابط) أو إيموجي");
-      if (!ans || w.length < 3) return setMsg("اكتب الإجابة الصحيحة وثلاث إجابات خاطئة");
-      item = {a: ans, w}; if (q) item.q = q; if (imgs.length) item.imgs = imgs; if (e2.length) item.e = e2;
+      if (imgs.length < 2) return setMsg("أضف صورتين أو أكثر (بحث، رفع أو روابط)");
+      if (!ans) return setMsg("اكتب الإجابة");
+      item = {a: ans, imgs, q: q || "ركّب الصور… وش تطلع؟"}; if (x) item.x = x;
+      const old = editIdx != null && c.items[editIdx], cr = imgs.map(u => picCr[u]).filter(Boolean);
+      if (cr.length) item.cr = "الصور: " + cr.join("، "); else if (old && old.cr && JSON.stringify(old.imgs) === JSON.stringify(imgs)) item.cr = old.cr;
     } else if (c.type === "qa") {
       const q = $("#nq").value.trim(), ans = $("#na").value.trim(), w = ["#nw1", "#nw2", "#nw3"].map(s => $(s) ? $(s).value.trim() : "").filter(Boolean);
       const st = catStyle(c);
