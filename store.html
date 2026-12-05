@@ -253,6 +253,9 @@ function balText() {
 // 🛒 صفحة إتمام الطلب المستقلة: الزائر جاء من «اشترِ التذكرة» في الصفحة الرئيسية (?plan=)
 const CO_MODE = !!(qs.get("plan") || "").trim(), SIM = (qs.get("sim") || "").replace(/[^a-f0-9]/g, "").slice(0, 32);   // 🧪 رابط دفع تجريبي من لوحة التحكم
 const simQ = () => SIM ? "sim=" + SIM : "";
+// 🧪 في الدفع التجريبي تطلع كل أنواع الدفع (حتى اللي ما ضفتها) عشان تشوف شكل كل وحدة — بدون أي مبلغ
+const SIM_PAYS = [["card", "💳", "مدى / فيزا / ماستركارد", "بطاقة عبر بوابة Moyasar"], ["apple", "", "Apple Pay", "من الآيفون بلمسة"], ["stc", "📱", "STC Pay", "رقم الجوال + كود تحقق"],
+  ["link", "🔗", "رابط دفع", "صفحة دفع خارجية"], ["bank", "🏦", "تحويل بنكي", "تحوّل وترسل الإيصال"], ["wallet", "👛", "محفظة", "تحويل لرقم المحفظة"], ["whatsapp", "💬", "الطلب بالواتساب", "نكمل معك بالواتساب"]];
 function planLines(x) {
   const own = (Array.isArray(x.feats) ? x.feats : []).map(f => String(f || "").trim()).filter(Boolean).slice(0, 3); if (own.length) return own;
   const v = +x.value || 0; return x.kind === "days" ? ["لعب مفتوح " + v + (v <= 10 ? " أيام" : " يوم"), "كل الألعاب والفئات", "بدون تجديد تلقائي"] : [(v <= 2 ? (v === 1 ? "لعبة واحدة" : "لعبتين") : v + (v <= 10 ? " ألعاب" : " لعبة")) + " كاملة", "الرصيد ما ينتهي بمدة", "كل الألعاب والفئات"];
@@ -405,21 +408,30 @@ function done(o) {
 }
 // ================= 🧪 دفع تجريبي (صفحة بطاقة وهمية بثيم جَمعة)
 function simPay(o) {
-  $("#app").innerHTML = `<div class="co"><div class="co-head"><img src="mark.webp" alt=""><h1>الدفع</h1><div class="co-steps"><span>١ الباقة ✓</span><span>٢ البيانات ✓</span><span class="on">٣ الدفع</span></div></div>
-    <div class="co-grid"><div class="co-main"><div class="co-card"><div class="co-ttl">💳 بيانات البطاقة<small>🧪 تجريبية — ما تنكتب بيانات حقيقية</small></div>
-      <div class="co-fields"><input class="in" value="4242 4242 4242 4242" readonly style="direction:ltr;text-align:right;opacity:.85">
-        <div class="row"><input class="in" value="12 / 30" readonly style="direction:ltr;text-align:center;opacity:.85"><input class="in" value="•••" readonly style="direction:ltr;text-align:center;opacity:.85"></div>
-        <input class="in" value="${esc(o.name || "عميل تجريبي")}" readonly style="opacity:.85"></div>
-      <p class="co-secure">🧪 هذي صفحة محاكاة للدفع: ما فيه بوابة دفع ولا ينخصم شي — بس التفعيل اللي بعدها حقيقي.</p></div></div>
-      <aside class="co-side"><div class="co-tk"><h2>${esc(o.planName)}</h2><div class="co-cut"></div><div class="co-lines"><div class="tot"><span>الإجمالي</span><span>${money(o.total)}</span></div><div><span>رقم الطلب</span><b>#${esc(o.no)}</b></div></div></div>
-        <button class="submit" id="simGo">🔒 ادفع ${money(o.total)} (تجريبي)</button><div class="note bad" id="simNote"></div></aside></div></div>`;
+  const x = S.pay || {}, t = x.simType || "card", total = money(o.total), ro = 'readonly style="direction:ltr;text-align:right;opacity:.85"';
+  const kv = (k, v) => `<div class="kv"><span>${esc(k)}</span><b style="direction:ltr">${esc(v)}</b><button class="btn" type="button" data-copy="${esc(v)}">نسخ</button></div>`;
+  const manual = "في الطريقة الحقيقية: صاحب اللعبة يتأكد من وصول المبلغ ويضغط «فعّل الرصيد» من لوحة التحكم.";
+  const body = {
+    card: [`💳 بيانات البطاقة`, `<div class="co-fields"><input class="in" value="4242 4242 4242 4242" ${ro}><div class="row"><input class="in" value="12 / 30" ${ro}><input class="in" value="•••" ${ro}></div><input class="in" value="${esc(o.name || "عميل تجريبي")}" readonly style="opacity:.85"></div><p class="co-secure">في الحقيقي: هذا نموذج Moyasar الرسمي — البطاقة تنكتب عندهم مباشرة، وبعدها يطلب البنك كود التحقق (3D Secure).</p>`, "🔒 ادفع " + total],
+    apple: [` Apple Pay`, `<div style="background:#000;color:#fff;border-radius:16px;padding:18px;text-align:center"><div style="font-size:42px;line-height:1"></div><b style="display:block;margin-top:6px">جمعة JamaaPlay</b><span style="color:#aaa">${esc(o.planName)} · ${total}</span><p style="margin:12px 0 0;color:#ccc;font-size:14px">انقر مرتين على الزر الجانبي للدفع</p></div><p class="co-secure">في الحقيقي: تطلع نافذة Apple Pay من الآيفون/الماك، والتأكيد بالبصمة أو الوجه.</p>`, " ادفع بـ Apple Pay"],
+    stc: [`📱 STC Pay`, `<div class="co-fields"><input class="in" value="05XXXXXXXX" ${ro}><input class="in" value="كود التحقق: 123456" readonly style="opacity:.85;text-align:center"></div><p class="co-secure">في الحقيقي: تكتب رقم جوالك المسجّل في STC Pay، ويوصلك كود تحقق تكتبه هنا.</p>`, "🔒 تأكيد الدفع " + total],
+    link: [`🔗 رابط دفع`, `<p class="lead" style="margin:0">في الحقيقي: يطلع زر «ادفع الآن» يفتح صفحة الدفع اللي حطيت رابطها في لوحة التحكم، وبعد الدفع يرسل العميل الإيصال.</p>`, "💳 ادفع الآن " + total],
+    bank: [`🏦 تحويل بنكي`, kv("البنك", "مصرف الراجحي (مثال)") + kv("اسم الحساب", "اسمك هنا (مثال)") + kv("الآيبان", "SA00 0000 0000 0000 0000 0000") + kv("المبلغ", String(o.total)) + `<p class="co-secure">${manual}</p>`, "✅ محاكاة: صاحب اللعبة أكّد التحويل"],
+    wallet: [`👛 محفظة`, kv("رقم المحفظة", "05XXXXXXXX (مثال)") + kv("المبلغ", String(o.total)) + `<p class="co-secure">${manual}</p>`, "✅ محاكاة: صاحب اللعبة أكّد التحويل"],
+    whatsapp: [`💬 الطلب بالواتساب`, `<a class="btn green" style="display:block;text-align:center;text-decoration:none;pointer-events:none;opacity:.8">💬 أرسل الطلب على الواتساب</a><p class="co-secure">في الحقيقي: يفتح الواتساب برسالة جاهزة فيها رقم الطلب والباقة والمبلغ. ${manual}</p>`, "✅ محاكاة: صاحب اللعبة أكّد الدفع"]
+  }[t] || [];
+  $("#app").innerHTML = `<div class="co"><div class="bal" style="margin:10px 0 0;border-color:#ffc94d66"><span class="i">🧪</span><div><b>وضع الدفع التجريبي — ${esc(x.name || "")}</b><small>ما ينخصم أي مبلغ — التفعيل بعدها حقيقي</small></div></div>
+    <div class="co-head"><img src="mark.webp" alt=""><h1>الدفع</h1><div class="co-steps"><span>١ الباقة ✓</span><span>٢ البيانات ✓</span><span class="on">٣ الدفع</span></div></div>
+    <div class="co-grid"><div class="co-main"><div class="co-card"><div class="co-ttl">${body[0]}</div>${body[1]}</div></div>
+      <aside class="co-side"><div class="co-tk"><h2>${esc(o.planName)}</h2><div class="co-cut"></div><div class="co-lines"><div class="tot"><span>الإجمالي</span><span>${total}</span></div><div><span>رقم الطلب</span><b>#${esc(o.no)}</b></div></div></div>
+        <button class="submit" id="simGo">${body[2]}</button><div class="note bad" id="simNote"></div></aside></div></div>`;
   scrollTo({top: 0, behavior: "smooth"});
   $("#simGo").onclick = async () => {
-    const b = $("#simGo"); b.disabled = true; b.textContent = "⏳ جاري الدفع…";
+    const b = $("#simGo"), lbl = b.textContent; b.disabled = true; b.textContent = "⏳ جاري…";
     await new Promise(r => setTimeout(r, 1200));
     let res = null; try { res = await fetch(PAY_API() + "/sim/pay", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token: SIM, order: o.id})}).then(r => r.json()); } catch (e) { res = {ok: false, error: "network"}; }
-    if (res && res.ok) { $("#app").innerHTML = `<section class="done"><div class="big">🎉</div><h2 class="h2">تم الدفع وتفعّل الرصيد!</h2><p class="lead">${esc(res.plan || o.planName)} ${res.account ? "انضاف لحسابك (" + esc(o.email) + ") — ويتفعّل أول ما تسجّل دخول من التلفزيون بنفس الإيميل" : "انضاف لتلفزيونك" + (res.room ? " (غرفة " + esc(res.room) + ")" : "")}</p><p class="lead">🧪 كانت عملية تجريبية — ما انخصم أي مبلغ</p><a class="cta" href="/account">👤 شوف حسابي</a></section>`; scrollTo({top: 0, behavior: "smooth"}); }
-    else { b.disabled = false; b.textContent = "🔒 ادفع " + money(o.total) + " (تجريبي)"; $("#simNote").textContent = res && res.error === "sim_token" ? "انتهى الرابط التجريبي أو استُخدم — اطلع رابط جديد من لوحة التحكم" : "تعذّر إكمال الدفع التجريبي (" + esc((res && res.error) || "") + ")"; }
+    if (res && res.ok) { $("#app").innerHTML = `<section class="done"><div class="big">🎉</div><h2 class="h2">تم الدفع وتفعّل الرصيد!</h2><p class="lead">${esc(res.plan || o.planName)} ${res.account ? "انضاف لحسابك (" + esc(o.email) + ") — ويتفعّل أول ما تسجّل دخول من التلفزيون بنفس الإيميل" : "انضاف لتلفزيونك" + (res.room ? " (غرفة " + esc(res.room) + ")" : "")}</p><p class="lead">🧪 كانت عملية تجريبية (${esc(x.name || "")}) — ما انخصم أي مبلغ</p><a class="cta" href="/account">👤 شوف حسابي</a></section>`; scrollTo({top: 0, behavior: "smooth"}); }
+    else { b.disabled = false; b.textContent = lbl; $("#simNote").textContent = res && res.error === "sim_token" ? "انتهى الرابط التجريبي أو استُخدم — اطلع رابط جديد من لوحة التحكم" : "تعذّر إكمال الدفع التجريبي (" + esc((res && res.error) || "") + ")"; }
   };
 }
 // ================= Moyasar
@@ -470,10 +482,10 @@ async function afterPay() {
   S.plans = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0));
   S.pays = Object.entries(st.pays || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0));
   S.codes = st.codes || {};
-  if (SIM) { try { const r = await fetch(PAY_API() + "/sim/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token: SIM})}).then(r => r.json()); if (r && r.ok) S.pays.unshift({id: "__sim", type: "sim", name: "🧪 دفع تجريبي", hint: "للتجربة — بدون أي مبلغ", icon: "🧪"}); } catch (e) { } }
+  if (SIM) { try { const r = await fetch(PAY_API() + "/sim/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token: SIM})}).then(r => r.json()); if (r && r.ok) S.pays = SIM_PAYS.map(([k, icon, name, hint]) => ({id: "__sim_" + k, type: "sim", simType: k, name, hint: "🧪 " + hint, icon})); } catch (e) { } }
   const best = S.plans.find(x => x.badge), qp = (qs.get("plan") || "").replace(/[^\w-]/g, ""), pick = qp && S.plans.find(x => x.id === qp);
   S.plan = pick || S.plans.find(x => x.id === S.cfg.featured) || best || null;
-  if (S.pays[0] && S.pays[0].id === "__sim") S.pay = S.pays[0];   // 🛒 جاي من بطاقة باقة في الصفحة الرئيسية (?plan=) → نختارها وننزل للدفع
+  if (S.pays[0] && S.pays[0].type === "sim") S.pay = S.pays[0];   // 🛒 جاي من بطاقة باقة في الصفحة الرئيسية (?plan=) → نختارها وننزل للدفع
   if (DEVID) S.lic = await get("rooms/LICENSES/" + DEVID);
   if (ROOMC) { const ch = $("#devChip"); ch.hidden = false; ch.innerHTML = "📺 غرفة <b>" + esc(ROOMC) + "</b>"; }
   const wa = (S.cfg.wa || "").replace(/\D/g, "");
