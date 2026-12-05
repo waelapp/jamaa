@@ -2560,7 +2560,7 @@ function shuffleOnce(c, arr) { if (!c.ord || c.ord.length !== arr.length || c.or
 
 
 // ---------------------------------------------------------- ⬆️ التحديثات: تظهر مباشرة بدون إعادة فتح التطبيق
-const APP_VER = +((navigator.userAgent.match(/JamaaApp\/(\d+)/) || [])[1] || 0);
+const APP_VER = +((navigator.userAgent.match(/JamaaApp\/(\d+)/) || [])[1] || 0), APP_BETA = /JamaaBeta/.test(navigator.userAgent);   // 🧪 النسخة التجريبية تتحدث من app-beta.json
 const verLabel = () => { const n = +((Upd.cfg || {}).n) || 0; return (APP_VER ? "الإصدار v" + APP_VER + (Upd.latestV > APP_VER ? " (متوفر v" + Upd.latestV + ")" : "") : "نسخة الويب") + (n ? " · تحديث #" + n : "") + (Upd.sig0 ? " · بناء " + Math.abs(+String(Upd.sig0).split(":")[1] || 0).toString(36).slice(0, 4).toUpperCase() : ""); };   // «بناء» يتغيّر مع كل رفع — عشان تعرف إن الشاشة على آخر نسخة
 const Upd = {
   cfg: {}, loadT: Date.now(), sig0: null, web: false, apk: null, snooze: 0, kind: null, timer: null, count: 0, lastApk: 0,
@@ -2576,8 +2576,8 @@ const Upd = {
       this.lastApk = Date.now();
       try {
         let v = 0, url = null, notes = "";
-        if (APP_VER >= 11) try { const d = await (await fetch(SITE + "app.json?t=" + Date.now(), {cache: "no-store"})).json(); if (d && +d.v && /^https:\/\/jamaaplay\.com\//.test(d.url || "")) { v = +d.v; url = d.url; notes = d.notes || ""; } } catch (e) { }
-        if (!url) { const r = await fetch("https://api.github.com/repos/waelapp/jamaa/releases/latest", {cache: "no-store"}); const j = await r.json();
+        if (APP_VER >= 11) try { const d = await (await fetch(SITE + (APP_BETA ? "app-beta.json" : "app.json") + "?t=" + Date.now(), {cache: "no-store"})).json(); if (d && +d.v && /^https:\/\/jamaaplay\.com\//.test(d.url || "")) { v = +d.v; url = d.url; notes = d.notes || ""; } } catch (e) { }
+        if (!url && !APP_BETA) { const r = await fetch("https://api.github.com/repos/waelapp/jamaa/releases/latest", {cache: "no-store"}); const j = await r.json();
           const a = (j.assets || []).find(x => /\.apk$/.test(x.name || "")); v = +String(j.tag_name || "").replace(/\D/g, ""); url = a ? a.browser_download_url : null; notes = j.body || ""; }
         if (v > APP_VER && v !== this.latestV) { this.latestV = v; if (S.screen === "home" && !S.modal) render(); }
         let skip = 0; try { skip = +localStorage.getItem("jamaa-apk-skip") || 0; } catch (e) { }
