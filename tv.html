@@ -2461,7 +2461,7 @@ function screenBoard() {
   const hp = bdHostP(), fl = g.flash, nx = tn(g.turn);
   const flash = fl ? `<div class="bd-flash ${fl.t < 0 ? "no" : ""}" style="--tc:${fl.t < 0 ? "#9b8fd0" : BD_COL[fl.t]}"><div class="bd-fl-card">
       <div class="bd-fl-ic">${fl.t < 0 ? "✗" : "✓"}</div><div class="bd-fl-t">${fl.t < 0 ? "ما أحد جاوب صح" : "إجابة صحيحة!"}</div>
-      ${fl.t < 0 ? "" : `<div class="bd-fl-team">${tn(fl.t)} <b>+${fl.pts}</b></div>`}
+      ${fl.t < 0 ? "" : `<div class="bd-fl-team">${tn(fl.t)} <b dir="ltr">+${fl.pts}</b></div>`}
       <div class="bd-fl-next" style="--nc:${BD_COL[g.turn]}">الدور الحين على: <b>${nx}</b></div></div></div>` : "";
   return `<div class="screen bd-screen">${flash}
     <div class="bd-now" style="--tc:${BD_COL[g.turn]}">🎯 الدور على: <b>${nx}</b> — اختاروا فئة وسؤال</div>
