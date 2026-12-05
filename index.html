@@ -95,14 +95,15 @@ nav .btn{padding:10px 18px;font-size:16px;min-height:44px}
 .gx-band{text-align:center}.gx-band .lead{margin-inline:auto}
 .gx-kick{display:inline-block;background:#ffffff14;color:var(--amber);border:1px solid #ffc94d55;border-radius:999px;padding:3px 18px;font-weight:800;font-size:14px;margin-bottom:14px;letter-spacing:.3px}
 .gx-grid{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:30px 6px 26px;margin-top:8px;text-align:right}.gx-grid::-webkit-scrollbar{display:none}.gx-grid>.gx{flex:0 0 260px;scroll-snap-align:center}
-.gx{position:relative;background:linear-gradient(180deg,#221a52,#170f3c);border:1px solid #ffffff1c;border-radius:22px;overflow:hidden;box-shadow:0 14px 30px #0007;transition:transform .25s,box-shadow .25s,border-color .25s}
-.gx::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:var(--c);opacity:.9}
-.gx:hover{transform:translateY(-6px);border-color:var(--c);box-shadow:0 18px 36px #0009,0 0 0 1px var(--c),0 0 28px color-mix(in srgb,var(--c) 35%,transparent)}
-.gx-art{display:block;aspect-ratio:3/2;background:#120c2e;border-bottom:1px solid #ffffff14}.gx-art svg{display:block;width:100%;height:100%}
-.gx-bd{padding:0 18px 20px;position:relative}
-.gx-chip{position:relative;top:-14px;display:inline-block;background:var(--c);color:#fff;border-radius:999px;padding:3px 14px;font-size:12.5px;font-weight:800;box-shadow:0 4px 12px #0006,0 0 0 3px #1d1546}
-.gx h3{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:28px;line-height:1.1;margin:-4px 0 6px;color:var(--ink)}
-.gx p{margin:0;font-size:15px;line-height:1.75;color:var(--dim)}
+.gx{position:relative;background:var(--paper);color:#2a1a12;padding:12px 12px 16px;border-radius:4px;box-shadow:0 14px 26px #0009;transition:transform .25s}
+.gx:nth-child(odd){transform:rotate(-3deg)}.gx:nth-child(even){transform:rotate(2.5deg) translateY(10px)}.gx:nth-child(3n){transform:rotate(-1deg) translateY(-6px)}
+.gx:hover{transform:rotate(0) translateY(-8px) scale(1.03);z-index:2}
+.gx::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:24px;transform:translateX(-50%) rotate(-3deg);background:#ffc94d99;z-index:1}
+.gx-art{display:block;aspect-ratio:3/2;border-radius:2px;overflow:hidden;background:#120c2e}.gx-art svg{display:block;width:100%;height:100%}
+.gx-bd{padding:0 4px;position:relative}
+.gx-chip{position:relative;top:-12px;display:inline-block;background:var(--c);color:#fff;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:800;box-shadow:0 3px 8px #0004,0 0 0 3px var(--paper)}
+.gx h3{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:26px;line-height:1.1;margin:-6px 0 6px;color:#2a1a12}
+.gx p{margin:0;font-size:14px;line-height:1.6;color:#6b5546}
 @media (prefers-reduced-motion:reduce){.gx{transition:none}}
 .games{background:var(--bg);position:relative}.gx-band{background:var(--bg2)}
 .games .wrap>p{color:var(--dim)}
@@ -119,13 +120,13 @@ nav .btn{padding:10px 18px;font-size:16px;min-height:44px}
 .arrows{display:flex;gap:10px;justify-content:flex-end}
 .arrows button{width:48px;height:48px;border-radius:50%;border:2px solid #ffffff33;background:#ffffff12;color:#fff;font-size:22px;cursor:pointer}
 /* how */
-.how-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;margin-top:34px;position:relative}
+.how-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px 92px;margin-top:84px;position:relative}
 .step{background:#ffffff0a;border:1px solid #ffffff18;border-radius:26px;padding:20px;position:relative}
 .step .num{font-family:"Aref Ruqaa",serif;font-size:64px;line-height:.8;color:var(--amber)}
 .step h3{font-size:22px;margin:8px 0 4px}
 .step p{margin:0;color:var(--dim);font-size:16px}
 .step svg{display:block;width:100%;height:150px;margin-bottom:10px}
-.doodle{position:absolute;top:70px;width:13%;height:60px;color:var(--amber)}
+.doodle{position:absolute;top:-64px;width:170px;height:90px;color:var(--amber);transform:translateX(50%);pointer-events:none;filter:drop-shadow(0 2px 0 #0006)}.doodle.d1{right:calc((100% - 184px) / 3 + 46px)}.doodle.d2{right:calc((100% - 184px) / 3 * 2 + 138px)}.step h3{margin-top:4px}
 .d1{right:31.5%}.d2{right:65%}
 /* notebook */
 .note-band{background:var(--bg2)}
@@ -417,14 +418,14 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   <h2 data-k="how.title">ثلاث خطوات… وتبدأ السهرة</h2>
   <p class="lead" data-k="how.lead">ما يحتاج حساب ولا تطبيق على الجوال. التلفزيون يعطيك الرمز، والباقي عليكم.</p>
   <div class="how-grid">
-    <svg class="doodle d1" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M115 30 C 85 6, 45 54, 10 28"/><path d="M10 28 l14-2 M10 28 l8 12"/></svg>
-    <svg class="doodle d2" viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M115 34 C 80 58, 40 4, 10 30"/><path d="M10 30 l13-6 M10 30 l11 9"/></svg>
+    <svg class="doodle d1" viewBox="0 0 170 90" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 70 C 150 30, 122 12, 100 26 C 84 37, 92 58, 108 50 C 122 43, 112 18, 86 16 C 58 14, 36 36, 16 64"/><path d="M16 64 l3-17 M16 64 l16-6"/></svg>
+    <svg class="doodle d2" viewBox="0 0 170 90" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M160 64 C 140 20, 118 74, 96 40 C 80 16, 52 22, 40 44 C 34 55, 26 60, 18 60" stroke-dasharray="7 8"/><path d="M8 61 L24 50 L22 69 Z" fill="currentColor" stroke-width="2"/></svg>
     <div class="step"><svg viewBox="0 0 240 150"><rect x="30" y="10" width="180" height="104" rx="10" fill="#05030d"/><rect x="38" y="18" width="164" height="88" rx="6" fill="#2b1f5c"/><text x="120" y="56" text-anchor="middle" font-family="Tajawal" font-weight="900" font-size="28" fill="#fff" letter-spacing="4">XXXX</text><rect x="96" y="66" width="48" height="32" rx="4" fill="#fff"/><path d="M100 70h10v10h-10zM130 70h10v10h-10zM100 86h10v8h-10zM116 78h8v8h-8zM130 86h10v8h-10z" fill="#2b1f5c"/><path d="M110 114h20l6 14h-32z" fill="#05030d"/></svg>
-      <div class="num">١</div><h3 data-k="how.s1t">شغّل جَمعة على التلفزيون</h3><p data-k="how.s1d">يطلع لك رمز الغرفة وباركود على الشاشة.</p></div>
+      <h3 data-k="how.s1t">شغّل جَمعة على التلفزيون</h3><p data-k="how.s1d">يطلع لك رمز الغرفة وباركود على الشاشة.</p></div>
     <div class="step"><svg viewBox="0 0 240 150"><rect x="84" y="8" width="72" height="134" rx="14" fill="#05030d"/><rect x="90" y="16" width="60" height="118" rx="9" fill="#2b1f5c"/><rect x="100" y="40" width="40" height="40" rx="4" fill="#fff"/><path d="M104 44h10v10h-10zM126 44h10v10h-10zM104 66h10v10h-10zM118 58h6v6h-6z" fill="#2b1f5c"/><rect x="98" y="96" width="44" height="14" rx="7" fill="#ffc94d"/><path d="M60 70h18M162 70h18" stroke="#ffc94d" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 8"/></svg>
-      <div class="num">٢</div><h3 data-k="how.s2t">كل واحد يمسح بجواله</h3><p data-k="how.s2d">يكتب اسمه ويختار شخصيته. يدخلون لين 15 لاعب.</p></div>
+      <h3 data-k="how.s2t">كل واحد يمسح بجواله</h3><p data-k="how.s2d">يكتب اسمه ويختار شخصيته. يدخلون لين 15 لاعب.</p></div>
     <div class="step"><svg viewBox="0 0 240 150"><rect x="20" y="20" width="96" height="52" rx="12" fill="#e8476a"/><rect x="124" y="20" width="96" height="52" rx="12" fill="#3f7bf5"/><rect x="20" y="80" width="96" height="52" rx="12" fill="#f0a21a"/><rect x="124" y="80" width="96" height="52" rx="12" fill="#1fb488" stroke="#fff" stroke-width="5"/><text x="172" y="114" text-anchor="middle" font-size="26" fill="#fff" font-weight="900" font-family="Tajawal">✓</text></svg>
-      <div class="num">٣</div><h3 data-k="how.s3t">العبوا… والتلفزيون يحسب</h3><p data-k="how.s3d">النقاط والوقت والفائز. أنتم بس اضحكوا وجاوبوا.</p></div>
+      <h3 data-k="how.s3t">العبوا… والتلفزيون يحسب</h3><p data-k="how.s3d">النقاط والوقت والفائز. أنتم بس اضحكوا وجاوبوا.</p></div>
   </div>
 </div></section>
 
