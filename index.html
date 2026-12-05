@@ -552,7 +552,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   fetch("https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/bank/_store.json", {cache: "no-store"}).then(r => r.ok ? r.json() : null).then(st => {
     st = st || {}; const cur = (st.cfg && st.cfg.cur) || "ر.س";
-    const plans = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0)).slice(0, 3);
+    const all = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0)), plans = window.JTix && JTix.arrange ? JTix.arrange(all, st.cfg, 3) : all.slice(0, 3);
     const box = document.getElementById("tix"); if (!box) return;
     if (!plans.length) { box.style.display = "none"; return; }
     if (window.JTix) JTix.render(box, plans, {cur, cfg: st.cfg || {}, href: "/store"});   // 🎟️ تصميم البطاقات الموحّد (tix.js)
