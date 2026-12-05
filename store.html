@@ -198,6 +198,8 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 .co-pay.on{border-color:var(--amber);background:#ffc94d14;box-shadow:0 0 0 4px #ffc94d22}
 .co-pay.on::after{border-color:var(--amber);background:radial-gradient(circle,var(--amber) 0 45%,transparent 50%)}
 .co-secure{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px;color:var(--dim)}
+.co-logos{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:40px;align-items:center}.co-pay .jft-p{height:34px;padding:0 12px;transform:none!important;filter:none}.co-pay .jft-p .pl{height:20px}.co-pay .jft-p.lo.mada .pl{height:22px}.co-pay .jft-p.lo.mc .pl{height:24px}
+.co-safe{display:flex;align-items:center;gap:8px;margin:12px 0 0;font-size:14px;font-weight:700;color:#cfc6f0}.co-safe svg{color:#3ddc84;flex:none}
 .co-side{position:sticky;top:84px}
 .co-tk{position:relative;background:var(--paper);color:#2a1a12;border-radius:20px;padding:18px 20px 16px;box-shadow:0 18px 40px #0008;overflow:hidden}
 .co-tk::before{content:"✦ تذكرة سهرة ✦";display:block;font-family:"Aref Ruqaa",serif;font-size:14px;color:#9b7a55;margin-bottom:2px}
@@ -218,7 +220,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 <div class="top"><div class="bar"><a class="logo" href="/" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a><div class="links"><a href="/#games">الألعاب</a><a href="/#how">كيف تلعب</a><a class="cur" href="/store">المتجر</a><a href="/tv">العب الآن</a></div><span class="chip" id="devChip" hidden></span><a class="nav-acc" id="navAcc" href="/login"><span class="av"><img src="logo.webp" alt=""></span><span class="t">تسجيل الدخول</span></a></div></div>
 <main class="wrap" id="app"><div style="padding:60px 0"><div class="skel"></div></div></main>
 <div class="sadu" aria-hidden="true"></div>
-<script src="foot.js?v=7"></script>
+<script src="foot.js?v=9"></script>
 <script src="consent.js?v=1"></script>
 <script src="tix.js?v=3"></script>
 <footer></footer>
@@ -254,12 +256,20 @@ function balText() {
 const CO_MODE = !!(qs.get("plan") || "").trim(), SIM = (qs.get("sim") || "").replace(/[^a-f0-9]/g, "").slice(0, 32);   // 🧪 رابط دفع تجريبي من لوحة التحكم
 const simQ = () => SIM ? "sim=" + SIM : "";
 // 🧪 في الدفع التجريبي تطلع كل أنواع الدفع (حتى اللي ما ضفتها) عشان تشوف شكل كل وحدة — بدون أي مبلغ
-const SIM_PAYS = [["card", "💳", "مدى / فيزا / ماستركارد", "بطاقة عبر بوابة Moyasar"], ["apple", "", "Apple Pay", "من الآيفون بلمسة"], ["stc", "📱", "STC Pay", "رقم الجوال + كود تحقق"],
-  ["link", "🔗", "رابط دفع", "صفحة دفع خارجية"], ["bank", "🏦", "تحويل بنكي", "تحوّل وترسل الإيصال"], ["wallet", "👛", "محفظة", "تحويل لرقم المحفظة"], ["whatsapp", "💬", "الطلب بالواتساب", "نكمل معك بالواتساب"]];
+const SIM_PAYS = [["mada", "💳", "مدى", "بطاقة مدى", ["mada"]], ["visa", "💳", "فيزا / ماستركارد", "بطاقة ائتمانية", ["visa", "mc"]], ["apple", "", "Apple Pay", "من الآيفون بلمسة", ["applepay"]], ["stc", "📱", "STC Pay", "رقم الجوال + كود تحقق", ["stcpay"]],
+  ["link", "🔗", "رابط دفع", "صفحة دفع خارجية"], ["bank", "🏦", "تحويل بنكي", "تحوّل وترسل الإيصال", ["bank"]], ["wallet", "👛", "محفظة", "تحويل لرقم المحفظة"], ["whatsapp", "💬", "الطلب بالواتساب", "نكمل معك بالواتساب"]];
 function planLines(x) {
   const own = (Array.isArray(x.feats) ? x.feats : []).map(f => String(f || "").trim()).filter(Boolean).slice(0, 3); if (own.length) return own;
   const v = +x.value || 0; return x.kind === "days" ? ["لعب مفتوح " + v + (v <= 10 ? " أيام" : " يوم"), "كل الألعاب والفئات", "بدون تجديد تلقائي"] : [(v <= 2 ? (v === 1 ? "لعبة واحدة" : "لعبتين") : v + (v <= 10 ? " ألعاب" : " لعبة")) + " كاملة", "الرصيد ما ينتهي بمدة", "كل الألعاب والفئات"];
 }
+// 💳 شعارات طرق الدفع (نفس شعارات الفوتر — foot.js)
+function payLogos(y) {
+  const ks = y.logos || (y.type === "moyasar" ? ["mada", "visa", "mc"].concat(y.applepay ? ["applepay"] : [], y.stcpay ? ["stcpay"] : []) : y.type === "bank" ? ["bank"] : null);
+  if (!ks || !window.JPayLogo) return "";
+  const h = ks.map(k => { const l = JPayLogo(k); return l ? `<span class="jft-p lo ${k}">${l}</span>` : ""; }).join("");
+  return h ? `<span class="co-logos">${h}</span>` : "";
+}
+const SHIELD = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-3 8.4-7 10-4-1.6-7-5.4-7-10V6z"/><path d="M9 12l2 2 4-4"/></svg>';
 function renderCo() {
   const c = S.cfg, x = S.plan, p = priceOf();
   const ico = y => esc(y.icon || {link: "💳", bank: "🏦", wallet: "📱", whatsapp: "💬", moyasar: "⚡"}[y.type] || "💳");
@@ -276,7 +286,7 @@ function renderCo() {
           <input class="in" id="em" type="email" placeholder="بريدك الإلكتروني" maxlength="80" autocomplete="email" inputmode="email" style="direction:ltr;text-align:right">
           <label class="chk" style="margin:4px 0 0"><input type="checkbox" id="mkt"><span>أبغى يوصلني جديد جَمعة والعروض على الإيميل</span></label></div></div>
         ${S.pays.length ? `<div class="co-card"><div class="co-ttl">💳 طريقة الدفع</div>
-          <div class="co-pays" role="radiogroup" aria-label="طريقة الدفع">${S.pays.map(y => `<button type="button" class="co-pay${S.pay && S.pay.id === y.id ? " on" : ""}" data-pay="${esc(y.id)}" role="radio" aria-checked="${S.pay && S.pay.id === y.id ? "true" : "false"}"><i>${ico(y)}</i><b>${esc(y.name)}</b>${hint(y) ? `<small>${hint(y)}</small>` : ""}</button>`).join("")}</div>
+          <div class="co-pays" role="radiogroup" aria-label="طريقة الدفع">${S.pays.map(y => `<button type="button" class="co-pay${S.pay && S.pay.id === y.id ? " on" : ""}" data-pay="${esc(y.id)}" role="radio" aria-checked="${S.pay && S.pay.id === y.id ? "true" : "false"}">${payLogos(y) || `<i>${ico(y)}</i>`}<b>${esc(y.name)}</b>${hint(y) ? `<small>${hint(y)}</small>` : ""}</button>`).join("")}</div>
           <p class="co-secure">🔒 بيانات بطاقتك تنكتب عند بوابة الدفع مباشرة — ما نشوفها ولا نحفظها.</p></div>` : ""}
       </div>
       <aside class="co-side">
@@ -408,11 +418,13 @@ function done(o) {
 }
 // ================= 🧪 دفع تجريبي (صفحة بطاقة وهمية بثيم جَمعة)
 function simPay(o) {
-  const x = S.pay || {}, t = x.simType || "card", total = money(o.total), ro = 'readonly style="direction:ltr;text-align:right;opacity:.85"';
+  const x = S.pay || {}, t = x.simType || "mada", total = money(o.total), ro = 'readonly style="direction:ltr;text-align:right;opacity:.85"';
   const kv = (k, v) => `<div class="kv"><span>${esc(k)}</span><b style="direction:ltr">${esc(v)}</b><button class="btn" type="button" data-copy="${esc(v)}">نسخ</button></div>`;
+  const cardForm = num => `<div class="co-fields"><label class="lbl" style="margin:0;font-size:16px;font-family:inherit;color:#fff">رقم البطاقة</label><input class="in" value="${num}" ${ro}><div class="row"><input class="in" value="12 / 30" placeholder="شهر / سنة" ${ro}><input class="in" value="•••" placeholder="CVV" ${ro}></div><input class="in" value="${esc(o.name || "عميل تجريبي")}" placeholder="اسم صاحب البطاقة" readonly style="opacity:.85"></div><p class="co-safe">${SHIELD}بيانات بطاقتك مشفّرة ومحمية.</p><p class="co-secure">في الحقيقي: هذا نموذج Moyasar الرسمي — البطاقة تنكتب عندهم مباشرة، وبعدها يطلب البنك كود التحقق (3D Secure).</p>`;
   const manual = "في الطريقة الحقيقية: صاحب اللعبة يتأكد من وصول المبلغ ويضغط «فعّل الرصيد» من لوحة التحكم.";
   const body = {
-    card: [`💳 بيانات البطاقة`, `<div class="co-fields"><input class="in" value="4242 4242 4242 4242" ${ro}><div class="row"><input class="in" value="12 / 30" ${ro}><input class="in" value="•••" ${ro}></div><input class="in" value="${esc(o.name || "عميل تجريبي")}" readonly style="opacity:.85"></div><p class="co-secure">في الحقيقي: هذا نموذج Moyasar الرسمي — البطاقة تنكتب عندهم مباشرة، وبعدها يطلب البنك كود التحقق (3D Secure).</p>`, "🔒 ادفع " + total],
+    mada: [`💳 بطاقة مدى ${payLogos({logos: ["mada"]})}`, cardForm("4464 0400 0000 0007"), "🔒 ادفع " + total],
+    visa: [`💳 فيزا / ماستركارد ${payLogos({logos: ["visa", "mc"]})}`, cardForm("4111 1111 1111 1111"), "🔒 ادفع " + total],
     apple: [` Apple Pay`, `<div style="background:#000;color:#fff;border-radius:16px;padding:18px;text-align:center"><div style="font-size:42px;line-height:1"></div><b style="display:block;margin-top:6px">جمعة JamaaPlay</b><span style="color:#aaa">${esc(o.planName)} · ${total}</span><p style="margin:12px 0 0;color:#ccc;font-size:14px">انقر مرتين على الزر الجانبي للدفع</p></div><p class="co-secure">في الحقيقي: تطلع نافذة Apple Pay من الآيفون/الماك، والتأكيد بالبصمة أو الوجه.</p>`, " ادفع بـ Apple Pay"],
     stc: [`📱 STC Pay`, `<div class="co-fields"><input class="in" value="05XXXXXXXX" ${ro}><input class="in" value="كود التحقق: 123456" readonly style="opacity:.85;text-align:center"></div><p class="co-secure">في الحقيقي: تكتب رقم جوالك المسجّل في STC Pay، ويوصلك كود تحقق تكتبه هنا.</p>`, "🔒 تأكيد الدفع " + total],
     link: [`🔗 رابط دفع`, `<p class="lead" style="margin:0">في الحقيقي: يطلع زر «ادفع الآن» يفتح صفحة الدفع اللي حطيت رابطها في لوحة التحكم، وبعد الدفع يرسل العميل الإيصال.</p>`, "💳 ادفع الآن " + total],
@@ -420,6 +432,7 @@ function simPay(o) {
     wallet: [`👛 محفظة`, kv("رقم المحفظة", "05XXXXXXXX (مثال)") + kv("المبلغ", String(o.total)) + `<p class="co-secure">${manual}</p>`, "✅ محاكاة: صاحب اللعبة أكّد التحويل"],
     whatsapp: [`💬 الطلب بالواتساب`, `<a class="btn green" style="display:block;text-align:center;text-decoration:none;pointer-events:none;opacity:.8">💬 أرسل الطلب على الواتساب</a><p class="co-secure">في الحقيقي: يفتح الواتساب برسالة جاهزة فيها رقم الطلب والباقة والمبلغ. ${manual}</p>`, "✅ محاكاة: صاحب اللعبة أكّد الدفع"]
   }[t] || [];
+  if (!body.length) return;
   $("#app").innerHTML = `<div class="co"><div class="bal" style="margin:10px 0 0;border-color:#ffc94d66"><span class="i">🧪</span><div><b>وضع الدفع التجريبي — ${esc(x.name || "")}</b><small>ما ينخصم أي مبلغ — التفعيل بعدها حقيقي</small></div></div>
     <div class="co-head"><img src="mark.webp" alt=""><h1>الدفع</h1><div class="co-steps"><span>١ الباقة ✓</span><span>٢ البيانات ✓</span><span class="on">٣ الدفع</span></div></div>
     <div class="co-grid"><div class="co-main"><div class="co-card"><div class="co-ttl">${body[0]}</div>${body[1]}</div></div>
@@ -482,7 +495,7 @@ async function afterPay() {
   S.plans = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0));
   S.pays = Object.entries(st.pays || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0));
   S.codes = st.codes || {};
-  if (SIM) { try { const r = await fetch(PAY_API() + "/sim/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token: SIM})}).then(r => r.json()); if (r && r.ok) S.pays = SIM_PAYS.map(([k, icon, name, hint]) => ({id: "__sim_" + k, type: "sim", simType: k, name, hint: "🧪 " + hint, icon})); } catch (e) { } }
+  if (SIM) { try { const r = await fetch(PAY_API() + "/sim/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token: SIM})}).then(r => r.json()); if (r && r.ok) S.pays = SIM_PAYS.map(([k, icon, name, hint, logos]) => ({id: "__sim_" + k, type: "sim", simType: k, name, hint: "🧪 " + hint, icon, logos})); } catch (e) { } }
   const best = S.plans.find(x => x.badge), qp = (qs.get("plan") || "").replace(/[^\w-]/g, ""), pick = qp && S.plans.find(x => x.id === qp);
   S.plan = pick || S.plans.find(x => x.id === S.cfg.featured) || best || null;
   if (S.pays[0] && S.pays[0].type === "sim") S.pay = S.pays[0];   // 🛒 جاي من بطاقة باقة في الصفحة الرئيسية (?plan=) → نختارها وننزل للدفع
