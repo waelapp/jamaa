@@ -73,6 +73,10 @@ button.tk{font:inherit;color:inherit;text-align:right;width:100%;cursor:pointer;
 .tk.on{border-color:var(--amber)!important;box-shadow:0 0 0 4px #ffc94d40,0 16px 40px #0008!important}
 .tk.on .ck{background:var(--amber);border-color:var(--amber)}
 .tix.has-feat{align-items:center}
+.tk .buy{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;padding:10px 14px;border-radius:14px;background:#ffffff14;border:2px solid #ffc94d66;color:var(--amber);font:800 16px/1 Tajawal,sans-serif;transition:background .2s,color .2s,transform .2s}
+.tk .buy b{font-weight:900;transition:transform .2s}
+.tk:hover .buy,.tk:focus-visible .buy{background:var(--amber);color:#2a1600}.tk:hover .buy b{transform:translateX(-4px)}
+.tk.feat .buy{background:linear-gradient(90deg,#ffd76e,#ffb020);color:#2a1600;border-color:transparent;box-shadow:0 8px 20px #ffb02040}
 .tk.feat{z-index:2;transform:scale(1.07);padding-top:50px;border:3px solid transparent;background:linear-gradient(165deg,#3d2a86,#22165c) padding-box,linear-gradient(135deg,#ffc94d,#ff5fa2,#7b61ff,#ffc94d) border-box;background-size:100% 100%,300% 300%;animation:tkFeatB 6s linear infinite;box-shadow:0 0 0 7px #ffc94d1c,0 26px 60px #000b,0 0 70px #ffc94d40}
 .tk.feat:hover{transform:scale(1.07) translateY(-5px)}
 .tk.feat .crown{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:linear-gradient(90deg,#ffd76e,#ffb020);color:#3b1d00;font:900 14px/1 Tajawal,sans-serif;padding:8px 20px 9px;border-radius:0 0 16px 16px;box-shadow:0 6px 18px #0007}
@@ -108,17 +112,17 @@ button.tk{font:inherit;color:inherit;text-align:right;width:100%;cursor:pointer;
   // o: {cur, sel: بطاقة قابلة للاختيار (المتجر), on: مختارة, href: رابط (الصفحة الرئيسية)}
   function card(x, o) {
     o = o || {}; CUR = o.cur || "ر.س"; const cur = CUR, tag = o.sel ? "button" : "a";
-    const attr = o.sel ? ` type="button" data-plan="${esc(x.id)}"` : ` href="${esc(o.href || "/store.html")}" style="color:inherit;text-decoration:none"`;
-    return `<${tag} class="tk${x.badge ? " best" : ""}${x._feat ? " feat" : ""}${o.sel ? " sel" : ""}${o.on ? " on" : ""}"${attr}>${o.sel ? `<span class="ck">${o.on ? "✓" : ""}</span>` : ""}${x._feat ? `<span class="crown"><i>👑</i>${esc(x._featLabel)}</span>` : ""}${long(x) ? stamp(x).replace('class="stamp ', 'class="stamp long ') : stamp(x)}<span class="kick">✦ تذكرة سهرة ✦</span><h3 style="${x.badge && !long(x) ? "padding-left:min(46%,190px)" : ""}">${esc(x.name)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+    const base = o.href || "/store.html", attr = o.sel ? ` type="button" data-plan="${esc(x.id)}"` : ` href="${esc(base + (base.includes("?") ? "&" : "?") + "plan=" + encodeURIComponent(x.id))}" style="color:inherit;text-decoration:none" aria-label="${esc("اشترِ " + x.name)}"`;   // 🛒 البطاقة كلها رابط لصفحة الدفع بهذي الباقة
+    return `<${tag} class="tk${x.badge ? " best" : ""}${x._feat ? " feat" : ""}${o.sel ? " sel" : ""}${o.on ? " on" : ""}"${attr}>${o.sel ? `<span class="ck">${o.on ? "✓" : ""}</span>` : ""}${x._feat ? `<span class="crown"><i>👑</i>${esc(x._featLabel)}</span>` : (long(x) ? stamp(x).replace('class="stamp ', 'class="stamp long ') : stamp(x))}<span class="kick">✦ تذكرة سهرة ✦</span><h3 style="${x.badge && !long(x) ? "padding-left:min(46%,190px)" : ""}">${esc(x.name)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
       <ul class="ft"><li class="inst">${icon("⚡").replace(IC.ok, IC.bolt)}<span>⚡ تفعيل فوري</span></li>${fl(x).map(f => `<li>${icon(f)}<span>${esc(f)}</span></li>`).join("")}</ul>
-      <div class="foot"><div class="cut"></div><div class="bot"><div class="pr">${(+x.price).toLocaleString("en-US")} <small>${esc(cur)}</small>${+x.old > +x.price ? `<s>${(+x.old).toLocaleString("en-US")}</s>` : ""}</div><span class="side">${esc(side(x))}</span></div></div></${tag}>`;
+      <div class="foot"><div class="cut"></div><div class="bot"><div class="pr">${(+x.price).toLocaleString("en-US")} <small>${esc(cur)}</small>${+x.old > +x.price ? `<s>${(+x.old).toLocaleString("en-US")}</s>` : ""}</div><span class="side">${esc(side(x))}</span></div></div>${o.sel ? "" : `<span class="buy">اشترِ التذكرة <b aria-hidden="true">←</b></span>`}</${tag}>`;
   }
   // ⭐ الباقة المميزة (من لوحة التحكم: bank/_store/cfg/featured) — تنحط بالنص وتكبر وتتميّز
   function arrange(list, cfg, max) {
     cfg = cfg || {}; list = (list || []).slice(); const fid = cfg.featured, f = fid && list.find(x => x.id === fid);
     if (!f) return max ? list.slice(0, max) : list;
     const rest = list.filter(x => x !== f), L = max ? rest.slice(0, max - 1) : rest, mid = Math.floor((L.length + 1) / 2) - (L.length % 2 ? 0 : 0);
-    L.splice(Math.min(L.length, Math.floor(L.length / 2) + (L.length % 2)), 0, Object.assign({}, f, {_feat: true, _featLabel: (cfg.featLabel || "").trim() || "الأكثر اختياراً"}));
+    L.splice(Math.min(L.length, Math.floor(L.length / 2) + (L.length % 2)), 0, Object.assign({}, f, {_feat: true, _featLabel: (() => { const l = (cfg.featLabel || "").trim() || "الأكثر اختياراً", pc = +f.old > +f.price && +f.price > 0 ? Math.round((1 - f.price / f.old) * 100) : 0; return pc >= 5 && !/%|٪|وفّر|وفر/.test(l) ? l + " — وفّر " + pc + "%" : l; })()}));
     return L;
   }
   function render(box, plans, o) { inj(); o = o || {}; plans = arrange(plans, o.cfg); box.classList.add("tix"); box.classList.toggle("has-feat", plans.some(x => x._feat)); STY.forEach(k => box.classList.remove("s-" + k)); box.classList.add("s-" + style(o.cfg)); box.innerHTML = plans.map(x => card(x, o)).join(""); }
