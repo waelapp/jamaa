@@ -65,7 +65,8 @@ public class MainActivity extends Activity {
     static final String HOME = "https://jamaaplay.com/tv";   // اللعبة (الصفحة الرئيسية صارت تعريفية)
     static final String[] BASES = {"https://jamaaplay.com/", "https://www.jamaaplay.com/", "https://waelapp.github.io/jamaa/"};
     static final String RELEASES = "https://api.github.com/repos/waelapp/jamaa/releases/latest";
-    static final String APPJSON = "https://jamaaplay.com/app.json";   // رقم آخر نسخة ورابطها من دومين جمعة (ما يعتمد على GitHub)
+    static final boolean BUNDLE = BuildConfig.BUNDLE;   // 🧪 النسخة التجريبية: صفحة اللعبة مدموجة داخل التطبيق وتتحدث لحالها
+    static final String APPJSON = BUNDLE ? "https://jamaaplay.com/app-beta.json" : "https://jamaaplay.com/app.json";   // رقم آخر نسخة ورابطها من دومين جمعة (ما يعتمد على GitHub)
     static final Map<String, String> LOCAL = new HashMap<>();   // ملفات تنقرأ من داخل التطبيق بدل النت
     static {
         LOCAL.put("art.js", "application/javascript");
@@ -143,7 +144,7 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_DEFAULT);
-        s.setUserAgentString(s.getUserAgentString() + " JamaaApp/" + versionCode);
+        s.setUserAgentString(s.getUserAgentString() + " JamaaApp/" + versionCode + (BUNDLE ? " JamaaBeta" : ""));
         // أسرع: رسم بكرت الشاشة + تجهيز الصفحة قبل ما تظهر + أولوية عالية لمعالج الصفحة
         web.setLayerType(View.LAYER_TYPE_HARDWARE, null);
         if (Build.VERSION.SDK_INT >= 23) s.setOffscreenPreRaster(true);
@@ -157,6 +158,21 @@ public class MainActivity extends Activity {
             @Override
             public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest req) {
                 String u = req.getUrl().toString();
+                // 🧪 صفحة اللعبة نفسها من داخل التطبيق (فورية بدون انتظار النت) — ونجيب أحدث نسخة بالخلفية للمرة الجاية
+                if (BUNDLE && req.isForMainFrame() && "GET".equals(req.getMethod()) && isHome(u)) {
+                    try {
+                        // إعادة تحميل أثناء التشغيل (مو أول فتحة) والنسخة قديمة: نجيب الجديدة الحين عشان التحديث يوصل فوراً
+                        if (pageReady && System.currentTimeMillis() - bundleAt > 5 * 60000) fetchBundle();
+                        java.io.File f = new java.io.File(getFilesDir(), "tv.html");
+                        InputStream in = f.length() > 20000 ? new java.io.FileInputStream(f) : getAssets().open("web/tv.html");
+                        WebResourceResponse r = new WebResourceResponse("text/html", "utf-8", in);
+                        Map<String, String> h = new HashMap<>();
+                        h.put("Cache-Control", "no-store");
+                        r.setResponseHeaders(h);
+                        refreshBundle();
+                        return r;
+                    } catch (Exception ignored) { }
+                }
                 String[] ext = EXT.get(u);
                 if (ext != null) {
                     try {
@@ -398,7 +414,7 @@ public class MainActivity extends Activity {
                     latest = j.optInt("v", 0); apk = j.optString("url", null); body = j.optString("notes", "");
                     if (apk != null && !apk.startsWith("https://jamaaplay.com/")) apk = null;
                 } catch (Exception e1) { latest = 0; apk = null; }
-                if (apk == null || latest <= 0) {   // احتياط: GitHub Releases
+                if (!BUNDLE && (apk == null || latest <= 0)) {   // احتياط: GitHub Releases (النسخة التجريبية تتحدث من app-beta.json بس)
                     JSONObject rel = new JSONObject(new String(get(RELEASES), "UTF-8"));
                     latest = Integer.parseInt(rel.optString("tag_name", "v0").replaceAll("[^0-9]", "0"));
                     JSONArray assets = rel.optJSONArray("assets");
@@ -625,6 +641,40 @@ public class MainActivity extends Activity {
         }
         if (code != 200) throw new Exception("HTTP " + code);
         return c;
+    }
+
+    // 🧪 هل الرابط هو صفحة اللعبة؟ (jamaaplay.com/tv مع أو بدون ?…)
+    static boolean isHome(String u) {
+        for (String bs : new String[]{"https://jamaaplay.com/", "https://www.jamaaplay.com/"}) {
+            if (!u.startsWith(bs)) continue;
+            String p = u.substring(bs.length()); int q = p.indexOf('?'); if (q >= 0) p = p.substring(0, q); q = p.indexOf('#'); if (q >= 0) p = p.substring(0, q);
+            return p.equals("tv") || p.equals("tv.html");
+        }
+        return false;
+    }
+    volatile long bundleAt = 0;
+    // 🧪 تحديث اللعبة المدموجة: ننزّل أحدث صفحة من الموقع ونحفظها — بالخلفية عند الفتح، ومباشرة عند إعادة التحميل
+    void refreshBundle() {
+        if (System.currentTimeMillis() - bundleAt < 5 * 60000) return;
+        bundleAt = System.currentTimeMillis();
+        new Thread(this::fetchBundle).start();
+    }
+    synchronized boolean fetchBundle() {
+        try {
+            byte[] b = get("https://jamaaplay.com/tv?bundle=" + System.currentTimeMillis());
+            bundleAt = System.currentTimeMillis();
+            String s = new String(b, "UTF-8");
+            if (b.length < 20000 || !s.contains("</html>") || !s.contains("id=\"tv\"")) return false;
+            java.io.File f = new java.io.File(getFilesDir(), "tv.html"), tmp = new java.io.File(getFilesDir(), "tv.html.tmp");
+            if (f.exists() && f.length() == b.length) {
+                byte[] old = new byte[(int) f.length()];
+                try (java.io.FileInputStream fi = new java.io.FileInputStream(f)) { int off = 0, n; while (off < old.length && (n = fi.read(old, off, old.length - off)) > 0) off += n; }
+                if (java.util.Arrays.equals(old, b)) return true;
+            }
+            try (java.io.FileOutputStream o = new java.io.FileOutputStream(tmp)) { o.write(b); }
+            if (!tmp.renameTo(f)) { f.delete(); tmp.renameTo(f); }
+            return true;
+        } catch (Exception e) { bundleAt = 0; return false; }
     }
 
     byte[] get(String url) throws Exception {
