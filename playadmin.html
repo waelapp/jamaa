@@ -386,7 +386,7 @@ body.tvmode .screen.enter{animation-duration:.2s}
 #pxpv .pv-pics.prev{height:230px}#pxpv .pv-pics.prev .pv-pic{height:220px;max-width:300px}
 #pxpv .pxcr{text-align:center;font-size:15px;color:#ffffffb8;margin:6px auto 0;max-width:1100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:system-ui,sans-serif}
 #pxpv .pv-plus{flex:none;font-size:72px;font-weight:900;color:#ffc94d;line-height:1}
-#pxpv .pmark{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fffffff0;border:3px solid #e0242f;border-radius:16px;padding:2px 8px;line-height:0;box-shadow:0 4px 14px #0006}
+#pxpv .pmark{position:absolute;display:flex;align-items:center;gap:4px;background:#fffffff0;border:3px solid #e0242f;border-radius:16px;padding:2px 8px;line-height:0;box-shadow:0 4px 14px #0006}#pxpv .pm-t{top:12px;left:50%;transform:translateX(-50%)}#pxpv .pm-b{bottom:12px;left:50%;transform:translateX(-50%)}#pxpv .pm-tr{top:12px;right:12px}#pxpv .pm-tl{top:12px;left:12px}#pxpv .pm-br{bottom:12px;right:12px}#pxpv .pm-bl{bottom:12px;left:12px}#pxpv .padd{border-color:#178a4c}#pxpv .padd.ptxt{color:#178a4c}#pxpv .psym{font-size:60px!important;line-height:1.1!important;padding:0 14px!important}#pxpv .pm-plus{font-size:44px;font-weight:900;color:#178a4c;line-height:1}
 #pxpv .pmark.ptxt{line-height:1.2;font-size:44px;font-weight:900;color:#1d1546;padding:0 18px}#pxpv .pmark.ptxt s{text-decoration-color:#e0242f;text-decoration-thickness:6px}
 #pxpv .pv-ans{text-align:center;margin-top:10px}#pxpv .pv-x{font-size:28px;color:#cfc6f0;font-weight:800}#pxpv .pv-a{font-size:64px;line-height:1.15;color:#ffc94d;font-weight:900}
 #pxpv .pv-bar{display:flex;flex-direction:column;align-items:center;gap:14px;margin-top:18px}
@@ -394,7 +394,7 @@ body.tvmode .screen.enter{animation-duration:.2s}
 #pxpv .pv-rev{background:#2a1f6e;color:#fff;border:3px solid #f0b85a;border-radius:20px;padding:14px 50px;font:900 28px Tajawal,sans-serif;cursor:pointer}
 #pxpv .pv-sadu{position:absolute;bottom:0;left:0;right:0;height:22px;background:repeating-linear-gradient(135deg,#a0204a 0 8px,#f0b85a 8px 11px,#a0204a 11px 19px)}
 #pxpv .pv-tools{display:flex;gap:10px;align-items:center;color:#cfc6f0;font-size:14px}#pxpv .pv-tools button{background:#2a1f6e;color:#fff;border:1px solid #ffffff33;border-radius:10px;padding:8px 14px;font:700 14px Tajawal,sans-serif;cursor:pointer}
-.th-ov{position:absolute;top:4px;left:4px;background:#e0242f;color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:0 5px}.ovrow{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:13px}.ovrow select{padding:3px 6px;border-radius:8px}
+.th-ov{position:absolute;top:4px;left:4px;background:#e0242f;color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:0 5px}.ovrow{display:flex;flex-direction:column;gap:6px;margin:8px 0;font-size:13px}.ovline{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ovline input{padding:3px 6px;border-radius:8px}.ovrow select{padding:3px 6px;border-radius:8px}
 .th-n{position:absolute;bottom:4px;right:4px;background:#000a;color:#fff;font-style:normal;font-size:12px;border-radius:6px;padding:0 6px}
 .th-mv{position:absolute;bottom:4px;left:4px;display:flex;gap:2px}
 .th-mv button{position:static!important;width:22px!important;height:22px!important;border-radius:6px!important;background:#000a!important;font-size:10px!important}
@@ -933,7 +933,9 @@ function keepPicFields(fn) {
   const keep = {}; ["nq", "ne", "nurl", "na", "nx", "pxq", "pxsrc", "nw1", "nw2", "nw3"].forEach(k => { const el = $("#" + k); if (el) keep[k] = el.value; });
   fn(); renderAdmin(); Object.entries(keep).forEach(([k, val]) => { const el = $("#" + k); if (el) el.value = val; });
 }
-const OV_LBL = {d1: "نقطة", d2: "نقطتين", d3: "ثلاث نقاط"};
+const OV_LBL = {d1: "نقطة", d2: "نقطتين", d3: "ثلاث نقاط", hz: "همزة ء", ft: "فتحة", ks: "كسرة", dm: "ضمة", sh: "شدة"}, OV_POS = [["t", "فوق"], ["b", "تحت"], ["tr", "فوق يمين"], ["tl", "فوق يسار"], ["br", "تحت يمين"], ["bl", "تحت يسار"]];
+const ovN = m => !m ? null : typeof m === "string" ? {k: "x", v: m, p: "t"} : Object.assign({k: "x", v: "", p: "t"}, m);
+const ovLbl = m => { m = ovN(m); return m && m.v ? (m.k === "a" ? "➕ " : "✂ ") + (OV_LBL[m.v] || m.v) : ""; };
 let pxFont = 14; try { pxFont = Math.min(32, Math.max(12, +localStorage.getItem("jamaa-pxfont") || 14)); } catch (e) { }
 document.documentElement.style.setProperty("--pxf", pxFont + "px");
 document.addEventListener("input", e => { if (e.target && e.target.id === "pxfont") { pxFont = +e.target.value; document.documentElement.style.setProperty("--pxf", pxFont + "px"); try { localStorage.setItem("jamaa-pxfont", pxFont); } catch (err) { } } });
@@ -944,11 +946,16 @@ function pxCredit(cr) {
   const parts = [...new Set(String(cr).replace(/^الصور:\s*/, "").split(/[،,]\s*/).map(s => s.trim()).filter(Boolean).map(s => { let m = /^(.*) على Unsplash$/.exec(s); if (m) return "Photo by " + m[1] + " on Unsplash"; m = /^(.*) على Pixabay$/.exec(s); if (m) return m[1] + " / Pixabay"; return s; }))];
   return parts.length ? `<div class="pxcr" dir="ltr">📷 ${parts.map(esc).join(" · ")}</div>` : "";
 }
-function pxMarkHtml(v) {
+function pxMarkHtml(m) {   // علامة فوق الصورة: شطب ✂ أو إضافة ➕ — نقطة/نقطتين/ثلاث نقاط أو حرف/كلمة، في مكان تختاره
+  if (!m) return "";
+  if (typeof m === "string") m = {k: "x", v: m, p: "t"};
+  const add = m.k === "a", v = String(m.v || ""), d = /^d([123])$/.exec(v), cls = `pmark pm-${["t", "b", "tr", "tl", "br", "bl"].includes(m.p) ? m.p : "t"}${add ? " padd" : ""}`;
   if (!v) return "";
-  const m = /^d([123])$/.exec(v), X = `<line x1="6" y1="54" x2="94" y2="6" stroke="#e0242f" stroke-width="5" stroke-linecap="round"/>`;
-  if (m) { const P = {1: [[50, 30]], 2: [[33, 30], [67, 30]], 3: [[50, 15], [28, 44], [72, 44]]}[m[1]]; return `<span class="pmark"><svg viewBox="0 0 100 60" width="96" height="58">${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="#1d1546"/>`).join("")}${X}</svg></span>`; }
-  return `<span class="pmark ptxt"><s>${esc(v)}</s></span>`;
+  const SYM = {hz: "ء", ks: "ـِـ", dm: "ـُـ", ft: "ـَـ", sh: "ـّـ"};
+  if (SYM[v]) { const t = SYM[v]; return `<span class="${cls} ptxt psym">${add ? `<b class="pm-plus">+</b>${t}` : `<s>${t}</s>`}</span>`; }
+  if (d) { const P = {1: [[50, 30]], 2: [[33, 30], [67, 30]], 3: [[50, 15], [28, 44], [72, 44]]}[d[1]], col = add ? "#178a4c" : "#1d1546";
+    return `<span class="${cls}">${add ? `<b class="pm-plus">+</b>` : ""}<svg viewBox="0 0 100 60" width="96" height="58">${P.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="11" fill="${col}"/>`).join("")}${add ? "" : `<line x1="6" y1="54" x2="94" y2="6" stroke="#e0242f" stroke-width="5" stroke-linecap="round"/>`}</svg></span>`; }
+  return `<span class="${cls} ptxt">${add ? `<b class="pm-plus">+</b>${esc(v)}` : `<s>${esc(v)}</s>`}</span>`;
 }
 function pxPreview(it, n, tot) {
   document.getElementById("pxpv")?.remove();
@@ -1093,8 +1100,11 @@ function itemFields(type, it, st) {
       <input class="in" id="nurl" placeholder="أو رابط صورة (https://...)" style="flex:3"><button class="btn" data-a="addUrl">＋ رابط</button></div>
     <p class="muted" style="margin:8px 0 0">الصور (${picImgs.length}/${MAX_PICS}) — ${picImgs.length > 1 ? "الترتيب هنا = الترتيب على التلفزيون من اليمين لليسار (اسحب أو استخدم الأسهم)" : "أضف صورتين أو أكثر"}</p>
     <div class="thumbs" id="thumbs">${picImgs.map((src, i) => `<span class="th" draggable="true" data-th="${i}"><i class="th-n">${i + 1}</i><img src="${esc(src)}" alt="" draggable="false"><button data-rmimg="${i}">✕</button>
-      ${picOv[src] ? `<i class="th-ov">✂ ${esc(OV_LBL[picOv[src]] || picOv[src])}</i>` : ""}<span class="th-mv"><button data-mvimg="${i}" data-d="-1" ${i === 0 ? "disabled" : ""}>▶</button><button data-mvimg="${i}" data-d="1" ${i === picImgs.length - 1 ? "disabled" : ""}>◀</button></span></span>`).join("")}</div>
-    ${picImgs.length ? `<div class="ovrow">${picImgs.map((src, i) => `<label>✂️ شطب فوق صورة ${i + 1}: <select data-ovimg="${i}">${[["", "بدون"], ["d1", "نقطة"], ["d2", "نقطتين"], ["d3", "ثلاث نقاط"], ["t", "حرف/كلمة…"]].map(([v, l]) => `<option value="${v}"${(v === "t" ? picOv[src] && !OV_LBL[picOv[src]] : (picOv[src] || "") === v) ? " selected" : ""}>${l}</option>`).join("")}</select></label>`).join("")}</div>` : ""}
+      ${ovLbl(picOv[src]) ? `<i class="th-ov">${esc(ovLbl(picOv[src]))}</i>` : ""}<span class="th-mv"><button data-mvimg="${i}" data-d="-1" ${i === 0 ? "disabled" : ""}>▶</button><button data-mvimg="${i}" data-d="1" ${i === picImgs.length - 1 ? "disabled" : ""}>◀</button></span></span>`).join("")}</div>
+    ${picImgs.length ? `<div class="ovrow">${picImgs.map((src, i) => { const m = ovN(picOv[src]) || {k: "", v: "d3", p: "t"}, isT = m.v && !OV_LBL[m.v];
+      return `<div class="ovline"><b>صورة ${i + 1}:</b> <select data-ovk="${i}">${[["", "بدون علامة"], ["x", "✂️ شطب"], ["a", "➕ إضافة"]].map(([v, l]) => `<option value="${v}"${(picOv[src] ? m.k : "") === v ? " selected" : ""}>${l}</option>`).join("")}</select>${picOv[src] ? `
+        <select data-ovv="${i}">${[["d1", "نقطة"], ["d2", "نقطتين"], ["d3", "ثلاث نقاط"], ["hz", "همزة ء"], ["ft", "فتحة ـَ"], ["ks", "كسرة ـِ"], ["dm", "ضمة ـُ"], ["sh", "شدة ـّ"], ["t", "حرف / كلمة"]].map(([v, l]) => `<option value="${v}"${(isT ? "t" : m.v) === v ? " selected" : ""}>${l}</option>`).join("")}</select>${isT ? `<input data-ovt="${i}" value="${esc(m.v)}" maxlength="8" placeholder="الحرف" style="width:70px">` : ""}
+        <select data-ovp="${i}">${OV_POS.map(([v, l]) => `<option value="${v}"${m.p === v ? " selected" : ""}>📍 ${l}</option>`).join("")}</select>` : ""}</div>`; }).join("")}</div>` : ""}
     <div class="form-row" style="margin-top:8px"><input class="in" id="na" placeholder="✓ الإجابة (مثال: سمبوسة)" value="${v("a")}"><input class="in" id="nx" placeholder="🧩 الربط (مثال: سم + بوسة)" value="${v("x")}">${btn}</div>`;
   }
   const ph = {charades: "كلمة أو عبارة تنمثّل (فيلم، فعل، مثل شعبي...)", draw: "شيء سهل يترسم (شمس، بيت، قطة...)"}[type];
@@ -1112,7 +1122,7 @@ function itemRow(type, it, i) {
   if (type === "salfa") return `<div class="${cls}"><span class="q">🕵️ ${esc(it.w)}<div class="a" style="color:var(--amber)">🧭 ${esc(it.t || "الموضوع = اسم الفئة")}</div></span>${tools}</div>`;
   if (type === "letters") return `<div class="${cls}"><span class="q"><b class="ltr-b">${esc(it.l)}</b> ${esc(it.q)}<div class="a">✓ ${esc(it.a)}</div></span>${tools}</div>`;
   if (type === "pics") {
-    const media = it.imgs && it.imgs.length ? it.imgs.slice(0, 4).map((src, k) => `<span class="pxt"><img src="${esc(src)}" alt="" loading="lazy">${it.ov && it.ov[k] ? `<i>✂ ${esc(OV_LBL[it.ov[k]] || it.ov[k])}</i>` : ""}</span>`).join("") : (it.e || []).map(esc).join(" ");
+    const media = it.imgs && it.imgs.length ? it.imgs.slice(0, 4).map((src, k) => `<span class="pxt"><img src="${esc(src)}" alt="" loading="lazy">${it.ov && ovLbl(it.ov[k]) ? `<i>${esc(ovLbl(it.ov[k]))}</i>` : ""}</span>`).join("") : (it.e || []).map(esc).join(" ");
     return `<div class="${cls}"><span class="q">${media}<div class="a pxa">✓ ${esc(it.a)}${it.x ? ` <span style="color:var(--amber)">· 🧩 ${esc(it.x)}</span>` : ""}</div></span><button class="x pxpvb" data-pxpv="${i}" title="معاينة مثل التلفزيون">👁</button>${tools}</div>`;
   }
   return `<div class="${cls}"><span class="q">${{charades: "🎭", draw: "🎨"}[type] || ""} ${esc(it.w)}</span>${tools}</div>`;
@@ -3120,7 +3130,16 @@ $("#editor").addEventListener("click", e => {
 </script>
 <script>
 // تغيير نوع طريقة الدفع يغيّر الحقول الظاهرة مباشرة
-document.addEventListener("change", e => { const ovs = e.target && e.target.closest && e.target.closest("[data-ovimg]"); if (!ovs) return; const u = picImgs[+ovs.dataset.ovimg]; let v = ovs.value; if (v === "t") v = (prompt("اكتب الحرف أو الكلمة اللي تنشطب فوق الصورة (مثال: ة)", "") || "").trim().slice(0, 6); if (u) { if (v) picOv[u] = v; else delete picOv[u]; } keepPicFields(() => { }); });
+document.addEventListener("change", e => {   // ✂️/➕ علامة فوق الصورة: النوع + المحتوى + المكان
+  const el = e.target && e.target.closest && e.target.closest("[data-ovk],[data-ovv],[data-ovp],[data-ovt]"); if (!el) return;
+  const i = +(el.dataset.ovk ?? el.dataset.ovv ?? el.dataset.ovp ?? el.dataset.ovt), u = picImgs[i]; if (!u) return;
+  const m = ovN(picOv[u]) || {k: "x", v: "d3", p: "t"};
+  if (el.dataset.ovk != null) { if (!el.value) { delete picOv[u]; keepPicFields(() => { }); return; } m.k = el.value; }
+  if (el.dataset.ovv != null) m.v = el.value === "t" ? (OV_LBL[m.v] || !m.v ? "ة" : m.v) : el.value;
+  if (el.dataset.ovp != null) m.p = el.value;
+  if (el.dataset.ovt != null) m.v = el.value.trim().slice(0, 8) || "ة";
+  picOv[u] = m; keepPicFields(() => { });
+});
 document.addEventListener("change", e => { if (e.target && e.target.id === "pyType") { const f = e.target.closest(".pay-form"); if (f) f.dataset.pt = e.target.value; const l = f && f.querySelector(".pf-numlab"); if (l) l.textContent = e.target.value === "whatsapp" ? "💬 رقم الواتساب" : "📱 رقم المحفظة"; } });
 </script>
 </body>
