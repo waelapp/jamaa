@@ -100,5 +100,6 @@
       if (html) { box.innerHTML = html; box.hidden = false; }
     });
   }
+  window.JPayLogo = function (k) { return PAY_LOGO[k] || ""; };   // 💳 نفس شعارات الفوتر لصفحة الدفع
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run); else run();
 })();
