@@ -92,6 +92,16 @@ nav .btn{padding:10px 18px;font-size:16px;min-height:44px}
 /* sadu strip */
 .sadu{height:34px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='45.3333' height='34'%3E%3Crect width='45.3333' height='34' fill='%237c2230'/%3E%3Cpath d='M0 25.5 L22.6667 8.5 L45.3333 25.5' fill='none' stroke='%23fff3ea' stroke-width='3.68333'/%3E%3Cpath d='M14.875 29.0417H30.4583L22.6667 18.4167Z M-7.79167 4.95833H7.79167L0 15.5833Z M37.5417 4.95833H53.125L45.3333 15.5833Z' fill='%23ffc94d'/%3E%3C/svg%3E") repeat-x;background-size:45.33px 34px}
 /* games — polaroids on the table */
+.gx-band{text-align:center}.gx-band .lead{margin-inline:auto}
+.gx-kick{display:inline-block;background:var(--paper);color:#1d1546;border:3px solid #0b0720;border-radius:999px;padding:2px 18px;font-weight:800;font-size:15px;box-shadow:3px 4px 0 #0b0720;margin-bottom:14px}
+.gx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:30px 26px;margin-top:38px;text-align:right}
+.gx{background:var(--paper);color:#2a1a12;border:3px solid #0b0720;border-radius:22px;padding:22px 22px 20px;box-shadow:7px 8px 0 #0b0720;transform:rotate(var(--r,0deg));transition:transform .25s}
+.gx:hover{transform:rotate(0) translateY(-5px)}
+.gx-ic{width:56px;height:56px;border-radius:16px;border:3px solid #0b0720;background:var(--c);display:grid;place-items:center;font-size:28px;line-height:1;box-shadow:3px 4px 0 #0b0720}
+.gx h3{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:30px;line-height:1.1;margin:14px 0 6px;color:#1d1546}
+.gx-chip{display:inline-block;background:var(--c);color:#fff;border:2px solid #0b0720;border-radius:999px;padding:1px 14px;font-size:13px;font-weight:800;box-shadow:2px 3px 0 #0b0720}
+.gx p{margin:12px 0 0;font-size:15.5px;line-height:1.75;color:#4a3528}
+@media (prefers-reduced-motion:reduce){.gx{transition:none}}
 .games{background:var(--bg2);position:relative}
 .games .wrap>p{color:var(--dim)}
 .table-top{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px 6px 30px;margin-top:10px;scrollbar-width:none}
@@ -332,6 +342,12 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   <div class="arrows"><button type="button" id="prev" aria-label="السابق">→</button><button type="button" id="next" aria-label="التالي">←</button></div>
 </div></section>
 
+<section class="band gx-band" id="modes" data-sec="modes"><div class="wrap">
+  <span class="gx-kick">ألعابنا</span>
+  <h2>صُممت للّي يفهمون جو الجَمعات</h2>
+  <p class="lead">عشر ألعاب مختلفة، كل وحدة بجوّها وأسلوبها.</p>
+  <div class="gx-grid"><article class="gx" style="--c:#3f7bf5;--r:-1.2deg"><span class="gx-ic" aria-hidden="true">❓</span><h3>سؤال وجواب</h3><span class="gx-chip">سرعة ومعلومات</span><p>سؤال يطلع على التلفزيون والكل يجاوب من جواله. الأسرع بالإجابة الصحيحة ياخذ نقاط أكثر.</p></article><article class="gx" style="--c:#f0a21a;--r:1deg"><span class="gx-ic" aria-hidden="true">🏆</span><h3>لوحة التحدي</h3><span class="gx-chip">فرق وفئات</span><p>فريقين يختارون من ست فئات وأسئلة بـ200 و400 و600. كل ما صعب السؤال زادت نقاطه.</p></article><article class="gx" style="--c:#e8476a;--r:-.6deg"><span class="gx-ic" aria-hidden="true">🕵️</span><h3>برا السالفة</h3><span class="gx-chip">كشف وتمويه</span><p>الكل يعرف الكلمة إلا واحد. اسألوا بعض واكشفوا مين برا السالفة قبل لا يعرفها.</p></article><article class="gx" style="--c:#d62839;--r:1.4deg"><span class="gx-ic" aria-hidden="true">🔪</span><h3>المافيا</h3><span class="gx-chip">أدوار سرّية</span><p>كل واحد يوصله دوره سرّاً على جواله. الليل للمافيا والنهار للتصويت… مين القاتل بينكم؟</p></article><article class="gx" style="--c:#9b5cf6;--r:-1.5deg"><span class="gx-ic" aria-hidden="true">🎭</span><h3>بدون كلام</h3><span class="gx-chip">تمثيل وضحك</span><p>تطلع لك كلمة وتمثّلها بدون ولا حرف، والباقين يخمّنون قبل لا يخلص الوقت.</p></article><article class="gx" style="--c:#1fb488;--r:.8deg"><span class="gx-ic" aria-hidden="true">🤥</span><h3>اكذب صح</h3><span class="gx-chip">خداع وذكاء</span><p>سؤال غريب، وكل واحد يكتب جواب كذب مقنع. اختاروا الصح ولا تنخدعون بكذبات غيركم.</p></article><article class="gx" style="--c:#ff6b6b;--r:-.9deg"><span class="gx-ic" aria-hidden="true">🎨</span><h3>ارسم وخمّن</h3><span class="gx-chip">رسم وتخمين</span><p>ارسم بجوالك والرسمة تطلع على التلفزيون مباشرة. أول واحد يخمّن الكلمة ياخذ النقطة.</p></article><article class="gx" style="--c:#f08a1a;--r:1.2deg"><span class="gx-ic" aria-hidden="true">🔤</span><h3>الحروف</h3><span class="gx-chip">استراتيجية</span><p>فريقين على لوحة الحروف. جاوب صح وخذ الخلية، وأول فريق يوصل للطرف الثاني يفوز.</p></article><article class="gx" style="--c:#2aa7c9;--r:-1deg"><span class="gx-ic" aria-hidden="true">🖼️</span><h3>تحدي الصور</h3><span class="gx-chip">ركّب وخمّن</span><p>صور بينها علامة +… ركّبوها وطلّعوا الكلمة. أسرع واحد يضغط الجرس ويجاوب صح ياخذ النقاط.</p></article><article class="gx" style="--c:#ff5fa2;--r:.6deg"><span class="gx-ic" aria-hidden="true">🧐</span><h3>مين المختلف</h3><span class="gx-chip">شك وتصويت</span><p>الكل يجاوب نفس السؤال إلا واحد سؤاله مختلف. شوفوا الأجوبة وصوّتوا على المختلف.</p></article></div>
+</div></section>
 <section class="band scene-band" id="scene" data-sec="scene"><div class="wrap">
   <h2 data-k="scene.title">كذا تصير السهرة</h2>
   <p class="lead" data-k="scene.lead">التلفزيون يسأل، والجوالات مرفوعة، والكل يصارخ بالجواب.</p>
