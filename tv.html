@@ -663,6 +663,13 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .bd-tags{display:flex;gap:4px}.bd-tag{background:#ffc94d22;border:1px solid #ffc94d77;color:#fde68a;border-radius:8px;padding:1px 6px;font-size:14px}.bd-tag.used{opacity:.3;text-decoration:line-through}
 .bd-turn{background:var(--tc);color:#0b0820;border-radius:999px;padding:3px 10px;font-weight:900;font-size:13px;white-space:nowrap;animation:pulse 1s infinite alternate}
 .bd-h{border:2px solid #fbbf24;background:#fbbf2418;color:#fde68a;border-radius:999px;padding:5px 12px;font-weight:800;font-size:15px;white-space:nowrap}.bd-h.on{background:#fbbf24;color:#1a1203}
+.bd-now{align-self:center;flex:none;margin:0 0 10px;padding:8px 26px;border-radius:999px;background:var(--tc);color:#0b0820;font-size:24px;font-weight:800;box-shadow:0 0 0 4px #0b0820,0 0 0 7px var(--tc),0 10px 26px #0008}.bd-now b{font-weight:900}
+.bd-flash{position:absolute;inset:0;z-index:60;display:grid;place-items:center;background:#0b0820d9;animation:bdFlIn .35s ease-out}
+.bd-fl-card{text-align:center;padding:36px 70px 30px;border-radius:34px;background:linear-gradient(170deg,#241a5e,#120c2e);box-shadow:0 0 0 6px var(--tc),0 0 0 12px #0b0820,0 30px 80px #000c;animation:bdFlPop .5s cubic-bezier(.2,1.6,.4,1)}
+.bd-fl-ic{width:120px;height:120px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:76px;font-weight:900;background:var(--tc);color:#0b0820}
+.bd-fl-t{font:400 64px/1.1 Lalezar,sans-serif;color:#fff4dc}.bd-fl-team{margin-top:10px;font-size:46px;font-weight:900;color:var(--tc)}.bd-fl-team b{color:#ffc94d}
+.bd-fl-next{margin-top:18px;font-size:28px;font-weight:700;color:#d9d3f5}.bd-fl-next b{color:var(--nc);font-weight:900}
+@keyframes bdFlIn{from{opacity:0}}@keyframes bdFlPop{from{transform:scale(.6);opacity:0}}
 .bd-mid{display:flex;align-items:center;gap:8px;flex:none}.bd-left{color:var(--dim);font-size:15px;white-space:nowrap}
 .bd-btn{border:2px solid #ffffff22;background:#ffffff10;color:#fff;border-radius:12px;padding:8px 14px;font-weight:800;font-size:16px;white-space:nowrap}.bd-btn.x{color:#fca5a5}.bd-btn.focus{border-color:#ffc94d!important}
 .bdq{padding:20px 50px 20px;align-items:center;text-align:center;justify-content:flex-start}
@@ -682,6 +689,8 @@ html.app-soon body>*:not(#appSoon){visibility:hidden}
 .bdm.zoom img{transform-origin:var(--fx) var(--fy);transform:scale(var(--z));animation:bdZoom var(--t) linear var(--d) forwards;animation-play-state:var(--play,running)}
 .bdm.rev img{filter:none;transform:none}
 @keyframes bdBlur{to{filter:blur(calc(var(--b,11px) * .3));transform:scale(1.04)}}
+.bdm.blur{animation:bdGrow var(--t) linear var(--d) forwards;animation-play-state:var(--play,running)}   /* 🔍 الصورة المغبشة تكبر شوي شوي مع الوقت */
+@keyframes bdGrow{to{height:400px}}.bdq.ch .bdm.blur{animation-name:bdGrowS}@keyframes bdGrowS{to{height:330px}}
 @keyframes bdZoom{to{transform:scale(calc(var(--z) * .45 + .55))}}
 .bdm-cr{font-size:12px;color:#ffffff80;margin:-10px 0 8px;max-width:760px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bdm-aud{display:flex;flex-direction:column;align-items:center;gap:12px;margin-bottom:14px}
@@ -2416,6 +2425,7 @@ function bdWin(t) {
   const g = S.game; if (!bdOk("rev")) return; bdAudStop(); const c = g.cells[g.q], pts = c.v * (g.dblQ ? 2 : 1);
   g.hist.push({q: g.q, sc: g.sc.slice(), turn: g.turn, it: c.it});
   if (t === 0 || t === 1) { g.sc[t] += pts; beep("ok"); } else beep("bad");
+  const fid = Math.random(); g.flash = {t, pts, id: fid}; setTimeout(() => { if (S.game === g && g.flash && g.flash.id === fid) { g.flash = null; render(true); } }, 2800);   // 🎉 إعلان واضح على الشاشة: مين جاوب صح
   c.done = true; c.by = t === 0 || t === 1 ? t : -1; c.pts = pts; g.lastQ = g.q; g.q = null; g.dblQ = false; g.turn = 1 - g.turn;
   g.phase = g.cells.every(x => x.done) ? "end" : "board"; if (g.phase === "end") beep("end");
   render(true);
@@ -2448,8 +2458,13 @@ function screenBoard() {
   const team = i => `<div class="bd-tp t${i} ${g.turn === i ? "turn" : ""}" style="--tc:${BD_COL[i]}"><div class="bd-tl"><span class="bd-tn">${tn(i)}</span>${g.turn === i ? `<span class="bd-turn">الدور عليكم</span>` : ""}${bdHelpTags(g, i)}</div>
       <div class="bd-tl"><button class="bd-pm f" data-f="bm-${i}" data-act="bdAdj" data-v="${i},-1" aria-label="ناقص">−</button><b class="bd-sc">${g.sc[i]}</b><button class="bd-pm f" data-f="bp-${i}" data-act="bdAdj" data-v="${i},1" aria-label="زائد">+</button>
       ${g.turn === i && g.help[i].dbl ? `<button class="bd-h f ${g.dblOn === i ? "on" : ""}" data-f="bh-${i}" data-act="bdDbl" data-v="${i}">✖2 دبل${g.dblOn === i ? " ✓" : ""}</button>` : ""}</div></div>`;
-  const hp = bdHostP();
-  return `<div class="screen bd-screen">
+  const hp = bdHostP(), fl = g.flash, nx = tn(g.turn);
+  const flash = fl ? `<div class="bd-flash ${fl.t < 0 ? "no" : ""}" style="--tc:${fl.t < 0 ? "#9b8fd0" : BD_COL[fl.t]}"><div class="bd-fl-card">
+      <div class="bd-fl-ic">${fl.t < 0 ? "✗" : "✓"}</div><div class="bd-fl-t">${fl.t < 0 ? "ما أحد جاوب صح" : "إجابة صحيحة!"}</div>
+      ${fl.t < 0 ? "" : `<div class="bd-fl-team">${tn(fl.t)} <b>+${fl.pts}</b></div>`}
+      <div class="bd-fl-next" style="--nc:${BD_COL[g.turn]}">الدور الحين على: <b>${nx}</b></div></div></div>` : "";
+  return `<div class="screen bd-screen">${flash}
+    <div class="bd-now" style="--tc:${BD_COL[g.turn]}">🎯 الدور على: <b>${nx}</b> — اختاروا فئة وسؤال</div>
     <div class="bd-grid" style="--n:${g.cats.length}">${cols}</div>
     <div class="bd-bar">${team(0)}<div class="bd-mid"><span class="bd-left">باقي ${g.cells.filter(c => !c.done).length}${hp ? " · 🎤 " + esc(hp.name) : ""}</span>
       ${g.hist.length ? `<button class="bd-btn f" data-f="bd-undo" data-act="bdUndo">↶ تراجع</button>` : ""}<button class="bd-btn f" data-f="bd-fin" data-act="bdEnd">🏁 إنهاء</button><button class="bd-btn x f" data-f="x-quit" data-act="openQuit">✕</button></div>${team(1)}</div></div>`;
