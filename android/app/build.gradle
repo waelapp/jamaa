@@ -4,17 +4,20 @@ plugins {
 }
 
 def vCode = (System.getenv('VERSION_CODE') ?: '1') as Integer
+def beta = System.getenv('BETA') == '1'   // 🧪 نسخة تجريبية: اللعبة مدموجة داخل التطبيق + تحديث تلقائي للعبة
 
 android {
     namespace 'com.wael.jamaa'
     compileSdk 34
 
     defaultConfig {
-        applicationId 'com.wael.jamaa'
+        applicationId beta ? 'com.wael.jamaa.beta' : 'com.wael.jamaa'
         minSdk 21
         targetSdk 34
         versionCode vCode
-        versionName "1.${vCode}"
+        versionName beta ? "beta.${vCode}" : "1.${vCode}"
+        buildConfigField 'boolean', 'BUNDLE', beta ? 'true' : 'false'
+        manifestPlaceholders = [appLabel: beta ? 'جمعة تجريبي' : 'جمعة']
     }
 
     signingConfigs {
@@ -31,6 +34,10 @@ android {
             minifyEnabled false
             signingConfig signingConfigs.release
         }
+    }
+
+    buildFeatures {
+        buildConfig true
     }
 
     lint {
