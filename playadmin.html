@@ -1228,6 +1228,12 @@ function storePage() {
         .map(([k, ic, n, d]) => { const on = (c.cardStyle || "classic") === k; return `<div class="cs-opt${on ? " on" : ""}"><span class="cs-ic">${ic}</span><b>${n}</b><small>${d}</small>
           <div class="cs-act">${on ? `<span class="tag" style="background:#3ddc8433;color:#86efac">✓ المفعّل</span>` : `<button class="btn ok" data-a="csPick" data-v="${k}">اعتماد</button>`}<a class="btn" href="https://jamaaplay.com/?cards=${k}#plans" target="_blank" rel="noopener">👁️ معاينة</a></div></div>`; }).join("")}</div></div>
 
+    <div class="card2"><h4>⭐ الباقة المميزة</h4>
+      <p class="muted" style="margin:0 0 10px">الباقة اللي تختارها تطلع بالنص، أكبر من غيرها، بإطار ذهبي متحرك وتاج فوقها — في الصفحة الرئيسية والمتجر.</p>
+      <div class="form-row"><select class="in" id="featPlan" style="flex:2"><option value="">— بدون باقة مميزة —</option>${plans.filter(x => x.on !== false).map(x => `<option value="${esc(x.id)}"${c.featured === x.id ? " selected" : ""}>${esc(x.name)}</option>`).join("")}</select>
+        <input class="in" id="featLabel" placeholder="الكلمة فوقها (الافتراضي: الأكثر اختياراً)" value="${esc(c.featLabel || "")}" maxlength="24" style="flex:2">
+        <button class="btn ok" data-a="featSave">حفظ</button><a class="btn" href="https://jamaaplay.com/#plans" target="_blank" rel="noopener">👁️ شوفها</a></div></div>
+
     <details class="card2" ${spEdit && spEdit.k === "plan" ? "open" : ""}><summary><b>🎟️ الباقات (${plans.length})</b></summary>
       <div class="sp-list">${plans.map(x => `<div class="sp-item ${x.on === false ? "off" : ""}"><b>${esc(x.name)}</b>${x.badge ? ` <span class="tag">${esc((x.bemoji ? x.bemoji + " " : "") + x.badge)}</span>` : ""}
         <span class="muted">${x.kind === "days" ? x.value + " يوم اشتراك" : x.value + " لعبة"} · <b style="color:#fff">${x.price} ${esc(cur)}</b>${+x.old > +x.price ? ` <s>${x.old}</s>` : ""}</span>
@@ -1389,6 +1395,7 @@ async function storeAction(a0, b0) {
   const g = id => { const el = $("#" + id); return el ? el.value.trim() : ""; }, done = () => document.querySelectorAll("#editor [data-keep]").forEach(el => { el.defaultValue = el.value = ""; });
   try {
     if (a0 === "spCancel") { spEdit = null; done(); renderAdmin(); return; }
+    if (a0 === "featSave") { const v = ($("#featPlan") || {}).value || "", l = (($("#featLabel") || {}).value || "").trim().slice(0, 24); await fdb.ref("bank/_store/cfg").update({featured: v || null, featLabel: l || null}); Bank.store.cfg = Object.assign({}, Bank.store.cfg, {featured: v || undefined, featLabel: l || undefined}); setMsg(v ? "⭐ صارت الباقة مميزة في الموقع" : "تم إلغاء الباقة المميزة"); renderAdmin(); return; }
     if (a0 === "csPick") { const v = b0.dataset.v; if (!["classic", "compact", "check", "vip"].includes(v)) return; await fdb.ref("bank/_store/cfg/cardStyle").set(v); Bank.store.cfg = Object.assign({}, Bank.store.cfg, {cardStyle: v}); setMsg("✅ تغيّر ستايل البطاقات في الموقع"); renderAdmin(); return; }
     if (a0 === "spOn") { const on = (Bank.store.cfg || {}).on === false; await fdb.ref("bank/_store/cfg/on").set(on); setMsg(on ? "🟢 المتجر مفتوح" : "🔴 المتجر مغلق"); return; }
     if (a0 === "scSave") {
