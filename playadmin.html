@@ -2753,7 +2753,7 @@ $("#editor").addEventListener("click", async e => {
     } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
     return;
   }
-  if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick"].includes(a0)) { await storeAction(a0, b0); return; }
+  if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick", "featSave"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset", "siteCookie", "siteCookieSave", "siteCookieAsk", "siteStats", "siteStatsSave"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["impPub", "impDel", "impLegacy"].includes(a0)) { await impAction(a0, b0); return; }
   if (a0 === "cdCopy") { const v = b0.dataset.v; try { await navigator.clipboard.writeText(v); setMsg("📋 تم نسخ الكود " + v); } catch (e) { setMsg("الكود: " + v); } return; }
