@@ -36,6 +36,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 Tajawal,system
 a{color:inherit}
 img{max-width:100%}
 .band{padding:clamp(44px,6vw,90px) max(5vw,16px)}
+/* ❓ أسئلة شائعة — بطاقات ورق مثل باقي الموقع */
+.faq-band h2,.faq-band .lead{text-align:center;margin-inline:auto}
+.faq{max-width:860px;margin:28px auto 0;display:grid;gap:12px}
+.faq details{background:var(--paper);color:#2a1a12;border-radius:12px;box-shadow:0 10px 20px #0006;transition:transform .2s}
+.faq details:nth-child(odd){transform:rotate(-.35deg)}.faq details:nth-child(even){transform:rotate(.35deg)}.faq details[open]{transform:none}
+.faq summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;font-weight:800;font-size:18px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;width:32px;height:32px;border-radius:50%;background:#7c2230;color:#ffc94d;display:grid;place-items:center;font:900 22px/1 Tajawal,sans-serif;transition:transform .2s}
+.faq details[open] summary::after{content:"−";transform:rotate(180deg)}
+.faq summary:focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:12px}
+.faq p{margin:0;padding:0 20px 18px;line-height:1.85;color:#4a3426;font-size:16px;white-space:pre-line}
+.faq-more{text-align:center;margin:22px 0 0;color:var(--dim)}.faq-more a{color:var(--amber);font-weight:800}
 .wrap{max-width:1680px;margin:0 auto}
 .hand{font-family:"Aref Ruqaa",serif}
 h1,h2{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;line-height:1.05;margin:0;text-wrap:balance}
@@ -282,7 +294,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
 <div id="soonPv"></div>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a>
-  <div class="links"><a href="#games">الألعاب</a><a href="#how">كيف تلعب</a><a href="#plans">الباقات</a><a href="/store">المتجر</a><a href="#get">حمّل</a></div>
+  <div class="links"><a href="#games">الألعاب</a><a href="#how">كيف تلعب</a><a href="#plans">الباقات</a><a href="#faq">أسئلة شائعة</a><a href="/store">المتجر</a><a href="#get">حمّل</a></div>
   <a class="nav-acc" id="navAcc" href="/login"><span class="av"><img src="logo.webp" alt=""></span><span class="t">تسجيل الدخول</span></a>
   <a class="btn go" href="/tv" data-k="nav.cta">ابدأ السهرة</a>
 </div></nav>
@@ -430,6 +442,14 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   <div class="rv-nav"><button type="button" id="rvNext" aria-label="التالي">→</button><button type="button" id="rvPrev" aria-label="السابق">←</button></div>
 </div></section>
 
+<section class="band faq-band" id="faq" data-sec="faq"><div class="wrap">
+  <h2 data-k="faq.title">أسئلة شائعة</h2>
+  <p class="lead" data-k="faq.lead">كل اللي تبي تعرفه قبل أول جَمعة.</p>
+  <div class="faq" id="faqList"><details><summary><b>وش هي جَمعة؟</b></summary><p>ألعاب جماعية عربية على التلفزيون: التلفزيون يصير المقدّم ويعرض الأسئلة والتحديات، وكل واحد يجاوب من جواله. أسئلة وتحديات وألعاب تخمين وتمثيل… تجمع العيلة والشلة على سهرة وحدة.</p></details><details><summary><b>وش أحتاج عشان نلعب؟</b></summary><p>تلفزيون أندرويد (Android TV أو Google TV) واتصال إنترنت، وجوال لكل لاعب. وإذا تلفزيونك مو أندرويد، تقدر تلعب من الآيباد أو الكمبيوتر وتعكس الشاشة على التلفزيون.</p></details><details><summary><b>هل اللاعبين يحتاجون يحمّلون تطبيق أو يسوون حساب؟</b></summary><p>لا. كل لاعب يمسح الباركود اللي يطلع على التلفزيون بكاميرا جواله، ويكتب اسمه، ويدخل اللعبة على طول. الحساب لصاحب التلفزيون بس.</p></details><details><summary><b>كم لاعب يقدر يلعب؟</b></summary><p>من لاعبين إلى 15 لاعب في نفس الوقت، وبعض الألعاب تنلعب فرق.</p></details><details><summary><b>هل الأسئلة تتكرر؟</b></summary><p>لا. عندنا أكثر من 14,000 سؤال في أكثر من 250 فئة، والسؤال اللي انلعب ما يرجع لك على نفس التلفزيون. ونضيف أسئلة جديدة باستمرار.</p></details><details><summary><b>أقدر أجرب قبل ما أشتري؟</b></summary><p>أكيد. كل تلفزيون جديد ياخذ ألعاب تجريبية مجانية، تجرّب فيها جَمعة كاملة قبل ما تقرر.</p></details><details><summary><b>كيف أشتري باقة؟</b></summary><p>من المتجر: اختر الباقة اللي تناسبك واكمل الطلب، والرصيد يتفعّل على تلفزيونك تلقائياً. وإذا كنت مسجّل دخول، يتحفظ الرصيد في حسابك ويتفعّل على تلفزيونك أول ما تسجّل منه.</p></details><details><summary><b>هل الاشتراك يتجدد تلقائياً؟</b></summary><p>لا. تدفع مرة وحدة بس، وما فيه أي تجديد أو خصم تلقائي.</p></details><details><summary><b>الباقة تشتغل على كم تلفزيون؟</b></summary><p>كل باقة تتفعّل على شاشة وحدة (تلفزيون واحد). إذا عندك أكثر من شاشة، كل شاشة تحتاج باقتها.</p></details><details><summary><b>لقيت سؤال فيه خطأ، وش أسوي؟</b></summary><p>اضغط زر الإبلاغ اللي على شاشة السؤال، ونراجعه ونصلّحه بأسرع وقت. ملاحظاتكم تخلي الأسئلة أدق.</p></details><details><summary><b>كيف أتواصل معكم؟</b></summary><p>من صفحة «الشروط والخصوصية» قسم «الدعم والتواصل»، اكتب رسالتك ويوصلك ردّنا على إيميلك بأسرع وقت إن شاء الله.</p></details></div>
+  <p class="faq-more">ما لقيت جوابك؟ <a href="/legal#s6">تواصل معنا</a> ونرد عليك بأسرع وقت 💬</p>
+</div></section>
+<script type="application/ld+json" id="faqLd">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "وش هي جَمعة؟", "acceptedAnswer": {"@type": "Answer", "text": "ألعاب جماعية عربية على التلفزيون: التلفزيون يصير المقدّم ويعرض الأسئلة والتحديات، وكل واحد يجاوب من جواله. أسئلة وتحديات وألعاب تخمين وتمثيل… تجمع العيلة والشلة على سهرة وحدة."}}, {"@type": "Question", "name": "وش أحتاج عشان نلعب؟", "acceptedAnswer": {"@type": "Answer", "text": "تلفزيون أندرويد (Android TV أو Google TV) واتصال إنترنت، وجوال لكل لاعب. وإذا تلفزيونك مو أندرويد، تقدر تلعب من الآيباد أو الكمبيوتر وتعكس الشاشة على التلفزيون."}}, {"@type": "Question", "name": "هل اللاعبين يحتاجون يحمّلون تطبيق أو يسوون حساب؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. كل لاعب يمسح الباركود اللي يطلع على التلفزيون بكاميرا جواله، ويكتب اسمه، ويدخل اللعبة على طول. الحساب لصاحب التلفزيون بس."}}, {"@type": "Question", "name": "كم لاعب يقدر يلعب؟", "acceptedAnswer": {"@type": "Answer", "text": "من لاعبين إلى 15 لاعب في نفس الوقت، وبعض الألعاب تنلعب فرق."}}, {"@type": "Question", "name": "هل الأسئلة تتكرر؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. عندنا أكثر من 14,000 سؤال في أكثر من 250 فئة، والسؤال اللي انلعب ما يرجع لك على نفس التلفزيون. ونضيف أسئلة جديدة باستمرار."}}, {"@type": "Question", "name": "أقدر أجرب قبل ما أشتري؟", "acceptedAnswer": {"@type": "Answer", "text": "أكيد. كل تلفزيون جديد ياخذ ألعاب تجريبية مجانية، تجرّب فيها جَمعة كاملة قبل ما تقرر."}}, {"@type": "Question", "name": "كيف أشتري باقة؟", "acceptedAnswer": {"@type": "Answer", "text": "من المتجر: اختر الباقة اللي تناسبك واكمل الطلب، والرصيد يتفعّل على تلفزيونك تلقائياً. وإذا كنت مسجّل دخول، يتحفظ الرصيد في حسابك ويتفعّل على تلفزيونك أول ما تسجّل منه."}}, {"@type": "Question", "name": "هل الاشتراك يتجدد تلقائياً؟", "acceptedAnswer": {"@type": "Answer", "text": "لا. تدفع مرة وحدة بس، وما فيه أي تجديد أو خصم تلقائي."}}, {"@type": "Question", "name": "الباقة تشتغل على كم تلفزيون؟", "acceptedAnswer": {"@type": "Answer", "text": "كل باقة تتفعّل على شاشة وحدة (تلفزيون واحد). إذا عندك أكثر من شاشة، كل شاشة تحتاج باقتها."}}, {"@type": "Question", "name": "لقيت سؤال فيه خطأ، وش أسوي؟", "acceptedAnswer": {"@type": "Answer", "text": "اضغط زر الإبلاغ اللي على شاشة السؤال، ونراجعه ونصلّحه بأسرع وقت. ملاحظاتكم تخلي الأسئلة أدق."}}, {"@type": "Question", "name": "كيف أتواصل معكم؟", "acceptedAnswer": {"@type": "Answer", "text": "من صفحة «الشروط والخصوصية» قسم «الدعم والتواصل»، اكتب رسالتك ويوصلك ردّنا على إيميلك بأسرع وقت إن شاء الله."}}]}</script>
+
 <section class="band get" id="get" data-sec="get"><div class="wrap get-row">
   <div>
     <h2 data-k="get.title">جاهزين للجَمعة؟</h2>
@@ -576,6 +596,10 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     document.querySelectorAll("[data-href]").forEach(el => { const v = L[el.dataset.href.replace(".", "_")]; if (typeof v === "string" && v.trim()) el.href = v; });
     if (cfg.fx) FX = Object.assign({}, DEF_FX, cfg.fx);
     setStats(cfg.stats);
+    // ❓ الأسئلة الشائعة من لوحة التحكم (سؤال في سطر وجوابه تحته، وسطر فاضي بين كل سؤال والثاني)
+    { const fq = (T.faq_items || "").trim(), box = document.getElementById("faqList");
+      if (fq && box) { const e = x => String(x).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+        box.innerHTML = fq.split(/\n\s*\n/).map(b => b.trim().split("\n")).filter(l => l[0]).map(l => `<details><summary><b>${e(l[0].trim())}</b></summary><p>${e(l.slice(1).join("\n").trim())}</p></details>`).join(""); } }
     // ترتيب وإظهار الأقسام
     const box = document.getElementById("secs"), secs = cfg.secs || {};
     const els = [...box.querySelectorAll(":scope > [data-sec]")];
