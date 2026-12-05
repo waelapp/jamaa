@@ -236,7 +236,7 @@ function render() {
     ${c.featsOn === false ? "" : `<section><h2 class="h2">${esc(c.featsTitle || "وش يميز جَمعة؟")}</h2><p class="lead">${esc(c.featsLead || "كل اللي تحتاجه لسهرة حلوة في مكان واحد")}</p>
       <div class="feats">${feats.map(f => `<div class="feat"><i>${esc(f[0])}</i><div><b>${esc(f[1])}</b><span>${esc(f[2] || "")}</span></div></div>`).join("")}</div></section>`}
     <section id="plans"><h2 class="h2">${esc(c.plansTitle || "الباقات")}</h2><p class="lead">${esc(c.plansNote || "ادفع مرة وحدة — بدون تجديد تلقائي")}</p>
-      ${S.plans.length ? `<div class="plans tix s-${JTix.style(c)}">${S.plans.map(planCard).join("")}</div>` : `<p class="lead">لا توجد باقات حالياً</p>`}</section>
+      ${S.plans.length ? `${(() => { const L = JTix.arrange ? JTix.arrange(S.plans, c) : S.plans; return `<div class="plans tix s-${JTix.style(c)}${L.some(x => x._feat) ? " has-feat" : ""}">${L.map(planCard).join("")}</div>`; })()}` : `<p class="lead">لا توجد باقات حالياً</p>`}</section>
     ${S.plans.length ? `<section id="checkout"><div class="box">
       <div class="lbl" style="margin-top:0">🏷️ كود الخصم</div>
       <div class="row"><input class="in" id="code" placeholder="عندك كود؟ اكتبه هنا" value="${esc(S.code ? S.code.code : "")}" autocomplete="off" style="text-transform:uppercase;direction:ltr;text-align:center"><button class="btn" id="apply">تطبيق</button></div>
