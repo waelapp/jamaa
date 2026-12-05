@@ -1208,7 +1208,7 @@ function storePage() {
   const ep = spEdit && spEdit.k === "plan" ? (st.plans || {})[spEdit.id] || {} : {}, ey = spEdit && spEdit.k === "pay" ? (st.pays || {})[spEdit.id] || {} : {};
   const sel = (id, opts, v) => `<select class="in" id="${id}">${opts.map(([k, l]) => `<option value="${k}" ${String(v ?? "") === String(k) ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   const stLbl = {pending: ["🕓 بانتظار الدفع", "warn"], paid: ["✅ مفعّل", "ok"], rejected: ["❌ مرفوض", "bad"]};
-  const ordRow = o => `<div class="ord ${o.status}"><div class="ord-h"><b>#${esc(o.no)}</b><span class="plan ${stLbl[o.status] ? stLbl[o.status][1] : ""}">${stLbl[o.status] ? stLbl[o.status][0] : esc(o.status)}</span><span class="muted">${fmtAgo(o.t)}</span></div>
+  const ordRow = o => `<div class="ord ${o.status}"><div class="ord-h"><b>#${esc(o.no)}</b>${o.sim ? '<span class="tag" style="background:#ffc94d33;color:#ffc94d">🧪 تجربة</span>' : ""}<span class="plan ${stLbl[o.status] ? stLbl[o.status][1] : ""}">${stLbl[o.status] ? stLbl[o.status][0] : esc(o.status)}</span><span class="muted">${fmtAgo(o.t)}</span></div>
       <div class="ord-b"><span>📦 ${esc(o.planName)}</span><span>💰 <b>${(+o.total || 0).toLocaleString("en-US")} ${esc(o.cur || cur)}</b>${o.disc ? ` <s class="muted">${o.price}</s> 🏷️ ${esc(o.code || "")}` : ""}</span>
         <span>💳 ${esc(o.payName || "—")}</span><span>📺 ${o.r ? "غرفة " + esc(o.r) : ""}${o.d ? ` <span class="muted">(${esc(o.d)})</span>` : ""}</span>
         <span>👤 ${esc(o.name || "—")}</span><span dir="ltr">${o.phone ? `<a href="https://wa.me/${esc(String(o.phone).replace(/\D/g, "").replace(/^0/, "966"))}" target="_blank" rel="noopener">📞 ${esc(o.phone)}</a>` : ""}</span></div>
@@ -1227,6 +1227,10 @@ function storePage() {
       <div class="cs-grid">${[["classic", "🎟️", "التذكرة الكلاسيكية", "الافتراضي: خط متقطع وفتحات جانبية ونقاط مزايا"], ["compact", "📇", "مدمجة وأنيقة", "أقصر ارتفاعاً، المزايا كوسوم صغيرة وإبراز خفيف للمميزة"], ["check", "✅", "قائمة مزايا بأيقونات", "أيقونات صغيرة لكل ميزة وشارة قيمة ذهبية"], ["vip", "👑", "VIP فخمة", "توهج ذهبي ولمعة متحركة على الباقة المميزة"]]
         .map(([k, ic, n, d]) => { const on = (c.cardStyle || "classic") === k; return `<div class="cs-opt${on ? " on" : ""}"><span class="cs-ic">${ic}</span><b>${n}</b><small>${d}</small>
           <div class="cs-act">${on ? `<span class="tag" style="background:#3ddc8433;color:#86efac">✓ المفعّل</span>` : `<button class="btn ok" data-a="csPick" data-v="${k}">اعتماد</button>`}<a class="btn" href="https://jamaaplay.com/?cards=${k}#plans" target="_blank" rel="noopener">👁️ معاينة</a></div></div>`; }).join("")}</div></div>
+
+    <div class="card2"><h4>🧪 دفع تجريبي</h4>
+      <p class="muted" style="margin:0 0 10px">يطلّع رابط لصفحة الدفع فيه طريقة «🧪 دفع تجريبي» — تجرّب الطلب كامل (صفحة البطاقة ← التفعيل على الحساب/التلفزيون ← الإيميل) بدون أي مبلغ. الرابط لمرة وحدة وصالح ساعة. <b>يحتاج نسخة الوركر الجديدة.</b></p>
+      <div class="form-row"><button class="btn ok" data-a="simNew">🧪 إنشاء رابط دفع تجريبي</button></div><div id="simOut" style="margin-top:10px"></div></div>
 
     <div class="card2"><h4>⭐ الباقة المميزة</h4>
       <p class="muted" style="margin:0 0 10px">الباقة اللي تختارها تطلع بالنص، أكبر من غيرها، بإطار ذهبي متحرك وتاج فوقها — في الصفحة الرئيسية والمتجر.</p>
@@ -1391,10 +1395,14 @@ async function orderAction(id, a) {
     setMsg("✅ تفعّل الرصيد على التلفزيون (غرفة " + (d.room || o.r || "") + ") ووصلته رسالة");
   } catch (err) { setMsg("تعذّر التفعيل: " + (err.message || err.code || "")); }
 }
+function c0FeatPlan() { const st = Bank.store || {}, c = st.cfg || {}, pl = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x.on !== false).sort((a, b) => (a.order || 0) - (b.order || 0)); return (c.featured && pl.find(x => x.id === c.featured) ? c.featured : (pl[0] || {}).id) || ""; }
 async function storeAction(a0, b0) {
   const g = id => { const el = $("#" + id); return el ? el.value.trim() : ""; }, done = () => document.querySelectorAll("#editor [data-keep]").forEach(el => { el.defaultValue = el.value = ""; });
   try {
     if (a0 === "spCancel") { spEdit = null; done(); renderAdmin(); return; }
+    if (a0 === "simNew") { const out = $("#simOut"); out.innerHTML = '<p class="muted">⏳ …</p>'; const j = await pxApi("/sim/create", {}); if (!j.ok) { out.innerHTML = `<p class="muted" style="color:#ff8a8a">تعذّر إنشاء الرابط (${esc(j.error || "انشر نسخة الوركر الجديدة أول")})</p>`; return; }
+      const pid = c0FeatPlan(), link = "https://jamaaplay.com/store?" + (pid ? "plan=" + encodeURIComponent(pid) + "&" : "") + "sim=" + j.token;
+      out.innerHTML = `<div class="form-row"><input class="in" readonly value="${esc(link)}" style="direction:ltr;flex:3" onclick="this.select()"><a class="btn ok" href="${esc(link)}" target="_blank" rel="noopener">فتح ↗</a></div><p class="muted" style="margin:6px 0 0">صالح لمدة ساعة ولعملية وحدة.</p>`; return; }
     if (a0 === "featSave") { const v = ($("#featPlan") || {}).value || "", l = (($("#featLabel") || {}).value || "").trim().slice(0, 24); await fdb.ref("bank/_store/cfg").update({featured: v || null, featLabel: l || null}); Bank.store.cfg = Object.assign({}, Bank.store.cfg, {featured: v || undefined, featLabel: l || undefined}); setMsg(v ? "⭐ صارت الباقة مميزة في الموقع" : "تم إلغاء الباقة المميزة"); renderAdmin(); return; }
     if (a0 === "csPick") { const v = b0.dataset.v; if (!["classic", "compact", "check", "vip"].includes(v)) return; await fdb.ref("bank/_store/cfg/cardStyle").set(v); Bank.store.cfg = Object.assign({}, Bank.store.cfg, {cardStyle: v}); setMsg("✅ تغيّر ستايل البطاقات في الموقع"); renderAdmin(); return; }
     if (a0 === "spOn") { const on = (Bank.store.cfg || {}).on === false; await fdb.ref("bank/_store/cfg/on").set(on); setMsg(on ? "🟢 المتجر مفتوح" : "🔴 المتجر مغلق"); return; }
@@ -2753,7 +2761,7 @@ $("#editor").addEventListener("click", async e => {
     } catch (err) { setMsg("تعذّر الحفظ: " + (err.message || err.code || "")); }
     return;
   }
-  if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick", "featSave"].includes(a0)) { await storeAction(a0, b0); return; }
+  if (["spCancel", "spOn", "scSave", "plSave", "cdSave", "pySave", "csPick", "featSave", "simNew"].includes(a0)) { await storeAction(a0, b0); return; }
   if (["siteFx", "siteSec", "siteTabs", "sitePayFoot", "sitePayM", "sitePayMode", "sitePayImgDel", "sitePayTxt", "siteSoon", "siteSave", "siteReset", "siteCookie", "siteCookieSave", "siteCookieAsk", "siteStats", "siteStatsSave"].includes(a0) && !(a0 === "appSoon")) { await siteAction(a0, b0); return; }
   if (["impPub", "impDel", "impLegacy"].includes(a0)) { await impAction(a0, b0); return; }
   if (a0 === "cdCopy") { const v = b0.dataset.v; try { await navigator.clipboard.writeText(v); setMsg("📋 تم نسخ الكود " + v); } catch (e) { setMsg("الكود: " + v); } return; }
