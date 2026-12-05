@@ -384,6 +384,7 @@ body.tvmode .screen.enter{animation-duration:.2s}
 #pxpv .pv-pic{position:relative;flex:1;max-width:430px;height:340px;background:#f6efe1;border:5px solid #7c2230;border-radius:26px;padding:6px;box-sizing:border-box}
 #pxpv .pv-pic img{width:100%;height:100%;object-fit:contain;border-radius:18px;display:block}
 #pxpv .pv-pics.prev{height:230px}#pxpv .pv-pics.prev .pv-pic{height:220px;max-width:300px}
+#pxpv .pxcr{text-align:center;font-size:15px;color:#ffffffb8;margin:6px auto 0;max-width:1100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-family:system-ui,sans-serif}
 #pxpv .pv-plus{flex:none;font-size:72px;font-weight:900;color:#ffc94d;line-height:1}
 #pxpv .pmark{position:absolute;top:12px;left:50%;transform:translateX(-50%);background:#fffffff0;border:3px solid #e0242f;border-radius:16px;padding:2px 8px;line-height:0;box-shadow:0 4px 14px #0006}
 #pxpv .pmark.ptxt{line-height:1.2;font-size:44px;font-weight:900;color:#1d1546;padding:0 18px}#pxpv .pmark.ptxt s{text-decoration-color:#e0242f;text-decoration-thickness:6px}
@@ -937,6 +938,12 @@ let pxFont = 14; try { pxFont = Math.min(32, Math.max(12, +localStorage.getItem(
 document.documentElement.style.setProperty("--pxf", pxFont + "px");
 document.addEventListener("input", e => { if (e.target && e.target.id === "pxfont") { pxFont = +e.target.value; document.documentElement.style.setProperty("--pxf", pxFont + "px"); try { localStorage.setItem("jamaa-pxfont", pxFont); } catch (err) { } } });
 // 👁 معاينة التحدي بنفس شكل التلفزيون (الإطارات، علامة +، الشطب، وكشف الإجابة)
+// 📷 ذكر المصوّر بالشكل اللي تطلبه Unsplash: "Photo by X on Unsplash" (نص فقط بدون روابط — التلفزيون ما فيه ضغط)
+function pxCredit(cr) {
+  if (!cr) return "";
+  const parts = [...new Set(String(cr).replace(/^الصور:\s*/, "").split(/[،,]\s*/).map(s => s.trim()).filter(Boolean).map(s => { let m = /^(.*) على Unsplash$/.exec(s); if (m) return "Photo by " + m[1] + " on Unsplash"; m = /^(.*) على Pixabay$/.exec(s); if (m) return m[1] + " / Pixabay"; return s; }))];
+  return parts.length ? `<div class="pxcr" dir="ltr">📷 ${parts.map(esc).join(" · ")}</div>` : "";
+}
 function pxMarkHtml(v) {
   if (!v) return "";
   const m = /^d([123])$/.exec(v), X = `<line x1="6" y1="54" x2="94" y2="6" stroke="#e0242f" stroke-width="5" stroke-linecap="round"/>`;
@@ -948,7 +955,7 @@ function pxPreview(it, n, tot) {
   const imgs = (it.imgs || []).slice(0, 4), ov = document.createElement("div"); ov.id = "pxpv";
   ov.innerHTML = `<div class="pv-tv"><div class="pv-scale"><div class="pv-top"><span class="pv-pill">تحدي ${n} من ${tot}</span><span class="pv-pill">🏆 النقاط</span></div>
     <div class="pv-q">${esc(it.q || "ركّب الصور… وش تطلع؟")}</div>
-    <div class="pv-pics">${imgs.map((u, k) => `<div class="pv-pic"><img src="${esc(u)}" alt="">${pxMarkHtml(it.ov && it.ov[k])}</div>`).join('<div class="pv-plus">+</div>')}</div>
+    <div class="pv-pics">${imgs.map((u, k) => `<div class="pv-pic"><img src="${esc(u)}" alt="">${pxMarkHtml(it.ov && it.ov[k])}</div>`).join('<div class="pv-plus">+</div>')}</div>${pxCredit(it.cr)}
     <div class="pv-ans" hidden>${it.x ? `<div class="pv-x">${esc(it.x)}</div>` : ""}<div class="pv-a">${esc(it.a)}</div></div>
     <div class="pv-bar"><span class="pv-st">🔔 أول واحد يضغط الجرس في جواله يجاوب</span><button class="pv-rev">كشف الإجابة</button></div>
     <div class="pv-sadu"></div></div></div>
