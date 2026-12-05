@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>الدعم والتواصل — جَمعة</title>
+<meta name="description" content="فريق دعم جَمعة معك: استفسارات الدفع والاشتراك، المشاكل التقنية، الاقتراحات وطلبات الاسترجاع. اكتب لنا ويوصلك الرد على إيميلك.">
+<link rel="icon" type="image/png" sizes="96x96" href="/favicon.png">
+<link rel="canonical" href="https://jamaaplay.com/support">
+<meta property="og:title" content="الدعم والتواصل — جَمعة">
+<meta property="og:description" content="عندك استفسار أو مشكلة؟ اكتب لنا ويوصلك ردّنا على إيميلك بأسرع وقت.">
+<meta property="og:image" content="https://jamaaplay.com/icon-192.png">
+<meta property="og:url" content="https://jamaaplay.com/support">
+<meta property="og:site_name" content="جَمعة">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Tajawal:wght@400;500;700;800&family=Aref+Ruqaa:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* جَمعة · الدعم والتواصل — © 2026 WAEL. الرسائل تروح لخادم جَمعة وتظهر في لوحة التحكم (رسائل الدعم) */
+:root{color-scheme:dark;--bg:#120c2e;--bg2:#0b0720;--ink:#f6f1ff;--dim:#b9b0de;--amber:#ffc94d;--red:#d62839;--paper:#f6efe1;--teal:#2fa3a0;--maroon:#7c2230}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 Tajawal,system-ui,sans-serif;overflow-x:clip}
+a{color:var(--amber)}
+nav{position:sticky;top:0;z-index:20;background:#120c2ee6;backdrop-filter:blur(10px);border-bottom:1px solid #ffffff12}
+nav .wrap{display:flex;align-items:center;gap:18px;padding:10px max(5vw,16px);flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none}
+.logo img{height:46px;width:auto}.logo .lw{height:30px}
+nav .links{display:flex;gap:16px;margin-inline-start:auto;flex-wrap:wrap}
+nav .links a{color:var(--dim);text-decoration:none;font-weight:700}nav .links a:hover{color:#fff}
+.hero{padding:clamp(40px,6vw,80px) max(5vw,16px) 10px;text-align:center}
+.hero h1{font:400 clamp(40px,6vw,68px)/1.05 Lalezar,Tajawal,sans-serif;margin:0}
+.hero .hand{font:700 clamp(22px,3vw,30px) "Aref Ruqaa",serif;color:var(--amber);display:inline-block;transform:rotate(-2deg);margin-top:8px}
+.hero p{color:var(--dim);max-width:60ch;margin:12px auto 0}
+main{max-width:980px;margin:0 auto;padding:20px max(4vw,16px) 70px;display:grid;gap:26px}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.qc{display:flex;flex-direction:column;gap:4px;background:var(--paper);color:#2a1a12;border-radius:20px;padding:18px 18px 16px;text-decoration:none;box-shadow:0 8px 0 #0004,0 14px 24px #0005;transition:transform .2s}
+.qc:nth-child(odd){transform:rotate(-1.2deg)}.qc:nth-child(even){transform:rotate(1deg)}
+.qc:hover{transform:translateY(-4px) rotate(0)}
+.qc .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:var(--maroon);box-shadow:0 4px 0 #4a1019;margin-bottom:6px}
+.qc b{font:400 22px/1.2 Lalezar,Tajawal,sans-serif}
+.qc span{font-size:14.5px;line-height:1.6;color:#5a4636}
+.qc em{font-style:normal;font-weight:800;font-size:14px;color:var(--maroon);margin-top:auto;padding-top:6px}
+.sec{background:linear-gradient(170deg,#1d1546,#150f36);border:1px solid #ffffff14;border-radius:26px;padding:clamp(20px,3.4vw,34px)}
+.sec h2{display:flex;align-items:center;gap:12px;font:400 clamp(26px,3.4vw,34px)/1.2 Lalezar,Tajawal,sans-serif;margin:0 0 8px}
+.sec h2 .n{flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--amber);color:#2a1600;font-size:24px;transform:rotate(-5deg);box-shadow:0 5px 0 #c48a12}
+.sec > p{margin:6px 0;color:var(--dim)}
+.cols{display:grid;grid-template-columns:1.6fr 1fr;gap:26px;align-items:start}
+.sup{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px;position:relative}
+.sup label{display:grid;gap:5px;font-weight:700;font-size:15px}.sup label.w{grid-column:1/-1}
+.sup label small{color:var(--dim);font-weight:500}
+.sup input,.sup select,.sup textarea{font:500 16px Tajawal,sans-serif;color:var(--ink);background:#0f0a28;border:2px solid #ffffff1f;border-radius:14px;padding:11px 14px;outline:none;width:100%}
+.sup textarea{min-height:150px;resize:vertical;line-height:1.7}
+.sup input:focus,.sup select:focus,.sup textarea:focus{border-color:var(--amber);box-shadow:0 0 0 4px #ffc94d22}
+.sup .hp{position:absolute;left:0;top:0;width:1px;height:1px;padding:0;border:0;opacity:0;pointer-events:none}
+.sup .go{grid-column:1/-1;justify-self:start;font:800 17px Tajawal,sans-serif;border:0;cursor:pointer;background:var(--amber);color:#2a1600;border-radius:999px;padding:11px 28px;box-shadow:0 5px 0 #c48a12;transition:transform .15s}
+.sup .go:hover{transform:translateY(-2px)}.sup .go:disabled{opacity:.6;cursor:wait;transform:none}
+.sup-msg{grid-column:1/-1;margin:0;font-weight:700}.sup-msg.bad{color:#ff8a8a}
+.sup-ok{background:var(--paper);color:#2a1a12;border-radius:18px;padding:18px 20px;margin-top:14px;transform:rotate(-.6deg);box-shadow:0 8px 18px #0006}
+.sup-ok b{font:400 24px Lalezar,sans-serif;display:block}
+.side{display:grid;gap:16px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.steps li{display:flex;gap:12px;align-items:flex-start;font-size:15.5px;line-height:1.6}
+.steps li i{flex:none;font-style:normal;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#ffffff12;border:2px solid var(--amber);color:var(--amber);font-weight:800}
+.steps li b{display:block}
+.steps li span{color:var(--dim)}
+.box{background:#0f0a28;border:1px solid #ffffff16;border-radius:20px;padding:18px}
+.box h3{font:400 22px/1.2 Lalezar,Tajawal,sans-serif;margin:0 0 10px;color:var(--amber)}
+.mail{display:inline-flex;align-items:center;gap:8px;background:var(--amber);color:#2a1600;text-decoration:none;font-weight:800;border-radius:999px;padding:8px 18px;box-shadow:0 5px 0 #c48a12;word-break:break-all}
+.tip{background:var(--paper);color:#2a1a12;border-radius:16px;padding:12px 16px;font-weight:700;font-size:15px;transform:rotate(-.8deg);box-shadow:0 8px 18px #0006}
+footer{background:var(--bg2);padding:30px max(5vw,16px);color:var(--dim);font-size:15px}
+@media(max-width:900px){.quick{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}}
+@media(max-width:640px){nav .links{margin:0;width:100%;justify-content:center}.sup{grid-template-columns:1fr}}
+@media(max-width:420px){.quick{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="logo" href="/" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a>
+  <div class="links"><a href="/">الرئيسية</a><a href="/#faq">أسئلة شائعة</a><a href="/store">المتجر</a><a href="/tv">العب الآن</a></div>
+</div></nav>
+
+<header class="hero">
+  <h1>الدعم والتواصل</h1>
+  <span class="hand">حنا معك لين تحلى السهرة ✦</span>
+  <p>استفسار، مشكلة، اقتراح أو طلب استرجاع؟ يمكن تلقى جوابك تحت بثواني، ولو لا، اكتب لنا ويوصلك ردّنا على إيميلك بأسرع وقت إن شاء الله.</p>
+</header>
+
+<main>
+<div class="quick">
+  <a class="qc" href="/#faq"><i class="ic">❓</i><b>أسئلة شائعة</b><span>طريقة اللعب، المتطلبات، التجربة المجانية والباقات.</span><em>اقرأ الأجوبة ←</em></a>
+  <a class="qc" href="/account"><i class="ic">🧾</i><b>مشترياتي</b><span>رصيدك، تلفزيوناتك المربوطة، وفواتير طلباتك.</span><em>افتح حسابي ←</em></a>
+  <a class="qc" href="/legal#s3"><i class="ic">💳</i><b>الدفع والاسترجاع</b><span>متى يحق لك الاسترجاع وكيف نتعامل مع الخصم المكرر.</span><em>السياسة كاملة ←</em></a>
+  <a class="qc" href="#f" data-k="tech"><i class="ic">🚩</i><b>خطأ في سؤال؟</b><span>بلّغ عنه من داخل اللعبة بضغطة، أو اكتب لنا هنا.</span><em>بلّغ الآن ←</em></a>
+</div>
+
+<section class="sec" id="f">
+  <h2><span class="n">✉</span>راسلنا</h2>
+  <p>كل رسالة توصلنا برقم تذكرة، ونقرأها بأنفسنا.</p>
+  <div class="cols">
+    <div>
+      <form class="sup" id="supF" novalidate>
+        <label><span>نوع الرسالة</span><select name="kind"><option value="pay">💳 الدفع والاشتراك</option><option value="tech">🛠️ مشكلة تقنية / خطأ في سؤال</option><option value="idea">💡 اقتراح</option><option value="other" selected>✉️ أخرى</option></select></label>
+        <label><span>الموضوع</span><input name="sub" maxlength="80" required placeholder="مثال: الرصيد ما ظهر على التلفزيون"></label>
+        <label><span>إيميلك</span><input name="email" type="email" maxlength="120" required dir="ltr" placeholder="name@example.com"></label>
+        <label><span>رقم الجوال <small>(اختياري)</small></span><input name="phone" type="tel" maxlength="16" dir="ltr" placeholder="05xxxxxxxx"></label>
+        <label class="w"><span>رسالتك</span><textarea name="msg" maxlength="2000" required placeholder="اشرح لنا بالتفصيل… ولو المشكلة في الدفع اكتب رقم الطلب أو الفاتورة (مثل JP-123456)"></textarea></label>
+        <input class="hp" name="web" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <p class="sup-msg" id="supM" hidden></p>
+        <button class="go" type="submit">📨 أرسل الرسالة</button>
+      </form>
+      <div id="supOk" hidden></div>
+    </div>
+    <aside class="side">
+      <div class="box">
+        <h3>وش يصير بعد ما ترسل؟</h3>
+        <ol class="steps">
+          <li><i>١</i><div><b>توصلنا برقم تذكرة</b><span>ويظهر لك الرقم مباشرة.</span></div></li>
+          <li><i>٢</i><div><b>نراجعها بأنفسنا</b><span>ولو تحتاج تفاصيل أكثر نسألك.</span></div></li>
+          <li><i>٣</i><div><b>الرد على إيميلك</b><span>تأكد من صندوق الرسائل غير المرغوبة.</span></div></li>
+        </ol>
+      </div>
+      <p class="tip">💡 مشكلة في الدفع؟ اكتب رقم الفاتورة من صفحة «حسابي» عشان نخدمك أسرع.</p>
+      <div class="box" id="contact" hidden></div>
+    </aside>
+  </div>
+</section>
+</main>
+
+<footer></footer>
+
+<script>
+(function () {
+  "use strict";
+  var DB = "https://jamaa-3b3e9-default-rtdb.europe-west1.firebasedatabase.app/";
+  var MAILRX = /^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i;
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return {"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]; }); }
+  var F = document.getElementById("supF"), M = document.getElementById("supM");
+  // ✉️ بريد الدعم من لوحة التحكم
+  fetch(DB + "bank/_plan/mail.json", {cache: "no-store"}).then(function (r) { return r.ok ? r.json() : null; }).then(function (m) {
+    if (typeof m === "string" && MAILRX.test(m)) { var c = document.getElementById("contact"); c.innerHTML = "<h3>أو راسلنا مباشرة</h3><a class=\"mail\" href=\"mailto:" + esc(m) + "\" dir=\"ltr\">✉️ " + esc(m) + "</a>"; c.hidden = false; }
+  }).catch(function () { });
+  // 👤 لو مسجل دخول: نعبّي إيميله وجواله
+  try { var a = JSON.parse(localStorage.getItem("jamaa-acc") || "null"); if (a) { if (a.e && !F.email.value) F.email.value = a.e; if (a.ph && !F.phone.value) F.phone.value = a.ph; } } catch (e) { }
+  // 🔗 نوع الرسالة من الرابط (?k=pay) أو من البطاقات
+  function setKind(k) { if (/^(pay|tech|idea|other)$/.test(k || "")) F.kind.value = k; }
+  setKind(new URLSearchParams(location.search).get("k"));
+  document.querySelectorAll("[data-k]").forEach(function (el) { el.addEventListener("click", function () { setKind(el.getAttribute("data-k")); setTimeout(function () { F.sub.focus({preventScroll: true}); }, 400); }); });
+  // 📨 صندوق الدعم → خادم جَمعة → لوحة التحكم
+  function bad(t) { M.hidden = false; M.className = "sup-msg bad"; M.textContent = t; }
+  F.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = {kind: F.kind.value, sub: F.sub.value.trim(), email: F.email.value.trim(), phone: F.phone.value.trim(), msg: F.msg.value.trim(), web: F.web.value};
+    if (d.sub.length < 3) return bad("اكتب موضوع الرسالة"); if (!MAILRX.test(d.email)) return bad("تأكد من الإيميل — عليه يوصلك الرد");
+    if (d.phone && d.phone.replace(/\D/g, "").length < 8) return bad("رقم الجوال ناقص — أو خلّه فاضي"); if (d.msg.length < 10) return bad("الرسالة قصيرة — اشرح لنا أكثر شوي");
+    var btn = F.querySelector(".go"); btn.disabled = true; btn.textContent = "⏳ جاري الإرسال…"; M.hidden = true;
+    fetch("https://pay.jamaaplay.com/support", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(d)}).then(function (r) { return r.json().catch(function () { return {}; }); }).then(function (r) {
+      if (r && r.ok) { F.hidden = true; var o = document.getElementById("supOk"); o.hidden = false; o.className = "sup-ok"; o.innerHTML = "<b>وصلتنا رسالتك ✦</b>بنرد عليك على <span dir=\"ltr\">" + esc(d.email) + "</span> بأسرع وقت إن شاء الله." + (r.no && r.no !== "—" ? "<br>رقم التذكرة: <b style=\"display:inline;font-size:20px\">#" + esc(r.no) + "</b>" : ""); return; }
+      bad(r && r.error === "rate" ? "أرسلت رسائل كثيرة — جرّب بعد ساعة" : "ما قدرنا نرسل الرسالة — جرّب مرة ثانية"); btn.disabled = false; btn.textContent = "📨 أرسل الرسالة";
+    }).catch(function () { bad("تأكد من اتصالك بالإنترنت وجرّب مرة ثانية"); btn.disabled = false; btn.textContent = "📨 أرسل الرسالة"; });
+  });
+})();
+</script>
+<script src="consent.js?v=1"></script>
+<script src="foot.js?v=8"></script>
+<script src="love.js?v=2" defer></script>
+</body>
+</html>
