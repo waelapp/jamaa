@@ -251,7 +251,8 @@ function balText() {
   return null;
 }
 // 🛒 صفحة إتمام الطلب المستقلة: الزائر جاء من «اشترِ التذكرة» في الصفحة الرئيسية (?plan=)
-const CO_MODE = !!(qs.get("plan") || "").trim();
+const CO_MODE = !!(qs.get("plan") || "").trim(), SIM = (qs.get("sim") || "").replace(/[^a-f0-9]/g, "").slice(0, 32);   // 🧪 رابط دفع تجريبي من لوحة التحكم
+const simQ = () => SIM ? "sim=" + SIM : "";
 function planLines(x) {
   const own = (Array.isArray(x.feats) ? x.feats : []).map(f => String(f || "").trim()).filter(Boolean).slice(0, 3); if (own.length) return own;
   const v = +x.value || 0; return x.kind === "days" ? ["لعب مفتوح " + v + (v <= 10 ? " أيام" : " يوم"), "كل الألعاب والفئات", "بدون تجديد تلقائي"] : [(v <= 2 ? (v === 1 ? "لعبة واحدة" : "لعبتين") : v + (v <= 10 ? " ألعاب" : " لعبة")) + " كاملة", "الرصيد ما ينتهي بمدة", "كل الألعاب والفئات"];
@@ -261,7 +262,8 @@ function renderCo() {
   const ico = y => esc(y.icon || {link: "💳", bank: "🏦", wallet: "📱", whatsapp: "💬", moyasar: "⚡"}[y.type] || "💳");
   const hint = y => esc(y.hint || {moyasar: "مدى · فيزا · Apple Pay", link: "رابط دفع آمن", bank: "تحويل بنكي", wallet: "تحويل للمحفظة", whatsapp: "نكمل معك بالواتساب"}[y.type] || "");
   $("#app").innerHTML = `<div class="co">
-    <a class="co-back" href="/store#plans">‹ العودة للباقات</a>
+    ${SIM ? `<div class="bal" style="margin:10px 0 0;border-color:#ffc94d66"><span class="i">🧪</span><div><b>وضع الدفع التجريبي</b><small>ما ينخصم أي مبلغ — بس يمر بنفس خطوات التفعيل الحقيقية</small></div></div>` : ""}
+    <a class="co-back" href="/store${SIM ? "?" + simQ() : ""}#plans">‹ العودة للباقات</a>
     <div class="co-head"><img src="mark.webp" alt=""><h1>إتمام الطلب</h1><div class="co-steps"><span>١ الباقة ✓</span><span class="on">٢ البيانات والدفع</span><span>٣ التفعيل</span></div></div>
     ${balText() ? `<div class="bal" style="margin:0 0 18px"><span class="i">${balText()[0]}</span><div><b>${esc(balText()[1])}</b><small>${esc(balText()[2])}${ROOMC ? " · غرفة " + esc(ROOMC) : ""}</small></div></div>` : ""}
     <div class="co-grid">
@@ -275,7 +277,7 @@ function renderCo() {
           <p class="co-secure">🔒 بيانات بطاقتك تنكتب عند بوابة الدفع مباشرة — ما نشوفها ولا نحفظها.</p></div>` : ""}
       </div>
       <aside class="co-side">
-        <div class="co-tk"><a class="chg" href="/store#plans">تغيير</a><h2>${esc(x.name)}</h2>${x.desc ? `<p style="margin:4px 0 0;color:#6b5546;font-size:14px">${esc(x.desc)}</p>` : ""}
+        <div class="co-tk"><a class="chg" href="/store${SIM ? "?" + simQ() : ""}#plans">تغيير</a><h2>${esc(x.name)}</h2>${x.desc ? `<p style="margin:4px 0 0;color:#6b5546;font-size:14px">${esc(x.desc)}</p>` : ""}
           <ul>${planLines(x).map(l => `<li>${esc(l)}</li>`).join("")}</ul>
           <div class="co-cut"></div>
           <div class="co-lines"><div><span>السعر</span><span>${+x.old > +x.price ? `<s style="color:#9b7a55;margin-inline-end:6px">${money(+x.old)}</s>` : ""}${money(p.base)}</span></div>
@@ -386,6 +388,7 @@ function done(o) {
   const kv = (k, v) => v ? `<div class="kv"><span>${esc(k)}</span><b>${esc(v)}</b><button class="btn" data-copy="${esc(v)}">نسخ</button></div>` : "";
   let steps = "";
   if (!(+o.total > 0) && o.code) { freeDone(o); return; }   // 🎁 كود خصم 100%: يتفعّل فوراً بدون دفع ولا انتظار
+  if (x.type === "sim") { simPay(o); return; }
   if (x.type === "moyasar") {
     // ⚡ دفع فوري: نموذج Moyasar الرسمي — بعد الدفع يرجع للمتجر ونتحقق من الدفع عند Moyasar مباشرة ثم يتفعل الرصيد
     steps = `<div class="paybox"><div class="mysr-form"></div></div><p class="secure">🔒 الدفع يتم عند Moyasar مباشرة — ما نشوف ولا نحفظ بيانات بطاقتك</p>`;
@@ -399,6 +402,25 @@ function done(o) {
     <div class="box steps">${steps}</div>
     <p class="lead">${x.type === "moyasar" ? "ادفع الحين، والرصيد يتفعل على التلفزيون فوراً بعد ما يتأكد الدفع ⚡" : "أول ما نتأكد من الدفع يتفعل الرصيد على التلفزيون تلقائياً 📺"}</p></section>`;
   scrollTo({top: 0, behavior: "smooth"});
+}
+// ================= 🧪 دفع تجريبي (صفحة بطاقة وهمية بثيم جَمعة)
+function simPay(o) {
+  $("#app").innerHTML = `<div class="co"><div class="co-head"><img src="mark.webp" alt=""><h1>الدفع</h1><div class="co-steps"><span>١ الباقة ✓</span><span>٢ البيانات ✓</span><span class="on">٣ الدفع</span></div></div>
+    <div class="co-grid"><div class="co-main"><div class="co-card"><div class="co-ttl">💳 بيانات البطاقة<small>🧪 تجريبية — ما تنكتب بيانات حقيقية</small></div>
+      <div class="co-fields"><input class="in" value="4242 4242 4242 4242" readonly style="direction:ltr;text-align:right;opacity:.85">
+        <div class="row"><input class="in" value="12 / 30" readonly style="direction:ltr;text-align:center;opacity:.85"><input class="in" value="•••" readonly style="direction:ltr;text-align:center;opacity:.85"></div>
+        <input class="in" value="${esc(o.name || "عميل تجريبي")}" readonly style="opacity:.85"></div>
+      <p class="co-secure">🧪 هذي صفحة محاكاة للدفع: ما فيه بوابة دفع ولا ينخصم شي — بس التفعيل اللي بعدها حقيقي.</p></div></div>
+      <aside class="co-side"><div class="co-tk"><h2>${esc(o.planName)}</h2><div class="co-cut"></div><div class="co-lines"><div class="tot"><span>الإجمالي</span><span>${money(o.total)}</span></div><div><span>رقم الطلب</span><b>#${esc(o.no)}</b></div></div></div>
+        <button class="submit" id="simGo">🔒 ادفع ${money(o.total)} (تجريبي)</button><div class="note bad" id="simNote"></div></aside></div></div>`;
+  scrollTo({top: 0, behavior: "smooth"});
+  $("#simGo").onclick = async () => {
+    const b = $("#simGo"); b.disabled = true; b.textContent = "⏳ جاري الدفع…";
+    await new Promise(r => setTimeout(r, 1200));
+    let res = null; try { res = await fetch(PAY_API() + "/sim/pay", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token: SIM, order: o.id})}).then(r => r.json()); } catch (e) { res = {ok: false, error: "network"}; }
+    if (res && res.ok) { $("#app").innerHTML = `<section class="done"><div class="big">🎉</div><h2 class="h2">تم الدفع وتفعّل الرصيد!</h2><p class="lead">${esc(res.plan || o.planName)} ${res.account ? "انضاف لحسابك (" + esc(o.email) + ") — ويتفعّل أول ما تسجّل دخول من التلفزيون بنفس الإيميل" : "انضاف لتلفزيونك" + (res.room ? " (غرفة " + esc(res.room) + ")" : "")}</p><p class="lead">🧪 كانت عملية تجريبية — ما انخصم أي مبلغ</p><a class="cta" href="/account">👤 شوف حسابي</a></section>`; scrollTo({top: 0, behavior: "smooth"}); }
+    else { b.disabled = false; b.textContent = "🔒 ادفع " + money(o.total) + " (تجريبي)"; $("#simNote").textContent = res && res.error === "sim_token" ? "انتهى الرابط التجريبي أو استُخدم — اطلع رابط جديد من لوحة التحكم" : "تعذّر إكمال الدفع التجريبي (" + esc((res && res.error) || "") + ")"; }
+  };
 }
 // ================= Moyasar
 async function freeDone(o) {
@@ -448,8 +470,10 @@ async function afterPay() {
   S.plans = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0));
   S.pays = Object.entries(st.pays || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0));
   S.codes = st.codes || {};
+  if (SIM) { try { const r = await fetch(PAY_API() + "/sim/check", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({token: SIM})}).then(r => r.json()); if (r && r.ok) S.pays.unshift({id: "__sim", type: "sim", name: "🧪 دفع تجريبي", hint: "للتجربة — بدون أي مبلغ", icon: "🧪"}); } catch (e) { } }
   const best = S.plans.find(x => x.badge), qp = (qs.get("plan") || "").replace(/[^\w-]/g, ""), pick = qp && S.plans.find(x => x.id === qp);
-  S.plan = pick || S.plans.find(x => x.id === S.cfg.featured) || best || null;   // 🛒 جاي من بطاقة باقة في الصفحة الرئيسية (?plan=) → نختارها وننزل للدفع
+  S.plan = pick || S.plans.find(x => x.id === S.cfg.featured) || best || null;
+  if (S.pays[0] && S.pays[0].id === "__sim") S.pay = S.pays[0];   // 🛒 جاي من بطاقة باقة في الصفحة الرئيسية (?plan=) → نختارها وننزل للدفع
   if (DEVID) S.lic = await get("rooms/LICENSES/" + DEVID);
   if (ROOMC) { const ch = $("#devChip"); ch.hidden = false; ch.innerHTML = "📺 غرفة <b>" + esc(ROOMC) + "</b>"; }
   const wa = (S.cfg.wa || "").replace(/\D/g, "");
