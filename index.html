@@ -94,17 +94,33 @@ nav .btn{padding:10px 18px;font-size:16px;min-height:44px}
 /* games — polaroids on the table */
 .gx-band{text-align:center}.gx-band .lead{margin-inline:auto}
 .gx-kick{display:inline-block;background:#ffffff14;color:var(--amber);border:1px solid #ffc94d55;border-radius:999px;padding:3px 18px;font-weight:800;font-size:14px;margin-bottom:14px;letter-spacing:.3px}
-.gx-grid{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:30px 6px 26px;margin-top:8px;text-align:right}.gx-grid::-webkit-scrollbar{display:none}.gx-grid>.gx{flex:0 0 260px;scroll-snap-align:center}
-.gx{position:relative;background:var(--paper);color:#2a1a12;padding:12px 12px 16px;border-radius:4px;box-shadow:0 14px 26px #0009;transition:transform .25s}
-.gx:nth-child(odd){transform:rotate(-3deg)}.gx:nth-child(even){transform:rotate(2.5deg) translateY(10px)}.gx:nth-child(3n){transform:rotate(-1deg) translateY(-6px)}
-.gx:hover{transform:rotate(0) translateY(-8px) scale(1.03);z-index:2}
-.gx::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:24px;transform:translateX(-50%) rotate(-3deg);background:#ffc94d99;z-index:1}
-.gx-art{display:block;aspect-ratio:3/2;border-radius:2px;overflow:hidden;background:#120c2e}.gx-art svg{display:block;width:100%;height:100%}
+.gx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:34px 24px;padding:30px 4px 10px;margin-top:8px;text-align:right}
+.gx{--rot:-2.5deg;--ty:0px;position:relative;perspective:900px;cursor:pointer;outline:none;transform:rotate(var(--rot)) translateY(var(--ty));transition:transform .35s cubic-bezier(.2,.9,.3,1.3)}
+.gx:nth-child(even){--rot:2deg;--ty:8px}.gx:nth-child(3n){--rot:-1deg;--ty:-5px}.gx:nth-child(4n){--rot:3deg}
+.gx:hover,.gx:focus-visible{transform:rotate(0) translateY(-10px) scale(1.04);z-index:3}
+.gx::before{content:"";position:absolute;top:-12px;left:50%;width:84px;height:24px;transform:translateX(-50%) rotate(-3deg);background:#ffc94d99;z-index:4;transition:transform .35s}
+.gx:hover::before{transform:translateX(-50%) rotate(4deg) scaleX(1.1)}
+.gx-in{position:relative;transform-style:preserve-3d;transition:transform .6s cubic-bezier(.3,1.3,.5,1);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.gx.flip .gx-in{transform:rotateY(180deg)}
+.gx-f,.gx-back{background:var(--paper);color:#2a1a12;padding:12px 12px 16px;border-radius:4px;box-shadow:0 14px 26px #0009;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.gx:hover .gx-f{box-shadow:0 24px 40px #000b,0 0 0 3px var(--c)}
+.gx-back{position:absolute;inset:0;transform:rotateY(180deg);display:flex;flex-direction:column;justify-content:center;gap:10px;padding:22px 18px;background:linear-gradient(160deg,var(--paper) 60%,color-mix(in srgb,var(--c) 22%,var(--paper)))}
+.gx-back b{font-family:"Aref Ruqaa",serif;font-size:26px;color:#2a1a12;line-height:1.1}
+.gx-back ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gx-back li{background:#fff8;border:2px dashed color-mix(in srgb,var(--c) 60%,transparent);border-radius:12px;padding:6px 10px;font-size:14px;font-weight:700;color:#3a2a1e}
+.gx-back small{color:#8a7260;font-size:12px}
+.gx-art{display:block;aspect-ratio:3/2;border-radius:2px;overflow:hidden;background:#120c2e}.gx-art svg{display:block;width:100%;height:100%;transition:transform .5s}
+.gx:hover .gx-art svg{transform:scale(1.08)}
 .gx-bd{padding:0 4px;position:relative}
-.gx-chip{position:relative;top:-12px;display:inline-block;background:var(--c);color:#fff;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:800;box-shadow:0 3px 8px #0004,0 0 0 3px var(--paper)}
+.gx-chip{position:relative;top:-12px;display:inline-block;background:var(--c);color:#fff;border-radius:999px;padding:2px 12px;font-size:12px;font-weight:800;box-shadow:0 3px 8px #0004,0 0 0 3px var(--paper);transition:transform .3s}
+.gx:hover .gx-chip{transform:translateY(-3px) rotate(-3deg)}
 .gx h3{font-family:"Aref Ruqaa",serif;font-weight:700;font-size:26px;line-height:1.1;margin:-6px 0 6px;color:#2a1a12}
 .gx p{margin:0;font-size:14px;line-height:1.6;color:#6b5546}
-@media (prefers-reduced-motion:reduce){.gx{transition:none}}
+.gx-turn{position:absolute;left:10px;bottom:8px;font-size:12px;font-weight:800;color:var(--c);opacity:.75;transition:opacity .2s}
+.gx:hover .gx-turn{opacity:1}
+.gx-grid .gx{opacity:0;translate:0 -36px;rotate:6deg}
+.gx-grid.on .gx{opacity:1;translate:0 0;rotate:0deg;transition:opacity .5s var(--d,0s),translate .6s cubic-bezier(.2,1.4,.4,1) var(--d,0s),rotate .6s var(--d,0s),transform .35s cubic-bezier(.2,.9,.3,1.3)}
+@media (prefers-reduced-motion:reduce){.gx,.gx-in,.gx-art svg{transition:none!important}.gx-grid .gx{opacity:1;translate:none;rotate:none}}
 .games{background:var(--bg);position:relative}.gx-band{background:var(--bg2)}
 .games .wrap>p{color:var(--dim)}
 .table-top{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px 6px 30px;margin-top:10px;scrollbar-width:none}
@@ -343,7 +359,6 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   <h2 data-k="modes.title">كل لعبة لها سالفة</h2>
   <p class="lead" data-k="modes.lead">عشر ألعاب، وكل وحدة تطلّع جو مختلف في الجَمعة. اختاروا اللي يناسب شلّتكم الليلة.</p>
   <div class="gx-grid"><article class="gx" data-g="qa" style="--c:#3f7bf5"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">سرعة ومعلومات</span><h3>سؤال وجواب</h3><p>سؤال يطلع على التلفزيون والكل يجاوب من جواله. الأسرع بالإجابة الصحيحة ياخذ نقاط أكثر.</p></div></article><article class="gx" data-g="board" style="--c:#f0a21a"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">فرق وفئات</span><h3>لوحة التحدي</h3><p>فريقين يختارون من ست فئات وأسئلة بـ200 و400 و600. كل ما صعب السؤال زادت نقاطه.</p></div></article><article class="gx" data-g="salfa" style="--c:#e8476a"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">كشف وتمويه</span><h3>برا السالفة</h3><p>الكل يعرف الكلمة إلا واحد. اسألوا بعض واكشفوا مين برا السالفة قبل لا يعرفها.</p></div></article><article class="gx" data-g="mafia" style="--c:#d62839"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">أدوار سرّية</span><h3>المافيا</h3><p>كل واحد يوصله دوره سرّاً على جواله. الليل للمافيا والنهار للتصويت… مين القاتل بينكم؟</p></div></article><article class="gx" data-g="charades" style="--c:#9b5cf6"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">تمثيل وضحك</span><h3>بدون كلام</h3><p>تطلع لك كلمة وتمثّلها بدون ولا حرف، والباقين يخمّنون قبل لا يخلص الوقت.</p></div></article><article class="gx" data-g="fib" style="--c:#1fb488"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">خداع وذكاء</span><h3>اكذب صح</h3><p>سؤال غريب، وكل واحد يكتب جواب كذب مقنع. اختاروا الصح ولا تنخدعون بكذبات غيركم.</p></div></article><article class="gx" data-g="draw" style="--c:#ff6b6b"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">رسم وتخمين</span><h3>ارسم وخمّن</h3><p>ارسم بجوالك والرسمة تطلع على التلفزيون مباشرة. أول واحد يخمّن الكلمة ياخذ النقطة.</p></div></article><article class="gx" data-g="letters" style="--c:#f08a1a"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">استراتيجية</span><h3>الحروف</h3><p>فريقين على لوحة الحروف. جاوب صح وخذ الخلية، وأول فريق يوصل للطرف الثاني يفوز.</p></div></article><article class="gx" data-g="pics" style="--c:#2aa7c9"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">ركّب وخمّن</span><h3>تحدي الصور</h3><p>صور بينها علامة +… ركّبوها وطلّعوا الكلمة. أسرع واحد يضغط الجرس ويجاوب صح ياخذ النقاط.</p></div></article><article class="gx" data-g="odd" style="--c:#ff5fa2"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">شك وتصويت</span><h3>مين المختلف</h3><p>الكل يجاوب نفس السؤال إلا واحد سؤاله مختلف. شوفوا الأجوبة وصوّتوا على المختلف.</p></div></article></div>
-  <div class="arrows"><button type="button" id="gxPrev" aria-label="السابق">→</button><button type="button" id="gxNext" aria-label="التالي">←</button></div>
 </div></section>
 <section class="band games" id="games" data-sec="games"><div class="wrap">
   <h2 data-k="games.title">عشر ألعاب على الطاولة</h2>
@@ -553,7 +568,24 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     document.getElementById("rvNext").onclick = () => go(-1); document.getElementById("rvPrev").onclick = () => go(1);
   }).catch(() => {});
   const step = dir => tt.scrollBy({left: dir * 260, behavior: "smooth"});
-  { const gx = document.querySelector(".gx-grid"); if (gx) { const gs = d => gx.scrollBy({left: d * 282, behavior: "smooth"}); document.getElementById("gxPrev").onclick = () => gs(1); document.getElementById("gxNext").onclick = () => gs(-1); gx.tabIndex = 0; gx.addEventListener("keydown", e => { if (e.key === "ArrowLeft") gs(-1); if (e.key === "ArrowRight") gs(1); }); } }
+  // 🃏 بطاقات «كل لعبة لها سالفة»: تميل مع الماوس، تنقلب بالضغط، وتنزل على الطاولة وحدة وحدة
+  { const BK = {"qa": ["👥 من لاعب واحد وفوق", "📱 كل واحد يجاوب من جواله", "⚡ الأسرع ياخذ نقاط أكثر"], "board": ["👥 فريقين", "🎯 ست فئات وثلاث مستويات", "📺 تنلعب بالريموت أو الجوال"], "salfa": ["👥 من 3 لاعبين", "🤫 الكلمة تنكشف لكل واحد لحاله", "🕵️ صوّتوا على اللي برا السالفة"], "mafia": ["👥 من 4 لاعبين", "📱 كل اللاعبين بجوالاتهم", "🌙 ليل ونهار وتصويت"], "charades": ["👥 من لاعبين وفوق", "🎭 تنلعب حتى بدون جوال", "⏱ على الوقت"], "fib": ["👥 من لاعبين وفوق", "📱 جوالين على الأقل", "😏 نقاط لكل واحد ينخدع بكذبتك"], "draw": ["👥 من لاعبين وفوق", "✏️ الرسّام يرسم بجواله", "⚡ أول من يخمّن ياخذ النقطة"], "letters": ["👥 فريقين", "🔤 لوحة حروف وأسئلة", "🏁 أول فريق يوصل يفوز"], "pics": ["👥 فريقين أو أفراد", "🎤 مقدّم يتحكم من جواله", "🔔 جرس على جوال كل لاعب"], "odd": ["👥 من 3 لاعبين", "📱 كل واحد يجاوب بجواله", "🗳️ صوّتوا على المختلف"]}, grid = document.querySelector(".gx-grid");
+    if (grid) {
+      grid.querySelectorAll(".gx").forEach((c, i) => {
+        if (c.querySelector(".gx-in")) return;
+        const f = document.createElement("div"); f.className = "gx-f"; while (c.firstChild) f.appendChild(c.firstChild);
+        const n = (c.querySelector("h3") || {}).textContent || "", b = document.createElement("div"); b.className = "gx-back"; b.setAttribute("aria-hidden", "true");
+        b.innerHTML = `<b>${n}</b><ul>${(BK[c.dataset.g] || []).map(x => `<li>${x}</li>`).join("")}</ul><small>اضغط ترجع ↻</small>`;
+        const inn = document.createElement("div"); inn.className = "gx-in"; inn.append(f, b); c.appendChild(inn);
+        f.insertAdjacentHTML("beforeend", '<span class="gx-turn" aria-hidden="true">↻ اقلب</span>');
+        c.style.setProperty("--d", (i * 0.07) + "s"); c.tabIndex = 0; c.setAttribute("role", "button"); c.setAttribute("aria-label", n + " — اضغط لتفاصيل أكثر");
+        const flip = () => { c.classList.toggle("flip"); inn.style.removeProperty("--rx"); inn.style.removeProperty("--ry"); };
+        c.addEventListener("click", flip); c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); flip(); } });
+        c.addEventListener("pointermove", e => { if (e.pointerType !== "mouse" || c.classList.contains("flip")) return; const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5; inn.style.setProperty("--ry", (x * 16).toFixed(1) + "deg"); inn.style.setProperty("--rx", (-y * 12).toFixed(1) + "deg"); });
+        c.addEventListener("pointerleave", () => { inn.style.removeProperty("--rx"); inn.style.removeProperty("--ry"); });
+      });
+      if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { grid.classList.add("on"); io.disconnect(); } }, {threshold: .15}); io.observe(grid); } else grid.classList.add("on");
+    } }
   document.getElementById("prev").addEventListener("click", () => step(1));
   document.getElementById("next").addEventListener("click", () => step(-1));
   tt.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
