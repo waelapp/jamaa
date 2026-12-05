@@ -373,6 +373,7 @@ body.tvmode .screen.enter{animation-duration:.2s}
 .th{position:relative;display:block;flex:none;width:96px;height:96px;cursor:grab;touch-action:none;border-radius:12px;transition:transform .12s}
 .th img{width:96px!important;height:96px!important}
 .th.drag{opacity:.45}.th.over{transform:scale(1.08);outline:3px solid #ffc94d}
+.th-ov{position:absolute;top:4px;left:4px;background:#e0242f;color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:0 5px}.ovrow{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:13px}.ovrow select{padding:3px 6px;border-radius:8px}
 .th-n{position:absolute;bottom:4px;right:4px;background:#000a;color:#fff;font-style:normal;font-size:12px;border-radius:6px;padding:0 6px}
 .th-mv{position:absolute;bottom:4px;left:4px;display:flex;gap:2px}
 .th-mv button{position:static!important;width:22px!important;height:22px!important;border-radius:6px!important;background:#000a!important;font-size:10px!important}
@@ -864,7 +865,7 @@ function renderBadges() {
   }
 }
 const AR_L = ["أ","ب","ت","ث","ج","ح","خ","د","ذ","ر","ز","س","ش","ص","ض","ط","ظ","ع","غ","ف","ق","ك","ل","م","ن","هـ","و","ي"];
-let editIdx = null, picImgs = [];
+let editIdx = null, picImgs = [], picOv = {};   // picOv: رابط الصورة ← علامة الشطب (d1/d2/d3 أو نص)
 const MAX_PICS = 4;
 // 🔎 بحث صور Pixabay + Unsplash لـ«تحدي الصور» (عبر خادم جَمعة — المفاتيح هناك)
 const PAY_API = "https://pay.jamaaplay.com";
@@ -911,6 +912,7 @@ function keepPicFields(fn) {
   const keep = {}; ["nq", "ne", "nurl", "na", "nx", "pxq", "pxsrc", "nw1", "nw2", "nw3"].forEach(k => { const el = $("#" + k); if (el) keep[k] = el.value; });
   fn(); renderAdmin(); Object.entries(keep).forEach(([k, val]) => { const el = $("#" + k); if (el) el.value = val; });
 }
+const OV_LBL = {d1: "نقطة", d2: "نقطتين", d3: "ثلاث نقاط"};
 function movePic(from, to) { if (to < 0 || to >= picImgs.length || from === to) return; const [x] = picImgs.splice(from, 1); picImgs.splice(to, 0, x); }
 function wirePics() {
   const f = $("#nimgf");
@@ -1027,7 +1029,8 @@ function itemFields(type, it, st) {
       <input class="in" id="nurl" placeholder="أو رابط صورة (https://...)" style="flex:3"><button class="btn" data-a="addUrl">＋ رابط</button></div>
     <p class="muted" style="margin:8px 0 0">الصور (${picImgs.length}/${MAX_PICS}) — ${picImgs.length > 1 ? "الترتيب هنا = الترتيب على التلفزيون من اليمين لليسار (اسحب أو استخدم الأسهم)" : "أضف صورتين أو أكثر"}</p>
     <div class="thumbs" id="thumbs">${picImgs.map((src, i) => `<span class="th" draggable="true" data-th="${i}"><i class="th-n">${i + 1}</i><img src="${esc(src)}" alt="" draggable="false"><button data-rmimg="${i}">✕</button>
-      <span class="th-mv"><button data-mvimg="${i}" data-d="-1" ${i === 0 ? "disabled" : ""}>▶</button><button data-mvimg="${i}" data-d="1" ${i === picImgs.length - 1 ? "disabled" : ""}>◀</button></span></span>`).join("")}</div>
+      ${picOv[src] ? `<i class="th-ov">✂ ${esc(OV_LBL[picOv[src]] || picOv[src])}</i>` : ""}<span class="th-mv"><button data-mvimg="${i}" data-d="-1" ${i === 0 ? "disabled" : ""}>▶</button><button data-mvimg="${i}" data-d="1" ${i === picImgs.length - 1 ? "disabled" : ""}>◀</button></span></span>`).join("")}</div>
+    ${picImgs.length ? `<div class="ovrow">${picImgs.map((src, i) => `<label>✂️ شطب فوق صورة ${i + 1}: <select data-ovimg="${i}">${[["", "بدون"], ["d1", "نقطة"], ["d2", "نقطتين"], ["d3", "ثلاث نقاط"], ["t", "حرف/كلمة…"]].map(([v, l]) => `<option value="${v}"${(v === "t" ? picOv[src] && !OV_LBL[picOv[src]] : (picOv[src] || "") === v) ? " selected" : ""}>${l}</option>`).join("")}</select></label>`).join("")}</div>` : ""}
     <div class="form-row" style="margin-top:8px"><input class="in" id="na" placeholder="✓ الإجابة (مثال: سمبوسة)" value="${v("a")}"><input class="in" id="nx" placeholder="🧩 الربط (مثال: سم + بوسة)" value="${v("x")}">${btn}</div>`;
   }
   const ph = {charades: "كلمة أو عبارة تنمثّل (فيلم، فعل، مثل شعبي...)", draw: "شيء سهل يترسم (شمس، بيت، قطة...)"}[type];
@@ -2560,7 +2563,7 @@ async function sideClick(e) {
       const items = f.c.items.slice(); items.splice(f.i, 1);
       await Bank.save(Object.assign({}, f.c, {items})); await repRef(id).update({status: "closed", closedT: Date.now()}); setMsg("🗑 انحذف السؤال وانقفل البلاغ"); return true;
     }
-    selSec = f.c.sec ? "s:" + f.c.sec : "g:" + f.c.type; selCat = f.c.id; view = "cat"; editIdx = f.i; picImgs = (f.c.items[f.i].imgs || []).slice();
+    selSec = f.c.sec ? "s:" + f.c.sec : "g:" + f.c.type; selCat = f.c.id; view = "cat"; editIdx = f.i; picImgs = (f.c.items[f.i].imgs || []).slice(); picOv = {}; (f.c.items[f.i].ov || []).forEach((v, k) => { if (v && picImgs[k]) picOv[picImgs[k]] = v; });
     adminMsg = "✎ عدّل السؤال واحفظه، بعدها ارجع لصفحة البلاغات واضغط «✓ سليم» على البلاغ"; renderAdmin(); $("#editor").scrollTop = 0; return true;
   }
   const nav = e.target.closest("[data-nav]");
@@ -2836,7 +2839,7 @@ $("#editor").addEventListener("click", async e => {
   if (a0 === "catUp" || a0 === "catDown") { await moveCat(c.id, a0 === "catUp" ? -1 : 1); return; }
   const del = e.target.closest("[data-del]");
   const ed = e.target.closest("[data-edit]");
-  if (ed) { editIdx = +ed.dataset.edit; const it = c.items[editIdx] || {}; picImgs = (it.imgs || []).slice(); bdMed = null; renderAdmin(); $("#formCard").scrollIntoView({behavior: "smooth", block: "center"}); return; }
+  if (ed) { editIdx = +ed.dataset.edit; const it = c.items[editIdx] || {}; picImgs = (it.imgs || []).slice(); picOv = {}; (it.ov || []).forEach((v, k) => { if (v && picImgs[k]) picOv[picImgs[k]] = v; }); bdMed = null; renderAdmin(); $("#formCard").scrollIntoView({behavior: "smooth", block: "center"}); return; }
   const rm = e.target.closest("[data-rmimg]");
   if (rm) { keepPicFields(() => picImgs.splice(+rm.dataset.rmimg, 1)); return; }
   const mvi = e.target.closest("[data-mvimg]");
@@ -2883,6 +2886,7 @@ $("#editor").addEventListener("click", async e => {
       if (imgs.length < 2) return setMsg("أضف صورتين أو أكثر (بحث، رفع أو روابط)");
       if (!ans) return setMsg("اكتب الإجابة");
       item = {a: ans, imgs, q: q || "ركّب الصور… وش تطلع؟"}; if (x) item.x = x;
+      const ov = imgs.map(u => picOv[u] || ""); if (ov.some(Boolean)) item.ov = ov;
       const old = editIdx != null && c.items[editIdx], cr = imgs.map(u => picCr[u]).filter(Boolean);
       if (cr.length) item.cr = "الصور: " + cr.join("، "); else if (old && old.cr && JSON.stringify(old.imgs) === JSON.stringify(imgs)) item.cr = old.cr;
     } else if (c.type === "qa") {
@@ -3050,6 +3054,7 @@ $("#editor").addEventListener("click", e => {
 </script>
 <script>
 // تغيير نوع طريقة الدفع يغيّر الحقول الظاهرة مباشرة
+document.addEventListener("change", e => { const ovs = e.target && e.target.closest && e.target.closest("[data-ovimg]"); if (!ovs) return; const u = picImgs[+ovs.dataset.ovimg]; let v = ovs.value; if (v === "t") v = (prompt("اكتب الحرف أو الكلمة اللي تنشطب فوق الصورة (مثال: ة)", "") || "").trim().slice(0, 6); if (u) { if (v) picOv[u] = v; else delete picOv[u]; } keepPicFields(() => { }); });
 document.addEventListener("change", e => { if (e.target && e.target.id === "pyType") { const f = e.target.closest(".pay-form"); if (f) f.dataset.pt = e.target.value; const l = f && f.querySelector(".pf-numlab"); if (l) l.textContent = e.target.value === "whatsapp" ? "💬 رقم الواتساب" : "📱 رقم المحفظة"; } });
 </script>
 </body>
