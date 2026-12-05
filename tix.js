@@ -72,6 +72,19 @@ button.tk{font:inherit;color:inherit;text-align:right;width:100%;cursor:pointer;
 .tk.sel .stamp.long{margin-left:36px;max-width:calc(92% - 40px)}
 .tk.on{border-color:var(--amber)!important;box-shadow:0 0 0 4px #ffc94d40,0 16px 40px #0008!important}
 .tk.on .ck{background:var(--amber);border-color:var(--amber)}
+.tix.has-feat{align-items:center}
+.tk.feat{z-index:2;transform:scale(1.07);padding-top:50px;border:3px solid transparent;background:linear-gradient(165deg,#3d2a86,#22165c) padding-box,linear-gradient(135deg,#ffc94d,#ff5fa2,#7b61ff,#ffc94d) border-box;background-size:100% 100%,300% 300%;animation:tkFeatB 6s linear infinite;box-shadow:0 0 0 7px #ffc94d1c,0 26px 60px #000b,0 0 70px #ffc94d40}
+.tk.feat:hover{transform:scale(1.07) translateY(-5px)}
+.tk.feat .crown{position:absolute;top:0;left:50%;transform:translateX(-50%);z-index:3;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:linear-gradient(90deg,#ffd76e,#ffb020);color:#3b1d00;font:900 14px/1 Tajawal,sans-serif;padding:8px 20px 9px;border-radius:0 0 16px 16px;box-shadow:0 6px 18px #0007}
+.tk.feat .crown i{font-style:normal;font-size:16px;animation:tkCrown 2.4s ease-in-out infinite}
+.tk.feat .stamp:not(.long){top:52px}.tk.feat .pr{color:var(--amber)}
+.tk.feat::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 35%,#ffffff1a 48%,transparent 60%);background-size:250% 100%;animation:vipShine 4.5s ease-in-out infinite}
+.tix.has-feat .tk:not(.feat){opacity:.9}.tix.has-feat .tk:not(.feat):hover{opacity:1}
+@keyframes tkFeatB{to{background-position:0 0,300% 0}}
+@keyframes tkCrown{0%,100%{transform:rotate(0)}50%{transform:rotate(-12deg) scale(1.15)}}
+@keyframes vipShine{0%{background-position:150% 0}60%,100%{background-position:-50% 0}}
+@media (max-width:900px){.tk.feat{order:-1;transform:none}.tk.feat:hover{transform:translateY(-3px)}}
+@media (prefers-reduced-motion:reduce){.tk.feat,.tk.feat::before,.tk.feat .crown i{animation:none}}
 `;
   function inj() { if (document.getElementById("jtix-css")) return; const st = document.createElement("style"); st.id = "jtix-css"; st.textContent = CSS; document.head.appendChild(st); }
   const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"}[c]));
@@ -96,11 +109,19 @@ button.tk{font:inherit;color:inherit;text-align:right;width:100%;cursor:pointer;
   function card(x, o) {
     o = o || {}; CUR = o.cur || "ر.س"; const cur = CUR, tag = o.sel ? "button" : "a";
     const attr = o.sel ? ` type="button" data-plan="${esc(x.id)}"` : ` href="${esc(o.href || "/store.html")}" style="color:inherit;text-decoration:none"`;
-    return `<${tag} class="tk${x.badge ? " best" : ""}${o.sel ? " sel" : ""}${o.on ? " on" : ""}"${attr}>${o.sel ? `<span class="ck">${o.on ? "✓" : ""}</span>` : ""}${long(x) ? stamp(x).replace('class="stamp ', 'class="stamp long ') : stamp(x)}<span class="kick">✦ تذكرة سهرة ✦</span><h3 style="${x.badge && !long(x) ? "padding-left:min(46%,190px)" : ""}">${esc(x.name)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
+    return `<${tag} class="tk${x.badge ? " best" : ""}${x._feat ? " feat" : ""}${o.sel ? " sel" : ""}${o.on ? " on" : ""}"${attr}>${o.sel ? `<span class="ck">${o.on ? "✓" : ""}</span>` : ""}${x._feat ? `<span class="crown"><i>👑</i>${esc(x._featLabel)}</span>` : ""}${long(x) ? stamp(x).replace('class="stamp ', 'class="stamp long ') : stamp(x)}<span class="kick">✦ تذكرة سهرة ✦</span><h3 style="${x.badge && !long(x) ? "padding-left:min(46%,190px)" : ""}">${esc(x.name)}</h3>${x.desc ? `<p>${esc(x.desc)}</p>` : ""}
       <ul class="ft"><li class="inst">${icon("⚡").replace(IC.ok, IC.bolt)}<span>⚡ تفعيل فوري</span></li>${fl(x).map(f => `<li>${icon(f)}<span>${esc(f)}</span></li>`).join("")}</ul>
       <div class="foot"><div class="cut"></div><div class="bot"><div class="pr">${(+x.price).toLocaleString("en-US")} <small>${esc(cur)}</small>${+x.old > +x.price ? `<s>${(+x.old).toLocaleString("en-US")}</s>` : ""}</div><span class="side">${esc(side(x))}</span></div></div></${tag}>`;
   }
-  function render(box, plans, o) { inj(); o = o || {}; box.classList.add("tix"); STY.forEach(k => box.classList.remove("s-" + k)); box.classList.add("s-" + style(o.cfg)); box.innerHTML = plans.map(x => card(x, o)).join(""); }
+  // ⭐ الباقة المميزة (من لوحة التحكم: bank/_store/cfg/featured) — تنحط بالنص وتكبر وتتميّز
+  function arrange(list, cfg, max) {
+    cfg = cfg || {}; list = (list || []).slice(); const fid = cfg.featured, f = fid && list.find(x => x.id === fid);
+    if (!f) return max ? list.slice(0, max) : list;
+    const rest = list.filter(x => x !== f), L = max ? rest.slice(0, max - 1) : rest, mid = Math.floor((L.length + 1) / 2) - (L.length % 2 ? 0 : 0);
+    L.splice(Math.min(L.length, Math.floor(L.length / 2) + (L.length % 2)), 0, Object.assign({}, f, {_feat: true, _featLabel: (cfg.featLabel || "").trim() || "الأكثر اختياراً"}));
+    return L;
+  }
+  function render(box, plans, o) { inj(); o = o || {}; plans = arrange(plans, o.cfg); box.classList.add("tix"); box.classList.toggle("has-feat", plans.some(x => x._feat)); STY.forEach(k => box.classList.remove("s-" + k)); box.classList.add("s-" + style(o.cfg)); box.innerHTML = plans.map(x => card(x, o)).join(""); }
   inj();
-  window.JTix = {render, card, style, inj};
+  window.JTix = {render, card, style, inj, arrange};
 })();
