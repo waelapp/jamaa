@@ -244,7 +244,7 @@ textarea.in{width:100%;min-height:90px;resize:vertical;line-height:1.6}
 .btn.pri{background:linear-gradient(90deg,var(--violet),var(--pink))}
 .btn.ok{background:var(--green);color:#062b14}
 .btn.danger{background:#ff6b6b26;color:#ffb0b0}
-.items{display:flex;flex-direction:column;gap:6px;max-height:340px;overflow:auto}
+.items{display:flex;flex-direction:column;gap:6px;max-height:max(340px,calc(var(--pxs,38px) * 2.6 + 80px));overflow:auto}
 .item{display:flex;align-items:center;gap:10px;background:#ffffff08;border-radius:10px;padding:8px 12px;font-size:14px}
 .item .q{flex:1}
 .item .a{color:var(--green);font-size:12px}
@@ -2424,10 +2424,12 @@ function renderAdmin() {   // يحفظ اللي تكتبه في الخانات �
   document.querySelectorAll("#editor [data-keep]").forEach(el => { if (el.value !== el.defaultValue) keep[el.id] = el.value; });
   const ed0 = $("#editor"), sameView = renderAdmin._v === view + "|" + selSec + "|" + selCat;
   const opens = sameView && ed0 ? [...ed0.querySelectorAll("details")].map(d => d.open) : null, sy = scrollY, se = ed0 ? ed0.scrollTop : 0;
+  const lists = sameView && ed0 ? [...ed0.querySelectorAll(".items")].map(el => el.scrollTop) : null;   // 📌 مكان القراءة داخل قائمة العناصر — ما يرجع للأعلى لما توصل تحديثات
   renderAdmin0();
   try { const q = new URLSearchParams({v: view}); if (selSec) q.set("s", selSec); if (selCat) q.set("c", selCat); const nh = "#" + q; if (location.hash !== nh) { if (navPop || !location.hash || !$("#admin").classList.contains("open")) history.replaceState(null, "", nh); else history.pushState(null, "", nh); } } catch (e) { }
   if (restoreScroll && restoreScroll.v === view && $("#admin").classList.contains("open") && Bank.bankLoaded) { const r = restoreScroll; restoreScroll = null; setTimeout(() => { const ed1 = $("#editor"); if (ed1) ed1.scrollTop = r.e || 0; scrollTo(0, r.y || 0); }, 60); }
   renderAdmin._v = view + "|" + selSec + "|" + selCat;
+  if (lists) { const ed1 = $("#editor"); [...ed1.querySelectorAll(".items")].forEach((el, i) => { if (i < lists.length) el.scrollTop = lists[i]; }); }
   if (opens) { const ed1 = $("#editor"); [...ed1.querySelectorAll("details")].forEach((d, i) => { if (i < opens.length) d.open = opens[i]; }); ed1.scrollTop = se; if (scrollY !== sy) scrollTo(0, sy); }
   Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el) el.value = v; });
   if (act) { const el = document.getElementById(act); if (el && el.matches("input,textarea,select")) el.focus(); }
