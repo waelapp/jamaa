@@ -2561,7 +2561,7 @@ function shuffleOnce(c, arr) { if (!c.ord || c.ord.length !== arr.length || c.or
 
 // ---------------------------------------------------------- ⬆️ التحديثات: تظهر مباشرة بدون إعادة فتح التطبيق
 const APP_VER = +((navigator.userAgent.match(/JamaaApp\/(\d+)/) || [])[1] || 0), APP_BETA = /JamaaBeta/.test(navigator.userAgent);   // 🧪 النسخة التجريبية تتحدث من app-beta.json
-const verLabel = () => { const n = +((Upd.cfg || {}).n) || 0; return (APP_VER ? "الإصدار v" + APP_VER + (Upd.latestV > APP_VER ? " (متوفر v" + Upd.latestV + ")" : "") : "نسخة الويب") + (n ? " · تحديث #" + n : "") + (Upd.sig0 ? " · بناء " + Math.abs(+String(Upd.sig0).split(":")[1] || 0).toString(36).slice(0, 4).toUpperCase() : ""); };   // «بناء» يتغيّر مع كل رفع — عشان تعرف إن الشاشة على آخر نسخة
+const verLabel = () => { const n = +((Upd.cfg || {}).n) || 0; return (APP_BETA ? "🧪 تجريبي · ✅ وصل التحديث التلقائي · " : "") + (APP_VER ? "الإصدار v" + APP_VER + (Upd.latestV > APP_VER ? " (متوفر v" + Upd.latestV + ")" : "") : "نسخة الويب") + (n ? " · تحديث #" + n : "") + (Upd.sig0 ? " · بناء " + Math.abs(+String(Upd.sig0).split(":")[1] || 0).toString(36).slice(0, 4).toUpperCase() : ""); };   // «بناء» يتغيّر مع كل رفع — عشان تعرف إن الشاشة على آخر نسخة
 const Upd = {
   cfg: {}, loadT: Date.now(), sig0: null, web: false, apk: null, snooze: 0, kind: null, timer: null, count: 0, lastApk: 0,
   async sig() {
