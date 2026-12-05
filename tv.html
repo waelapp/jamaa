@@ -469,6 +469,9 @@ html{touch-action:manipulation}
 .pics{flex:none!important;height:200px}
 .pic{height:200px}
 .pic.emo{font-size:0!important}
+.pics.pbig{height:360px!important;align-items:center;gap:14px}.pics.pbig .pic{height:340px;max-width:430px;background:#f6efe1;border:5px solid #7c2230;border-radius:26px;padding:6px}.pics.pbig .pic img{border-radius:18px}.pics.pbig.prev{height:230px!important}.pics.pbig.prev .pic{height:220px}
+.pplus{flex:none;font-family:var(--display);font-size:72px;color:var(--amber);line-height:1}
+.pans{text-align:center;margin-top:10px}.pans-x{font-size:28px;color:#cfc6f0;font-weight:800}.pans-a{font-family:var(--display);font-size:64px;line-height:1.15;color:var(--amber)}
 .pic.emo .emo-img,.pic .emo-img{width:150px;height:150px;max-width:80%;max-height:80%;object-fit:contain;display:block}
 .emo-txt{font-size:130px;line-height:1;font-family:"Noto Color Emoji","Apple Color Emoji","Segoe UI Emoji",sans-serif}
 .rep-list{display:flex;flex-direction:column;gap:10px}
@@ -869,7 +872,7 @@ const GAMES = {
   salfa:    {name: "برا السالفة", icon: "🕵️", min: 3, minPhones: 0, unit: "كلمة", desc: "الكل يعرف الكلمة إلا واحد… اكشفوه!"},
   fib:      {name: "اكذب صح", icon: "🤥", min: 2, minPhones: 2, unit: "سؤال", desc: "اكتب كذبة مقنعة ولا تنخدع بكذبات الباقين"},
   draw:     {name: "ارسم وخمّن", icon: "🎨", min: 2, minPhones: 1, unit: "كلمة", desc: "ارسم بجوالك والرسمة تطلع على التلفزيون"},
-  pics:     {name: "تحدي الصور", icon: "🖼️", min: 1, minPhones: 0, unit: "تحدي", desc: "صورتين أو ثلاث… وش يجمعها؟ أسرع واحد يجاوب"},
+  pics:     {name: "تحدي الصور", icon: "🖼️", min: 1, minPhones: 0, unit: "تحدي", desc: "ركّب الصور… وش تطلع؟ خمّنوا بصوت عالي"},
   mafia:    {name: "المافيا", icon: "🔪", min: 4, minPhones: 4, unit: "", nobank: true, desc: "الليل للمافيا والنهار للتصويت… مين القاتل بينكم؟"},
   letters:  {name: "الحروف", icon: "🔤", min: 2, minPhones: 0, unit: "سؤال", desc: "فريقين على لوحة الحروف… أول فريق يوصل للطرف الثاني يفوز"},
   odd:      {name: "مين المختلف", icon: "🧐", min: 3, minPhones: 3, unit: "سؤال", desc: "الكل يجاوب نفس السؤال إلا واحد… كشفوا المختلف!"},
@@ -1294,7 +1297,7 @@ const S = {
   screen: "home", next: null, players: [], game: null, modal: null, toast: null, banner: null, reveal: null,
   pendingCat: null,
   cfg: (() => {
-    const d = {qa: {count: 7, secs: 20}, charades: {turns: 1, secs: 60}, salfa: {rounds: 3, secs: 120, mode: 0}, fib: {count: 5, secs: 90}, draw: {turns: 1, secs: 80}, pics: {count: 8, secs: 20}, letters: {rounds: 1, secs: 20}, mafia: {mafia: 0, secs: 120, reveal: 1}, odd: {count: 5, secs: 45, vsecs: 40}};
+    const d = {qa: {count: 7, secs: 20}, charades: {turns: 1, secs: 60}, salfa: {rounds: 3, secs: 120, mode: 0}, fib: {count: 5, secs: 90}, draw: {turns: 1, secs: 80}, pics: {count: 8, secs: 0}, letters: {rounds: 1, secs: 20}, mafia: {mafia: 0, secs: 120, reveal: 1}, odd: {count: 5, secs: 45, vsecs: 40}};
     try { const s = JSON.parse(localStorage.getItem("jamaa-cfg") || "{}"); for (const k in d) Object.assign(d[k], s[k] || {}); } catch (e) { }
     return d;
   })()
@@ -1307,7 +1310,7 @@ const SETUP = {
   salfa:    [{k: "mode", label: "نظام الجولة", opts: [0, 1, 2]}, {k: "rounds", label: "عدد الجولات", opts: [1, 2, 3, 5]}, {k: "secs", label: "وقت النقاش قبل التصويت", opts: [60, 90, 120, 180, 0]}],
   fib:      [{k: "count", label: "عدد الأسئلة", opts: [3, 5, 7, 10]}, {k: "secs", label: "وقت كتابة الكذبة", opts: [45, 60, 90, 120, 0]}],
   draw:     [{k: "turns", label: "عدد الكلمات لكل رسّام", opts: [1, 2, 3, 5]}, {k: "secs", label: "وقت كل رسمة", opts: [45, 60, 80, 120, 0]}],
-  pics:     [{k: "count", label: "عدد التحديات", opts: [5, 8, 10, 15]}, {k: "secs", label: "وقت كل تحدي", opts: [10, 15, 20, 30, 0]}],
+  pics:     [{k: "count", label: "عدد التحديات", opts: [5, 8, 10, 15]}, {k: "secs", label: "وقت كل تحدي", opts: [0, 30, 60, 90]}],
   letters:  [{k: "rounds", label: "عدد الجولات (لوحات)", opts: [1, 2, 3, 5]}, {k: "secs", label: "وقت كل سؤال", opts: [10, 15, 20, 30, 0]}],
   odd:      [{k: "count", label: "عدد الأسئلة", opts: [3, 5, 7, 10]}, {k: "secs", label: "وقت الإجابة", opts: [20, 30, 45, 60, 0]}, {k: "vsecs", label: "وقت التصويت", opts: [20, 40, 60, 0]}],
   mafia:    [{k: "mafia", label: "عدد المافيا", opts: [0, 1, 2, 3]}, {k: "secs", label: "وقت النقاش بالنهار", opts: [60, 120, 180, 300, 0]}, {k: "reveal", label: "كشف دور اللي يطلع", opts: [1, 0]}],
@@ -1721,8 +1724,7 @@ function picsNext() {
   const g = S.game; g.idx++;
   if (g.idx >= g.items.length) { endGame(); return; }
   const it = g.items[g.idx]; Used.add("pics", it);
-  g.options = shuffle([it.a, ...(it.w || []).slice(0, 3)]);
-  g.correct = g.options.indexOf(it.a);
+  g.options = []; g.correct = -1;   // 🖼️ بدون خيارات: الكل يخمّن بصوت عالي، والمقدّم يكشف ويعطي النقاط
   g.phase = "show"; g.answers = {}; g.winner = null; g.winPts = 0; g.total = 0;
   startTimer(cfg("pics").secs, picsReveal);
   render(true);
@@ -1755,7 +1757,7 @@ function emojiImg(e) {
   return `<img class="emo-img" src="https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/${emojiCode(e)}.svg" alt="${esc(e)}" crossorigin="anonymous" onerror="this.outerHTML='<span class=&quot;emo-txt&quot;>'+this.alt+'</span>'">`;
 }
 function picsMedia(it, big) {
-  if (it.imgs && it.imgs.length) return it.imgs.slice(0, 4).map(src => `<div class="pic"><img src="${esc(src)}" alt=""></div>`).join("");
+  if (it.imgs && it.imgs.length) return it.imgs.slice(0, 4).map(src => `<div class="pic"><img src="${esc(src)}" alt=""></div>`).join('<div class="pplus">+</div>');
   return (it.e || []).slice(0, 4).map(e => `<div class="pic emo">${emojiImg(e)}</div>`).join("");
 }
 
@@ -2974,24 +2976,21 @@ function screenSetup() {
 function screenPics() {
   const g = S.game, it = g.items[g.idx], left = timeLeft(), rev = g.phase === "reveal";
   const info = `${catPill()} · تحدي ${g.idx + 1} من ${g.items.length}`;
-  const opts = g.options.map((o, i) => `<div class="opt o${i} ${rev ? (i === g.correct ? "right" : "dim") : ""}" style="min-height:76px;font-size:26px"><span class="k">${LETTERS[i]}</span><span>${esc(o)}</span></div>`).join("");
   let bottom;
   if (!rev) {
-    const wrong = phonePlayers().filter(p => g.answers[p.id] != null).map(p => `<span class="mini" style="background:#ff6b6b26">${av(p)}${esc(p.name)} ✗</span>`).join("");
-    const remote = S.players.filter(p => !p.phone);
-    bottom = `<div class="tv-row" style="justify-content:space-between;margin-top:16px;flex-wrap:wrap;gap:10px"><div class="minis">${wrong || '<span class="pill">📱 أول واحد يضغط الإجابة الصحيحة في جواله يفوز!</span>'}</div>
-      <div class="tv-row" style="flex-wrap:wrap;gap:10px">${remote.map((p, i) => `<button class="award f" data-f="pw-${p.id}" data-act="picsWin" data-v="${p.id}">${av(p)}${esc(p.name)} جاوب أول ✓</button>`).join("")}
-      <button class="tv-btn ghost f" data-f="p-rev" data-act="picsReveal" ${remote.length ? "" : 'data-auto="1"'}>كشف الإجابة</button></div></div>`;
+    bottom = `<div class="tv-row" style="justify-content:space-between;margin-top:18px;flex-wrap:wrap;gap:10px"><span class="pill">🗣️ خمّنوا بصوت عالي — ومين جاوب صح اضغطوا اسمه</span>
+      <div class="tv-row" style="flex-wrap:wrap;gap:10px">${S.players.map(p => `<button class="award f" data-f="pw-${p.id}" data-act="picsWin" data-v="${p.id}">${av(p)}${esc(p.name)} ✓</button>`).join("")}
+      <button class="tv-btn ghost f" data-f="p-rev" data-act="picsReveal" data-auto="1">كشف الإجابة</button></div></div>`;
   } else {
     const w = playerById(g.winner);
-    bottom = `<div class="tv-row" style="justify-content:center;margin-top:16px;gap:18px">${w ? `<span class="res ok" style="font-size:24px">🏆 ${av(w)}${esc(w.name)} الأسرع! +${g.winPts}</span>` : `<span class="pill">ما أحد جاوبها صح 😅</span>`}
+    bottom = `<div class="pans"><div class="pans-x">${esc(it.x || "")}${it.x ? " =" : ""}</div><div class="pans-a">${esc(it.a)}</div></div>
+      <div class="tv-row" style="justify-content:center;margin-top:12px;gap:18px">${w ? `<span class="res ok" style="font-size:24px">🏆 ${av(w)}${esc(w.name)} جابها! +${g.winPts}</span>` : `<span class="pill">ما أحد جابها 😅</span>`}
       <button class="tv-btn go f" data-f="p-next" data-act="picsNext" data-auto="1">${g.idx + 1 >= g.items.length ? "النتائج 🏆" : "التحدي التالي ←"}</button></div>`;
   }
   return `<div class="screen">${head(info, rev ? "" : `<div class="timer ${timed() && left <= 5 ? "low" : ""}" id="tTimer">${tl(left)}</div>`)}
     ${!rev && timed() ? `<div class="bar"><i id="tBar" style="width:${barW(left)}%"></i></div>` : ""}
-    <p class="tv-sub" style="text-align:center;margin:14px 0 10px;font-size:26px;color:#fff;font-weight:800">${esc(it.q || "وش يجمع هذي الصور؟")}</p>
-    <div class="pics">${picsMedia(it)}</div>
-    <div class="opts" style="margin-top:16px">${opts}</div>${bottom}${rev && it.cr ? `<div class="bdm-cr" style="margin:8px auto 0;text-align:center">${esc(it.cr)}</div>` : ""}</div>`;
+    <p class="tv-sub" style="text-align:center;margin:12px 0 10px;font-size:26px;color:#fff;font-weight:800">${esc(it.q || "ركّب الصور… وش تطلع؟")}</p>
+    <div class="pics pbig ${rev ? "prev" : ""}">${picsMedia(it)}</div>${bottom}${rev && it.cr ? `<div class="bdm-cr" style="margin:8px auto 0;text-align:center">${esc(it.cr)}</div>` : ""}</div>`;
 }
 
 function screenOdd() {
@@ -3410,12 +3409,10 @@ function phoneHTML(ph) {
   if (g && g.type === "pics") {
     const it = g.items[g.idx], a = g.answers[p.id];
     if (g.phase === "show") {
-      if (a != null) return who + center("❌", "غلط!", "انتظر — يمكن أحد ثاني يجيبها");
-      return who + `<div class="ph-title">${esc(it.q || "وش يجمع الصور؟")}</div>${it.e && it.e.length && !(it.imgs && it.imgs.length) ? `<div class="big" style="text-align:center;font-size:64px;line-height:1.3;margin:10px 0">${it.e.map(esc).join(" ")}</div>` : `<div class="ph-dim">👀 شوف الصور على التلفزيون</div>`}
-        <div class="popts">${g.options.map((o, i) => `<button class="o${i}" data-ph-act="pans" data-v="${i}">${esc(o)}</button>`).join("")}</div>`;
+      return who + center("👀", "شوف الصور على التلفزيون", "ركّبها وخمّن بصوت عالي! 🗣️");
     }
     const won = g.winner === p.id;
-    return who + center(won ? "🏆" : "👏", won ? "أنت الأسرع! +" + g.winPts : "الإجابة: " + esc(g.options[g.correct]), won ? "" : (g.winner ? esc((playerById(g.winner) || {}).name || "") + " كان الأسرع" : ""));
+    return who + center(won ? "🏆" : "👏", won ? "جبتها! +" + g.winPts : "الإجابة: " + esc(it.a), won ? "" : (g.winner ? esc((playerById(g.winner) || {}).name || "") + " جابها" : ""));
   }
   if (g && g.type === "charades") {
     const actor = chActor();
