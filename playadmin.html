@@ -373,6 +373,7 @@ body.tvmode .screen.enter{animation-duration:.2s}
 .th{position:relative;display:block;flex:none;width:96px;height:96px;cursor:grab;touch-action:none;border-radius:12px;transition:transform .12s}
 .th img{width:96px!important;height:96px!important}
 .th.drag{opacity:.45}.th.over{transform:scale(1.08);outline:3px solid #ffc94d}
+.pxt{position:relative;display:inline-block;vertical-align:middle;margin:2px 0 2px 6px}.pxt img{width:var(--pxs,38px);height:var(--pxs,38px);object-fit:contain;background:#0007;border-radius:8px;display:block}.pxt i{position:absolute;top:2px;left:2px;background:#e0242f;color:#fff;font-style:normal;font-size:10px;border-radius:5px;padding:0 4px}.pxzoom{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600}.pxzoom input{width:160px;accent-color:var(--amber)}
 .th-ov{position:absolute;top:4px;left:4px;background:#e0242f;color:#fff;font-style:normal;font-size:11px;border-radius:6px;padding:0 5px}.ovrow{display:flex;flex-wrap:wrap;gap:6px 14px;margin:8px 0;font-size:13px}.ovrow select{padding:3px 6px;border-radius:8px}
 .th-n{position:absolute;bottom:4px;right:4px;background:#000a;color:#fff;font-style:normal;font-size:12px;border-radius:6px;padding:0 6px}
 .th-mv{position:absolute;bottom:4px;left:4px;display:flex;gap:2px}
@@ -913,6 +914,10 @@ function keepPicFields(fn) {
   fn(); renderAdmin(); Object.entries(keep).forEach(([k, val]) => { const el = $("#" + k); if (el) el.value = val; });
 }
 const OV_LBL = {d1: "نقطة", d2: "نقطتين", d3: "ثلاث نقاط"};
+// 🔍 شريط تكبير صور التحديات في قائمة العناصر (للوحة التحكم فقط) — نحفظ الحجم في المتصفح
+let pxZoom = 38; try { pxZoom = Math.min(300, Math.max(38, +localStorage.getItem("jamaa-pxzoom") || 38)); } catch (e) { }
+document.documentElement.style.setProperty("--pxs", pxZoom + "px");
+document.addEventListener("input", e => { if (e.target && e.target.id === "pxzoom") { pxZoom = +e.target.value; document.documentElement.style.setProperty("--pxs", pxZoom + "px"); try { localStorage.setItem("jamaa-pxzoom", pxZoom); } catch (err) { } } });
 function movePic(from, to) { if (to < 0 || to >= picImgs.length || from === to) return; const [x] = picImgs.splice(from, 1); picImgs.splice(to, 0, x); }
 function wirePics() {
   const f = $("#nimgf");
@@ -1048,7 +1053,7 @@ function itemRow(type, it, i) {
   if (type === "salfa") return `<div class="${cls}"><span class="q">🕵️ ${esc(it.w)}<div class="a" style="color:var(--amber)">🧭 ${esc(it.t || "الموضوع = اسم الفئة")}</div></span>${tools}</div>`;
   if (type === "letters") return `<div class="${cls}"><span class="q"><b class="ltr-b">${esc(it.l)}</b> ${esc(it.q)}<div class="a">✓ ${esc(it.a)}</div></span>${tools}</div>`;
   if (type === "pics") {
-    const media = it.imgs && it.imgs.length ? it.imgs.slice(0, 3).map(src => `<img src="${esc(src)}" alt="" style="width:38px;height:38px;object-fit:cover;border-radius:8px;vertical-align:middle;margin-left:4px">`).join("") : (it.e || []).map(esc).join(" ");
+    const media = it.imgs && it.imgs.length ? it.imgs.slice(0, 4).map((src, k) => `<span class="pxt"><img src="${esc(src)}" alt="" loading="lazy">${it.ov && it.ov[k] ? `<i>✂ ${esc(OV_LBL[it.ov[k]] || it.ov[k])}</i>` : ""}</span>`).join("") : (it.e || []).map(esc).join(" ");
     return `<div class="${cls}"><span class="q">${media}<div class="a">✓ ${esc(it.a)}${it.x ? ` <span style="color:var(--amber)">· 🧩 ${esc(it.x)}</span>` : ""}</div></span>${tools}</div>`;
   }
   return `<div class="${cls}"><span class="q">${{charades: "🎭", draw: "🎨"}[type] || ""} ${esc(it.w)}</span>${tools}</div>`;
@@ -2529,7 +2534,7 @@ function renderAdmin0() {
         ${c.type === "qa" ? qaSetFields("ce", c, sec.builtin ? "الافتراضي" : "حسب القسم") + `<p class="muted" style="margin:6px 0 0">الطريقة الحالية: <b>${QA_STYLE_NAME[catStyle(c)]}</b></p>` : ""}
         <div class="form-row" style="margin-top:10px"><button class="btn ok" data-a="saveMeta">💾 حفظ</button></div></details></div>
     <div class="card2 ${editIdx != null ? "edit-card" : ""}" id="formCard"><h4>${editIdx != null ? "✎ تعديل رقم " + (editIdx + 1) : "➕ إضافة " + (GAMES[c.type].unit === "سؤال" ? "سؤال" : GAMES[c.type].unit)}</h4>${itemFields(c.type, editIdx != null ? c.items[editIdx] : null, catStyle(c))}</div>
-    <div class="card2"><h4>العناصر (${(c.items || []).length}) <span class="tag">🔁 التلفزيون ما يكرر أي عنصر انلعب</span>
+    <div class="card2"><h4>العناصر (${(c.items || []).length}) <span class="tag">🔁 التلفزيون ما يكرر أي عنصر انلعب</span>${c.type === "pics" ? `<label class="pxzoom">🔍 حجم الصور <input type="range" id="pxzoom" min="38" max="300" step="2" value="${pxZoom}"></label>` : ""}
       ${draftCount(c) ? `<button class="btn ok" data-a="draftPubCat" data-id="${esc(c.id)}" style="padding:6px 12px;font-size:13px">✅ نشر ${draftCount(c)} مسودة</button>` : ""}${(c.items || []).length ? `<button class="btn danger" data-a="delAllItems" style="margin-inline-start:auto;padding:6px 12px;font-size:13px">🗑 حذف كل العناصر</button>` : ""}</h4><div class="items">${items || '<p class="muted">فاضي — أضف من الأعلى.</p>'}</div></div>
     <details class="card2"><summary><b>📋 استيراد جماعي (لصق)</b></summary><p class="muted">${bulkHint(c.type, catStyle(c))}</p>
       <textarea class="in" id="bulk"></textarea>
