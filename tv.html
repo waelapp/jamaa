@@ -470,6 +470,7 @@ html{touch-action:manipulation}
 .pic{height:200px}
 .pic.emo{font-size:0!important}
 .pics.pbig{height:360px!important;align-items:center;gap:14px}.pics.pbig .pic{height:340px;max-width:430px;background:#f6efe1;border:5px solid #7c2230;border-radius:26px;padding:6px}.pics.pbig .pic img{border-radius:18px}.pics.pbig.prev{height:230px!important}.pics.pbig.prev .pic{height:220px}
+.pxs{margin:10px auto 0;text-align:center;font-size:26px;font-weight:800;padding:10px 22px;border-radius:999px;border:3px solid #ffffff30;background:#ffffff10;width:max-content;max-width:90%}.pxs.on{background:#ffc94d22;animation:pulse 1s infinite}
 .pplus{flex:none;font-family:var(--display);font-size:72px;color:var(--amber);line-height:1}
 .pans{text-align:center;margin-top:10px}.pans-x{font-size:28px;color:#cfc6f0;font-weight:800}.pans-a{font-family:var(--display);font-size:64px;line-height:1.15;color:var(--amber)}
 .pic.emo .emo-img,.pic .emo-img{width:150px;height:150px;max-width:80%;max-height:80%;object-fit:contain;display:block}
@@ -872,7 +873,7 @@ const GAMES = {
   salfa:    {name: "برا السالفة", icon: "🕵️", min: 3, minPhones: 0, unit: "كلمة", desc: "الكل يعرف الكلمة إلا واحد… اكشفوه!"},
   fib:      {name: "اكذب صح", icon: "🤥", min: 2, minPhones: 2, unit: "سؤال", desc: "اكتب كذبة مقنعة ولا تنخدع بكذبات الباقين"},
   draw:     {name: "ارسم وخمّن", icon: "🎨", min: 2, minPhones: 1, unit: "كلمة", desc: "ارسم بجوالك والرسمة تطلع على التلفزيون"},
-  pics:     {name: "تحدي الصور", icon: "🖼️", min: 1, minPhones: 0, unit: "تحدي", desc: "ركّب الصور… وش تطلع؟ خمّنوا بصوت عالي"},
+  pics:     {name: "تحدي الصور", icon: "🖼️", min: 2, minPhones: 2, unit: "تحدي", desc: "ركّب الصور… وش تطلع؟ خمّنوا بصوت عالي"},
   mafia:    {name: "المافيا", icon: "🔪", min: 4, minPhones: 4, unit: "", nobank: true, desc: "الليل للمافيا والنهار للتصويت… مين القاتل بينكم؟"},
   letters:  {name: "الحروف", icon: "🔤", min: 2, minPhones: 0, unit: "سؤال", desc: "فريقين على لوحة الحروف… أول فريق يوصل للطرف الثاني يفوز"},
   odd:      {name: "مين المختلف", icon: "🧐", min: 3, minPhones: 3, unit: "سؤال", desc: "الكل يجاوب نفس السؤال إلا واحد… كشفوا المختلف!"},
@@ -1297,7 +1298,7 @@ const S = {
   screen: "home", next: null, players: [], game: null, modal: null, toast: null, banner: null, reveal: null,
   pendingCat: null,
   cfg: (() => {
-    const d = {qa: {count: 7, secs: 20}, charades: {turns: 1, secs: 60}, salfa: {rounds: 3, secs: 120, mode: 0}, fib: {count: 5, secs: 90}, draw: {turns: 1, secs: 80}, pics: {count: 8, secs: 0}, letters: {rounds: 1, secs: 20}, mafia: {mafia: 0, secs: 120, reveal: 1}, odd: {count: 5, secs: 45, vsecs: 40}};
+    const d = {qa: {count: 7, secs: 20}, charades: {turns: 1, secs: 60}, salfa: {rounds: 3, secs: 120, mode: 0}, fib: {count: 5, secs: 90}, draw: {turns: 1, secs: 80}, pics: {count: 8, secs: 0, px: 0}, letters: {rounds: 1, secs: 20}, mafia: {mafia: 0, secs: 120, reveal: 1}, odd: {count: 5, secs: 45, vsecs: 40}};
     try { const s = JSON.parse(localStorage.getItem("jamaa-cfg") || "{}"); for (const k in d) Object.assign(d[k], s[k] || {}); } catch (e) { }
     return d;
   })()
@@ -1310,12 +1311,12 @@ const SETUP = {
   salfa:    [{k: "mode", label: "نظام الجولة", opts: [0, 1, 2]}, {k: "rounds", label: "عدد الجولات", opts: [1, 2, 3, 5]}, {k: "secs", label: "وقت النقاش قبل التصويت", opts: [60, 90, 120, 180, 0]}],
   fib:      [{k: "count", label: "عدد الأسئلة", opts: [3, 5, 7, 10]}, {k: "secs", label: "وقت كتابة الكذبة", opts: [45, 60, 90, 120, 0]}],
   draw:     [{k: "turns", label: "عدد الكلمات لكل رسّام", opts: [1, 2, 3, 5]}, {k: "secs", label: "وقت كل رسمة", opts: [45, 60, 80, 120, 0]}],
-  pics:     [{k: "count", label: "عدد التحديات", opts: [5, 8, 10, 15]}, {k: "secs", label: "وقت كل تحدي", opts: [0, 30, 60, 90]}],
+  pics:     [{k: "px", label: "طريقة اللعب", opts: [0, 1]}, {k: "count", label: "عدد التحديات", opts: [5, 8, 10, 15]}, {k: "secs", label: "وقت كل تحدي", opts: [0, 30, 60, 90]}],
   letters:  [{k: "rounds", label: "عدد الجولات (لوحات)", opts: [1, 2, 3, 5]}, {k: "secs", label: "وقت كل سؤال", opts: [10, 15, 20, 30, 0]}],
   odd:      [{k: "count", label: "عدد الأسئلة", opts: [3, 5, 7, 10]}, {k: "secs", label: "وقت الإجابة", opts: [20, 30, 45, 60, 0]}, {k: "vsecs", label: "وقت التصويت", opts: [20, 40, 60, 0]}],
   mafia:    [{k: "mafia", label: "عدد المافيا", opts: [0, 1, 2, 3]}, {k: "secs", label: "وقت النقاش بالنهار", opts: [60, 120, 180, 300, 0]}, {k: "reveal", label: "كشف دور اللي يطلع", opts: [1, 0]}],
 };
-function optLabel(k, v) { return k === "secs" || k === "vsecs" ? (v ? (v >= 120 && v % 60 === 0 ? v / 60 + " دقائق" : v + " ثانية") : "بدون وقت ∞") : k === "mafia" ? (v ? String(v) : "تلقائي") : k === "reveal" ? (v ? "نعم" : "لا") : k === "mode" ? ["❓ أسئلة", "🗣 جملة", "🎲 دمج عشوائي"][v] || String(v) : String(v); }
+function optLabel(k, v) { if (k === "px") return v ? "🙋 أفراد" : "👥 فريقين"; return k === "secs" || k === "vsecs" ? (v ? (v >= 120 && v % 60 === 0 ? v / 60 + " دقائق" : v + " ثانية") : "بدون وقت ∞") : k === "mafia" ? (v ? String(v) : "تلقائي") : k === "reveal" ? (v ? "نعم" : "لا") : k === "mode" ? ["❓ أسئلة", "🗣 جملة", "🎲 دمج عشوائي"][v] || String(v) : String(v); }
 let phones = [];
 const playerById = id => S.players.find(p => p.id === id);
 const phonePlayers = () => S.players.filter(p => p.phone);
@@ -1715,38 +1716,95 @@ function paintFull(canvas, ops) {
 function repaintAll() { const g = S.game, ops = g && g.type === "draw" ? g.ops : []; drawCanvases().forEach(c => paintFull(c, ops)); }
 
 // ---------------------------------------------------------- تحدي الصور
+// 🎤 مقدّم إلزامي (من جواله) + 🔔 جرس من جوالات اللاعبين · فريقين أو أفراد · بدون خيارات: الكل يخمّن بصوت
+const PX_LOCK_T = 10, PX_LOCK_P = 20;   // ثواني: فرصة الفريق الثاني · قفل اللاعب اللي غلط (أفراد)
 function startPics(cat) {
-  const items = freshItems(cat, "pics", cfg("pics").count);
-  S.game = {type: "pics", cat, items, idx: -1};
-  S.screen = "pics"; picsNext();
+  const items = freshItems(cat, "pics", cfg("pics").count), solo = !!cfg("pics").px, teams = [[], []];
+  S.players.forEach((p, i) => teams[i % 2].push(p.id));
+  S.game = {type: "pics", cat, items, idx: -1, solo, teams, names: LT_TEAMS.map(t => t.name), tscore: [0, 0], host: null, phase: "setup", plock: {}};
+  S.screen = "pics"; render(true);
+}
+const pxName = t => { const g = S.game; return (g && g.names && g.names[t]) || LT_TEAMS[t].name; };
+function pxTeamOf(pid) { const g = S.game; if (!g || g.solo) return -1; return g.teams[0].includes(pid) ? 0 : g.teams[1].includes(pid) ? 1 : -1; }
+function pxSetHost(pid) {
+  const g = S.game; if (!g || g.type !== "pics" || g.phase !== "setup") return;
+  const p = playerById(pid); if (!p || !p.phone) return;
+  const back = id => g.teams[g.teams[0].length <= g.teams[1].length ? 0 : 1].push(id);
+  if (g.host === pid) { g.host = null; back(pid); }
+  else { if (g.host) back(g.host); g.host = pid; g.teams = g.teams.map(a => a.filter(x => x !== pid)); }
+  beep("tick"); render(true);
+}
+function pxHostNext() {   // من الريموت: يلف على لاعبين الجوال
+  const g = S.game; if (!g || g.type !== "pics" || g.phase !== "setup") return;
+  const ph = phonePlayers(); if (!ph.length) { showToast("المقدّم لازم يكون معه جوال"); return; }
+  const i = ph.findIndex(p => p.id === g.host), nx = ph[i + 1];
+  if (nx) pxSetHost(nx.id); else if (g.host) pxSetHost(g.host);
+}
+function pxJoinTeam(pid, t) {
+  const g = S.game; if (!g || g.type !== "pics" || g.phase !== "setup" || g.solo || pid === g.host) return;
+  t = +t; if (t !== 0 && t !== 1 || pxTeamOf(pid) === t) return;
+  g.teams = g.teams.map(arr => arr.filter(x => x !== pid)); g.teams[t].push(pid); beep("tick"); render();
+}
+function pxSwap(pid) {
+  const g = S.game; if (!g || g.type !== "pics" || g.phase !== "setup" || g.solo) return;
+  const t = pxTeamOf(pid); if (t < 0) return; g.teams[t] = g.teams[t].filter(x => x !== pid); g.teams[1 - t].push(pid); render();
+}
+function pxPlayers() { const g = S.game; return S.players.filter(p => p.id !== g.host); }
+function pxBegin() {
+  const g = S.game; if (!g || g.type !== "pics" || g.phase !== "setup") return;
+  if (!g.host) { beep("bad"); showToast("🎤 اختاروا المقدّم أول — يشوف الإجابة بجواله ويحكم"); render(true); return; }
+  if (g.solo ? pxPlayers().length < 1 : !g.teams[0].length || !g.teams[1].length) { beep("bad"); showToast(g.solo ? "تحتاجون لاعب واحد على الأقل غير المقدّم" : "كل فريق يحتاج لاعب واحد على الأقل"); return; }
+  beep("end"); picsNext();
 }
 function picsNext() {
-  const g = S.game; g.idx++;
+  const g = S.game; if (!g || g.type !== "pics") return;
+  clearInterval(g.tick); g.idx++;
   if (g.idx >= g.items.length) { endGame(); return; }
   const it = g.items[g.idx]; Used.add("pics", it);
-  g.options = []; g.correct = -1;   // 🖼️ بدون خيارات: الكل يخمّن بصوت عالي، والمقدّم يكشف ويعطي النقاط
-  g.phase = "show"; g.answers = {}; g.winner = null; g.winPts = 0; g.total = 0;
+  Object.assign(g, {phase: "show", buzzer: null, lock: null, open: false, plock: {}, winner: null, winPts: 0});
   startTimer(cfg("pics").secs, picsReveal);
   render(true);
 }
+const pxLeft = until => Math.max(0, Math.ceil(((until || 0) - Date.now()) / 1000));
+function pxCanBuzz(pid) {
+  const g = S.game; if (!g || g.type !== "pics" || g.phase !== "show" || g.buzzer || pid === g.host || !playerById(pid)) return false;
+  if (g.solo) return !(pxLeft(g.plock[pid]) > 0);
+  const t = pxTeamOf(pid); if (t < 0) return false;
+  return !(g.lock && pxLeft(g.lock.until) > 0 && g.lock.team === t);
+}
+function pxBuzz(pid) { const g = S.game; if (!pxCanBuzz(pid)) return; g.buzzer = pid; beep("buzz"); pauseTimer(); render(true); }
+function pxTicker() {
+  const g = S.game; clearInterval(g.tick);
+  g.tick = setInterval(() => {
+    const gg = S.game; if (gg !== g || g.phase !== "show") { clearInterval(g.tick); return; }
+    if (g.lock && pxLeft(g.lock.until) <= 0) { g.lock = null; g.open = true; beep("open"); }
+    Object.keys(g.plock).forEach(k => { if (pxLeft(g.plock[k]) <= 0) delete g.plock[k]; });
+    if (!g.lock && !Object.keys(g.plock).length) clearInterval(g.tick);
+    render();
+  }, 1000);
+}
+function pxJudge(ok) {
+  const g = S.game; if (!g || g.type !== "pics" || g.phase !== "show" || !g.buzzer) return;
+  const pid = g.buzzer; if (ok) return picsWin(pid);
+  beep("bad"); g.buzzer = null;
+  if (g.solo) g.plock[pid] = Date.now() + PX_LOCK_P * 1000;
+  else {
+    const t = pxTeamOf(pid);
+    if (g.lock && pxLeft(g.lock.until) > 0 && g.lock.team !== t) { g.lock = null; g.open = true; }   // الفريقين غلطوا → مفتوح للجميع
+    else if (!g.open) g.lock = {team: t, until: Date.now() + PX_LOCK_T * 1000};
+  }
+  pxTicker(); resumeTimer(); render(true);
+}
 function picsWin(pid) {
-  const g = S.game; if (!g || g.phase !== "show" || g.winner) return;
-  const secs = cfg("pics").secs, left = timeLeft();
-  g.winner = pid; g.winPts = 100 + (secs && timed() ? Math.round(50 * left / secs) : 0);
-  award(pid, g.winPts); picsReveal();
+  const g = S.game; if (!g || g.type !== "pics" || g.phase !== "show" || g.winner || !playerById(pid)) return;
+  g.winner = pid; g.winPts = 100; award(pid, 100);
+  const t = pxTeamOf(pid); if (t >= 0) g.tscore[t] += 100;
+  picsReveal();
 }
-function picsAnswer(pid, i) {
-  const g = S.game; if (!g || g.type !== "pics" || g.phase !== "show" || g.answers[pid] != null) return;
-  g.answers[pid] = i;
-  if (i === g.correct) return picsWin(pid);
-  beep("bad");
-  const pp = phonePlayers();
-  if (pp.length && pp.every(p => g.answers[p.id] != null)) { picsReveal(); return; }
-  render();
-}
+function picsAnswer() { }
 function picsReveal() {
-  const g = S.game; if (!g || g.phase !== "show") return;
-  stopTimer(); g.phase = "reveal"; beep(g.winner ? "ok" : "bad"); render(true);
+  const g = S.game; if (!g || g.type !== "pics" || g.phase !== "show") return;
+  stopTimer(); clearInterval(g.tick); g.phase = "reveal"; g.buzzer = null; beep(g.winner ? "ok" : "bad"); render(true);
 }
 function emojiCode(e) {   // twemoji file name: code points joined by "-", FE0F dropped when there is no ZWJ
   const cps = [...e].map(c => c.codePointAt(0));
@@ -2974,23 +3032,66 @@ function screenSetup() {
 }
 
 function screenPics() {
-  const g = S.game, it = g.items[g.idx], left = timeLeft(), rev = g.phase === "reveal";
+  const g = S.game, hostP = g.host && playerById(g.host);
+  const chip = p => p ? `${av(p)}${esc(p.name)}` : "";
+  if (g.phase === "setup") {
+    const teamBox = t => `<div class="lt-team" style="border-color:${LT_TEAMS[t].color};background:${LT_TEAMS[t].soft}">
+      <div class="lt-tn"><b style="color:${LT_TEAMS[t].color}">${esc(pxName(t))}</b></div>
+      <div class="minis">${g.teams[t].map(pid => { const p = playerById(pid); return p ? `<button class="mini f" data-f="psw-${pid}" data-act="pxSwap" data-v="${pid}">${chip(p)}</button>` : ""; }).join("") || '<span class="pill">بدون لاعبين</span>'}</div></div>`;
+    const body = g.solo ? `<div class="minis" style="justify-content:center;margin:20px auto">${pxPlayers().map(p => `<span class="mini">${chip(p)}</span>`).join("") || '<span class="pill">بدون لاعبين</span>'}</div>`
+      : `<div class="tv-row" style="gap:20px;align-items:stretch;margin:18px 0">${teamBox(0)}${teamBox(1)}</div><p class="tv-sub" style="text-align:center">📱 كل لاعب يختار فريقه من جواله — أو انقل اللاعب بالريموت</p>`;
+    const can = g.host && (g.solo ? pxPlayers().length : g.teams[0].length && g.teams[1].length);
+    return `<div class="screen">${head(`${catPill()} · ${g.solo ? "🙋 أفراد" : "👥 فريقين"} · ${g.items.length} تحديات`, "")}<h1 class="tv-title" style="text-align:center;margin:6px 0 0">🖼️ تحدي الصور — جهّزوا ${g.solo ? "اللاعبين" : "الفرق"}</h1>
+      ${body}
+      <div class="lt-host ${hostP ? "on" : ""}" style="margin:6px auto">🎤 المقدّم: ${hostP ? av(hostP) + " <b>" + esc(hostP.name) + "</b>" : `<b>ما انختار</b> <small>واحد يضغط «أنا المقدّم» في جواله</small>`}
+        <button class="tv-btn ghost f" data-f="px-host" data-act="pxHostNext" style="padding:8px 14px;font-size:16px">🎤 ${hostP ? "تغيير" : "اختيار"}</button></div>
+      <button class="tv-btn go f" data-f="px-begin" data-act="pxBegin" data-auto="1" style="margin:auto auto 0" ${can ? "" : "disabled"}>ابدأ اللعب ▶</button></div>`;
+  }
+  const it = g.items[g.idx], left = timeLeft(), rev = g.phase === "reveal";
+  const scores = g.solo ? "" : [0, 1].map(t => `<span class="pill" style="background:${LT_TEAMS[t].soft};border:2px solid ${LT_TEAMS[t].color};font-weight:800">${esc(pxName(t))} · ${g.tscore[t]}</span>`).join(" ");
   const info = `${catPill()} · تحدي ${g.idx + 1} من ${g.items.length}`;
-  let bottom;
+  let status = "", bottom;
   if (!rev) {
-    bottom = `<div class="tv-row" style="justify-content:space-between;margin-top:18px;flex-wrap:wrap;gap:10px"><span class="pill">🗣️ خمّنوا بصوت عالي — ومين جاوب صح اضغطوا اسمه</span>
-      <div class="tv-row" style="flex-wrap:wrap;gap:10px">${S.players.map(p => `<button class="award f" data-f="pw-${p.id}" data-act="picsWin" data-v="${p.id}">${av(p)}${esc(p.name)} ✓</button>`).join("")}
-      <button class="tv-btn ghost f" data-f="p-rev" data-act="picsReveal" data-auto="1">كشف الإجابة</button></div></div>`;
+    const b0 = g.buzzer && playerById(g.buzzer), bt = b0 ? pxTeamOf(b0.id) : -1;
+    const locked = g.solo ? Object.keys(g.plock).map(id => playerById(id)).filter(Boolean) : [];
+    status = b0 ? `<div class="pxs on" style="border-color:${bt >= 0 ? LT_TEAMS[bt].color : "#ffc94d"}">🔔 ${chip(b0)} ${bt >= 0 ? "(" + esc(pxName(bt)) + ")" : ""} يجاوب!</div>`
+      : g.lock && pxLeft(g.lock.until) > 0 ? `<div class="pxs" style="border-color:${LT_TEAMS[1 - g.lock.team].color}">❌ ${esc(pxName(g.lock.team))} غلط — «${esc(pxName(1 - g.lock.team))}» معهم <b>${pxLeft(g.lock.until)}</b> ثواني</div>`
+      : g.open ? `<div class="pxs" style="border-color:#86efac">🔓 مفتوح للجميع!</div>`
+      : `<div class="pxs">🔔 أول واحد يضغط الجرس في جواله يجاوب</div>`;
+    if (locked.length) status += `<div class="minis" style="justify-content:center;margin-top:6px">${locked.map(p => `<span class="mini" style="opacity:.7">⏳ ${esc(p.name)} ${pxLeft(g.plock[p.id])}</span>`).join("")}</div>`;
+    bottom = `<div class="tv-row" style="justify-content:center;margin-top:12px;gap:10px;opacity:.8">${b0 ? `<button class="tv-btn ghost f" data-f="px-ok" data-act="pxJudge" data-v="1">✓ صح</button><button class="tv-btn ghost f" data-f="px-no" data-act="pxJudge" data-v="0">✗ خطأ</button>` : ""}
+      <button class="tv-btn ghost f" data-f="p-rev" data-act="picsReveal" ${b0 ? "" : 'data-auto="1"'}>كشف الإجابة</button></div>`;
   } else {
-    const w = playerById(g.winner);
+    const w = playerById(g.winner), wt = w ? pxTeamOf(w.id) : -1;
     bottom = `<div class="pans"><div class="pans-x">${esc(it.x || "")}${it.x ? " =" : ""}</div><div class="pans-a">${esc(it.a)}</div></div>
-      <div class="tv-row" style="justify-content:center;margin-top:12px;gap:18px">${w ? `<span class="res ok" style="font-size:24px">🏆 ${av(w)}${esc(w.name)} جابها! +${g.winPts}</span>` : `<span class="pill">ما أحد جابها 😅</span>`}
+      <div class="tv-row" style="justify-content:center;margin-top:12px;gap:18px">${w ? `<span class="res ok" style="font-size:24px">🏆 ${chip(w)}${wt >= 0 ? " · " + esc(pxName(wt)) : ""} +${g.winPts}</span>` : `<span class="pill">ما أحد جابها 😅</span>`}
       <button class="tv-btn go f" data-f="p-next" data-act="picsNext" data-auto="1">${g.idx + 1 >= g.items.length ? "النتائج 🏆" : "التحدي التالي ←"}</button></div>`;
   }
-  return `<div class="screen">${head(info, rev ? "" : `<div class="timer ${timed() && left <= 5 ? "low" : ""}" id="tTimer">${tl(left)}</div>`)}
+  return `<div class="screen">${head(info + (scores ? " " + scores : ""), rev || !timed() ? "" : `<div class="timer ${left <= 5 ? "low" : ""}" id="tTimer">${tl(left)}</div>`)}
     ${!rev && timed() ? `<div class="bar"><i id="tBar" style="width:${barW(left)}%"></i></div>` : ""}
-    <p class="tv-sub" style="text-align:center;margin:12px 0 10px;font-size:26px;color:#fff;font-weight:800">${esc(it.q || "ركّب الصور… وش تطلع؟")}</p>
-    <div class="pics pbig ${rev ? "prev" : ""}">${picsMedia(it)}</div>${bottom}${rev && it.cr ? `<div class="bdm-cr" style="margin:8px auto 0;text-align:center">${esc(it.cr)}</div>` : ""}</div>`;
+    <p class="tv-sub" style="text-align:center;margin:10px 0 8px;font-size:26px;color:#fff;font-weight:800">${esc(it.q || "ركّب الصور… وش تطلع؟")}</p>
+    <div class="pics pbig ${rev ? "prev" : ""}">${picsMedia(it)}</div>${status}${bottom}${rev && it.cr ? `<div class="bdm-cr" style="margin:8px auto 0;text-align:center">${esc(it.cr)}</div>` : ""}</div>`;
+}
+function pxHostPhone(p, who, center) {
+  const g = S.game, btn = (a, v, txt, st = "") => `<button class="pbtn" data-ph-act="${a}" ${v != null ? `data-v="${v}"` : ""} style="${st}">${txt}</button>`;
+  const head = `<div class="ph-dim" style="text-align:center;font-weight:800;color:var(--amber)">🎤 أنت المقدّم</div>`;
+  if (g.phase === "setup") {
+    const list = g.solo ? `<div class="ph-dim" style="text-align:center">اللاعبين: ${pxPlayers().map(x => esc(x.name)).join("، ") || "—"}</div>`
+      : `<div class="teams2">${[0, 1].map(k => `<div class="tbtn" style="--c:${LT_TEAMS[k].color}"><span class="tname" style="font-size:18px">${esc(pxName(k))}</span><span class="tlist">${g.teams[k].map(id => { const pp = playerById(id); return pp ? `<span class="tchip">${esc(pp.name)}</span>` : ""; }).join("") || '<span class="tempty">بدون لاعبين</span>'}</span></div>`).join("")}</div>`;
+    return who + `<div class="lt-host-ph">${head}<div class="ph-title">جهّز ${g.solo ? "اللاعبين" : "الفرق"}</div>${list}
+      ${btn("pxstart", null, "▶ ابدأ اللعبة")}<button class="pbtn ghost" data-ph-act="pxhost">🙋 ما أبي أكون المقدّم</button></div>`;
+  }
+  const it = g.items[g.idx], ans = `<div class="ph-dim" style="text-align:center">الإجابة (لك بس)</div><div class="ph-title" style="color:var(--amber);font-size:30px;margin:2px 0">${esc(it.a)}</div>${it.x ? `<div class="ph-dim" style="text-align:center">${esc(it.x)}</div>` : ""}`;
+  if (g.phase === "show") {
+    const b0 = g.buzzer && playerById(g.buzzer), bt = b0 ? pxTeamOf(b0.id) : -1;
+    const st = b0 ? `<div class="lt-hst" style="border-color:${bt >= 0 ? LT_TEAMS[bt].color : "#ffc94d"}">🔔 <b>${esc(b0.name)}</b> ${bt >= 0 ? "(" + esc(pxName(bt)) + ")" : ""} ضغط الجرس</div>`
+      : g.lock && pxLeft(g.lock.until) > 0 ? `<div class="lt-hst">❌ ${esc(pxName(g.lock.team))} غلط — الفرصة لـ«${esc(pxName(1 - g.lock.team))}» <b>${pxLeft(g.lock.until)}</b></div>`
+      : g.open ? `<div class="lt-hst" style="border-color:#86efac">🔓 مفتوح للجميع</div>` : `<div class="lt-hst">ننتظر الجرس… تقدر تعطيهم تلميح بصوتك 😉</div>`;
+    const judge = b0 ? `<div class="tools">${btn("pxjudge", 1, "✓ صح", "background:#22c55e;color:#fff;flex:1;margin:0")}${btn("pxjudge", 0, "✗ خطأ", "background:#ef4444;color:#fff;flex:1;margin:0")}</div>` : "";
+    return who + `<div class="lt-host-ph">${head}${ans}${st}${judge}<button class="pbtn ghost" data-ph-act="pxrev">👁 اعرض الإجابة</button></div>`;
+  }
+  return who + `<div class="lt-host-ph">${head}${ans}<div class="ph-dim" style="text-align:center">${g.winner ? "🏆 " + esc((playerById(g.winner) || {}).name || "") + " جابها" : "ما أحد جابها"}</div>
+    ${btn("pxnext", null, g.idx + 1 >= g.items.length ? "🏆 النتائج" : "⏭ اللغز التالي")}</div>`;
 }
 
 function screenOdd() {
@@ -3248,6 +3349,10 @@ function act(name, v, el) {
     case "chEnd": chEnd(); break;
     case "drEnd": drEnd(); break;
     case "picsWin": picsWin(v); break;
+    case "pxBegin": pxBegin(); break;
+    case "pxHostNext": pxHostNext(); break;
+    case "pxSwap": pxSwap(v); break;
+    case "pxJudge": pxJudge(String(v) === "1"); break;
     case "picsReveal": picsReveal(); break;
     case "picsNext": picsNext(); break;
     case "ltPick": ltPick(v); break;
@@ -3407,12 +3512,27 @@ function phoneHTML(ph) {
     return who + tm + center("🔤", "اختاروا حرف", hostP ? "🎤 " + esc(hostP.name) + " بيقرأ السؤال" : "انتظر السؤال على التلفزيون");
   }
   if (g && g.type === "pics") {
-    const it = g.items[g.idx], a = g.answers[p.id];
+    if (g.host === p.id) return pxHostPhone(p, who, center);
+    const hostP = g.host && playerById(g.host), t = pxTeamOf(p.id), tm = t >= 0 ? `<div class="ph-dim" style="text-align:center;color:${LT_TEAMS[t].color};font-weight:800">${esc(pxName(t))}</div>` : "";
+    if (g.phase === "setup") {
+      const pick = g.solo ? center("🙋", "جاهز!", "انتظر المقدّم يبدأ") : `<div class="ph-title">اختر فريقك</div>
+        <div class="teams2">${[0, 1].map(k => `<button class="tbtn ${t === k ? "sel" : ""}" data-ph-act="pxteam" data-v="${k}" style="--c:${LT_TEAMS[k].color}"><span class="tname" style="font-size:18px">${esc(pxName(k))}</span>
+          <span class="tlist">${g.teams[k].map(id => { const pp = playerById(id); return pp ? `<span class="tchip ${id === p.id ? "me" : ""}">${esc(pp.name)}</span>` : ""; }).join("") || '<span class="tempty">اضغط للانضمام</span>'}</span></button>`).join("")}</div>`;
+      return who + pick + `<div class="ph-dim" style="text-align:center;margin:6px 0">🎤 المقدّم: ${hostP ? "<b style=\"color:var(--amber)\">" + esc(hostP.name) + "</b>" : "ما انختار"}</div>
+        ${hostP ? "" : `<button class="pbtn ghost" data-ph-act="pxhost">🎤 أنا المقدّم</button>`}`;
+    }
+    const it = g.items[g.idx];
     if (g.phase === "show") {
-      return who + center("👀", "شوف الصور على التلفزيون", "ركّبها وخمّن بصوت عالي! 🗣️");
+      if (g.buzzer === p.id) return who + tm + center("🔔", "أنت الأسرع!", "جاوب بصوتك الحين 🗣️");
+      if (g.buzzer) return who + tm + center("⏳", esc((playerById(g.buzzer) || {}).name || "") + " يجاوب…", "استعد — يمكن تجيك الفرصة");
+      if (g.solo && pxLeft(g.plock[p.id]) > 0) return who + center("⏳", "انتظر " + pxLeft(g.plock[p.id]) + " ثانية", "غلطت — جرسك يرجع بعد شوي");
+      if (!g.solo && g.lock && pxLeft(g.lock.until) > 0 && g.lock.team === t) return who + tm + center("⏳", "فريقكم غلط", "الفريق الثاني معه " + pxLeft(g.lock.until) + " ثانية — بعدها يتفتح للجميع");
+      const hint = !g.solo && g.lock && pxLeft(g.lock.until) > 0 ? `<div class="ph-dim" style="font-weight:800;color:#ffc94d;text-align:center">🎯 فرصتكم! الفريق الثاني غلط — باقي ${pxLeft(g.lock.until)} ثانية</div>`
+        : g.open ? '<div class="ph-dim" style="font-weight:800;color:#86efac;text-align:center">🔓 مفتوح للجميع</div>' : '<div class="ph-dim" style="text-align:center">👀 شوف الصور على التلفزيون — عرفتها؟</div>';
+      return who + tm + hint + `<button class="buzz" data-ph-act="pxbuzz">🔔<br>جرس</button>`;
     }
     const won = g.winner === p.id;
-    return who + center(won ? "🏆" : "👏", won ? "جبتها! +" + g.winPts : "الإجابة: " + esc(it.a), won ? "" : (g.winner ? esc((playerById(g.winner) || {}).name || "") + " جابها" : ""));
+    return who + tm + center(won ? "🏆" : "👏", won ? "جبتها! +" + g.winPts : "الإجابة: " + esc(it.a), won ? "" : (g.winner ? esc((playerById(g.winner) || {}).name || "") + " جابها" : ""));
   }
   if (g && g.type === "charades") {
     const actor = chActor();
@@ -3514,7 +3634,15 @@ function renderPhones() {
 function phoneAct(ph, a, v) {
   const g = S.game;
   if (a === "ans") return phoneAnswer(ph.pid, +v);
-  if (a === "pans") return picsAnswer(ph.pid, +v);
+  if (a === "pxbuzz") return pxBuzz(ph.pid);
+  if (a === "pxteam") return pxJoinTeam(ph.pid, v);
+  if (a === "pxhost") return pxSetHost(ph.pid);
+  if (g && g.type === "pics" && g.host === ph.pid) {   // أوامر مقدّم تحدي الصور
+    if (a === "pxstart") return pxBegin();
+    if (a === "pxjudge") return pxJudge(String(v) === "1");
+    if (a === "pxrev") return picsReveal();
+    if (a === "pxnext") return picsNext();
+  }
   if (a === "qbuzz") return qaBuzz(ph.pid);
   if (a === "buzz") return ltBuzz(ph.pid);
   if (a === "team") return ltJoinTeam(ph.pid, v);
