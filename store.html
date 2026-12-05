@@ -179,6 +179,39 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 .mysr-form{margin-top:14px}
 .paybox{background:var(--paper);color:#2a1a12;border-radius:18px;padding:16px}
 .secure{display:flex;gap:8px;align-items:center;justify-content:center;color:var(--dim);font-size:14px;margin-top:10px}
+/* 🛒 صفحة إتمام الطلب (تفتح من «اشترِ التذكرة» ?plan=) */
+.co{padding:22px 0 60px}
+.co-back{display:inline-flex;align-items:center;gap:6px;color:var(--dim);text-decoration:none;font-weight:700;font-size:15px}.co-back:hover{color:#fff}
+.co-head{display:flex;align-items:center;gap:12px;margin:14px 0 22px}.co-head img{width:46px;height:46px}.co-head h1{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:clamp(30px,5vw,42px);margin:0;line-height:1.1}
+.co-steps{display:flex;gap:8px;margin-inline-start:auto;font-size:13px;font-weight:800;color:var(--dim)}.co-steps span{padding:4px 12px;border-radius:999px;background:#ffffff0d;border:1px solid #ffffff1a}.co-steps .on{background:var(--amber);color:#2a1600;border-color:var(--amber)}
+.co-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:22px;align-items:start}
+.co-card{background:linear-gradient(160deg,#241a55,#18103f);border:1px solid #ffffff1c;border-radius:24px;padding:20px 20px 22px;margin-bottom:18px;box-shadow:0 14px 34px #0006}
+.co-ttl{display:flex;align-items:center;gap:10px;font-family:"Aref Ruqaa",serif;font-weight:700;font-size:24px;color:var(--amber);margin:0 0 14px}
+.co-ttl small{font-family:Tajawal,sans-serif;font-size:13px;color:var(--dim);font-weight:600;margin-inline-start:auto}
+.co-fields{display:grid;gap:10px}.co-fields .row{display:flex;gap:10px;flex-wrap:wrap}
+.co-pays{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.co-pay{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:104px;padding:14px 10px;border:2px solid #ffffff1f;border-radius:18px;background:#ffffff08;color:#fff;cursor:pointer;font:inherit;text-align:center;transition:transform .15s,border-color .15s,background .15s}
+.co-pay:hover{transform:translateY(-2px);border-color:#ffffff40}
+.co-pay i{font-style:normal;font-size:26px;width:52px;height:40px;border-radius:12px;background:var(--paper);display:grid;place-items:center}
+.co-pay b{font-size:15px;line-height:1.3}.co-pay small{font-size:12px;color:var(--dim);line-height:1.4}
+.co-pay::after{content:"";position:absolute;top:10px;left:10px;width:18px;height:18px;border-radius:50%;border:2px solid #ffffff40}
+.co-pay.on{border-color:var(--amber);background:#ffc94d14;box-shadow:0 0 0 4px #ffc94d22}
+.co-pay.on::after{border-color:var(--amber);background:radial-gradient(circle,var(--amber) 0 45%,transparent 50%)}
+.co-secure{display:flex;align-items:center;gap:8px;margin:14px 0 0;font-size:13px;color:var(--dim)}
+.co-side{position:sticky;top:84px}
+.co-tk{position:relative;background:var(--paper);color:#2a1a12;border-radius:20px;padding:18px 20px 16px;box-shadow:0 18px 40px #0008;overflow:hidden}
+.co-tk::before{content:"✦ تذكرة سهرة ✦";display:block;font-family:"Aref Ruqaa",serif;font-size:14px;color:#9b7a55;margin-bottom:2px}
+.co-tk h2{margin:0;font:900 24px/1.3 Tajawal,sans-serif;color:#2a1a12}
+.co-tk .chg{position:absolute;top:16px;left:16px;font-size:13px;font-weight:800;color:#7c2230;text-decoration:none;border-bottom:2px dashed #7c223066}
+.co-tk ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:4px;font-size:14px;font-weight:700;color:#5a4636}.co-tk li::before{content:"✦ ";color:#c48a12}
+.co-cut{position:relative;border-top:3px dashed #2a1a1230;margin:14px -20px}.co-cut::before,.co-cut::after{content:"";position:absolute;top:-15px;width:28px;height:28px;border-radius:50%;background:var(--bg)}.co-cut::before{right:-14px}.co-cut::after{left:-14px}
+.co-lines{display:grid;gap:6px;font-size:15px}.co-lines div{display:flex;justify-content:space-between;gap:10px}.co-lines .disc{color:#15803d;font-weight:800}
+.co-lines .tot{font-size:24px;font-weight:900;padding-top:6px;border-top:2px solid #2a1a1214;margin-top:4px}
+.co-cpn{margin-top:12px}.co-cpn summary{cursor:pointer;color:#7c2230;font-weight:800;font-size:14px;list-style:none}.co-cpn summary::-webkit-details-marker{display:none}
+.co-cpn .row{display:flex;gap:8px;margin-top:8px}.co-cpn .in{background:#fff;color:#2a1a12;border-color:#2a1a1222;min-height:42px;font-size:15px}.co-cpn .btn{min-height:42px}
+.co-side .one-tv{margin-top:14px}
+.co-side .submit{margin-top:16px}
+@media (max-width:860px){.co-grid{grid-template-columns:minmax(0,1fr)}.co-side{position:static;order:-1}.co-steps{display:none}}
 </style>
 </head>
 <body>
@@ -217,7 +250,48 @@ function balText() {
   if (m.mode === "limited" && m.plays) { const left = Math.max(0, m.plays - (m.used || 0)); return ["🎟️", "رصيدك: " + left + " لعبة", left ? "تقدر تزود رصيدك من تحت" : "خلص الرصيد — اختر باقة"]; }
   return null;
 }
+// 🛒 صفحة إتمام الطلب المستقلة: الزائر جاء من «اشترِ التذكرة» في الصفحة الرئيسية (?plan=)
+const CO_MODE = !!(qs.get("plan") || "").trim();
+function planLines(x) {
+  const own = (Array.isArray(x.feats) ? x.feats : []).map(f => String(f || "").trim()).filter(Boolean).slice(0, 3); if (own.length) return own;
+  const v = +x.value || 0; return x.kind === "days" ? ["لعب مفتوح " + v + (v <= 10 ? " أيام" : " يوم"), "كل الألعاب والفئات", "بدون تجديد تلقائي"] : [(v <= 2 ? (v === 1 ? "لعبة واحدة" : "لعبتين") : v + (v <= 10 ? " ألعاب" : " لعبة")) + " كاملة", "الرصيد ما ينتهي بمدة", "كل الألعاب والفئات"];
+}
+function renderCo() {
+  const c = S.cfg, x = S.plan, p = priceOf();
+  const ico = y => esc(y.icon || {link: "💳", bank: "🏦", wallet: "📱", whatsapp: "💬", moyasar: "⚡"}[y.type] || "💳");
+  const hint = y => esc(y.hint || {moyasar: "مدى · فيزا · Apple Pay", link: "رابط دفع آمن", bank: "تحويل بنكي", wallet: "تحويل للمحفظة", whatsapp: "نكمل معك بالواتساب"}[y.type] || "");
+  $("#app").innerHTML = `<div class="co">
+    <a class="co-back" href="/store#plans">‹ العودة للباقات</a>
+    <div class="co-head"><img src="mark.webp" alt=""><h1>إتمام الطلب</h1><div class="co-steps"><span>١ الباقة ✓</span><span class="on">٢ البيانات والدفع</span><span>٣ التفعيل</span></div></div>
+    ${balText() ? `<div class="bal" style="margin:0 0 18px"><span class="i">${balText()[0]}</span><div><b>${esc(balText()[1])}</b><small>${esc(balText()[2])}${ROOMC ? " · غرفة " + esc(ROOMC) : ""}</small></div></div>` : ""}
+    <div class="co-grid">
+      <div class="co-main">
+        <div class="co-card"><div class="co-ttl">👤 بياناتك<small>عليها يتسجّل رصيدك</small></div>
+          <div class="co-fields"><div class="row"><input class="in" id="nm" placeholder="الاسم" maxlength="40" autocomplete="name"><input class="in" id="ph" placeholder="رقم الجوال${c.needPhone === false ? " (اختياري)" : ""}" inputmode="tel" maxlength="20" autocomplete="tel" style="direction:ltr;text-align:right"></div>
+          <input class="in" id="em" type="email" placeholder="بريدك الإلكتروني" maxlength="80" autocomplete="email" inputmode="email" style="direction:ltr;text-align:right">
+          <label class="chk" style="margin:4px 0 0"><input type="checkbox" id="mkt"><span>أبغى يوصلني جديد جَمعة والعروض على الإيميل</span></label></div></div>
+        ${S.pays.length ? `<div class="co-card"><div class="co-ttl">💳 طريقة الدفع</div>
+          <div class="co-pays" role="radiogroup" aria-label="طريقة الدفع">${S.pays.map(y => `<button type="button" class="co-pay${S.pay && S.pay.id === y.id ? " on" : ""}" data-pay="${esc(y.id)}" role="radio" aria-checked="${S.pay && S.pay.id === y.id ? "true" : "false"}"><i>${ico(y)}</i><b>${esc(y.name)}</b>${hint(y) ? `<small>${hint(y)}</small>` : ""}</button>`).join("")}</div>
+          <p class="co-secure">🔒 بيانات بطاقتك تنكتب عند بوابة الدفع مباشرة — ما نشوفها ولا نحفظها.</p></div>` : ""}
+      </div>
+      <aside class="co-side">
+        <div class="co-tk"><a class="chg" href="/store#plans">تغيير</a><h2>${esc(x.name)}</h2>${x.desc ? `<p style="margin:4px 0 0;color:#6b5546;font-size:14px">${esc(x.desc)}</p>` : ""}
+          <ul>${planLines(x).map(l => `<li>${esc(l)}</li>`).join("")}</ul>
+          <div class="co-cut"></div>
+          <div class="co-lines"><div><span>السعر</span><span>${+x.old > +x.price ? `<s style="color:#9b7a55;margin-inline-end:6px">${money(+x.old)}</s>` : ""}${money(p.base)}</span></div>
+            ${p.disc ? `<div class="disc"><span>الخصم (${esc(S.code.code)})</span><span>- ${money(p.disc)}</span></div>` : ""}
+            <div class="tot"><span>الإجمالي</span><span>${money(p.total)}</span></div></div>
+          <details class="co-cpn"${S.code ? " open" : ""}><summary>🏷️ عندك كود خصم؟</summary><div class="row"><input class="in" id="code" placeholder="الكود" value="${esc(S.code ? S.code.code : "")}" autocomplete="off" style="text-transform:uppercase;direction:ltr;text-align:center"><button class="btn" id="apply">تطبيق</button></div><div class="note ${S.code ? "ok" : ""}" id="codeNote">${S.code ? "✅ تم تطبيق الخصم" : ""}</div></details>
+        </div>
+        <div class="one-tv"><i>📺</i><span>${c.oneTv ? esc(c.oneTv) : "الباقة تتفعّل على <b>شاشة وحدة بس</b> (تلفزيون واحد)."}</span></div>
+        <button class="submit" id="buy" ${S.pay || !S.pays.length ? "" : "disabled"}>${S.pay || !S.pays.length ? "🔒 إكمال الدفع · " + money(p.total) : "اختر طريقة الدفع"}</button>
+        <div class="note bad" id="buyNote"></div>
+      </aside>
+    </div></div>`;
+  fillAcc();
+}
 function render() {
+  if (CO_MODE && S.plan && S.cfg.on !== false) return renderCo();
   const c = S.cfg;
   if (c.on === false) { $("#app").innerHTML = `<div class="off"><div style="font-size:64px">🛠️</div><h2 class="h2">المتجر مغلق مؤقتاً</h2><p class="lead">${esc(c.offMsg || "نرجع قريب إن شاء الله")}</p></div>`; return; }
   const feats = (c.feats ? String(c.feats).split("\n") : FEATS).map(l => l.split("|")).filter(x => x[0] && x[1]);
