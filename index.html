@@ -94,7 +94,7 @@ nav .btn{padding:10px 18px;font-size:16px;min-height:44px}
 /* games — polaroids on the table */
 .gx-band{text-align:center}.gx-band .lead{margin-inline:auto}
 .gx-kick{display:inline-block;background:#ffffff14;color:var(--amber);border:1px solid #ffc94d55;border-radius:999px;padding:3px 18px;font-weight:800;font-size:14px;margin-bottom:14px;letter-spacing:.3px}
-.gx-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px;margin-top:38px;text-align:right}
+.gx-grid{display:flex;gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:30px 6px 26px;margin-top:8px;text-align:right}.gx-grid::-webkit-scrollbar{display:none}.gx-grid>.gx{flex:0 0 260px;scroll-snap-align:center}
 .gx{position:relative;background:linear-gradient(180deg,#221a52,#170f3c);border:1px solid #ffffff1c;border-radius:22px;overflow:hidden;box-shadow:0 14px 30px #0007;transition:transform .25s,box-shadow .25s,border-color .25s}
 .gx::after{content:"";position:absolute;inset:auto 0 0 0;height:4px;background:var(--c);opacity:.9}
 .gx:hover{transform:translateY(-6px);border-color:var(--c);box-shadow:0 18px 36px #0009,0 0 0 1px var(--c),0 0 28px color-mix(in srgb,var(--c) 35%,transparent)}
@@ -104,7 +104,7 @@ nav .btn{padding:10px 18px;font-size:16px;min-height:44px}
 .gx h3{font-family:Lalezar,Tajawal,sans-serif;font-weight:400;font-size:28px;line-height:1.1;margin:-4px 0 6px;color:var(--ink)}
 .gx p{margin:0;font-size:15px;line-height:1.75;color:var(--dim)}
 @media (prefers-reduced-motion:reduce){.gx{transition:none}}
-.games{background:var(--bg2);position:relative}
+.games{background:var(--bg);position:relative}.gx-band{background:var(--bg2)}
 .games .wrap>p{color:var(--dim)}
 .table-top{display:flex;gap:26px;overflow-x:auto;scroll-snap-type:x mandatory;padding:34px 6px 30px;margin-top:10px;scrollbar-width:none}
 .table-top::-webkit-scrollbar{display:none}
@@ -342,6 +342,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
   <h2 data-k="modes.title">كل لعبة لها سالفة</h2>
   <p class="lead" data-k="modes.lead">عشر ألعاب، وكل وحدة تطلّع جو مختلف في الجَمعة. اختاروا اللي يناسب شلّتكم الليلة.</p>
   <div class="gx-grid"><article class="gx" data-g="qa" style="--c:#3f7bf5"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">سرعة ومعلومات</span><h3>سؤال وجواب</h3><p>سؤال يطلع على التلفزيون والكل يجاوب من جواله. الأسرع بالإجابة الصحيحة ياخذ نقاط أكثر.</p></div></article><article class="gx" data-g="board" style="--c:#f0a21a"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">فرق وفئات</span><h3>لوحة التحدي</h3><p>فريقين يختارون من ست فئات وأسئلة بـ200 و400 و600. كل ما صعب السؤال زادت نقاطه.</p></div></article><article class="gx" data-g="salfa" style="--c:#e8476a"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">كشف وتمويه</span><h3>برا السالفة</h3><p>الكل يعرف الكلمة إلا واحد. اسألوا بعض واكشفوا مين برا السالفة قبل لا يعرفها.</p></div></article><article class="gx" data-g="mafia" style="--c:#d62839"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">أدوار سرّية</span><h3>المافيا</h3><p>كل واحد يوصله دوره سرّاً على جواله. الليل للمافيا والنهار للتصويت… مين القاتل بينكم؟</p></div></article><article class="gx" data-g="charades" style="--c:#9b5cf6"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">تمثيل وضحك</span><h3>بدون كلام</h3><p>تطلع لك كلمة وتمثّلها بدون ولا حرف، والباقين يخمّنون قبل لا يخلص الوقت.</p></div></article><article class="gx" data-g="fib" style="--c:#1fb488"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">خداع وذكاء</span><h3>اكذب صح</h3><p>سؤال غريب، وكل واحد يكتب جواب كذب مقنع. اختاروا الصح ولا تنخدعون بكذبات غيركم.</p></div></article><article class="gx" data-g="draw" style="--c:#ff6b6b"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">رسم وتخمين</span><h3>ارسم وخمّن</h3><p>ارسم بجوالك والرسمة تطلع على التلفزيون مباشرة. أول واحد يخمّن الكلمة ياخذ النقطة.</p></div></article><article class="gx" data-g="letters" style="--c:#f08a1a"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">استراتيجية</span><h3>الحروف</h3><p>فريقين على لوحة الحروف. جاوب صح وخذ الخلية، وأول فريق يوصل للطرف الثاني يفوز.</p></div></article><article class="gx" data-g="pics" style="--c:#2aa7c9"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">ركّب وخمّن</span><h3>تحدي الصور</h3><p>صور بينها علامة +… ركّبوها وطلّعوا الكلمة. أسرع واحد يضغط الجرس ويجاوب صح ياخذ النقاط.</p></div></article><article class="gx" data-g="odd" style="--c:#ff5fa2"><span class="gx-art" aria-hidden="true"></span><div class="gx-bd"><span class="gx-chip">شك وتصويت</span><h3>مين المختلف</h3><p>الكل يجاوب نفس السؤال إلا واحد سؤاله مختلف. شوفوا الأجوبة وصوّتوا على المختلف.</p></div></article></div>
+  <div class="arrows"><button type="button" id="gxPrev" aria-label="السابق">→</button><button type="button" id="gxNext" aria-label="التالي">←</button></div>
 </div></section>
 <section class="band games" id="games" data-sec="games"><div class="wrap">
   <h2 data-k="games.title">عشر ألعاب على الطاولة</h2>
@@ -551,6 +552,7 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     document.getElementById("rvNext").onclick = () => go(-1); document.getElementById("rvPrev").onclick = () => go(1);
   }).catch(() => {});
   const step = dir => tt.scrollBy({left: dir * 260, behavior: "smooth"});
+  { const gx = document.querySelector(".gx-grid"); if (gx) { const gs = d => gx.scrollBy({left: d * 282, behavior: "smooth"}); document.getElementById("gxPrev").onclick = () => gs(1); document.getElementById("gxNext").onclick = () => gs(-1); gx.tabIndex = 0; gx.addEventListener("keydown", e => { if (e.key === "ArrowLeft") gs(-1); if (e.key === "ArrowRight") gs(1); }); } }
   document.getElementById("prev").addEventListener("click", () => step(1));
   document.getElementById("next").addEventListener("click", () => step(-1));
   tt.addEventListener("keydown", e => { if (e.key === "ArrowLeft") step(-1); if (e.key === "ArrowRight") step(1); });
