@@ -1,0 +1,122 @@
+# 🧪 يبني «جمعة تجريبي»: نفس التطبيق لكن صفحة اللعبة مدموجة داخله وتتحدث لحالها — لجهاز صاحب اللعبة بس (ما يوصل للجميع) — © 2026 WAEL
+name: Android TV app (beta)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - 'art.js'
+      - 'mark.webp'
+      - 'word.webp'
+      - 'logo.webp'
+      - 'icon-192.png'
+      - 'jamaaplay.webp'
+      - '.github/workflows/android-beta.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Copy images and intro into the app
+        run: |
+          set -e
+          A=android/app/src/main
+          mkdir -p $A/assets/web $A/res/mipmap-xxxhdpi $A/res/drawable-xxxhdpi
+          cp art.js mark.webp word.webp logo.webp icon-192.png jamaaplay.webp tv.html $A/assets/web/
+          cp icon-192.png $A/res/mipmap-xxxhdpi/ic_launcher.png
+          sudo apt-get update -qq && sudo apt-get install -y -qq imagemagick webp > /dev/null
+          # بانر شاشة التلفزيون الرئيسية: خلفية كاملة + الشعار + كلمة جمعة
+          dwebp -quiet mark.webp -o /tmp/mark.png && dwebp -quiet word.webp -o /tmp/word.png
+          convert -size 640x360 radial-gradient:'#3a2a9c'-'#120d2b' \
+            \( /tmp/mark.png -resize x210 \) -gravity center -geometry -150+0 -composite \
+            \( /tmp/word.png -resize 250x \) -gravity center -geometry +150+0 -composite \
+            $A/res/drawable-xxxhdpi/banner.png
+
+      # أسرع وأخف: ندمج مكتبات Firebase والباركود والخطوط داخل التطبيق بدل تحميلها من النت كل مرة
+      - name: Bundle libraries and fonts
+        continue-on-error: true
+        run: |
+          python3 - <<'PY'
+          import urllib.request, re, hashlib, os
+          UA = "Mozilla/5.0 (Linux; Android 12; BRAVIA) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+          out = "android/app/src/main/assets/web/ext"; os.makedirs(out, exist_ok=True); man = []
+          def get(u): return urllib.request.urlopen(urllib.request.Request(u, headers={"User-Agent": UA}), timeout=60).read()
+          def add(u, mime, data=None):
+              data = get(u) if data is None else data
+              f = hashlib.sha1(u.encode()).hexdigest()[:16]
+              open(os.path.join(out, f), "wb").write(data); man.append(u + "\t" + f + "\t" + mime)
+          html = open("tv.html", encoding="utf-8").read()
+          for u in re.findall(r'<script src="(https://[^"]+)"', html): add(u, "application/javascript")
+          for u in re.findall(r'<link href="(https://fonts\.googleapis\.com/[^"]+)"', html):
+              u = u.replace("&amp;", "&"); css = get(u); add(u, "text/css", css)
+              for f in sorted(set(re.findall(rb"url\((https://fonts\.gstatic\.com/[^)]+)\)", css))): add(f.decode(), "font/woff2")
+          open(os.path.join(out, "ext.txt"), "w").write("\n".join(man))
+          print("bundled", len(man), "files")
+          PY
+
+      # مفتاح التوقيع: يتولّد أول مرة ويتحفظ في المستودع مشفّراً بكلمة السر (السرّ JAMAA_KS_PASS)
+      - name: Signing key
+        env:
+          KS_PASS: ${{ secrets.JAMAA_KS_PASS }}
+        run: |
+          set -e
+          if [ -z "$KS_PASS" ]; then echo "::error::Add the JAMAA_KS_PASS secret"; exit 1; fi
+          if [ -f android/signing/jamaa.jks.enc ]; then
+            openssl enc -d -aes-256-cbc -pbkdf2 -iter 200000 -in android/signing/jamaa.jks.enc -out "$RUNNER_TEMP/jamaa.jks" -pass env:KS_PASS
+          else
+            keytool -genkeypair -keystore "$RUNNER_TEMP/jamaa.jks" -storetype PKCS12 -alias jamaa -keyalg RSA -keysize 2048 -validity 20000 \
+              -storepass "$KS_PASS" -keypass "$KS_PASS" -dname "CN=WAEL, O=WAEL, C=SA"
+            mkdir -p android/signing
+            openssl enc -aes-256-cbc -pbkdf2 -iter 200000 -salt -in "$RUNNER_TEMP/jamaa.jks" -out android/signing/jamaa.jks.enc -pass env:KS_PASS
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add android/signing/jamaa.jks.enc
+            git commit -m "Add encrypted signing key [skip ci]"
+            git push
+          fi
+
+      - name: Build APK
+        working-directory: android
+        env:
+          VERSION_CODE: ${{ github.run_number }}
+          BETA: '1'
+          KS_PATH: ${{ runner.temp }}/jamaa.jks
+          KS_PASS: ${{ secrets.JAMAA_KS_PASS }}
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Publish beta (jamaaplay.com/jamaa-tv-beta.apk + app-beta.json)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk jamaa-beta.apk
+          gh release create "beta-${{ github.run_number }}" jamaa-beta.apk --prerelease \
+            --title "جمعة تجريبي — نسخة ${{ github.run_number }}" --notes "نسخة تجريبية: اللعبة مدموجة داخل التطبيق."
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp jamaa-beta.apk "$RUNNER_TEMP/jamaa-tv-beta.apk"
+          git fetch origin main && git reset --hard origin/main
+          cp "$RUNNER_TEMP/jamaa-tv-beta.apk" jamaa-tv-beta.apk
+          printf '{"v":%s,"url":"https://jamaaplay.com/jamaa-tv-beta.apk","t":"%s","notes":"نسخة تجريبية جديدة."}\n' "${{ github.run_number }}" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > app-beta.json
+          git add jamaa-tv-beta.apk app-beta.json
+          git commit -m "🧪 APK تجريبي v${{ github.run_number }}" || exit 0
+          git push origin HEAD:main
