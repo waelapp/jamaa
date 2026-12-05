@@ -187,7 +187,7 @@ footer a{text-decoration:none}footer a:hover{color:#fff}
 <div class="sadu" aria-hidden="true"></div>
 <script src="foot.js?v=7"></script>
 <script src="consent.js?v=1"></script>
-<script src="tix.js?v=2"></script>
+<script src="tix.js?v=3"></script>
 <footer></footer>
 <script>
 "use strict";
@@ -374,13 +374,15 @@ async function afterPay() {
   S.plans = Object.entries(st.plans || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0));
   S.pays = Object.entries(st.pays || {}).map(([id, x]) => Object.assign({id}, x)).filter(x => x && x.on !== false && x.name).sort((a, b) => (a.order || 0) - (b.order || 0));
   S.codes = st.codes || {};
-  const best = S.plans.find(x => x.badge); S.plan = best || null;
+  const best = S.plans.find(x => x.badge), qp = (qs.get("plan") || "").replace(/[^\w-]/g, ""), pick = qp && S.plans.find(x => x.id === qp);
+  S.plan = pick || S.plans.find(x => x.id === S.cfg.featured) || best || null;   // 🛒 جاي من بطاقة باقة في الصفحة الرئيسية (?plan=) → نختارها وننزل للدفع
   if (DEVID) S.lic = await get("rooms/LICENSES/" + DEVID);
   if (ROOMC) { const ch = $("#devChip"); ch.hidden = false; ch.innerHTML = "📺 غرفة <b>" + esc(ROOMC) + "</b>"; }
   const wa = (S.cfg.wa || "").replace(/\D/g, "");
   if (wa) { const a = document.createElement("a"); a.className = "wa"; a.href = "https://wa.me/" + wa; a.target = "_blank"; a.rel = "noopener"; a.textContent = "💬"; a.title = "تواصل معنا"; document.body.appendChild(a); }
   if (await afterPay()) return;
   render();
+  if (pick) setTimeout(() => { const ck = $("#checkout"); if (ck) ck.scrollIntoView({behavior: "smooth", block: "start"}); }, 250);
   // 🎟️ جاي من إيميل فيه كود خصم (?code=): نحطه ونطبّقه وننزل للطلب
   const qc = (qs.get("code") || "").toUpperCase().replace(/[^A-Z0-9_-]/g, "").slice(0, 30);
   if (qc && $("#code")) { $("#code").value = qc; await applyCode(); setTimeout(() => { const ck = $("#checkout"); if (ck) ck.scrollIntoView({behavior: "smooth", block: "start"}); }, 250); }
