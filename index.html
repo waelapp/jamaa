@@ -278,8 +278,9 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
 </head>
 <body>
 <div id="soonSky" aria-hidden="true"><canvas id="soonCv"></canvas></div>
-<div id="soonDock" role="status" aria-label="قريباً"><div class="sk-mk"><span class="sk-mm"><img class="sk-m" src="mark.webp" alt=""><span class="sk-ant"></span></span><img class="sk-wd" src="word.webp" alt="جَمعة"><img class="sk-jp" src="jamaaplay.webp" alt="JamaaPlay"></div><div class="sk-w" id="soonW">قريباً</div><p class="sk-s" id="soonS">نجهّز لكم سهرة ما تنتسى… ترقّبونا</p></div>
-<div id="soonPv">🚧 وضع «قريباً» مفعّل — أنت تشوف الموقع لأنك مدير</div>
+<div id="soonDock" role="status"><div class="sk-mk"><span class="sk-mm"><img class="sk-m" src="mark.webp" alt=""><span class="sk-ant"></span></span><img class="sk-wd" src="word.webp" alt="جَمعة"><img class="sk-jp" src="jamaaplay.webp" alt="JamaaPlay"></div><div class="sk-w" id="soonW"></div><p class="sk-s" id="soonS"></p></div>
+<div id="soonPv"></div>
+<script>/* نصوص «قريباً» تنكتب بس لما يكون الوضع شغّال — ما تطلع في كود الصفحة للزوار */ (function(){var R=document.documentElement,c=null;try{c=JSON.parse(localStorage.getItem("jamaa-site")||"null")}catch(e){}var T=(c&&c.text)||{};if(R.classList.contains("soon")){document.getElementById("soonW").textContent=T.soon_word||"\u0642\u0631\u064a\u0628\u0627\u064b";if(T.soon_sub!=="-")document.getElementById("soonS").textContent=T.soon_sub||""}})();</script>
 <nav><div class="wrap">
   <a class="logo" href="#top" aria-label="جَمعة"><img src="logo.webp" alt=""><img class="lw" src="word.webp" alt="جَمعة"></a>
   <div class="links"><a href="#games">الألعاب</a><a href="#how">كيف تلعب</a><a href="#plans">الباقات</a><a href="/store">المتجر</a><a href="#get">حمّل</a></div>
@@ -599,8 +600,10 @@ html.soon #soonDock{display:flex;position:fixed;left:50%;top:50%;z-index:50;flex
     let pv = false; try { pv = localStorage.getItem("jamaa-soon-skip") === "1"; } catch (e) { }
     const act = on && !pv;
     R.classList.toggle("soon", act); R.classList.toggle("soon-pv", on && pv);
-    if ((T.soon_word || "").trim()) document.getElementById("soonW").textContent = T.soon_word;
-    const sub = document.getElementById("soonS"); if ((T.soon_sub || "").trim()) sub.textContent = T.soon_sub; sub.hidden = T.soon_sub === "-";
+    // النصوص تنكتب بس وقت التشغيل، وتنمسح لما ينطفي (عشان ما تبقى في الصفحة)
+    const w = document.getElementById("soonW"), sub = document.getElementById("soonS"), pvb = document.getElementById("soonPv"), dock = document.getElementById("soonDock");
+    w.textContent = act ? ((T.soon_word || "").trim() || "قريباً") : ""; sub.textContent = act ? ((T.soon_sub || "").trim() || "نجهّز لكم سهرة ما تنتسى… ترقّبونا") : ""; sub.hidden = !act || T.soon_sub === "-";
+    pvb.textContent = on && pv ? "🚧 وضع «قريباً» مفعّل — أنت تشوف الموقع لأنك مدير" : ""; if (act) dock.setAttribute("aria-label", w.textContent); else dock.removeAttribute("aria-label");
     document.querySelectorAll("nav, #secs, footer, .hero2").forEach(el => { if (act) el.setAttribute("inert", ""); else el.removeAttribute("inert"); });
     if (act) soonStart(); else soonStop();
   }
